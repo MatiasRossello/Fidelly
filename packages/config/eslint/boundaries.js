@@ -13,7 +13,7 @@ const repoRoot = resolve(dirname(fileURLToPath(import.meta.url)), "../../..");
  * Policies are evaluated in order and the last matching one wins.
  */
 const elements = [
-  { type: "domain", pattern: "packages/domain/**", partialMatch: false },
+  { type: "domain", pattern: "packages/domain/src/**", partialMatch: false },
   { type: "db", pattern: "packages/db/**", partialMatch: false },
   { type: "wallet", pattern: "packages/wallet-*/**", partialMatch: false },
   { type: "geo", pattern: "packages/geo/**", partialMatch: false },
