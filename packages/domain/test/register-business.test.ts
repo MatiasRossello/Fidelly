@@ -1,37 +1,7 @@
 import { randomUUID } from "node:crypto";
 import { beforeEach, describe, expect, it } from "vitest";
-import {
-  businessIdSchema,
-  businessNameSchema,
-  err,
-  ok,
-  registerBusiness,
-  userIdSchema,
-  type Business,
-  type BusinessRepository,
-  type RegisterWithOwnerInput,
-  type RegisterWithOwnerError,
-  type Result,
-} from "../src";
-
-class InMemoryBusinessRepository implements BusinessRepository {
-  readonly saved: RegisterWithOwnerInput[] = [];
-  readonly memberships = new Map<string, Business>();
-  failNextWithRace = false;
-
-  findByMember(userId: string): Promise<Business | null> {
-    return Promise.resolve(this.memberships.get(userId) ?? null);
-  }
-
-  registerWithOwner(input: RegisterWithOwnerInput): Promise<Result<void, RegisterWithOwnerError>> {
-    if (this.failNextWithRace) {
-      return Promise.resolve(err({ code: "already_registered" }));
-    }
-    this.saved.push(input);
-    this.memberships.set(input.ownerId, input.business);
-    return Promise.resolve(ok(undefined));
-  }
-}
+import { businessIdSchema, businessNameSchema, registerBusiness, userIdSchema } from "../src";
+import { InMemoryBusinessRepository } from "./support/in-memory-business-repository";
 
 const fixedNow = new Date("2026-12-14T15:00:00.000Z");
 const clock = { now: () => fixedNow };

@@ -21,6 +21,9 @@ function isUnder(path: string, base: string): boolean {
  * layer only avoids rendering protected pages for visitors without the right session.
  */
 function barrier(request: NextRequest, claims: { aal?: unknown } | null): URL | null {
+  // Server action calls are POSTs to the page URL. The wrappers check the session themselves
+  // and answer with an error the form can show; a redirect here would be swallowed.
+  if (request.method === "POST" && request.headers.has("next-action")) return null;
   const { locale, path } = splitLocale(request.nextUrl.pathname);
   const next = encodeURIComponent(`${request.nextUrl.pathname}${request.nextUrl.search}`);
   const protectedArea = isUnder(path, paths.panel) || isUnder(path, paths.admin);

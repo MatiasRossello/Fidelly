@@ -1,6 +1,6 @@
 import AxeBuilder from "@axe-core/playwright";
-import { expect, test, type Page } from "@playwright/test";
-import { randomUUID } from "node:crypto";
+import { expect, test } from "@playwright/test";
+import { alert, logIn, newAccount, newPassword, signUpAndConfirm } from "./support/accounts";
 import { countEmailsTo, waitForAuthLink } from "./support/mailpit";
 import { totp } from "./support/totp";
 
@@ -8,44 +8,6 @@ import { totp } from "./support/totp";
  * Real authentication flows against the local Supabase stack (Auth + Mailpit) and the real
  * Upstash rate limiter (FASES.md Fase 0, criterion 4). Each test uses its own new account.
  */
-
-/** Random per run: no credentials in the repo, and it meets the policy (upper, lower, digits). */
-const PASSWORD = newPassword();
-
-function newPassword(): string {
-  return `E2e-${randomUUID()}-Aa1`;
-}
-
-function newAccount() {
-  const id = randomUUID().slice(0, 8);
-  return { email: `owner-${id}@fidelly.test`, business: `Café e2e ${id}` };
-}
-
-async function signUpAndConfirm(page: Page, account: ReturnType<typeof newAccount>) {
-  await page.goto("/registro");
-  await page.getByLabel("Nombre del comercio").fill(account.business);
-  await page.getByLabel("Email").fill(account.email);
-  await page.getByLabel("Contraseña").fill(PASSWORD);
-  await page.getByRole("button", { name: "Crear cuenta" }).click();
-  await expect(page.getByRole("status")).toContainText("Revisá tu email");
-
-  const link = await waitForAuthLink(page.request, account.email);
-  await page.goto(link);
-  await expect(page).toHaveURL(/\/panel$/);
-  await expect(page.getByRole("heading", { level: 1 })).toHaveText(`Hola, ${account.business}`);
-}
-
-/** Our form alerts; Next.js also renders an empty role="alert" route announcer. */
-function alert(page: Page, text: string) {
-  return page.getByRole("alert").filter({ hasText: text });
-}
-
-async function logIn(page: Page, email: string, password: string) {
-  await page.goto("/login");
-  await page.getByLabel("Email").fill(email);
-  await page.getByLabel("Contraseña").fill(password);
-  await page.getByRole("button", { name: "Ingresar" }).click();
-}
 
 /** A TOTP code from a time step not used yet in this test (Supabase rejects reuse). */
 async function freshCode(secret: string, used: Set<string>): Promise<string> {
@@ -81,7 +43,7 @@ test.describe("authentication", () => {
     // A new login stops at the 2FA step until the code is right.
     await page.getByRole("button", { name: "Cerrar sesión" }).click();
     await expect(page).toHaveURL(/\/login$/);
-    await logIn(page, account.email, PASSWORD);
+    await logIn(page, account.email, account.password);
     await expect(page).toHaveURL(/\/login\/mfa/);
     await page.goto("/panel");
     await expect(page).toHaveURL(/\/login\/mfa/);
@@ -111,7 +73,7 @@ test.describe("authentication", () => {
     await page.goto("/registro");
     await page.getByLabel("Nombre del comercio").fill("Otro comercio");
     await page.getByLabel("Email").fill(account.email);
-    await page.getByLabel("Contraseña").fill(PASSWORD);
+    await page.getByLabel("Contraseña").fill(account.password);
     await page.getByRole("button", { name: "Crear cuenta" }).click();
     await expect(page.getByRole("status")).toContainText("Revisá tu email");
     await page.waitForTimeout(2_000);

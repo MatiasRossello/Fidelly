@@ -11,6 +11,7 @@ export const paths = {
   onboarding: "/bienvenida",
   panel: "/panel",
   account: "/panel/ajustes/cuenta",
+  businessSettings: "/panel/ajustes/comercio",
   admin: "/admin",
 } as const;
 

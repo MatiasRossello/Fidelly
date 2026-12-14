@@ -17,6 +17,12 @@ export default async function PanelLayout({ children }: { children: ReactNode })
         </Link>
         <nav className="flex items-center gap-2" aria-label={t("title")}>
           <Link
+            href={paths.businessSettings}
+            className="px-2 text-sm font-medium underline-offset-4 hover:underline"
+          >
+            {t("business")}
+          </Link>
+          <Link
             href={paths.account}
             className="px-2 text-sm font-medium underline-offset-4 hover:underline"
           >

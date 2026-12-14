@@ -90,7 +90,9 @@
         "currentPassword": "Ingresá tu contraseña actual.",
         "businessName": "El nombre debe tener entre 2 y 80 caracteres.",
         "code": "El código tiene 6 dígitos."
-      }
+      },
+      "mfa_required": "Ingresá tu código de verificación para continuar.",
+      "forbidden": "No tenés permiso para hacer esto."
     }
   },
   "account": {
@@ -120,9 +122,18 @@
     "title": "Panel",
     "welcome": "Hola, {business}",
     "placeholder": "El panel completo llega en la próxima tarea.",
-    "account": "Cuenta"
+    "account": "Cuenta",
+    "business": "Comercio"
   },
   "admin": {
     "title": "Superadmin"
+  },
+  "settings": {
+    "business": {
+      "title": "Comercio",
+      "nameTitle": "Datos del comercio",
+      "submit": "Guardar cambios",
+      "saved": "Los cambios se guardaron."
+    }
   }
 }

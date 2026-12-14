@@ -1,5 +1,5 @@
 import "server-only";
-import { DrizzleBusinessRepository, getDatabase, isPlatformAdmin, withRls } from "@fidelly/db";
+import { DrizzleBusinessRepository, isPlatformAdmin, withRls } from "@fidelly/db";
 import {
   registerBusiness,
   userIdSchema,
@@ -8,16 +8,12 @@ import {
   type IdGenerator,
   type Locale,
 } from "@fidelly/domain";
-import { env } from "@/env";
 import type { SessionClaims } from "@/server/auth/session";
+import { database } from "@/server/db";
 import type { RequestContext } from "@/server/request-context";
 
 const clock: Clock = { now: () => new Date() };
 const ids: IdGenerator = { uuid: () => crypto.randomUUID() };
-
-function database() {
-  return getDatabase(env.DATABASE_URL);
-}
 
 /** The signed-in user's business, read through RLS. */
 export async function findBusinessOf(claims: SessionClaims): Promise<Business | null> {

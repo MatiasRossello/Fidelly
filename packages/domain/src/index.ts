@@ -5,6 +5,7 @@ export * from "./shared/locale";
 export * from "./shared/events";
 export * from "./business/business";
 export * from "./business/register-business";
+export * from "./business/rename-business";
 export * from "./ports/business-repository";
 export * from "./ports/audit-logger";
 export * from "./ports/infrastructure";

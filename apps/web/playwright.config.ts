@@ -1,4 +1,8 @@
 import { defineConfig, devices } from "@playwright/test";
+import { existsSync } from "node:fs";
+
+// Same environment as the app (local Supabase, Upstash): tests read DATABASE_URL from it.
+if (existsSync(".env.local")) process.loadEnvFile(".env.local");
 
 const port = 3000;
 const baseURL = `http://localhost:${port}`;

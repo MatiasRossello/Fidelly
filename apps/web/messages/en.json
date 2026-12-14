@@ -90,7 +90,9 @@
         "currentPassword": "Enter your current password.",
         "businessName": "The name must be 2 to 80 characters long.",
         "code": "The code has 6 digits."
-      }
+      },
+      "mfa_required": "Enter your verification code to continue.",
+      "forbidden": "You don't have permission to do this."
     }
   },
   "account": {
@@ -120,9 +122,18 @@
     "title": "Panel",
     "welcome": "Hi, {business}",
     "placeholder": "The full panel arrives in the next task.",
-    "account": "Account"
+    "account": "Account",
+    "business": "Business"
   },
   "admin": {
     "title": "Superadmin"
+  },
+  "settings": {
+    "business": {
+      "title": "Business",
+      "nameTitle": "Business details",
+      "submit": "Save changes",
+      "saved": "Changes saved."
+    }
   }
 }
