@@ -31,7 +31,8 @@ test.describe("authentication", () => {
     await signUpAndConfirm(page, account);
 
     // Turn on 2FA, acting as the authenticator app.
-    await page.getByRole("link", { name: "Cuenta" }).click();
+    await page.getByRole("link", { name: "Ajustes" }).click();
+    await page.getByRole("link", { name: /^Cuenta/ }).click();
     await page.getByRole("button", { name: "Activar 2FA" }).click();
     const secret = (await page.getByTestId("totp-secret").textContent())?.trim() ?? "";
     expect(secret).toMatch(/^[A-Z2-7]+=*$/);

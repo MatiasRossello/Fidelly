@@ -120,10 +120,7 @@
   },
   "panel": {
     "title": "Panel",
-    "welcome": "Hola, {business}",
-    "placeholder": "El panel completo llega en la próxima tarea.",
-    "account": "Cuenta",
-    "business": "Comercio"
+    "welcome": "Hola, {business}"
   },
   "admin": {
     "title": "Superadmin"
@@ -135,5 +132,62 @@
       "submit": "Guardar cambios",
       "saved": "Los cambios se guardaron."
     }
+  },
+  "nav": {
+    "label": "Secciones del panel",
+    "summary": "Resumen",
+    "customers": "Clientes",
+    "analytics": "Analíticas",
+    "programs": "Programas",
+    "scanner": "Escáner",
+    "campaigns": "Campañas",
+    "settings": "Ajustes",
+    "more": "Más",
+    "moreTitle": "Más opciones",
+    "close": "Cerrar menú",
+    "preferences": "Preferencias"
+  },
+  "sections": {
+    "summary": {
+      "title": "Resumen",
+      "emptyTitle": "Todavía no hay actividad",
+      "emptyBody": "Cuando tus clientes se sumen y empiecen a juntar sellos, vas a ver acá las métricas de tu comercio."
+    },
+    "customers": {
+      "title": "Clientes",
+      "emptyTitle": "Todavía no tenés clientes",
+      "emptyBody": "Tus clientes aparecen acá cuando se suman con el QR o el enlace de una sucursal."
+    },
+    "analytics": {
+      "title": "Analíticas",
+      "emptyTitle": "Sin datos para mostrar",
+      "emptyBody": "Las altas, los sellos y los canjes por período se van a ver acá cuando haya actividad."
+    },
+    "programs": {
+      "title": "Programas",
+      "emptyTitle": "Todavía no creaste programas",
+      "emptyBody": "Un programa define cuántos sellos hacen falta para el premio y cómo se ve la tarjeta. Vas a poder crearlo muy pronto."
+    },
+    "scanner": {
+      "title": "Escáner",
+      "emptyTitle": "El escáner todavía no está disponible",
+      "emptyBody": "Desde acá vas a escanear el QR de las tarjetas para sumar sellos y canjear premios."
+    },
+    "campaigns": {
+      "title": "Campañas",
+      "emptyTitle": "Todavía no enviaste campañas",
+      "emptyBody": "Vas a poder mandar mensajes a los clientes de una sucursal que aceptaron recibirlos."
+    },
+    "settings": {
+      "title": "Ajustes",
+      "businessDescription": "Nombre y datos del comercio.",
+      "accountDescription": "Contraseña y verificación en dos pasos."
+    }
+  },
+  "state": {
+    "loading": "Cargando…",
+    "errorTitle": "No pudimos cargar esta sección",
+    "errorBody": "Probá de nuevo. Si sigue fallando, volvé en unos minutos.",
+    "retry": "Reintentar"
   }
 }

@@ -53,7 +53,8 @@ test.describe("authedAction: rename business", () => {
   test("with a session: the change and its audit entry are saved together", async ({ page }) => {
     const account = newAccount();
     await signUpAndConfirm(page, account);
-    await page.getByRole("link", { name: "Comercio" }).click();
+    await page.getByRole("link", { name: "Ajustes" }).click();
+    await page.getByRole("link", { name: /^Comercio/ }).click();
 
     const newName = `${account.business} renombrado`;
     await page.getByLabel("Nombre del comercio").fill(newName);
@@ -61,8 +62,10 @@ test.describe("authedAction: rename business", () => {
     await expect(
       page.getByRole("status").filter({ hasText: "Los cambios se guardaron" }),
     ).toBeVisible();
-    // The panel header shows the new name after the refresh.
-    await expect(page.getByRole("banner").getByRole("link", { name: newName })).toBeVisible();
+    // The sidebar shows the new name after the refresh.
+    await expect(
+      page.getByRole("complementary").getByRole("link", { name: newName }),
+    ).toBeVisible();
 
     const business = await businessOf(account.email);
     expect(business.name).toBe(newName);

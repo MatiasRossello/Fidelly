@@ -120,10 +120,7 @@
   },
   "panel": {
     "title": "Panel",
-    "welcome": "Hi, {business}",
-    "placeholder": "The full panel arrives in the next task.",
-    "account": "Account",
-    "business": "Business"
+    "welcome": "Hi, {business}"
   },
   "admin": {
     "title": "Superadmin"
@@ -135,5 +132,62 @@
       "submit": "Save changes",
       "saved": "Changes saved."
     }
+  },
+  "nav": {
+    "label": "Panel sections",
+    "summary": "Summary",
+    "customers": "Customers",
+    "analytics": "Analytics",
+    "programs": "Programs",
+    "scanner": "Scanner",
+    "campaigns": "Campaigns",
+    "settings": "Settings",
+    "more": "More",
+    "moreTitle": "More options",
+    "close": "Close menu",
+    "preferences": "Preferences"
+  },
+  "sections": {
+    "summary": {
+      "title": "Summary",
+      "emptyTitle": "No activity yet",
+      "emptyBody": "Once your customers join and start collecting stamps, your business metrics will show up here."
+    },
+    "customers": {
+      "title": "Customers",
+      "emptyTitle": "You have no customers yet",
+      "emptyBody": "Customers show up here when they join with a branch QR code or link."
+    },
+    "analytics": {
+      "title": "Analytics",
+      "emptyTitle": "No data to show",
+      "emptyBody": "Sign-ups, stamps and rewards per period will show up here once there is activity."
+    },
+    "programs": {
+      "title": "Programs",
+      "emptyTitle": "You haven't created programs yet",
+      "emptyBody": "A program sets how many stamps earn the reward and how the card looks. You'll be able to create one very soon."
+    },
+    "scanner": {
+      "title": "Scanner",
+      "emptyTitle": "The scanner is not available yet",
+      "emptyBody": "Here you'll scan card QR codes to add stamps and redeem rewards."
+    },
+    "campaigns": {
+      "title": "Campaigns",
+      "emptyTitle": "You haven't sent campaigns yet",
+      "emptyBody": "You'll be able to message the customers of a branch who agreed to receive messages."
+    },
+    "settings": {
+      "title": "Settings",
+      "businessDescription": "Business name and details.",
+      "accountDescription": "Password and two-step verification."
+    }
+  },
+  "state": {
+    "loading": "Loading…",
+    "errorTitle": "We couldn't load this section",
+    "errorBody": "Please try again. If it keeps failing, come back in a few minutes.",
+    "retry": "Try again"
   }
 }

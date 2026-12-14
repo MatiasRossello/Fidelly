@@ -1,37 +1,41 @@
 import { getTranslations } from "next-intl/server";
 import type { ReactNode } from "react";
-import { SignOutButton } from "@/components/auth/account-forms";
+import { BottomNav, Sidebar } from "@/components/panel/panel-nav";
 import { Link } from "@/i18n/navigation";
 import { paths } from "@/lib/paths";
 import { requireOwner } from "@/server/auth/guards";
 
-/** Temporary panel shell; the accessible navigation arrives in task 9. */
+/**
+ * Panel shell (CLAUDE.md §7): sidebar from lg up, bottom bar on phones, skip link first in the
+ * tab order, and one <main> landmark that receives focus from the skip link.
+ */
 export default async function PanelLayout({ children }: { children: ReactNode }) {
   const { business } = await requireOwner();
-  const t = await getTranslations("panel");
+  const common = await getTranslations("common");
   return (
-    <div className="flex min-h-dvh flex-col">
-      <header className="flex flex-wrap items-center justify-between gap-4 border-b border-border p-4">
-        <Link href={paths.panel} className="font-heading text-xl font-extrabold text-primary">
-          {business.name}
-        </Link>
-        <nav className="flex items-center gap-2" aria-label={t("title")}>
-          <Link
-            href={paths.businessSettings}
-            className="px-2 text-sm font-medium underline-offset-4 hover:underline"
-          >
-            {t("business")}
+    <div className="flex min-h-dvh">
+      <a
+        href="#contenido"
+        className="sr-only z-50 rounded-lg bg-primary px-4 py-2 font-medium text-primary-foreground focus:not-sr-only focus:fixed focus:top-3 focus:left-3"
+      >
+        {common("skipToContent")}
+      </a>
+      <Sidebar businessName={business.name} />
+      <div className="flex min-w-0 flex-1 flex-col">
+        <header className="flex items-center border-b border-border bg-surface px-4 py-3 lg:hidden">
+          <Link href={paths.panel} className="font-heading text-lg font-extrabold text-primary">
+            {business.name}
           </Link>
-          <Link
-            href={paths.account}
-            className="px-2 text-sm font-medium underline-offset-4 hover:underline"
-          >
-            {t("account")}
-          </Link>
-          <SignOutButton />
-        </nav>
-      </header>
-      <main className="mx-auto w-full max-w-3xl flex-1 p-6">{children}</main>
+        </header>
+        <main
+          id="contenido"
+          tabIndex={-1}
+          className="mx-auto w-full max-w-5xl flex-1 p-4 pb-28 outline-none animate-in fade-in duration-200 sm:p-6 lg:p-8 lg:pb-8"
+        >
+          {children}
+        </main>
+      </div>
+      <BottomNav />
     </div>
   );
 }
