@@ -1,0 +1,8 @@
+# Block secrets before they reach the history (CLAUDE.md §6.7).
+if ! command -v gitleaks >/dev/null 2>&1; then
+  echo "gitleaks is not installed or not on PATH: commit blocked. See docs/security/rotacion-de-secretos.md" >&2
+  exit 1
+fi
+gitleaks git --pre-commit --staged --redact --no-banner --verbose || exit 1
+
+pnpm exec lint-staged
