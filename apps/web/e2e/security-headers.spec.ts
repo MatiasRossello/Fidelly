@@ -60,3 +60,19 @@ test.describe("security headers", () => {
     expect(response.headers()["access-control-allow-origin"]).toBeUndefined();
   });
 });
+
+test.describe("CSP in a real browser", () => {
+  for (const path of ["/", "/en"]) {
+    test(`${path} loads with no CSP violations`, async ({ page }) => {
+      const violations: string[] = [];
+      page.on("console", (message) => {
+        if (/content security policy/i.test(message.text())) violations.push(message.text());
+      });
+      await page.goto(path);
+      await expect(page.getByRole("heading", { level: 1 })).toBeVisible();
+      // Hydration ran: the theme select (client component) reflects next-themes.
+      await expect(page.locator("html")).toHaveAttribute("class", /light|dark/);
+      expect(violations).toEqual([]);
+    });
+  }
+});

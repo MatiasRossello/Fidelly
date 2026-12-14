@@ -1,7 +1,9 @@
 import { createEnv } from "@t3-oss/env-nextjs";
 import { z } from "zod";
 
-const isProduction = process.env.NODE_ENV === "production";
+// INNGEST_DEV=1 puts the Inngest SDK in dev mode (local dev server, no signature check).
+// Anywhere else (Vercel, CI against the cloud) the keys are mandatory.
+const inngestCloudMode = !process.env.INNGEST_DEV || process.env.INNGEST_DEV === "0";
 
 /**
  * Environment variables, validated when the app builds or starts (CLAUDE.md §6.1).
@@ -17,9 +19,9 @@ export const env = createEnv({
     SENTRY_AUTH_TOKEN: z.string().min(1).optional(),
     SENTRY_ORG: z.string().min(1).optional(),
     SENTRY_PROJECT: z.string().min(1).optional(),
-    // Locally the Inngest dev server needs no keys; in production they are mandatory.
-    INNGEST_EVENT_KEY: isProduction ? z.string().min(1) : z.string().min(1).optional(),
-    INNGEST_SIGNING_KEY: isProduction ? z.string().min(1) : z.string().min(1).optional(),
+    INNGEST_DEV: z.enum(["0", "1"]).optional(),
+    INNGEST_EVENT_KEY: inngestCloudMode ? z.string().min(1) : z.string().min(1).optional(),
+    INNGEST_SIGNING_KEY: inngestCloudMode ? z.string().min(1) : z.string().min(1).optional(),
   },
   client: {
     NEXT_PUBLIC_APP_URL: z.url(),
