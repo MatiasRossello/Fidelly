@@ -12,6 +12,7 @@
   },
   "dependencies": {
     "@fidelly/ui": "workspace:*",
+    "@vercel/analytics": "^2.0.1",
     "lucide-react": "1.91.0",
     "motion": "15.0.2",
     "next": "16.5.1",
