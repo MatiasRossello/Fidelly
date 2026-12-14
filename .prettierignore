@@ -1,0 +1,11 @@
+.next
+.turbo
+node_modules
+pnpm-lock.yaml
+.claude/skills
+skills-lock.json
+assets
+
+# Project docs maintained by hand
+CLAUDE.md
+FASES.md

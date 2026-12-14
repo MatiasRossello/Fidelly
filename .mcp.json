@@ -11,29 +11,19 @@
     "next-devtools": {
       "type": "stdio",
       "command": "npx",
-      "args": [
-        "-y",
-        "next-devtools-mcp@latest"
-      ],
+      "args": ["-y", "next-devtools-mcp@latest"],
       "env": {}
     },
     "playwright": {
       "type": "stdio",
       "command": "npx",
-      "args": [
-        "-y",
-        "@playwright/mcp@latest"
-      ],
+      "args": ["-y", "@playwright/mcp@latest", "--browser", "chromium"],
       "env": {}
     },
     "shadcn": {
       "type": "stdio",
       "command": "npx",
-      "args": [
-        "-y",
-        "shadcn@latest",
-        "mcp"
-      ],
+      "args": ["-y", "shadcn@latest", "mcp"],
       "env": {}
     },
     "sentry": {

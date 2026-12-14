@@ -1,0 +1,183 @@
+{
+  "Metadata": {
+    "title": "Fidelly — Loyalty cards in Apple and Google Wallet",
+    "description": "Create your shop's stamp card in minutes. Customers save it on their phone, collect stamps on every visit and come back for their reward.",
+    "ogAlt": "Fidelly: stamp loyalty cards"
+  },
+  "Common": {
+    "skipToContent": "Skip to content",
+    "brand": "Fidelly"
+  },
+  "Nav": {
+    "label": "Main",
+    "how": "How it works",
+    "features": "Features",
+    "wallets": "Wallets",
+    "pricing": "Pricing",
+    "faq": "FAQ",
+    "login": "Log in",
+    "cta": "Create my card",
+    "openMenu": "Open menu",
+    "closeMenu": "Close menu",
+    "menuTitle": "Menu",
+    "menuDescription": "Page sections and access to your account",
+    "themeToggle": "Switch between light and dark mode",
+    "language": "Language",
+    "switchTo": "View in Spanish",
+    "switchToShort": "ES"
+  },
+  "Hero": {
+    "badge": "Stamp cards in Apple and Google Wallet",
+    "title": "Make your customers <hl>keep coming back</hl>",
+    "subtitle": "Fidelly turns the classic stamp card into a digital card that lives on your customers' phones. No apps, no cardboard, no lost slips of paper.",
+    "primaryCta": "Create my card",
+    "secondaryCta": "See how it works",
+    "trust": "Made in Argentina · Works on iPhone and Android",
+    "stageLabel": "Example of a stamp card saved in a customer's wallet"
+  },
+  "Card": {
+    "business": "Café Luna",
+    "branch": "Palermo",
+    "stampsLabel": "Stamps",
+    "progress": "{count} of {total}",
+    "rewardLabel": "Reward",
+    "reward": "Free specialty coffee",
+    "memberLabel": "Customer",
+    "member": "Sofía M.",
+    "scanHint": "Show this code at the counter"
+  },
+  "Widgets": {
+    "nearbyApp": "Wallet",
+    "nearbyTime": "now",
+    "nearbyTitle": "Café Luna is nearby",
+    "nearbyBody": "Just 1 stamp away from your free coffee ☕",
+    "stampTitle": "+1 stamp",
+    "stampBody": "You now have 8 of 10"
+  },
+  "How": {
+    "eyebrow": "How it works",
+    "title": "Three steps and you're done",
+    "subtitle": "You set up your program once. Your customers install nothing.",
+    "steps": {
+      "join": {
+        "title": "They scan the shop's QR",
+        "body": "Put the QR on your counter. Customers fill in their details in seconds from their phone."
+      },
+      "save": {
+        "title": "They save the card to their wallet",
+        "body": "One tap and the card lands in Apple Wallet or Google Wallet, always at hand."
+      },
+      "stamp": {
+        "title": "They collect stamps and redeem",
+        "body": "You scan the card on every purchase. When they fill it up, they get their reward."
+      }
+    }
+  },
+  "Features": {
+    "eyebrow": "Features",
+    "title": "Everything you need to bring them back",
+    "subtitle": "Built for the counter: fast, simple and straightforward.",
+    "items": {
+      "scanner": {
+        "title": "Scanner on your phone",
+        "body": "Add stamps and redeem rewards with your phone's camera. No readers or extra hardware."
+      },
+      "nearby": {
+        "title": "Nearby alerts",
+        "body": "The card shows up on the customer's screen when they walk past your shop, only during opening hours."
+      },
+      "birthday": {
+        "title": "Birthday perk",
+        "body": "An automatic gift on their birthday, redeemable once."
+      },
+      "campaigns": {
+        "title": "Messages to customers",
+        "body": "Share news and promos right on the card, only with those who opted in."
+      },
+      "stats": {
+        "title": "Clear stats",
+        "body": "New customers, stamps, redeemed rewards and who comes back. All in one dashboard."
+      },
+      "branches": {
+        "title": "Multiple branches",
+        "body": "One program per branch, with its own hours, location and customers."
+      }
+    }
+  },
+  "Wallets": {
+    "eyebrow": "Apple and Google Wallet",
+    "title": "Looks great on any phone",
+    "subtitle": "We detect your customer's device and offer the right wallet. The card design is yours: logo, colors and reward.",
+    "apple": "How it looks on iPhone",
+    "google": "How it looks on Android",
+    "note": "Design changes update automatically on every card."
+  },
+  "Pricing": {
+    "eyebrow": "Pricing",
+    "title": "You pay per branch, that's it",
+    "subtitle": "We're finalizing our plans. Create your account and we'll let you know as soon as they're ready.",
+    "badge": "Coming soon",
+    "perBranch": "Per branch",
+    "pending": "Price to be confirmed",
+    "includes": {
+      "unlimited": "Unlimited customers and cards",
+      "wallets": "Apple Wallet and Google Wallet",
+      "scanner": "Scanner, birthdays and campaigns",
+      "stats": "Dashboard with stats"
+    },
+    "cta": "Create my account"
+  },
+  "Faq": {
+    "eyebrow": "FAQ",
+    "title": "What everyone asks",
+    "items": {
+      "app": {
+        "q": "Do my customers need to download an app?",
+        "a": "No. The card is saved in Apple Wallet or Google Wallet, which already come with the phone."
+      },
+      "location": {
+        "q": "Does Fidelly know where my customers are?",
+        "a": "No. The phone itself handles nearby alerts. We never ask for or store anyone's location."
+      },
+      "lost": {
+        "q": "What if a customer changes or loses their phone?",
+        "a": "You can reissue their card from the dashboard, with the stamps they already had."
+      },
+      "cheating": {
+        "q": "Can someone add extra stamps?",
+        "a": "Only you can add stamps, by scanning the card with your account. You can also set a minimum time between stamps."
+      },
+      "data": {
+        "q": "What happens to my customers' data?",
+        "a": "We only ask for what's needed and comply with Argentina's Personal Data Protection Law 25.326. Any customer can ask us to delete their data."
+      }
+    }
+  },
+  "FinalCta": {
+    "title": "Your next loyal customer is one QR away",
+    "subtitle": "Create your stamp card today and start seeing them come back.",
+    "cta": "Create my card",
+    "secondary": "I already have an account"
+  },
+  "Footer": {
+    "tagline": "Stamp loyalty cards for shops in Argentina.",
+    "product": "Product",
+    "legal": "Legal",
+    "privacy": "Privacy policy",
+    "terms": "Terms and conditions",
+    "rights": "© {year} Fidelly. All rights reserved.",
+    "madeIn": "Made with love in Argentina 🇦🇷"
+  },
+  "Legal": {
+    "draft": "Draft pending legal review",
+    "back": "Back to home",
+    "privacy": {
+      "title": "Privacy policy",
+      "body": "This text will be completed before launch, together with a lawyer, in accordance with Argentina's Personal Data Protection Law 25.326."
+    },
+    "terms": {
+      "title": "Terms and conditions",
+      "body": "This text will be completed before launch, together with a lawyer."
+    }
+  }
+}

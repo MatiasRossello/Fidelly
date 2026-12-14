@@ -1,0 +1,183 @@
+{
+  "Metadata": {
+    "title": "Fidelly — Tarjetas de fidelización en Apple y Google Wallet",
+    "description": "Creá la tarjeta de sellos de tu comercio en minutos. Tus clientes la guardan en su celular, suman sellos en cada visita y vuelven por su premio.",
+    "ogAlt": "Fidelly: tarjetas de fidelización por sellos"
+  },
+  "Common": {
+    "skipToContent": "Saltar al contenido",
+    "brand": "Fidelly"
+  },
+  "Nav": {
+    "label": "Principal",
+    "how": "Cómo funciona",
+    "features": "Funciones",
+    "wallets": "Wallets",
+    "pricing": "Precios",
+    "faq": "Preguntas",
+    "login": "Ingresar",
+    "cta": "Crear mi tarjeta",
+    "openMenu": "Abrir menú",
+    "closeMenu": "Cerrar menú",
+    "menuTitle": "Menú",
+    "menuDescription": "Secciones de la página y acceso a tu cuenta",
+    "themeToggle": "Cambiar entre modo claro y oscuro",
+    "language": "Idioma",
+    "switchTo": "Ver en inglés",
+    "switchToShort": "EN"
+  },
+  "Hero": {
+    "badge": "Tarjetas de sellos en Apple y Google Wallet",
+    "title": "Que tus clientes <hl>vuelvan siempre</hl>",
+    "subtitle": "Fidelly convierte la clásica tarjeta de sellos en una tarjeta digital que vive en el celular de tus clientes. Sin apps, sin cartón, sin papelitos perdidos.",
+    "primaryCta": "Crear mi tarjeta",
+    "secondaryCta": "Ver cómo funciona",
+    "trust": "Hecho en Argentina · Funciona en iPhone y Android",
+    "stageLabel": "Ejemplo de una tarjeta de sellos guardada en la wallet de un cliente"
+  },
+  "Card": {
+    "business": "Café Luna",
+    "branch": "Palermo",
+    "stampsLabel": "Sellos",
+    "progress": "{count} de {total}",
+    "rewardLabel": "Premio",
+    "reward": "Café de especialidad gratis",
+    "memberLabel": "Cliente",
+    "member": "Sofía M.",
+    "scanHint": "Mostrá este código en el mostrador"
+  },
+  "Widgets": {
+    "nearbyApp": "Wallet",
+    "nearbyTime": "ahora",
+    "nearbyTitle": "Café Luna está cerca",
+    "nearbyBody": "Te falta 1 sello para tu café gratis ☕",
+    "stampTitle": "+1 sello",
+    "stampBody": "Ya tenés 8 de 10"
+  },
+  "How": {
+    "eyebrow": "Cómo funciona",
+    "title": "Tres pasos y listo",
+    "subtitle": "Vos configurás tu programa una vez. Tus clientes no instalan nada.",
+    "steps": {
+      "join": {
+        "title": "Escanean el QR del local",
+        "body": "Ponés el QR en el mostrador. El cliente completa sus datos en segundos desde su celular."
+      },
+      "save": {
+        "title": "Guardan la tarjeta en su wallet",
+        "body": "Un toque y la tarjeta queda en Apple Wallet o Google Wallet, siempre a mano."
+      },
+      "stamp": {
+        "title": "Suman sellos y canjean",
+        "body": "Escaneás la tarjeta en cada compra. Cuando completan los sellos, ganan su premio."
+      }
+    }
+  },
+  "Features": {
+    "eyebrow": "Funciones",
+    "title": "Todo lo que necesitás para que vuelvan",
+    "subtitle": "Pensado para el mostrador: rápido, simple y sin vueltas.",
+    "items": {
+      "scanner": {
+        "title": "Escáner desde tu celular",
+        "body": "Sumá sellos y canjeá premios con la cámara del teléfono. Sin lectores ni equipos extra."
+      },
+      "nearby": {
+        "title": "Aviso de cercanía",
+        "body": "La tarjeta aparece en la pantalla del cliente cuando pasa cerca de tu local, solo en tu horario."
+      },
+      "birthday": {
+        "title": "Beneficio de cumpleaños",
+        "body": "Un regalo automático el día de su cumpleaños, para canjear una sola vez."
+      },
+      "campaigns": {
+        "title": "Mensajes a tus clientes",
+        "body": "Avisá novedades y promos directo en la tarjeta, solo a quienes aceptaron recibirlas."
+      },
+      "stats": {
+        "title": "Estadísticas claras",
+        "body": "Clientes nuevos, sellos, premios canjeados y quiénes vuelven. Todo en un panel."
+      },
+      "branches": {
+        "title": "Varias sucursales",
+        "body": "Un programa por sucursal, con sus propios horarios, ubicación y clientes."
+      }
+    }
+  },
+  "Wallets": {
+    "eyebrow": "Apple y Google Wallet",
+    "title": "Se ve increíble en cualquier celular",
+    "subtitle": "Detectamos el dispositivo del cliente y le ofrecemos la wallet correcta. El diseño de la tarjeta es tuyo: logo, colores y premio.",
+    "apple": "Así se ve en iPhone",
+    "google": "Así se ve en Android",
+    "note": "Los cambios de diseño se actualizan solos en todas las tarjetas."
+  },
+  "Pricing": {
+    "eyebrow": "Precios",
+    "title": "Pagás por sucursal, nada más",
+    "subtitle": "Estamos terminando de definir los planes. Creá tu cuenta y te avisamos apenas estén.",
+    "badge": "Próximamente",
+    "perBranch": "Por sucursal",
+    "pending": "Precio a confirmar",
+    "includes": {
+      "unlimited": "Clientes y tarjetas ilimitados",
+      "wallets": "Apple Wallet y Google Wallet",
+      "scanner": "Escáner, cumpleaños y campañas",
+      "stats": "Panel con estadísticas"
+    },
+    "cta": "Crear mi cuenta"
+  },
+  "Faq": {
+    "eyebrow": "Preguntas frecuentes",
+    "title": "Lo que todos preguntan",
+    "items": {
+      "app": {
+        "q": "¿Mis clientes tienen que descargar una app?",
+        "a": "No. La tarjeta se guarda en Apple Wallet o Google Wallet, que ya vienen en el celular."
+      },
+      "location": {
+        "q": "¿Fidelly sabe dónde están mis clientes?",
+        "a": "No. El aviso de cercanía lo resuelve el propio celular. Nunca pedimos ni guardamos la ubicación de nadie."
+      },
+      "lost": {
+        "q": "¿Qué pasa si un cliente cambia o pierde el celular?",
+        "a": "Desde el panel podés volver a emitir su tarjeta con los sellos que ya tenía."
+      },
+      "cheating": {
+        "q": "¿Se pueden sumar sellos de más?",
+        "a": "Solo vos podés sumar sellos, escaneando la tarjeta con tu cuenta. Además podés fijar un tiempo mínimo entre sellos."
+      },
+      "data": {
+        "q": "¿Qué pasa con los datos de mis clientes?",
+        "a": "Pedimos solo lo necesario y cumplimos la Ley 25.326 de Protección de Datos Personales. Cada cliente puede pedir que borremos sus datos."
+      }
+    }
+  },
+  "FinalCta": {
+    "title": "Tu próxima clienta fiel está a un QR de distancia",
+    "subtitle": "Creá tu tarjeta de sellos hoy y empezá a verlos volver.",
+    "cta": "Crear mi tarjeta",
+    "secondary": "Ya tengo cuenta"
+  },
+  "Footer": {
+    "tagline": "Tarjetas de fidelización por sellos para comercios de Argentina.",
+    "product": "Producto",
+    "legal": "Legal",
+    "privacy": "Política de privacidad",
+    "terms": "Términos y condiciones",
+    "rights": "© {year} Fidelly. Todos los derechos reservados.",
+    "madeIn": "Hecho con cariño en Argentina 🇦🇷"
+  },
+  "Legal": {
+    "draft": "Borrador pendiente de revisión legal",
+    "back": "Volver al inicio",
+    "privacy": {
+      "title": "Política de privacidad",
+      "body": "Este texto se completará antes del lanzamiento, junto con un abogado, de acuerdo con la Ley 25.326 de Protección de Datos Personales."
+    },
+    "terms": {
+      "title": "Términos y condiciones",
+      "body": "Este texto se completará antes del lanzamiento, junto con un abogado."
+    }
+  }
+}
