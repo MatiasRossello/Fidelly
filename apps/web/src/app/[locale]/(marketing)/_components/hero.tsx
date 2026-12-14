@@ -26,16 +26,18 @@ import { Link } from "@/i18n/navigation";
 import { appRoutes, sectionIds } from "@/lib/site";
 
 import { NearbyNotification, StampToast } from "./hero-widgets";
+import { useIntro } from "./intro-context";
 import { HeroPass } from "./wallet-pass";
 
 // How far the stage leans back when the pointer is in the middle.
 const REST_TILT = 14;
 const EASE_OUT = [0.22, 1, 0.36, 1] as const;
 
-function rise(delay: number) {
+/** Entrance animation; it waits for the page loader to leave (`start`). */
+function rise(delay: number, start: boolean) {
   return {
     initial: { opacity: 0, y: 24 },
-    animate: { opacity: 1, y: 0 },
+    animate: start ? { opacity: 1, y: 0 } : undefined,
     transition: { duration: 0.7, delay, ease: EASE_OUT },
   };
 }
@@ -48,7 +50,7 @@ function bob(distance: number, duration: number) {
 }
 
 /** Yellow highlighter stroke that draws itself under the highlighted phrase. */
-function Highlight({ children }: { children: ReactNode }) {
+function Highlight({ children, start }: { children: ReactNode; start: boolean }) {
   return (
     <span className="relative inline-block text-primary">
       <motion.svg
@@ -64,7 +66,7 @@ function Highlight({ children }: { children: ReactNode }) {
           strokeWidth="14"
           strokeLinecap="round"
           initial={{ pathLength: 0 }}
-          animate={{ pathLength: 1 }}
+          animate={start ? { pathLength: 1 } : undefined}
           transition={{ duration: 0.9, delay: 0.75, ease: EASE_OUT }}
         />
       </motion.svg>
@@ -76,6 +78,7 @@ function Highlight({ children }: { children: ReactNode }) {
 export function Hero() {
   const t = useTranslations("Hero");
   const reduced = useReducedMotion();
+  const { done: start } = useIntro();
 
   // Pointer position over the hero, from -0.5 (left/top) to 0.5 (right/bottom).
   const pointerX = useMotionValue(0);
@@ -127,7 +130,7 @@ export function Hero() {
 
         <div className="mx-auto flex w-full max-w-6xl flex-col items-center px-4 pt-32 pb-20 text-center sm:px-8 sm:pt-40 sm:pb-28">
           <motion.span
-            {...rise(0)}
+            {...rise(0, start)}
             className="inline-flex items-center gap-2 rounded-full border border-border bg-surface px-3.5 py-1.5 text-xs font-semibold shadow-sm sm:text-sm"
           >
             <WalletCards className="size-4 text-primary" aria-hidden="true" />
@@ -136,21 +139,21 @@ export function Hero() {
 
           <motion.h1
             id="hero-title"
-            {...rise(0.08)}
+            {...rise(0.08, start)}
             className="mt-7 max-w-4xl text-[2.35rem] leading-[1.05] font-extrabold tracking-tight text-balance sm:text-6xl lg:text-7xl"
           >
-            {t.rich("title", { hl: (chunks) => <Highlight>{chunks}</Highlight> })}
+            {t.rich("title", { hl: (chunks) => <Highlight start={start}>{chunks}</Highlight> })}
           </motion.h1>
 
           <motion.p
-            {...rise(0.16)}
+            {...rise(0.16, start)}
             className="mt-7 max-w-2xl text-base leading-7 text-pretty text-muted-foreground sm:text-lg sm:leading-8"
           >
             {t("subtitle")}
           </motion.p>
 
           <motion.div
-            {...rise(0.24)}
+            {...rise(0.24, start)}
             className="mt-9 flex w-full flex-col items-center justify-center gap-3 sm:w-auto sm:flex-row"
           >
             <Button asChild size="lg" className="group w-full sm:w-auto">
@@ -168,7 +171,7 @@ export function Hero() {
           </motion.div>
 
           <motion.p
-            {...rise(0.3)}
+            {...rise(0.3, start)}
             className="mt-5 flex items-center gap-2 text-sm text-muted-foreground"
           >
             <Check className="size-4 text-primary" aria-hidden="true" />
@@ -177,7 +180,7 @@ export function Hero() {
 
           {/* ---------------- 3D stage ---------------- */}
           <motion.div
-            {...rise(0.42)}
+            {...rise(0.42, start)}
             role="img"
             aria-label={t("stageLabel")}
             className="relative mt-32 w-full max-w-3xl sm:mt-24"

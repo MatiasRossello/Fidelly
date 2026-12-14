@@ -13,7 +13,8 @@ export const stampLoopTransition: Transition = {
   repeat: Infinity,
   repeatDelay: 0.8,
   ease: "easeOut",
-  delay: 1.4,
+  // Starts after the page loader (~1 s) and the hero entrance.
+  delay: 2.8,
 };
 
 /** Visible while the new stamp is on the card. */

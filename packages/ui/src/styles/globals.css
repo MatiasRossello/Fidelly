@@ -152,3 +152,11 @@
     scroll-margin-top: 6rem;
   }
 }
+
+/* Fallback for the page loader when JavaScript never runs. */
+@keyframes page-loader-out {
+  to {
+    opacity: 0;
+    visibility: hidden;
+  }
+}

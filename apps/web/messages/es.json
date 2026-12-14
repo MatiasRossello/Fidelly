@@ -6,7 +6,8 @@
   },
   "Common": {
     "skipToContent": "Saltar al contenido",
-    "brand": "Fidelly"
+    "brand": "Fidelly",
+    "loading": "Cargando Fidelly…"
   },
   "Nav": {
     "label": "Principal",

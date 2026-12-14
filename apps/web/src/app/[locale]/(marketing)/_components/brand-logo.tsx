@@ -16,7 +16,7 @@ export function BrandLogo({ className }: { className?: string }) {
         className,
       )}
     >
-      <Image src="/brand/isotipo.png" alt="" width={36} height={36} priority className="size-9" />
+      <Image src="/brand/isotipo.png" alt="" width={36} height={36} preload className="size-9" />
       <span>{t("brand")}</span>
     </Link>
   );

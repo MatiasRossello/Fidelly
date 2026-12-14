@@ -23,3 +23,6 @@ coverage/
 *.tsbuildinfo
 next-env.d.ts
 apps/web/AGENTS.md
+
+# Vercel
+.vercel
