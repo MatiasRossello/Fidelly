@@ -7,7 +7,7 @@ import "./src/env";
 const withNextIntl = createNextIntlPlugin("./src/i18n/request.ts");
 
 const nextConfig: NextConfig = {
-  transpilePackages: ["@fidelly/ui", "@fidelly/domain", "@fidelly/db"],
+  transpilePackages: ["@fidelly/ui", "@fidelly/domain", "@fidelly/db", "@fidelly/jobs"],
   poweredByHeader: false,
   reactStrictMode: true,
   headers() {

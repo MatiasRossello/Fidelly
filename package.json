@@ -16,7 +16,8 @@
     "test:e2e": "turbo run test:e2e",
     "format": "prettier --write .",
     "format:check": "prettier --check .",
-    "prepare": "husky"
+    "prepare": "husky",
+    "dev:jobs": "npx --yes inngest-cli@1.56.0 dev -u http://localhost:3000/api/inngest --no-discovery"
   },
   "devDependencies": {
     "@fidelly/config": "workspace:*",
