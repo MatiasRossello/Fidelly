@@ -23,5 +23,106 @@
     "label": "Language",
     "es": "Español",
     "en": "English"
+  },
+  "auth": {
+    "email": "Email",
+    "password": "Password",
+    "newPassword": "New password",
+    "currentPassword": "Current password",
+    "businessName": "Business name",
+    "code": "6-digit code",
+    "passwordHint": "At least 12 characters, with upper case, lower case and numbers.",
+    "orContinue": "or",
+    "google": "Continue with Google",
+    "signUp": {
+      "title": "Create your account",
+      "subtitle": "Your business in Apple Wallet and Google Wallet in minutes.",
+      "submit": "Create account",
+      "haveAccount": "Already have an account?",
+      "login": "Log in",
+      "doneTitle": "Check your email",
+      "doneBody": "If the email is valid, we sent you a link to confirm the account. Open it to create your business."
+    },
+    "login": {
+      "title": "Log in to Fidelly",
+      "submit": "Log in",
+      "forgot": "Forgot your password?",
+      "noAccount": "No account yet?",
+      "signUp": "Create one",
+      "linkError": "The link is invalid or expired. Ask for a new one.",
+      "oauthError": "We couldn't complete the Google sign-in. Please try again."
+    },
+    "mfa": {
+      "title": "Two-step verification",
+      "subtitle": "Enter the code shown in your authenticator app.",
+      "submit": "Verify"
+    },
+    "forgot": {
+      "title": "Recover your password",
+      "subtitle": "We'll email you a link to choose a new one.",
+      "submit": "Send link",
+      "back": "Back to log in",
+      "doneTitle": "Check your email",
+      "doneBody": "If there is an account with that email, we sent a link to reset the password."
+    },
+    "reset": {
+      "title": "Choose a new password",
+      "submit": "Save password"
+    },
+    "onboarding": {
+      "title": "Welcome to Fidelly",
+      "subtitle": "What is your business called?",
+      "submit": "Create business"
+    },
+    "signOut": "Log out",
+    "errors": {
+      "generic": "Something went wrong. Please try again in a few minutes.",
+      "rate_limited": "Too many attempts. Wait a few minutes and try again.",
+      "invalid_credentials": "Wrong email or password, or the email is not confirmed yet.",
+      "unauthenticated": "Your session expired. Please log in again.",
+      "invalid_code": "The code is not correct. Check your phone clock and try again.",
+      "weak_password": "Choose a stronger password (different from the current one).",
+      "invalid_business_name": "The name must be 2 to 80 characters long.",
+      "link_expired": "The link expired. Ask for a new one.",
+      "fields": {
+        "email": "Enter a valid email.",
+        "password": "At least 12 characters, with upper case, lower case and numbers.",
+        "currentPassword": "Enter your current password.",
+        "businessName": "The name must be 2 to 80 characters long.",
+        "code": "The code has 6 digits."
+      }
+    }
+  },
+  "account": {
+    "title": "Account",
+    "mfa": {
+      "title": "Two-step verification (2FA)",
+      "description": "Protect your account with a code from an authenticator app (Google Authenticator, 1Password, Authy…).",
+      "enabled": "On",
+      "disabled": "Off",
+      "enable": "Turn on 2FA",
+      "disable": "Turn off 2FA",
+      "scan": "Scan this QR code with your authenticator app. If you can't, enter this key manually:",
+      "qrAlt": "QR code to set up two-step verification",
+      "confirm": "Confirm and turn on",
+      "cancel": "Cancel",
+      "enabledNotice": "Done: two-step verification is on.",
+      "disabledNotice": "Two-step verification is off.",
+      "needsAal2": "To turn it off, log in with your code first."
+    },
+    "password": {
+      "title": "Change password",
+      "submit": "Change password",
+      "changed": "Your password was updated."
+    }
+  },
+  "panel": {
+    "title": "Panel",
+    "welcome": "Hi, {business}",
+    "placeholder": "The full panel arrives in the next task.",
+    "account": "Account"
+  },
+  "admin": {
+    "title": "Superadmin"
   }
 }

@@ -15,6 +15,9 @@ export default defineConfig({
   reporter: process.env.CI ? [["github"], ["html", { open: "never" }]] : "list",
   use: {
     baseURL,
+    // Argentina first: Spanish unless a test opens an /en page (next-intl reads Accept-Language).
+    locale: "es-AR",
+    timezoneId: "America/Argentina/Buenos_Aires",
     trace: "retain-on-failure",
   },
   projects: [

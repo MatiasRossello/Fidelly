@@ -1,0 +1,48 @@
+import { defaultLocale, locales, type Locale } from "@fidelly/domain";
+
+/** App routes without the locale prefix (Spanish has none, English lives under /en). */
+export const paths = {
+  home: "/",
+  login: "/login",
+  loginMfa: "/login/mfa",
+  signUp: "/registro",
+  forgotPassword: "/recuperar",
+  resetPassword: "/restablecer",
+  onboarding: "/bienvenida",
+  panel: "/panel",
+  account: "/panel/ajustes/cuenta",
+  admin: "/admin",
+} as const;
+
+export function withLocale(locale: Locale, path: string): string {
+  if (locale === defaultLocale) return path;
+  return path === "/" ? `/${locale}` : `/${locale}${path}`;
+}
+
+/** Splits `/en/panel` into `{ locale: "en", path: "/panel" }`. */
+export function splitLocale(pathname: string): { locale: Locale; path: string } {
+  for (const locale of locales) {
+    if (locale === defaultLocale) continue;
+    if (pathname === `/${locale}`) return { locale, path: "/" };
+    if (pathname.startsWith(`/${locale}/`)) {
+      return { locale, path: pathname.slice(locale.length + 1) };
+    }
+  }
+  return { locale: defaultLocale, path: pathname };
+}
+
+/**
+ * Keeps a `next` redirect target only if it is a path on this site: no scheme, no host,
+ * no protocol-relative `//` or `/\` tricks (open redirect protection).
+ */
+export function safeNextPath(raw: string | null | undefined, fallback: string): string {
+  if (!raw || raw.length > 512) return fallback;
+  if (!raw.startsWith("/") || raw.startsWith("//") || raw.startsWith("/\\")) return fallback;
+  try {
+    const url = new URL(raw, "http://fidelly.invalid");
+    if (url.origin !== "http://fidelly.invalid") return fallback;
+    return `${url.pathname}${url.search}`;
+  } catch {
+    return fallback;
+  }
+}

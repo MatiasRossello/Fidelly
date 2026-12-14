@@ -1,8 +1,10 @@
 import createIntlMiddleware from "next-intl/middleware";
-import type { NextRequest } from "next/server";
+import { NextResponse, type NextRequest } from "next/server";
 import { env } from "@/env";
 import { routing } from "@/i18n/routing";
+import { paths, splitLocale, withLocale } from "@/lib/paths";
 import { buildContentSecurityPolicy, createNonce } from "@/security/csp";
+import { refreshSession } from "@/server/supabase/proxy-session";
 
 const handleI18nRouting = createIntlMiddleware(routing);
 
@@ -10,12 +12,35 @@ const supabaseOrigin = new URL(env.NEXT_PUBLIC_SUPABASE_URL).origin;
 const sentryOrigin = new URL(env.NEXT_PUBLIC_SENTRY_DSN).origin;
 const servedOverHttps = new URL(env.NEXT_PUBLIC_APP_URL).protocol === "https:";
 
+function isUnder(path: string, base: string): boolean {
+  return path === base || path.startsWith(`${base}/`);
+}
+
+/**
+ * Coarse access barriers. Pages check again on the server (src/server/auth/guards.ts); this
+ * layer only avoids rendering protected pages for visitors without the right session.
+ */
+function barrier(request: NextRequest, claims: { aal?: unknown } | null): URL | null {
+  const { locale, path } = splitLocale(request.nextUrl.pathname);
+  const next = encodeURIComponent(`${request.nextUrl.pathname}${request.nextUrl.search}`);
+  const protectedArea = isUnder(path, paths.panel) || isUnder(path, paths.admin);
+  if (protectedArea && !claims) {
+    return new URL(`${withLocale(locale, paths.login)}?next=${next}`, request.url);
+  }
+  // Superadmin area: 2FA is mandatory (CLAUDE.md §6.3).
+  if (isUnder(path, paths.admin) && claims?.aal !== "aal2") {
+    return new URL(`${withLocale(locale, paths.loginMfa)}?next=${next}`, request.url);
+  }
+  return null;
+}
+
 /**
  * Runs before every page request:
  * 1. a fresh nonce and the Content-Security-Policy (CLAUDE.md §6.6);
- * 2. locale routing (next-intl).
+ * 2. Supabase session refresh and access barriers;
+ * 3. locale routing (next-intl), except for the /auth/* route handlers.
  */
-export function proxy(request: NextRequest) {
+export async function proxy(request: NextRequest) {
   const nonce = createNonce();
   const csp = buildContentSecurityPolicy({
     nonce,
@@ -29,12 +54,23 @@ export function proxy(request: NextRequest) {
   request.headers.set("x-nonce", nonce);
   request.headers.set("Content-Security-Policy", csp);
 
-  const response = handleI18nRouting(request);
+  const session = await refreshSession(request);
+  const redirectTo = barrier(request, session.claims);
+
+  let response: NextResponse;
+  if (redirectTo) {
+    response = NextResponse.redirect(redirectTo);
+  } else if (isUnder(request.nextUrl.pathname, "/auth")) {
+    response = NextResponse.next({ request });
+  } else {
+    response = handleI18nRouting(request);
+  }
+
   response.headers.set("Content-Security-Policy", csp);
-  return response;
+  return session.apply(response);
 }
 
 export const config = {
-  // Pages only: API routes, Next.js internals and static files are excluded.
+  // Pages and auth route handlers: API routes, Next.js internals and static files are excluded.
   matcher: ["/((?!api|_next|_vercel|v1|.*\\..*).*)"],
 };

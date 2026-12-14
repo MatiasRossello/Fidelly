@@ -23,5 +23,106 @@
     "label": "Idioma",
     "es": "Español",
     "en": "English"
+  },
+  "auth": {
+    "email": "Email",
+    "password": "Contraseña",
+    "newPassword": "Contraseña nueva",
+    "currentPassword": "Contraseña actual",
+    "businessName": "Nombre del comercio",
+    "code": "Código de 6 dígitos",
+    "passwordHint": "Mínimo 12 caracteres, con mayúsculas, minúsculas y números.",
+    "orContinue": "o",
+    "google": "Continuar con Google",
+    "signUp": {
+      "title": "Creá tu cuenta",
+      "subtitle": "Tu comercio en Apple Wallet y Google Wallet en minutos.",
+      "submit": "Crear cuenta",
+      "haveAccount": "¿Ya tenés cuenta?",
+      "login": "Ingresá",
+      "doneTitle": "Revisá tu email",
+      "doneBody": "Si el email es válido, te enviamos un enlace para confirmar la cuenta. Abrilo para crear tu comercio."
+    },
+    "login": {
+      "title": "Ingresá a Fidelly",
+      "submit": "Ingresar",
+      "forgot": "¿Olvidaste tu contraseña?",
+      "noAccount": "¿No tenés cuenta?",
+      "signUp": "Creá una",
+      "linkError": "El enlace no es válido o venció. Pedí uno nuevo.",
+      "oauthError": "No pudimos completar el ingreso con Google. Probá de nuevo."
+    },
+    "mfa": {
+      "title": "Verificación en dos pasos",
+      "subtitle": "Ingresá el código que muestra tu app de autenticación.",
+      "submit": "Verificar"
+    },
+    "forgot": {
+      "title": "Recuperá tu contraseña",
+      "subtitle": "Te enviamos un enlace para elegir una nueva.",
+      "submit": "Enviar enlace",
+      "back": "Volver a ingresar",
+      "doneTitle": "Revisá tu email",
+      "doneBody": "Si hay una cuenta con ese email, te enviamos un enlace para restablecer la contraseña."
+    },
+    "reset": {
+      "title": "Elegí una contraseña nueva",
+      "submit": "Guardar contraseña"
+    },
+    "onboarding": {
+      "title": "Bienvenido a Fidelly",
+      "subtitle": "¿Cómo se llama tu comercio?",
+      "submit": "Crear comercio"
+    },
+    "signOut": "Cerrar sesión",
+    "errors": {
+      "generic": "Algo salió mal. Probá de nuevo en unos minutos.",
+      "rate_limited": "Demasiados intentos. Esperá unos minutos y probá de nuevo.",
+      "invalid_credentials": "Email o contraseña incorrectos, o el email todavía no está confirmado.",
+      "unauthenticated": "Tu sesión venció. Ingresá de nuevo.",
+      "invalid_code": "El código no es correcto. Revisá la hora de tu teléfono y probá de nuevo.",
+      "weak_password": "Elegí una contraseña más segura (y distinta de la actual).",
+      "invalid_business_name": "El nombre debe tener entre 2 y 80 caracteres.",
+      "link_expired": "El enlace venció. Pedí uno nuevo.",
+      "fields": {
+        "email": "Ingresá un email válido.",
+        "password": "Mínimo 12 caracteres, con mayúsculas, minúsculas y números.",
+        "currentPassword": "Ingresá tu contraseña actual.",
+        "businessName": "El nombre debe tener entre 2 y 80 caracteres.",
+        "code": "El código tiene 6 dígitos."
+      }
+    }
+  },
+  "account": {
+    "title": "Cuenta",
+    "mfa": {
+      "title": "Verificación en dos pasos (2FA)",
+      "description": "Protegé tu cuenta con un código de una app de autenticación (Google Authenticator, 1Password, Authy…).",
+      "enabled": "Activada",
+      "disabled": "Desactivada",
+      "enable": "Activar 2FA",
+      "disable": "Desactivar 2FA",
+      "scan": "Escaneá este código QR con tu app de autenticación. Si no podés, ingresá esta clave a mano:",
+      "qrAlt": "Código QR para configurar la verificación en dos pasos",
+      "confirm": "Confirmar y activar",
+      "cancel": "Cancelar",
+      "enabledNotice": "Listo: la verificación en dos pasos quedó activada.",
+      "disabledNotice": "La verificación en dos pasos quedó desactivada.",
+      "needsAal2": "Para desactivarla, primero ingresá con tu código."
+    },
+    "password": {
+      "title": "Cambiar contraseña",
+      "submit": "Cambiar contraseña",
+      "changed": "Tu contraseña se actualizó."
+    }
+  },
+  "panel": {
+    "title": "Panel",
+    "welcome": "Hola, {business}",
+    "placeholder": "El panel completo llega en la próxima tarea.",
+    "account": "Cuenta"
+  },
+  "admin": {
+    "title": "Superadmin"
   }
 }

@@ -192,7 +192,8 @@
     // A list of *exact* URLs that auth providers are permitted to redirect to post authentication.
     "additional_redirect_urls": [
       "http://localhost:3000/auth/callback",
-      "http://localhost:3000/en/auth/callback",
+      // Email links land on /auth/confirm and then go to a page of the app (?next=...).
+      "http://localhost:3000/**",
     ],
     // How long tokens are valid for, in seconds. Defaults to 3600 (1 hour), maximum 604,800 (1 week).
     "jwt_expiry": 3600,
@@ -266,7 +267,7 @@
       "secure_password_change": true,
       // If enabled, users will need to provide their current password to change their password, unless
       // they signed in with a one-time password, magic link, or recovery link.
-      // "require_current_password": true,
+      "require_current_password": true,
       // Controls the minimum amount of time that must pass before sending another signup confirmation or password reset email.
       "max_frequency": "1s",
       // Number of characters used in the email OTP.
@@ -285,13 +286,18 @@
       //   "sender_name": "Admin"
       // },
 
-      // Uncomment to customize email template
-      // "template": {
-      //   "invite": {
-      //     "subject": "You have been invited",
-      //     "content_path": "./supabase/templates/invite.html"
-      //   }
-      // },
+      // Links use token_hash + /auth/confirm (server-side verifyOtp), so they also work when the
+      // email is opened on another device. The cloud project needs the same templates (docs/ESTADO.md).
+      "template": {
+        "confirmation": {
+          "subject": "Confirmá tu cuenta de Fidelly",
+          "content_path": "./supabase/templates/confirmation.html",
+        },
+        "recovery": {
+          "subject": "Restablecé tu contraseña de Fidelly",
+          "content_path": "./supabase/templates/recovery.html",
+        },
+      },
 
       // Uncomment to customize notification email template
       // "notification": {
@@ -398,9 +404,8 @@
         "email_optional": false,
       },
       // Google OAuth (CLAUDE.md §3). Credentials come from supabase/.env (see .env.example).
-      // Enabled in task 7 of Fase 0, once the real credentials exist.
       "google": {
-        "enabled": false,
+        "enabled": true,
         "client_id": "env(SUPABASE_AUTH_EXTERNAL_GOOGLE_CLIENT_ID)",
         "secret": "env(SUPABASE_AUTH_EXTERNAL_GOOGLE_SECRET)",
         "redirect_uri": "",

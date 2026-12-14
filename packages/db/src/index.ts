@@ -10,3 +10,4 @@ export {
   DrizzleBusinessRepository,
   type RequestMetadata,
 } from "./repositories/business-repository";
+export { isPlatformAdmin } from "./queries/platform-admin";
