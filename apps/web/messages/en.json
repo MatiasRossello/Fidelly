@@ -1,0 +1,27 @@
+{
+  "metadata": {
+    "title": "Fidelly",
+    "description": "Stamp loyalty cards in Apple Wallet and Google Wallet."
+  },
+  "common": {
+    "brand": "Fidelly",
+    "skipToContent": "Skip to content"
+  },
+  "home": {
+    "title": "Reward your customers with stamps in their wallet",
+    "subtitle": "Stamp cards in Apple Wallet and Google Wallet for your business.",
+    "login": "Log in",
+    "signUp": "Create account"
+  },
+  "theme": {
+    "label": "Theme",
+    "light": "Light",
+    "dark": "Dark",
+    "system": "System"
+  },
+  "locale": {
+    "label": "Language",
+    "es": "Español",
+    "en": "English"
+  }
+}

@@ -1,0 +1,27 @@
+{
+  "metadata": {
+    "title": "Fidelly",
+    "description": "Tarjetas de fidelización por sellos en Apple Wallet y Google Wallet."
+  },
+  "common": {
+    "brand": "Fidelly",
+    "skipToContent": "Saltar al contenido"
+  },
+  "home": {
+    "title": "Fidelizá a tus clientes con sellos en su wallet",
+    "subtitle": "Tarjetas de sellos en Apple Wallet y Google Wallet para tu comercio.",
+    "login": "Ingresar",
+    "signUp": "Crear cuenta"
+  },
+  "theme": {
+    "label": "Tema",
+    "light": "Claro",
+    "dark": "Oscuro",
+    "system": "Sistema"
+  },
+  "locale": {
+    "label": "Idioma",
+    "es": "Español",
+    "en": "English"
+  }
+}

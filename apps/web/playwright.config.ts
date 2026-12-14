@@ -1,0 +1,30 @@
+import { defineConfig, devices } from "@playwright/test";
+
+const port = 3000;
+const baseURL = `http://localhost:${port}`;
+
+/**
+ * Browser tests against a production build (`next build && next start`) with the real local
+ * Supabase stack and the real external services configured in .env.local.
+ */
+export default defineConfig({
+  testDir: "./e2e",
+  fullyParallel: true,
+  forbidOnly: Boolean(process.env.CI),
+  retries: process.env.CI ? 1 : 0,
+  reporter: process.env.CI ? [["github"], ["html", { open: "never" }]] : "list",
+  use: {
+    baseURL,
+    trace: "retain-on-failure",
+  },
+  projects: [
+    { name: "desktop", use: { ...devices["Desktop Chrome"] } },
+    { name: "mobile", use: { ...devices["Pixel 7"] } },
+  ],
+  webServer: {
+    command: "pnpm build && pnpm start",
+    url: baseURL,
+    timeout: 300_000,
+    reuseExistingServer: !process.env.CI,
+  },
+});

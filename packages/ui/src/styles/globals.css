@@ -1,0 +1,138 @@
+@import "tailwindcss";
+@import "tw-animate-css";
+@import "shadcn/tailwind.css";
+
+@custom-variant dark (&:is(.dark *));
+@source "../../../../apps/web/src/**/*.{ts,tsx}";
+@source "../**/*.{ts,tsx}";
+
+/*
+ * "Violet & Butter" brand palette (CLAUDE.md §7). The only place with raw colour values:
+ * components use the tokens. Every text/background pair is checked for WCAG AA in
+ * test/contrast.test.ts, which reads this file.
+ *
+ * Brand tokens map onto shadcn's semantic variables:
+ *   surface → card, surface-elevated → popover, primary-soft → secondary/muted.
+ *   accent (Butter Yellow) is the reward colour: rewards, benefits, highlights. It is a
+ *   background for dark text, never a text colour on light backgrounds.
+ */
+:root {
+  --background: #fffdf6;
+  --foreground: #241d32;
+  --surface: #ffffff;
+  --surface-elevated: #ffffff;
+  --card: var(--surface);
+  --card-foreground: var(--foreground);
+  --popover: var(--surface-elevated);
+  --popover-foreground: var(--foreground);
+  --primary: #603bc2;
+  --primary-foreground: #ffffff;
+  --primary-soft: #eae2ff;
+  --primary-soft-foreground: #241d32;
+  --secondary: var(--primary-soft);
+  --secondary-foreground: var(--primary-soft-foreground);
+  --muted: var(--primary-soft);
+  --muted-foreground: #62596f;
+  --accent: #ffe08a;
+  --accent-foreground: #241d32;
+  --accent-soft: #fff2c9;
+  --accent-soft-foreground: #241d32;
+  --destructive: #b3261e;
+  --destructive-foreground: #ffffff;
+  --border: #ddd5ea;
+  --input: #8a809a;
+  --ring: #603bc2;
+  --radius: 0.75rem;
+}
+
+.dark {
+  --background: #1a1525;
+  --foreground: #ffffff;
+  --surface: #2a2238;
+  --surface-elevated: #322644;
+  --card: var(--surface);
+  --card-foreground: var(--foreground);
+  --popover: var(--surface-elevated);
+  --popover-foreground: var(--foreground);
+  --primary: #c6b6ff;
+  --primary-foreground: #1a1525;
+  --primary-soft: #322644;
+  --primary-soft-foreground: #ffffff;
+  --secondary: var(--primary-soft);
+  --secondary-foreground: var(--primary-soft-foreground);
+  --muted: var(--primary-soft);
+  --muted-foreground: #d8d0e6;
+  --accent: #ffe08a;
+  --accent-foreground: #241d32;
+  --accent-soft: #4a3f2a;
+  --accent-soft-foreground: #ffffff;
+  --destructive: #ffb4ab;
+  --destructive-foreground: #1a1525;
+  --border: #463a5a;
+  --input: #8f84a3;
+  --ring: #c6b6ff;
+}
+
+@theme inline {
+  --font-sans: var(--font-jakarta), ui-sans-serif, system-ui, sans-serif;
+  --font-heading: var(--font-jakarta), ui-sans-serif, system-ui, sans-serif;
+  --color-background: var(--background);
+  --color-foreground: var(--foreground);
+  --color-surface: var(--surface);
+  --color-surface-elevated: var(--surface-elevated);
+  --color-card: var(--card);
+  --color-card-foreground: var(--card-foreground);
+  --color-popover: var(--popover);
+  --color-popover-foreground: var(--popover-foreground);
+  --color-primary: var(--primary);
+  --color-primary-foreground: var(--primary-foreground);
+  --color-primary-soft: var(--primary-soft);
+  --color-primary-soft-foreground: var(--primary-soft-foreground);
+  --color-secondary: var(--secondary);
+  --color-secondary-foreground: var(--secondary-foreground);
+  --color-muted: var(--muted);
+  --color-muted-foreground: var(--muted-foreground);
+  --color-accent: var(--accent);
+  --color-accent-foreground: var(--accent-foreground);
+  --color-accent-soft: var(--accent-soft);
+  --color-accent-soft-foreground: var(--accent-soft-foreground);
+  --color-destructive: var(--destructive);
+  --color-destructive-foreground: var(--destructive-foreground);
+  --color-border: var(--border);
+  --color-input: var(--input);
+  --color-ring: var(--ring);
+  --radius-sm: calc(var(--radius) * 0.6);
+  --radius-md: calc(var(--radius) * 0.8);
+  --radius-lg: var(--radius);
+  --radius-xl: calc(var(--radius) * 1.4);
+  --radius-2xl: calc(var(--radius) * 1.8);
+}
+
+@layer base {
+  * {
+    @apply border-border;
+  }
+  body {
+    @apply bg-background text-foreground font-sans antialiased;
+  }
+  h1,
+  h2,
+  h3 {
+    @apply font-heading font-extrabold tracking-tight;
+  }
+  /* Visible focus for keyboard users on every interactive element (WCAG 2.2 AA). */
+  :focus-visible {
+    @apply outline-2 outline-offset-2 outline-ring;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+}
