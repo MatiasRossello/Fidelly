@@ -57,10 +57,7 @@ export async function generateMetadata({
 }
 
 export const viewport: Viewport = {
-  themeColor: [
-    { media: "(prefers-color-scheme: light)", color: "#FFFDF6" },
-    { media: "(prefers-color-scheme: dark)", color: "#1A1525" },
-  ],
+  themeColor: "#FFFDF6",
 };
 
 export default async function LocaleLayout({ children, params }: LayoutProps) {
@@ -75,8 +72,8 @@ export default async function LocaleLayout({ children, params }: LayoutProps) {
       <body className="min-h-dvh font-sans">
         <ThemeProvider
           attribute="class"
-          defaultTheme="system"
-          enableSystem
+          defaultTheme="light"
+          enableSystem={false}
           disableTransitionOnChange
         >
           <NextIntlClientProvider>{children}</NextIntlClientProvider>

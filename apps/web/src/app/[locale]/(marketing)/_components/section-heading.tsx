@@ -1,5 +1,7 @@
 import { cn } from "@fidelly/ui/lib/utils";
 
+import { Reveal } from "./motion-primitives";
+
 type SectionHeadingProps = {
   id: string;
   eyebrow: string;
@@ -10,7 +12,7 @@ type SectionHeadingProps = {
 
 export function SectionHeading({ id, eyebrow, title, subtitle, className }: SectionHeadingProps) {
   return (
-    <div className={cn("mx-auto max-w-2xl text-center", className)}>
+    <Reveal className={cn("mx-auto max-w-2xl text-center", className)}>
       <p className="text-sm font-bold tracking-[0.14em] text-primary uppercase">{eyebrow}</p>
       <h2 id={id} className="mt-3 text-3xl font-extrabold tracking-tight text-balance sm:text-5xl">
         {title}
@@ -20,6 +22,6 @@ export function SectionHeading({ id, eyebrow, title, subtitle, className }: Sect
           {subtitle}
         </p>
       ) : null}
-    </div>
+    </Reveal>
   );
 }

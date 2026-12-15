@@ -9,6 +9,7 @@ import {
 
 import { sectionIds } from "@/lib/site";
 
+import { Reveal } from "./motion-primitives";
 import { SectionHeading } from "./section-heading";
 
 const QUESTIONS = ["app", "location", "lost", "cheating", "data"] as const;
@@ -22,18 +23,20 @@ export function Faq() {
       className="px-4 py-24 sm:px-8 sm:py-32"
     >
       <SectionHeading id="faq-title" eyebrow={t("eyebrow")} title={t("title")} />
-      <Accordion
-        type="single"
-        collapsible
-        className="mx-auto mt-12 max-w-2xl rounded-3xl border border-border bg-surface px-6 shadow-sm sm:px-8"
-      >
-        {QUESTIONS.map((key) => (
-          <AccordionItem key={key} value={key}>
-            <AccordionTrigger>{t(`items.${key}.q`)}</AccordionTrigger>
-            <AccordionContent>{t(`items.${key}.a`)}</AccordionContent>
-          </AccordionItem>
-        ))}
-      </Accordion>
+      <Reveal delay={0.1}>
+        <Accordion
+          type="single"
+          collapsible
+          className="mx-auto mt-12 max-w-2xl rounded-3xl border border-border bg-surface px-6 shadow-sm sm:px-8"
+        >
+          {QUESTIONS.map((key) => (
+            <AccordionItem key={key} value={key}>
+              <AccordionTrigger>{t(`items.${key}.q`)}</AccordionTrigger>
+              <AccordionContent>{t(`items.${key}.a`)}</AccordionContent>
+            </AccordionItem>
+          ))}
+        </Accordion>
+      </Reveal>
     </section>
   );
 }

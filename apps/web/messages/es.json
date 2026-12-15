@@ -72,6 +72,12 @@
         "title": "Suman sellos y canjean",
         "body": "Escaneás la tarjeta en cada compra. Cuando completan los sellos, ganan su premio."
       }
+    },
+    "visual": {
+      "scanCaption": "Escaneá y sumate",
+      "addButton": "Agregar a la wallet",
+      "reward": "¡Premio disponible!",
+      "walletTitle": "Wallet"
     }
   },
   "Features": {
@@ -103,6 +109,27 @@
         "title": "Varias sucursales",
         "body": "Un programa por sucursal, con sus propios horarios, ubicación y clientes."
       }
+    },
+    "visual": {
+      "scannerTitle": "Escáner",
+      "scanned": "Tarjeta leída",
+      "addStamp": "Sumar sello",
+      "redeem": "Canjear",
+      "stampAdded": "¡Sello sumado!",
+      "birthdayTitle": "¡Feliz cumple, Sofía!",
+      "birthdayBody": "Tenés un café gratis por 7 días",
+      "statsLabel": "Visitas por día",
+      "statsTrend": "Clientes que vuelven",
+      "days": "L,M,M,J,V,S,D",
+      "campaignTo": "Clientes con aviso activado",
+      "campaignMessage": "Hoy 2x1 en medialunas 🥐",
+      "campaignSent": "Enviado",
+      "branchesList": "Palermo,Belgrano,Recoleta",
+      "open": "Abierto",
+      "closed": "Cerrado"
+    },
+    "showcase": {
+      "tabsLabel": "Funciones de Fidelly"
     }
   },
   "Wallets": {
@@ -111,7 +138,17 @@
     "subtitle": "Detectamos el dispositivo del cliente y le ofrecemos la wallet correcta. El diseño de la tarjeta es tuyo: logo, colores y premio.",
     "apple": "Así se ve en iPhone",
     "google": "Así se ve en Android",
-    "note": "Los cambios de diseño se actualizan solos en todas las tarjetas."
+    "note": "Los cambios de diseño se actualizan solos en todas las tarjetas.",
+    "device": {
+      "time": "9:41",
+      "done": "Listo",
+      "googleApp": "Google Wallet",
+      "location": "Ubicación del local",
+      "notifications": "Notificaciones",
+      "on": "Activadas"
+    },
+    "appleBadge": "iPhone · Apple Wallet",
+    "googleBadge": "Android · Google Wallet"
   },
   "Pricing": {
     "eyebrow": "Precios",

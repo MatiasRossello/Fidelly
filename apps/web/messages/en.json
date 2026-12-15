@@ -72,6 +72,12 @@
         "title": "They collect stamps and redeem",
         "body": "You scan the card on every purchase. When they fill it up, they get their reward."
       }
+    },
+    "visual": {
+      "scanCaption": "Scan to join",
+      "addButton": "Add to wallet",
+      "reward": "Reward ready!",
+      "walletTitle": "Wallet"
     }
   },
   "Features": {
@@ -103,6 +109,27 @@
         "title": "Multiple branches",
         "body": "One program per branch, with its own hours, location and customers."
       }
+    },
+    "visual": {
+      "scannerTitle": "Scanner",
+      "scanned": "Card scanned",
+      "addStamp": "Add stamp",
+      "redeem": "Redeem",
+      "stampAdded": "Stamp added!",
+      "birthdayTitle": "Happy birthday, Sofía!",
+      "birthdayBody": "You get a free coffee for 7 days",
+      "statsLabel": "Visits per day",
+      "statsTrend": "Returning customers",
+      "days": "M,T,W,T,F,S,S",
+      "campaignTo": "Customers who opted in",
+      "campaignMessage": "2-for-1 croissants today 🥐",
+      "campaignSent": "Sent",
+      "branchesList": "Palermo,Belgrano,Recoleta",
+      "open": "Open",
+      "closed": "Closed"
+    },
+    "showcase": {
+      "tabsLabel": "Fidelly features"
     }
   },
   "Wallets": {
@@ -111,7 +138,17 @@
     "subtitle": "We detect your customer's device and offer the right wallet. The card design is yours: logo, colors and reward.",
     "apple": "How it looks on iPhone",
     "google": "How it looks on Android",
-    "note": "Design changes update automatically on every card."
+    "note": "Design changes update automatically on every card.",
+    "device": {
+      "time": "9:41",
+      "done": "Done",
+      "googleApp": "Google Wallet",
+      "location": "Store location",
+      "notifications": "Notifications",
+      "on": "On"
+    },
+    "appleBadge": "iPhone · Apple Wallet",
+    "googleBadge": "Android · Google Wallet"
   },
   "Pricing": {
     "eyebrow": "Pricing",

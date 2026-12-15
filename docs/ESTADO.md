@@ -18,6 +18,9 @@ _Última actualización: 2026-12-14 (branch `matias`)_
 
 - Secciones: hero 3D, cómo funciona, funciones, Apple y Google Wallet, precios, preguntas frecuentes, CTA final y footer.
 - El hero se basa en el componente de 21st.dev "Animated 3D Perspective Hero with Floating Glass Layers" (@themeocean), adaptado a la marca y con Motion.
+- Loader de marca antes de la entrada del hero. Por defecto: español y modo claro (sin detección automática de idioma ni de tema).
+- "Cómo funciona" rediseñado. La sección de Apple y Google Wallet muestra un iPhone 15 Pro y un Pixel 8 con sus proporciones reales.
+- Funciones: vitrina fija mientras se scrollea. Cada tramo de scroll muestra una función distinta, con un fondo animado propio (mapa en 3D, grilla del escáner, globos, gráfico, ondas de campaña, red de sucursales).
 - Borradores de `/privacidad` y `/terminos`, con `noindex`.
 - `sitemap.xml`, `robots.txt`, Open Graph y favicons.
 - Verificado:

@@ -18,6 +18,7 @@ import { Link, usePathname } from "@/i18n/navigation";
 import { appRoutes, sectionIds } from "@/lib/site";
 
 import { BrandLogo } from "./brand-logo";
+import { ScrollProgress } from "./motion-primitives";
 
 const NAV_ITEMS = [
   { id: sectionIds.how, key: "how" },
@@ -128,6 +129,7 @@ export function Navbar() {
           </Sheet>
         </div>
       </div>
+      <ScrollProgress />
     </header>
   );
 }

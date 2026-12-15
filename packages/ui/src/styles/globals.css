@@ -47,6 +47,13 @@
   --device: #120e1a;
   --device-frame: #241d32;
   --device-foreground: #ffffff;
+  --device-metal: #a7a1b2;
+  --device-matte: #2e2a36;
+  --device-bezel: #050407;
+  --device-porcelain: #ece7dd;
+  --device-porcelain-edge: #d6cebf;
+  --device-light: #f8f6fb;
+  --device-light-foreground: #1f1b24;
 
   --radius: 0.875rem;
 }
@@ -111,6 +118,13 @@
   --color-device: var(--device);
   --color-device-frame: var(--device-frame);
   --color-device-foreground: var(--device-foreground);
+  --color-device-metal: var(--device-metal);
+  --color-device-matte: var(--device-matte);
+  --color-device-bezel: var(--device-bezel);
+  --color-device-porcelain: var(--device-porcelain);
+  --color-device-porcelain-edge: var(--device-porcelain-edge);
+  --color-device-light: var(--device-light);
+  --color-device-light-foreground: var(--device-light-foreground);
 
   --radius-sm: calc(var(--radius) - 6px);
   --radius-md: calc(var(--radius) - 3px);
@@ -159,4 +173,12 @@
     opacity: 0;
     visibility: hidden;
   }
+}
+
+/* Pointer glow on feature cards. */
+:root {
+  --spotlight: color-mix(in srgb, var(--primary) 14%, transparent);
+}
+.dark {
+  --spotlight: color-mix(in srgb, var(--primary) 20%, transparent);
 }

@@ -259,7 +259,7 @@ Referencia general: **OWASP ASVS nivel 2**.
 ## 7. UI / UX (OBLIGATORIO)
 
 - **Responsive real:** computadora, tablet y celular. El escáner y las acciones del mostrador se piensan primero para celular.
-- **Modo claro y oscuro** (por defecto, el del sistema; se puede cambiar).
+- **Modo claro y oscuro** (por defecto, claro; se puede cambiar).
 - **Accesibilidad WCAG 2.2 AA:** todo se puede usar con teclado, foco visible, contraste suficiente, etiquetas en todos los campos, `aria-live` en los resultados del escáner y textos alternativos.
 - Diseño **simple y minimalista**. Animaciones cortas y sutiles con Motion, siempre respetando `prefers-reduced-motion`.
 - Textos de UI en archivos de next-intl (es y en). **Ningún texto hardcodeado en componentes.**
