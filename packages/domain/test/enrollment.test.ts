@@ -130,6 +130,16 @@ describe("enrollCustomer (CLAUDE.md §2.7)", () => {
     expect(repository.enrollments).toEqual([]);
   });
 
+  it("refuses when the program stops being active between the page and the form", async () => {
+    repository.programUnavailable = true;
+    const result = await enrollCustomer(deps(), {
+      joinCode: JOIN_CODE,
+      form: form(),
+      platform: null,
+    });
+    expect(result).toEqual({ ok: false, error: { code: "no_active_program" } });
+  });
+
   it.each([
     ["privacy not accepted", { privacyAccepted: false }],
     ["empty first name", { firstName: "   " }],

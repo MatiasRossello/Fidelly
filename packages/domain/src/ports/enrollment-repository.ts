@@ -21,9 +21,10 @@ export interface Enrollment {
 
 /**
  * Anonymous sign-up (CLAUDE.md §2.7). `enroll` stores customer, card and event atomically, or
- * answers "existing" without writing anything when the email is already a customer of the branch.
+ * answers "existing" without writing anything when the email is already a customer of the branch,
+ * or "program_unavailable" when the program stopped being active since the page was loaded.
  */
 export interface EnrollmentRepository {
   findSignupBranch(joinCode: JoinCode): Promise<SignupBranch | null>;
-  enroll(enrollment: Enrollment): Promise<"issued" | "existing">;
+  enroll(enrollment: Enrollment): Promise<"issued" | "existing" | "program_unavailable">;
 }

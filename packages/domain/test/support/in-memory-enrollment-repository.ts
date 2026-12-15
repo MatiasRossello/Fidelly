@@ -4,6 +4,8 @@ import type { Enrollment, EnrollmentRepository, JoinCode, SignupBranch } from ".
 export class InMemoryEnrollmentRepository implements EnrollmentRepository {
   readonly branches = new Map<string, SignupBranch>();
   readonly enrollments: Enrollment[] = [];
+  /** Simulates the program being archived between loading the page and sending the form. */
+  programUnavailable = false;
 
   addBranch(joinCode: string, signup: SignupBranch): void {
     this.branches.set(joinCode, signup);
@@ -13,7 +15,8 @@ export class InMemoryEnrollmentRepository implements EnrollmentRepository {
     return Promise.resolve(this.branches.get(joinCode) ?? null);
   }
 
-  enroll(enrollment: Enrollment): Promise<"issued" | "existing"> {
+  enroll(enrollment: Enrollment): Promise<"issued" | "existing" | "program_unavailable"> {
+    if (this.programUnavailable) return Promise.resolve("program_unavailable");
     const taken = this.enrollments.some(
       (stored) =>
         stored.customer.branchId === enrollment.customer.branchId &&

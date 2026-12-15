@@ -118,6 +118,7 @@ export async function enrollCustomer(
   };
 
   const stored = await deps.enrollment.enroll({ customer, card, event });
+  if (stored === "program_unavailable") return err(domainError("no_active_program"));
   return ok(
     stored === "existing" ? { kind: "existing" } : { kind: "issued", card, customer, signup },
   );

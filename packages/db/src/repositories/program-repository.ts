@@ -24,7 +24,7 @@ import { outboxEvents, programs } from "../schema";
 
 type ProgramRow = typeof programs.$inferSelect;
 
-function toProgram(row: ProgramRow): Program {
+export function toProgram(row: ProgramRow): Program {
   const details = programDetailsSchema.parse({
     name: row.name,
     stampsRequired: row.stampsRequired,

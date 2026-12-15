@@ -1,5 +1,6 @@
 export {
   getDatabase,
+  withAnon,
   withRls,
   type Database,
   type Transaction,
@@ -19,3 +20,4 @@ export {
   type AuditLogFilters,
   type AuditLogPage,
 } from "./queries/audit-log";
+export { DrizzleEnrollmentRepository } from "./repositories/enrollment-repository";
