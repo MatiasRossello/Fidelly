@@ -14,3 +14,9 @@ export type BranchId = z.infer<typeof branchIdSchema>;
 
 export const programIdSchema = z.uuid().brand<"ProgramId">();
 export type ProgramId = z.infer<typeof programIdSchema>;
+
+export const customerIdSchema = z.uuid().brand<"CustomerId">();
+export type CustomerId = z.infer<typeof customerIdSchema>;
+
+export const cardIdSchema = z.uuid().brand<"CardId">();
+export type CardId = z.infer<typeof cardIdSchema>;

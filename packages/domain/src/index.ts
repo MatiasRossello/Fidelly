@@ -21,3 +21,7 @@ export * from "./ports/geocoder";
 export * from "./ports/asset-storage";
 export * from "./ports/audit-logger";
 export * from "./ports/infrastructure";
+export * from "./customer/customer";
+export * from "./customer/enrollment";
+export * from "./card/card";
+export * from "./ports/enrollment-repository";
