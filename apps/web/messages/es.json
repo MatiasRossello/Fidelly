@@ -5,7 +5,9 @@
   },
   "common": {
     "brand": "Fidelly",
-    "skipToContent": "Saltar al contenido"
+    "skipToContent": "Saltar al contenido",
+    "close": "Cerrar",
+    "cancel": "Cancelar"
   },
   "home": {
     "title": "Fidelizá a tus clientes con sellos en su wallet",
@@ -92,7 +94,22 @@
         "code": "El código tiene 6 dígitos."
       },
       "mfa_required": "Ingresá tu código de verificación para continuar.",
-      "forbidden": "No tenés permiso para hacer esto."
+      "forbidden": "No tenés permiso para hacer esto.",
+      "not_found": "No encontramos lo que buscás. Puede que ya no exista.",
+      "invalid_settings": "Revisá los datos marcados.",
+      "invalid_branch": "Revisá los datos marcados de la sucursal.",
+      "invalid_program": "Revisá los datos marcados del programa.",
+      "invalid_coordinates": "Las coordenadas tienen que estar dentro de Argentina.",
+      "branch_has_active_program": "Esta sucursal ya tiene un programa activo. Archivalo antes de activar otro.",
+      "location_not_confirmed": "Para activar el aviso de cercanía, primero confirmá la ubicación de la sucursal en el mapa.",
+      "stamps_locked": "No podés cambiar la cantidad de sellos mientras haya tarjetas en curso.",
+      "invalid_transition": "Esa acción no está disponible en el estado actual del programa.",
+      "program_archived": "El programa está archivado y no se puede editar. Podés duplicarlo.",
+      "image_not_png": "La imagen tiene que ser un PNG.",
+      "image_too_large": "La imagen pesa más de 1 MB.",
+      "image_too_big_dimensions": "La imagen mide más de 2000 píxeles de lado.",
+      "upload_failed": "No pudimos subir la imagen. Probá de nuevo en unos minutos.",
+      "geocoder_unavailable": "El buscador de direcciones no responde. Ubicá el pin a mano en el mapa o escribí las coordenadas."
     },
     "mfaSetup": {
       "title": "Verificación en dos pasos",
@@ -133,9 +150,39 @@
   "settings": {
     "business": {
       "title": "Comercio",
+      "logoTitle": "Logo",
+      "logo": "Logo del comercio",
+      "logoHint": "PNG cuadrado, hasta 1 MB y 2000 píxeles de lado. Se usa en las tarjetas si el programa no tiene logo propio.",
       "nameTitle": "Datos del comercio",
+      "identityTitle": "Identidad",
+      "name": "Nombre del comercio",
+      "locale": "Idioma del panel",
+      "locales": {
+        "es": "Español",
+        "en": "English"
+      },
+      "brandTitle": "Colores de marca",
+      "brandHint": "Son los colores con los que arrancan los programas nuevos. Después podés cambiarlos en cada programa.",
+      "brandPrimary": "Color principal",
+      "brandSecondary": "Color secundario",
+      "contrastWarning": "El texto blanco sobre el color principal tiene un contraste de {ratio}:1, menos que el mínimo recomendado (4,5:1). Va a costar leerlo.",
+      "contactTitle": "Contacto",
+      "email": "Email de contacto",
+      "phone": "Teléfono",
+      "website": "Sitio web",
+      "websiteHint": "Tiene que empezar con https://",
+      "instagram": "Instagram",
+      "instagramHint": "Tu usuario, sin la @.",
       "submit": "Guardar cambios",
-      "saved": "Los cambios se guardaron."
+      "saved": "Los cambios se guardaron.",
+      "errors": {
+        "name": "Escribí un nombre de entre 2 y 80 caracteres.",
+        "color": "Usá un color en formato #RRGGBB.",
+        "email": "Escribí un email válido.",
+        "phone": "Escribí un teléfono válido (solo números, espacios, guiones y paréntesis).",
+        "website": "Escribí una dirección que empiece con https://",
+        "instagram": "Escribí un usuario válido: letras, números, puntos y guiones bajos."
+      }
     }
   },
   "nav": {
@@ -171,7 +218,7 @@
     "programs": {
       "title": "Programas",
       "emptyTitle": "Todavía no creaste programas",
-      "emptyBody": "Un programa define cuántos sellos hacen falta para el premio y cómo se ve la tarjeta. Vas a poder crearlo muy pronto."
+      "emptyBody": "Un programa define cuántos sellos hacen falta para el premio y cómo se ve la tarjeta."
     },
     "scanner": {
       "title": "Escáner",
@@ -186,7 +233,11 @@
     "settings": {
       "title": "Ajustes",
       "businessDescription": "Nombre y datos del comercio.",
-      "accountDescription": "Contraseña y verificación en dos pasos."
+      "accountDescription": "Contraseña y verificación en dos pasos.",
+      "branchesTitle": "Sucursales",
+      "branchesDescription": "Direcciones, ubicación en el mapa y horarios.",
+      "activityTitle": "Registro de actividad",
+      "activityDescription": "Todos los cambios hechos en el panel."
     }
   },
   "state": {
@@ -194,5 +245,292 @@
     "errorTitle": "No pudimos cargar esta sección",
     "errorBody": "Probá de nuevo. Si sigue fallando, volvé en unos minutos.",
     "retry": "Reintentar"
+  },
+  "branches": {
+    "title": "Sucursales",
+    "new": "Nueva sucursal",
+    "newHint": "Después de crearla vas a poder ubicarla en el mapa.",
+    "detailTitle": "Sucursal",
+    "created": "La sucursal se creó. Ahora confirmá su ubicación en el mapa.",
+    "emptyTitle": "Todavía no tenés sucursales",
+    "emptyBody": "Cada sucursal tiene su dirección, sus horarios y su programa de sellos.",
+    "form": {
+      "detailsTitle": "Datos de la sucursal",
+      "detailsSection": "Datos y horarios",
+      "name": "Nombre",
+      "nameHint": "Por ejemplo: Palermo o Centro.",
+      "phone": "Teléfono (opcional)",
+      "timezone": "Zona horaria",
+      "addressTitle": "Dirección",
+      "street": "Calle",
+      "number": "Número",
+      "city": "Ciudad o localidad",
+      "province": "Provincia",
+      "postalCode": "Código postal",
+      "postalCodeHint": "4 números (1425) o el formato nuevo (C1425ABC).",
+      "addressChangeHint": "Si cambiás la dirección, vas a tener que volver a confirmar la ubicación en el mapa.",
+      "create": "Crear sucursal",
+      "save": "Guardar cambios",
+      "saved": "Los cambios se guardaron.",
+      "provinces": {
+        "buenos_aires": "Buenos Aires",
+        "caba": "Ciudad Autónoma de Buenos Aires",
+        "catamarca": "Catamarca",
+        "chaco": "Chaco",
+        "chubut": "Chubut",
+        "cordoba": "Córdoba",
+        "corrientes": "Corrientes",
+        "entre_rios": "Entre Ríos",
+        "formosa": "Formosa",
+        "jujuy": "Jujuy",
+        "la_pampa": "La Pampa",
+        "la_rioja": "La Rioja",
+        "mendoza": "Mendoza",
+        "misiones": "Misiones",
+        "neuquen": "Neuquén",
+        "rio_negro": "Río Negro",
+        "salta": "Salta",
+        "san_juan": "San Juan",
+        "san_luis": "San Luis",
+        "santa_cruz": "Santa Cruz",
+        "santa_fe": "Santa Fe",
+        "santiago_del_estero": "Santiago del Estero",
+        "tierra_del_fuego": "Tierra del Fuego",
+        "tucuman": "Tucumán"
+      },
+      "errors": {
+        "name": "Escribí un nombre de entre 2 y 80 caracteres.",
+        "required": "Completá este campo.",
+        "phone": "Escribí un teléfono válido (solo números, espacios, guiones y paréntesis).",
+        "postalCode": "Escribí un código postal válido: 1425 o C1425ABC."
+      }
+    },
+    "hours": {
+      "title": "Horarios de atención",
+      "hint": "Podés cargar hasta 4 rangos por día (horario cortado). Si cerrás después de medianoche, cargá hasta las 00:00 y seguí al día siguiente.",
+      "days": {
+        "mon": "Lunes",
+        "tue": "Martes",
+        "wed": "Miércoles",
+        "thu": "Jueves",
+        "fri": "Viernes",
+        "sat": "Sábado",
+        "sun": "Domingo"
+      },
+      "open": "Abierto",
+      "closed": "Cerrado",
+      "opens": "Abre",
+      "closes": "Cierra",
+      "rangeLabel": "{day}, rango {number}",
+      "addRange": "Agregar rango al {day}",
+      "removeRange": "Quitar el rango {number} del {day}",
+      "overlap": "Los rangos de este día se superponen.",
+      "invalidRange": "La hora de cierre tiene que ser posterior a la de apertura.",
+      "openOn": "{day}: abierto"
+    },
+    "map": {
+      "title": "Ubicación",
+      "intro": "Las tarjetas avisan al cliente cuando pasa cerca de la sucursal. Para eso necesitamos la ubicación exacta, confirmada por vos.",
+      "confirmed": "Ubicación confirmada",
+      "unconfirmed": "Ubicación sin confirmar",
+      "search": "Buscar la dirección en el mapa",
+      "found": "Encontramos la dirección. Revisá que el pin esté bien puesto y confirmalo.",
+      "notFound": "No encontramos la dirección exacta. Ubicá el pin tocando el mapa o escribí las coordenadas.",
+      "mapFailed": "No se pudo cargar el mapa. Podés escribir las coordenadas a mano.",
+      "hint": "Tocá el mapa para poner el pin y arrastralo para ajustarlo. Con teclado, usá los campos de coordenadas.",
+      "coordinatesTitle": "Coordenadas",
+      "latitude": "Latitud",
+      "longitude": "Longitud",
+      "outOfRange": "Las coordenadas tienen que estar dentro de Argentina (latitud entre -56 y -21, longitud entre -74 y -53).",
+      "showOnMap": "Ver en el mapa",
+      "confirm": "Confirmar ubicación",
+      "confirmedMessage": "La ubicación quedó confirmada.",
+      "mapTitle": "Mapa de la sucursal",
+      "markerTitle": "Ubicación de la sucursal",
+      "zoomIn": "Acercar",
+      "zoomOut": "Alejar",
+      "resetBearing": "Orientar al norte",
+      "attribution": "Mostrar créditos del mapa"
+    },
+    "archive": {
+      "title": "Archivar sucursal",
+      "body": "La sucursal deja de aparecer en el panel. Solo se puede archivar si no tiene un programa activo.",
+      "button": "Archivar sucursal",
+      "confirmTitle": "¿Archivar {name}?",
+      "confirmBody": "No se puede deshacer desde el panel.",
+      "confirm": "Sí, archivar"
+    }
+  },
+  "programs": {
+    "new": "Nuevo programa",
+    "newHint": "El programa se crea como borrador. Cuando esté listo, activalo para que los clientes puedan sumarse.",
+    "backToList": "Programas",
+    "detailTitle": "Programa",
+    "created": "El programa se creó como borrador.",
+    "summary": "{stamps} sellos · {reward}",
+    "branchLine": "Sucursal: {branch}",
+    "archivedBranch": "sucursal archivada",
+    "archivedNotice": "Este programa está archivado: ya no se puede editar ni activar. Si querés reutilizarlo, duplicalo.",
+    "branchWithoutPrograms": "Esta sucursal todavía no tiene programas.",
+    "noBranchesTitle": "Primero creá una sucursal",
+    "noBranchesBody": "Cada programa pertenece a una sucursal. Creá la primera para empezar.",
+    "noBranchesAction": "Crear sucursal",
+    "status": {
+      "draft": "Borrador",
+      "active": "Activo",
+      "archived": "Archivado"
+    },
+    "actions": {
+      "activate": "Activar",
+      "activateTitle": "¿Activar {name}?",
+      "activateBody": "Los clientes nuevos de esta sucursal se van a sumar a este programa. Cada sucursal puede tener un solo programa activo.",
+      "activateConfirm": "Sí, activar",
+      "archive": "Archivar",
+      "archiveTitle": "¿Archivar {name}?",
+      "archiveBody": "No se puede deshacer. Las tarjetas en curso siguen funcionando hasta completarse, pero no se suman clientes nuevos.",
+      "archiveConfirm": "Sí, archivar",
+      "duplicate": "Duplicar",
+      "copyName": "{name} (copia)"
+    },
+    "images": {
+      "title": "Imágenes de la tarjeta",
+      "logo": {
+        "label": "Logo del programa",
+        "hint": "PNG, hasta 1 MB. Si no subís uno, se usa el logo del comercio."
+      },
+      "cover": {
+        "label": "Imagen de portada (opcional)",
+        "hint": "PNG apaisado, hasta 1 MB. Se ve en la tarjeta de Android y en la vista previa."
+      }
+    },
+    "preview": {
+      "iphone": "Estilo iPhone",
+      "android": "Estilo Android",
+      "stamps": "Sellos",
+      "reward": "Premio",
+      "program": "Programa",
+      "rewardPlaceholder": "Descripción del premio",
+      "namePlaceholder": "Nombre del programa",
+      "logoAlt": "Logo de {name}"
+    },
+    "editor": {
+      "detailsTitle": "Datos del programa",
+      "branch": "Sucursal",
+      "name": "Nombre del programa",
+      "stampsRequired": "Sellos para el premio",
+      "stampsHint": "Entre {min} y {max}.",
+      "minMinutes": "Minutos mínimos entre sellos",
+      "minMinutesHint": "Evita sumar dos sellos seguidos por error. Recomendado: 10.",
+      "reward": "Premio",
+      "rewardHint": "Por ejemplo: un café gratis.",
+      "designTitle": "Diseño de la tarjeta",
+      "backgroundColor": "Color de fondo",
+      "foregroundColor": "Color del texto",
+      "labelColor": "Color de las etiquetas",
+      "contrast": {
+        "text": "El texto tiene un contraste de {ratio}:1 con el fondo, menos que el mínimo recomendado (4,5:1).",
+        "labels": "Las etiquetas tienen un contraste de {ratio}:1 con el fondo, menos que el mínimo recomendado (4,5:1)."
+      },
+      "stampIcon": "Ícono del sello",
+      "icons": {
+        "stamp": "Sello",
+        "coffee": "Café",
+        "star": "Estrella",
+        "heart": "Corazón",
+        "scissors": "Tijera",
+        "pizza": "Pizza",
+        "ice_cream": "Helado",
+        "paw": "Huella",
+        "gift": "Regalo",
+        "sparkles": "Brillos"
+      },
+      "proximityTitle": "Aviso de cercanía",
+      "proximityEnabled": "Avisar cuando el cliente pase cerca",
+      "proximityHint": "La wallet del cliente detecta la cercanía; nunca recibimos su ubicación. El texto solo se ve en iPhone.",
+      "proximityNeedsLocation": "Para activarlo, primero confirmá la ubicación de la sucursal en el mapa (Ajustes → Sucursales).",
+      "proximityText": "Texto del aviso",
+      "proximityTextHint": "{count, plural, one {Queda # carácter} other {Quedan # caracteres}}.",
+      "birthdayTitle": "Beneficio de cumpleaños",
+      "birthdayEnabled": "Dar un beneficio de cumpleaños",
+      "birthdayHint": "El día del cumpleaños, la tarjeta muestra el beneficio y avisa al cliente.",
+      "birthdayText": "Beneficio",
+      "birthdayDays": "Días de vigencia",
+      "termsTitle": "Términos y condiciones",
+      "terms": "Términos y condiciones",
+      "termsHint": "Texto corto que se ve al dorso de la tarjeta.",
+      "previewTitle": "Vista previa",
+      "previewHint": "Así se va a ver la tarjeta, con 3 sellos de ejemplo.",
+      "create": "Crear programa",
+      "save": "Guardar cambios",
+      "saved": "Los cambios se guardaron.",
+      "errors": {
+        "name": "Escribí un nombre de entre 2 y 60 caracteres.",
+        "stamps": "Elegí un número entero entre 2 y 30.",
+        "minMinutes": "Elegí un número entero entre 0 y 1440.",
+        "reward": "Describí el premio (entre 2 y 120 caracteres).",
+        "color": "Usá un color en formato #RRGGBB.",
+        "proximityText": "Escribí el texto del aviso (hasta 60 caracteres).",
+        "birthdayText": "Escribí el beneficio (hasta 120 caracteres).",
+        "birthdayDays": "Elegí un número entero entre 1 y 60.",
+        "terms": "Hasta 2000 caracteres."
+      }
+    }
+  },
+  "activity": {
+    "title": "Registro de actividad",
+    "intro": "Cada cambio hecho en el panel, con el valor anterior y el nuevo.",
+    "filters": {
+      "entity": "Qué cambió",
+      "all": "Todo",
+      "from": "Desde",
+      "to": "Hasta",
+      "apply": "Filtrar"
+    },
+    "entities": {
+      "business": "Comercio",
+      "branch": "Sucursales",
+      "program": "Programas"
+    },
+    "timezoneNote": "Las fechas están en hora de Argentina.",
+    "emptyTitle": "No hay actividad",
+    "emptyBody": "Todavía no hay cambios que coincidan con estos filtros.",
+    "changes": "{count, plural, one {Ver # cambio} other {Ver # cambios}}",
+    "changesCaption": "Valores antes y después del cambio",
+    "field": "Campo",
+    "before": "Antes",
+    "after": "Después",
+    "pagination": "Páginas del registro",
+    "newest": "Ver lo más reciente",
+    "older": "Ver más antiguos",
+    "actions": {
+      "business": {
+        "register": "Alta del comercio",
+        "rename": "Cambio de nombre del comercio",
+        "update-settings": "Cambio en los datos del comercio",
+        "change-logo": "Cambio del logo del comercio"
+      },
+      "branch": {
+        "create": "Alta de sucursal",
+        "update": "Cambio en una sucursal",
+        "confirm-location": "Confirmación de ubicación de una sucursal",
+        "archive": "Sucursal archivada"
+      },
+      "program": {
+        "create": "Alta de programa",
+        "update": "Cambio en un programa",
+        "activate": "Programa activado",
+        "archive": "Programa archivado",
+        "duplicate": "Programa duplicado",
+        "change-image": "Cambio de imagen de un programa"
+      }
+    }
+  },
+  "images": {
+    "none": "Sin imagen",
+    "currentAlt": "{label} actual",
+    "remove": "Quitar",
+    "notPng": "La imagen tiene que ser un PNG.",
+    "tooLarge": "La imagen pesa más de 1 MB.",
+    "saved": "La imagen se guardó."
   }
 }

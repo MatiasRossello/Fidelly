@@ -16,14 +16,17 @@ interface ColumnRow extends Record<string, unknown> {
 describe("Drizzle schema mirrors the SQL migrations (ADR 0002)", () => {
   const database = getDatabase(inject("supabase").DB_URL);
 
-  it("covers at least the Fase 0 tables", () => {
+  it("covers every table of the migrations", () => {
     expect(tables.map((table) => getTableConfig(table).name).sort()).toEqual([
       "audit_log",
+      "branch_hours",
+      "branches",
       "business_members",
       "businesses",
       "job_failures",
       "outbox_events",
       "platform_admins",
+      "programs",
     ]);
   });
 

@@ -1,7 +1,8 @@
 import { randomUUID } from "node:crypto";
 import { beforeEach, describe, expect, it } from "vitest";
-import { businessIdSchema, businessNameSchema, registerBusiness, userIdSchema } from "../src";
+import { businessNameSchema, registerBusiness, userIdSchema } from "../src";
 import { InMemoryBusinessRepository } from "./support/in-memory-business-repository";
+import { aBusiness } from "./support/fixtures";
 
 const fixedNow = new Date("2026-12-14T15:00:00.000Z");
 const clock = { now: () => fixedNow };
@@ -71,13 +72,7 @@ describe("registerBusiness", () => {
   });
 
   it("rejects an owner who already has a business", async () => {
-    businesses.memberships.set(ownerId, {
-      id: businessIdSchema.parse(randomUUID()),
-      name: businessNameSchema.parse("Existente"),
-      defaultLocale: "es",
-      status: "active",
-      createdAt: fixedNow,
-    });
+    businesses.memberships.set(ownerId, aBusiness({ name: businessNameSchema.parse("Existente") }));
 
     const result = await run();
 

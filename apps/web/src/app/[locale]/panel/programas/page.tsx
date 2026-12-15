@@ -1,10 +1,110 @@
-import { Stamp } from "lucide-react";
-import { EmptySectionPage, sectionMetadata } from "@/components/panel/section-page";
+import { Button } from "@fidelly/ui/components/button";
+import { ChevronRight, MapPin, Plus, Stamp } from "lucide-react";
+import { getTranslations } from "next-intl/server";
+import { EmptyState } from "@/components/panel/empty-state";
+import { sectionMetadata } from "@/components/panel/section-page";
+import { StatusBadge } from "@/components/programs/status-badge";
+import { Link } from "@/i18n/navigation";
+import { paths, programPath } from "@/lib/paths";
+import { requireOwner } from "@/server/auth/guards";
+import { loadBranches, loadPrograms } from "@/server/panel-data";
 
 export function generateMetadata() {
   return sectionMetadata("programs");
 }
 
-export default function Page() {
-  return <EmptySectionPage section="programs" icon={Stamp} />;
+const statusOrder = { active: 0, draft: 1, archived: 2 } as const;
+
+/** Programs grouped by branch; each branch has at most one active program. */
+export default async function ProgramsPage() {
+  const owner = await requireOwner();
+  const [branches, programs] = await Promise.all([loadBranches(owner), loadPrograms(owner)]);
+  const t = await getTranslations("programs");
+  const section = await getTranslations("sections.programs");
+
+  if (branches.length === 0) {
+    return (
+      <div className="grid gap-6">
+        <h1 className="text-3xl">{section("title")}</h1>
+        <EmptyState
+          icon={MapPin}
+          title={t("noBranchesTitle")}
+          action={
+            <Button asChild>
+              <Link href={paths.newBranch}>{t("noBranchesAction")}</Link>
+            </Button>
+          }
+        >
+          {t("noBranchesBody")}
+        </EmptyState>
+      </div>
+    );
+  }
+
+  const newProgram = (
+    <Button asChild className="w-fit">
+      <Link href={paths.newProgram}>
+        <Plus aria-hidden="true" />
+        {t("new")}
+      </Link>
+    </Button>
+  );
+
+  return (
+    <div className="grid gap-6">
+      <div className="flex flex-wrap items-center justify-between gap-3">
+        <h1 className="text-3xl">{section("title")}</h1>
+        {programs.length > 0 ? newProgram : null}
+      </div>
+      {programs.length === 0 ? (
+        <EmptyState icon={Stamp} title={section("emptyTitle")} action={newProgram}>
+          {section("emptyBody")}
+        </EmptyState>
+      ) : (
+        branches.map((branch) => {
+          const own = programs
+            .filter((program) => program.branchId === branch.id)
+            .sort((a, b) => statusOrder[a.status] - statusOrder[b.status]);
+          return (
+            <section key={branch.id} aria-labelledby={`branch-${branch.id}`} className="grid gap-3">
+              <h2 id={`branch-${branch.id}`} className="text-xl">
+                {branch.name}
+              </h2>
+              {own.length === 0 ? (
+                <p className="text-sm text-muted-foreground">{t("branchWithoutPrograms")}</p>
+              ) : (
+                <ul className="grid gap-3">
+                  {own.map((program) => (
+                    <li key={program.id}>
+                      <Link
+                        href={programPath(program.id)}
+                        className="flex min-h-16 items-center justify-between gap-4 rounded-2xl border border-border bg-surface px-5 py-4 transition-colors hover:bg-primary-soft/50"
+                      >
+                        <span className="grid gap-1">
+                          <span className="font-medium">{program.name}</span>
+                          <span className="text-sm text-muted-foreground">
+                            {t("summary", {
+                              stamps: program.stampsRequired,
+                              reward: program.rewardDescription,
+                            })}
+                          </span>
+                        </span>
+                        <span className="flex items-center gap-3">
+                          <StatusBadge status={program.status} />
+                          <ChevronRight
+                            aria-hidden="true"
+                            className="size-5 text-muted-foreground"
+                          />
+                        </span>
+                      </Link>
+                    </li>
+                  ))}
+                </ul>
+              )}
+            </section>
+          );
+        })
+      )}
+    </div>
+  );
 }

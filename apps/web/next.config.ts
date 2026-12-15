@@ -8,7 +8,18 @@ import "./src/env";
 const withNextIntl = createNextIntlPlugin("./src/i18n/request.ts");
 
 const nextConfig: NextConfig = {
-  transpilePackages: ["@fidelly/ui", "@fidelly/domain", "@fidelly/db", "@fidelly/jobs"],
+  transpilePackages: [
+    "@fidelly/ui",
+    "@fidelly/domain",
+    "@fidelly/db",
+    "@fidelly/jobs",
+    "@fidelly/geo",
+  ],
+  experimental: {
+    // Logos and card images are PNG up to 1 MB (packages/domain/src/shared/image.ts) plus the
+    // multipart overhead. Larger bodies are rejected before reaching the action.
+    serverActions: { bodySizeLimit: "1100kb" },
+  },
   poweredByHeader: false,
   reactStrictMode: true,
   headers() {

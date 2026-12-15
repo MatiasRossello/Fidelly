@@ -20,7 +20,7 @@ import { sql } from "drizzle-orm";
  * Policies, grants and functions live only in the SQL migrations.
  */
 
-const timestamptz = (name: string) => timestamp(name, { withTimezone: true, mode: "date" });
+export const timestamptz = (name: string) => timestamp(name, { withTimezone: true, mode: "date" });
 
 export const memberRole = pgEnum("member_role", ["owner"]);
 export const businessStatus = pgEnum("business_status", ["active", "suspended"]);
@@ -33,6 +33,13 @@ export const businesses = pgTable(
     name: text("name").notNull(),
     defaultLocale: text("default_locale").notNull().default("es"),
     status: businessStatus("status").notNull().default("active"),
+    logoPath: text("logo_path"),
+    brandPrimary: text("brand_primary").notNull().default("#603BC2"),
+    brandSecondary: text("brand_secondary").notNull().default("#FFE08A"),
+    contactEmail: text("contact_email"),
+    contactPhone: text("contact_phone"),
+    websiteUrl: text("website_url"),
+    instagram: text("instagram"),
     createdAt: timestamptz("created_at").notNull().defaultNow(),
     updatedAt: timestamptz("updated_at").notNull().defaultNow(),
     deletedAt: timestamptz("deleted_at"),

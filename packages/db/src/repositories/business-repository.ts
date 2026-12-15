@@ -3,12 +3,13 @@ import {
   businessIdSchema,
   businessNameSchema,
   domainError,
+  hexColorSchema,
   err,
   localeSchema,
   ok,
   type Business,
   type BusinessId,
-  type BusinessName,
+  type BusinessSettings,
   type BusinessRepository,
   type RegisterWithOwnerError,
   type RegisterWithOwnerInput,
@@ -25,21 +26,33 @@ const businessColumns = {
   name: businesses.name,
   defaultLocale: businesses.defaultLocale,
   status: businesses.status,
+  logoPath: businesses.logoPath,
+  brandPrimary: businesses.brandPrimary,
+  brandSecondary: businesses.brandSecondary,
+  contactEmail: businesses.contactEmail,
+  contactPhone: businesses.contactPhone,
+  websiteUrl: businesses.websiteUrl,
+  instagram: businesses.instagram,
   createdAt: businesses.createdAt,
 };
 
-function toBusiness(row: {
-  id: string;
-  name: string;
-  defaultLocale: string;
-  status: Business["status"];
-  createdAt: Date;
-}): Business {
+type BusinessRow = Pick<typeof businesses.$inferSelect, keyof typeof businessColumns>;
+
+function toBusiness(row: BusinessRow): Business {
   return {
     id: businessIdSchema.parse(row.id),
     name: businessNameSchema.parse(row.name),
     defaultLocale: localeSchema.parse(row.defaultLocale),
     status: row.status,
+    logoPath: row.logoPath,
+    brandPrimary: hexColorSchema.parse(row.brandPrimary),
+    brandSecondary: hexColorSchema.parse(row.brandSecondary),
+    contact: {
+      email: row.contactEmail,
+      phone: row.contactPhone,
+      website: row.websiteUrl,
+      instagram: row.instagram,
+    },
     createdAt: row.createdAt,
   };
 }
@@ -75,11 +88,28 @@ export class DrizzleBusinessRepository implements BusinessRepository {
     return row ? toBusiness(row) : null;
   }
 
-  async rename(id: BusinessId, name: BusinessName): Promise<void> {
-    // RLS limits the update to the member's own business; 0 rows means it was not visible.
+  async updateSettings(id: BusinessId, settings: BusinessSettings): Promise<void> {
+    await this.updateOwn(id, {
+      name: settings.name,
+      defaultLocale: settings.defaultLocale,
+      brandPrimary: settings.brandPrimary,
+      brandSecondary: settings.brandSecondary,
+      contactEmail: settings.contact.email,
+      contactPhone: settings.contact.phone,
+      websiteUrl: settings.contact.website,
+      instagram: settings.contact.instagram,
+    });
+  }
+
+  async setLogo(id: BusinessId, logoPath: string | null): Promise<void> {
+    await this.updateOwn(id, { logoPath });
+  }
+
+  /** RLS limits updates to the member's own business; 0 rows means it was not visible. */
+  private async updateOwn(id: BusinessId, values: Partial<typeof businesses.$inferInsert>) {
     const updated = await this.tx
       .update(businesses)
-      .set({ name })
+      .set(values)
       .where(eq(businesses.id, id))
       .returning({ id: businesses.id });
     if (updated.length !== 1) throw new Error("business not visible to the current user");

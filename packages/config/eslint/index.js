@@ -13,6 +13,7 @@ export function fidellyConfig({ tsconfigRootDir }) {
       ignores: [
         "**/node_modules/**",
         "**/.next/**",
+        "**/public/vendor/**",
         "**/.turbo/**",
         "**/dist/**",
         "**/coverage/**",

@@ -20,6 +20,12 @@ const sections = [
   { path: "/panel/ajustes", heading: { es: "Ajustes", en: "Settings" } },
   { path: "/panel/ajustes/comercio", heading: { es: "Comercio", en: "Business" } },
   { path: "/panel/ajustes/cuenta", heading: { es: "Cuenta", en: "Account" } },
+  { path: "/panel/ajustes/sucursales", heading: { es: "Sucursales", en: "Branches" } },
+  { path: "/panel/ajustes/sucursales/nueva", heading: { es: "Nueva sucursal", en: "New branch" } },
+  {
+    path: "/panel/ajustes/actividad",
+    heading: { es: "Registro de actividad", en: "Activity log" },
+  },
 ] as const;
 
 const stateDir = mkdtempSync(path.join(tmpdir(), "fidelly-e2e-"));

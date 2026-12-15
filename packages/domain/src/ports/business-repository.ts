@@ -1,4 +1,4 @@
-import type { Business, BusinessName, BusinessRegistered } from "../business/business";
+import type { Business, BusinessRegistered, BusinessSettings } from "../business/business";
 import type { DomainError } from "../shared/errors";
 import type { BusinessId, UserId } from "../shared/ids";
 import type { Result } from "../shared/result";
@@ -21,6 +21,8 @@ export interface BusinessRepository {
    * audit entry. Returns `already_registered` if a concurrent request won the race.
    */
   registerWithOwner(input: RegisterWithOwnerInput): Promise<Result<void, RegisterWithOwnerError>>;
-  /** Renames the business. */
-  rename(id: BusinessId, name: BusinessName): Promise<void>;
+  /** Saves the settings edited in Ajustes → Comercio. */
+  updateSettings(id: BusinessId, settings: BusinessSettings): Promise<void>;
+  /** Points the business at a stored logo, or removes it. */
+  setLogo(id: BusinessId, logoPath: string | null): Promise<void>;
 }

@@ -62,23 +62,24 @@ export function Field({ label, hint, error, className, ...input }: FieldProps) {
   );
 }
 
+const toneClasses = {
+  error:
+    "rounded-lg border border-destructive/40 bg-surface px-3 py-2 text-sm font-medium text-destructive",
+  success:
+    "rounded-lg border border-border bg-primary-soft px-3 py-2 text-sm font-medium text-primary-soft-foreground",
+  info: "rounded-lg border border-border bg-surface-elevated px-3 py-2 text-sm text-foreground",
+} as const;
+
 /** Form-level message announced by screen readers. */
 export function FormMessage({
   tone,
   children,
 }: {
-  readonly tone: "error" | "success";
+  readonly tone: "error" | "success" | "info";
   readonly children: ReactNode;
 }) {
   return (
-    <p
-      role={tone === "error" ? "alert" : "status"}
-      className={
-        tone === "error"
-          ? "rounded-lg border border-destructive/40 bg-surface px-3 py-2 text-sm font-medium text-destructive"
-          : "rounded-lg border border-border bg-primary-soft px-3 py-2 text-sm font-medium text-primary-soft-foreground"
-      }
-    >
+    <p role={tone === "error" ? "alert" : "status"} className={toneClasses[tone]}>
       {children}
     </p>
   );

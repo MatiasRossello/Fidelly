@@ -20,6 +20,15 @@ describe("buildContentSecurityPolicy", () => {
     expect(csp).toContain("upgrade-insecure-requests");
   });
 
+  it("adds extra image origins after the defaults", () => {
+    const csp = buildContentSecurityPolicy({
+      ...base,
+      isDevelopment: false,
+      imageSources: ["https://tiles.openfreemap.org"],
+    });
+    expect(csp).toContain("img-src 'self' blob: data: https://tiles.openfreemap.org");
+  });
+
   it("allows eval only in development (React debugging), never inline", () => {
     const csp = buildContentSecurityPolicy({ ...base, isDevelopment: true });
     expect(csp).toContain("'unsafe-eval'");

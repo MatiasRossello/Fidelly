@@ -4,7 +4,13 @@ import { domainError, type DomainError } from "../shared/errors";
 import { businessIdSchema, eventIdSchema, type UserId } from "../shared/ids";
 import type { Locale } from "../shared/locale";
 import { err, ok, type Result } from "../shared/result";
-import { businessNameSchema, type Business, type BusinessRegistered } from "./business";
+import {
+  businessNameSchema,
+  DEFAULT_BRAND_PRIMARY,
+  DEFAULT_BRAND_SECONDARY,
+  type Business,
+  type BusinessRegistered,
+} from "./business";
 
 export interface RegisterBusinessInput {
   readonly userId: UserId;
@@ -50,6 +56,10 @@ export async function registerBusiness(
     id: businessIdSchema.parse(deps.ids.uuid()),
     name: name.data,
     defaultLocale: input.locale,
+    brandPrimary: DEFAULT_BRAND_PRIMARY,
+    brandSecondary: DEFAULT_BRAND_SECONDARY,
+    contact: { email: null, phone: null, website: null, instagram: null },
+    logoPath: null,
     status: "active",
     createdAt: now,
   };

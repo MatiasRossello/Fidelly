@@ -7,6 +7,8 @@ export interface CspOptions {
   readonly connectSources: readonly string[];
   /** Origins a form submission may redirect to (OAuth providers via Supabase Auth). */
   readonly formActionSources: readonly string[];
+  /** Extra image origins (Supabase Storage brand images, map tiles). */
+  readonly imageSources?: readonly string[];
 }
 
 /**
@@ -24,7 +26,7 @@ export function buildContentSecurityPolicy(options: CspOptions): string {
       ...(isDevelopment ? ["'unsafe-eval'"] : []),
     ],
     "style-src": ["'self'", `'nonce-${nonce}'`],
-    "img-src": ["'self'", "blob:", "data:"],
+    "img-src": ["'self'", "blob:", "data:", ...(options.imageSources ?? [])],
     "font-src": ["'self'"],
     "connect-src": ["'self'", ...options.connectSources],
     "form-action": ["'self'", ...options.formActionSources],

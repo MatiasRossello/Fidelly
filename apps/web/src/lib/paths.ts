@@ -14,13 +14,21 @@ export const paths = {
   customers: "/panel/clientes",
   analytics: "/panel/analiticas",
   programs: "/panel/programas",
+  newProgram: "/panel/programas/nuevo",
   scanner: "/panel/escaner",
   campaigns: "/panel/campanas",
   settings: "/panel/ajustes",
   account: "/panel/ajustes/cuenta",
   businessSettings: "/panel/ajustes/comercio",
+  branches: "/panel/ajustes/sucursales",
+  newBranch: "/panel/ajustes/sucursales/nueva",
+  activity: "/panel/ajustes/actividad",
   admin: "/admin",
 } as const;
+
+/** Detail pages: `/panel/ajustes/sucursales/<id>`, `/panel/programas/<id>`. */
+export const branchPath = (id: string) => `${paths.branches}/${id}`;
+export const programPath = (id: string) => `${paths.programs}/${id}`;
 
 export function withLocale(locale: Locale, path: string): string {
   if (locale === defaultLocale) return path;

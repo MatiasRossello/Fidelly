@@ -10,4 +10,12 @@ export {
   DrizzleBusinessRepository,
   type RequestMetadata,
 } from "./repositories/business-repository";
+export { DrizzleBranchRepository } from "./repositories/branch-repository";
+export { DrizzleProgramRepository, DrizzleProgramUsage } from "./repositories/program-repository";
 export { isPlatformAdmin } from "./queries/platform-admin";
+export {
+  listAuditLog,
+  type AuditLogEntry,
+  type AuditLogFilters,
+  type AuditLogPage,
+} from "./queries/audit-log";

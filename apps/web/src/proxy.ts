@@ -10,6 +10,8 @@ const handleI18nRouting = createIntlMiddleware(routing);
 
 const supabaseOrigin = new URL(env.NEXT_PUBLIC_SUPABASE_URL).origin;
 const sentryOrigin = new URL(env.NEXT_PUBLIC_SENTRY_DSN).origin;
+/** Map style, vector tiles, fonts and sprites (OpenFreeMap, ADR 0006). */
+const mapTilesOrigin = "https://tiles.openfreemap.org";
 const servedOverHttps = new URL(env.NEXT_PUBLIC_APP_URL).protocol === "https:";
 
 function isUnder(path: string, base: string): boolean {
@@ -49,7 +51,8 @@ export async function proxy(request: NextRequest) {
     nonce,
     isDevelopment: process.env.NODE_ENV === "development",
     upgradeInsecureRequests: servedOverHttps,
-    connectSources: [supabaseOrigin, sentryOrigin],
+    connectSources: [supabaseOrigin, sentryOrigin, mapTilesOrigin],
+    imageSources: [supabaseOrigin, mapTilesOrigin],
     formActionSources: [supabaseOrigin],
   });
 

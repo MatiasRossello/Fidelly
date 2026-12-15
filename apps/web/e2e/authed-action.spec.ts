@@ -3,11 +3,11 @@ import { alert, newAccount, signUpAndConfirm } from "./support/accounts";
 import { openDatabase } from "./support/database";
 
 /**
- * authedAction end to end (FASES.md Fase 0, criterion 6): the example action "rename business"
+ * authedAction end to end (FASES.md Fase 0, criterion 6): the business settings action
  * fails without a session and leaves the row untouched; with a session it changes the row and
  * writes the audit entry (before/after, IP, user agent) in the same transaction.
  */
-test.describe("authedAction: rename business", () => {
+test.describe("authedAction: business settings", () => {
   test.skip(({ isMobile }) => isMobile, "auth flows run on the desktop project only");
 
   const sql = openDatabase();
@@ -27,11 +27,11 @@ test.describe("authedAction: rename business", () => {
     return row;
   }
 
-  async function renameAudits(businessId: string) {
+  async function settingsAudits(businessId: string) {
     return sql<{ before: unknown; after: unknown; ip: string | null; user_agent: string | null }[]>`
       select before, after, host(ip) as ip, user_agent
       from public.audit_log
-      where business_id = ${businessId} and action = 'business.rename'`;
+      where business_id = ${businessId} and action = 'business.update-settings'`;
   }
 
   test("without a session: generic error, no change and no audit entry", async ({ page }) => {
@@ -47,7 +47,7 @@ test.describe("authedAction: rename business", () => {
 
     const business = await businessOf(account.email);
     expect(business.name).toBe(account.business);
-    expect(await renameAudits(business.id)).toEqual([]);
+    expect(await settingsAudits(business.id)).toEqual([]);
   });
 
   test("with a session: the change and its audit entry are saved together", async ({ page }) => {
@@ -69,24 +69,26 @@ test.describe("authedAction: rename business", () => {
 
     const business = await businessOf(account.email);
     expect(business.name).toBe(newName);
-    const audits = await renameAudits(business.id);
+    const audits = await settingsAudits(business.id);
     expect(audits).toHaveLength(1);
-    expect(audits[0]?.before).toEqual({ name: account.business });
-    expect(audits[0]?.after).toEqual({ name: newName });
+    expect(audits[0]?.before).toMatchObject({ name: account.business });
+    expect(audits[0]?.after).toMatchObject({ name: newName });
     expect(audits[0]?.ip).toBeTruthy();
     expect(audits[0]?.user_agent).toContain("Chrome");
   });
 
-  test("invalid input is rejected by Zod before anything runs", async ({ page }) => {
+  test("invalid input is stopped by the domain schema before anything is sent", async ({
+    page,
+  }) => {
     const account = newAccount();
     await signUpAndConfirm(page, account);
     await page.goto("/panel/ajustes/comercio");
     await page.getByLabel("Nombre del comercio").fill("x");
     await page.getByRole("button", { name: "Guardar cambios" }).click();
-    await expect(page.getByText("El nombre debe tener entre 2 y 80 caracteres.")).toBeVisible();
+    await expect(page.getByText("Escribí un nombre de entre 2 y 80 caracteres.")).toBeVisible();
 
     const business = await businessOf(account.email);
     expect(business.name).toBe(account.business);
-    expect(await renameAudits(business.id)).toEqual([]);
+    expect(await settingsAudits(business.id)).toEqual([]);
   });
 });

@@ -21,6 +21,8 @@ export default async function SettingsPage() {
       title: business("title"),
       description: t("businessDescription"),
     },
+    { href: paths.branches, title: t("branchesTitle"), description: t("branchesDescription") },
+    { href: paths.activity, title: t("activityTitle"), description: t("activityDescription") },
     { href: paths.account, title: account("title"), description: t("accountDescription") },
   ];
   return (

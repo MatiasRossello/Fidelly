@@ -30,8 +30,38 @@ export const actionErrorCodes = [
   "weak_password",
   "invalid_business_name",
   "link_expired",
+  // Business rules (packages/domain), shown as is by the forms.
+  "not_found",
+  "invalid_settings",
+  "invalid_branch",
+  "invalid_program",
+  "invalid_coordinates",
+  "branch_has_active_program",
+  "location_not_confirmed",
+  "stamps_locked",
+  "invalid_transition",
+  "program_archived",
+  "image_not_png",
+  "image_too_large",
+  "image_too_big_dimensions",
+  "upload_failed",
+  "geocoder_unavailable",
 ] as const;
 export type ActionErrorCode = (typeof actionErrorCodes)[number];
+
+function isActionErrorCode(code: string): code is ActionErrorCode {
+  return (actionErrorCodes as readonly string[]).includes(code);
+}
+
+/**
+ * Turns a use case error into the error the form shows. Every "x_not_found" becomes
+ * "not_found" (never reveals whether another tenant's id exists). Unknown codes are bugs.
+ */
+export function failWith(error: { readonly code: string }): never {
+  const code = error.code.endsWith("_not_found") ? "not_found" : error.code;
+  if (isActionErrorCode(code)) throw new ActionError(code);
+  throw new Error(`domain error without an action error code: ${error.code}`);
+}
 
 /** Expected failure: carries a code the client can show. */
 export class ActionError extends Error {

@@ -5,7 +5,9 @@
   },
   "common": {
     "brand": "Fidelly",
-    "skipToContent": "Skip to content"
+    "skipToContent": "Skip to content",
+    "close": "Close",
+    "cancel": "Cancel"
   },
   "home": {
     "title": "Reward your customers with stamps in their wallet",
@@ -92,7 +94,22 @@
         "code": "The code has 6 digits."
       },
       "mfa_required": "Enter your verification code to continue.",
-      "forbidden": "You don't have permission to do this."
+      "forbidden": "You don't have permission to do this.",
+      "not_found": "We couldn't find what you're looking for. It may no longer exist.",
+      "invalid_settings": "Check the highlighted fields.",
+      "invalid_branch": "Check the highlighted branch fields.",
+      "invalid_program": "Check the highlighted program fields.",
+      "invalid_coordinates": "The coordinates must be inside Argentina.",
+      "branch_has_active_program": "This branch already has an active program. Archive it before activating another one.",
+      "location_not_confirmed": "To turn on the nearby notice, first confirm the branch location on the map.",
+      "stamps_locked": "You can't change the number of stamps while there are cards in progress.",
+      "invalid_transition": "That action isn't available in the program's current state.",
+      "program_archived": "The program is archived and can't be edited. You can duplicate it.",
+      "image_not_png": "The image must be a PNG.",
+      "image_too_large": "The image is larger than 1 MB.",
+      "image_too_big_dimensions": "The image is wider or taller than 2000 pixels.",
+      "upload_failed": "We couldn't upload the image. Try again in a few minutes.",
+      "geocoder_unavailable": "The address search isn't responding. Place the pin on the map by hand or type the coordinates."
     },
     "mfaSetup": {
       "title": "Two-step verification",
@@ -133,9 +150,39 @@
   "settings": {
     "business": {
       "title": "Business",
+      "logoTitle": "Logo",
+      "logo": "Business logo",
+      "logoHint": "Square PNG, up to 1 MB and 2000 pixels per side. Cards use it when the program has no logo of its own.",
       "nameTitle": "Business details",
+      "identityTitle": "Identity",
+      "name": "Business name",
+      "locale": "Panel language",
+      "locales": {
+        "es": "Español",
+        "en": "English"
+      },
+      "brandTitle": "Brand colours",
+      "brandHint": "New programs start with these colours. You can change them in each program later.",
+      "brandPrimary": "Primary colour",
+      "brandSecondary": "Secondary colour",
+      "contrastWarning": "White text on the primary colour has a {ratio}:1 contrast, below the recommended minimum (4.5:1). It will be hard to read.",
+      "contactTitle": "Contact",
+      "email": "Contact email",
+      "phone": "Phone",
+      "website": "Website",
+      "websiteHint": "It must start with https://",
+      "instagram": "Instagram",
+      "instagramHint": "Your username, without the @.",
       "submit": "Save changes",
-      "saved": "Changes saved."
+      "saved": "Your changes were saved.",
+      "errors": {
+        "name": "Enter a name between 2 and 80 characters.",
+        "color": "Use a colour in #RRGGBB format.",
+        "email": "Enter a valid email.",
+        "phone": "Enter a valid phone number (digits, spaces, dashes and parentheses only).",
+        "website": "Enter an address that starts with https://",
+        "instagram": "Enter a valid username: letters, numbers, dots and underscores."
+      }
     }
   },
   "nav": {
@@ -171,7 +218,7 @@
     "programs": {
       "title": "Programs",
       "emptyTitle": "You haven't created programs yet",
-      "emptyBody": "A program sets how many stamps earn the reward and how the card looks. You'll be able to create one very soon."
+      "emptyBody": "A program defines how many stamps earn the reward and how the card looks."
     },
     "scanner": {
       "title": "Scanner",
@@ -186,7 +233,11 @@
     "settings": {
       "title": "Settings",
       "businessDescription": "Business name and details.",
-      "accountDescription": "Password and two-step verification."
+      "accountDescription": "Password and two-step verification.",
+      "branchesTitle": "Branches",
+      "branchesDescription": "Addresses, map location and opening hours.",
+      "activityTitle": "Activity log",
+      "activityDescription": "Every change made in the panel."
     }
   },
   "state": {
@@ -194,5 +245,292 @@
     "errorTitle": "We couldn't load this section",
     "errorBody": "Please try again. If it keeps failing, come back in a few minutes.",
     "retry": "Try again"
+  },
+  "branches": {
+    "title": "Branches",
+    "new": "New branch",
+    "newHint": "After creating it you can place it on the map.",
+    "detailTitle": "Branch",
+    "created": "The branch was created. Now confirm its location on the map.",
+    "emptyTitle": "You don't have branches yet",
+    "emptyBody": "Each branch has its own address, opening hours and stamp program.",
+    "form": {
+      "detailsTitle": "Branch details",
+      "detailsSection": "Details and hours",
+      "name": "Name",
+      "nameHint": "For example: Palermo or Downtown.",
+      "phone": "Phone (optional)",
+      "timezone": "Time zone",
+      "addressTitle": "Address",
+      "street": "Street",
+      "number": "Number",
+      "city": "City or town",
+      "province": "Province",
+      "postalCode": "Postal code",
+      "postalCodeHint": "4 digits (1425) or the new format (C1425ABC).",
+      "addressChangeHint": "If you change the address you'll need to confirm the map location again.",
+      "create": "Create branch",
+      "save": "Save changes",
+      "saved": "Your changes were saved.",
+      "provinces": {
+        "buenos_aires": "Buenos Aires",
+        "caba": "Autonomous City of Buenos Aires",
+        "catamarca": "Catamarca",
+        "chaco": "Chaco",
+        "chubut": "Chubut",
+        "cordoba": "Córdoba",
+        "corrientes": "Corrientes",
+        "entre_rios": "Entre Ríos",
+        "formosa": "Formosa",
+        "jujuy": "Jujuy",
+        "la_pampa": "La Pampa",
+        "la_rioja": "La Rioja",
+        "mendoza": "Mendoza",
+        "misiones": "Misiones",
+        "neuquen": "Neuquén",
+        "rio_negro": "Río Negro",
+        "salta": "Salta",
+        "san_juan": "San Juan",
+        "san_luis": "San Luis",
+        "santa_cruz": "Santa Cruz",
+        "santa_fe": "Santa Fe",
+        "santiago_del_estero": "Santiago del Estero",
+        "tierra_del_fuego": "Tierra del Fuego",
+        "tucuman": "Tucumán"
+      },
+      "errors": {
+        "name": "Enter a name between 2 and 80 characters.",
+        "required": "Fill in this field.",
+        "phone": "Enter a valid phone number (digits, spaces, dashes and parentheses only).",
+        "postalCode": "Enter a valid postal code: 1425 or C1425ABC."
+      }
+    },
+    "hours": {
+      "title": "Opening hours",
+      "hint": "You can add up to 4 ranges per day (split shifts). If you close after midnight, end at 00:00 and continue on the next day.",
+      "days": {
+        "mon": "Monday",
+        "tue": "Tuesday",
+        "wed": "Wednesday",
+        "thu": "Thursday",
+        "fri": "Friday",
+        "sat": "Saturday",
+        "sun": "Sunday"
+      },
+      "open": "Open",
+      "closed": "Closed",
+      "opens": "Opens",
+      "closes": "Closes",
+      "rangeLabel": "{day}, range {number}",
+      "addRange": "Add a range on {day}",
+      "removeRange": "Remove range {number} on {day}",
+      "overlap": "The ranges of this day overlap.",
+      "invalidRange": "The closing time must be after the opening time.",
+      "openOn": "{day}: open"
+    },
+    "map": {
+      "title": "Location",
+      "intro": "Cards tell customers when they walk near the branch. For that we need the exact location, confirmed by you.",
+      "confirmed": "Location confirmed",
+      "unconfirmed": "Location not confirmed",
+      "search": "Find the address on the map",
+      "found": "We found the address. Check that the pin is in the right place and confirm it.",
+      "notFound": "We couldn't find the exact address. Place the pin by tapping the map or type the coordinates.",
+      "mapFailed": "The map couldn't load. You can type the coordinates by hand.",
+      "hint": "Tap the map to drop the pin and drag it to adjust. With a keyboard, use the coordinate fields.",
+      "coordinatesTitle": "Coordinates",
+      "latitude": "Latitude",
+      "longitude": "Longitude",
+      "outOfRange": "The coordinates must be inside Argentina (latitude between -56 and -21, longitude between -74 and -53).",
+      "showOnMap": "Show on map",
+      "confirm": "Confirm location",
+      "confirmedMessage": "The location is confirmed.",
+      "mapTitle": "Branch map",
+      "markerTitle": "Branch location",
+      "zoomIn": "Zoom in",
+      "zoomOut": "Zoom out",
+      "resetBearing": "Reset to north",
+      "attribution": "Show map credits"
+    },
+    "archive": {
+      "title": "Archive branch",
+      "body": "The branch stops showing in the panel. It can only be archived if it has no active program.",
+      "button": "Archive branch",
+      "confirmTitle": "Archive {name}?",
+      "confirmBody": "This can't be undone from the panel.",
+      "confirm": "Yes, archive"
+    }
+  },
+  "programs": {
+    "new": "New program",
+    "newHint": "The program starts as a draft. When it's ready, activate it so customers can join.",
+    "backToList": "Programs",
+    "detailTitle": "Program",
+    "created": "The program was created as a draft.",
+    "summary": "{stamps} stamps · {reward}",
+    "branchLine": "Branch: {branch}",
+    "archivedBranch": "archived branch",
+    "archivedNotice": "This program is archived: it can't be edited or activated. To reuse it, duplicate it.",
+    "branchWithoutPrograms": "This branch has no programs yet.",
+    "noBranchesTitle": "Create a branch first",
+    "noBranchesBody": "Each program belongs to a branch. Create the first one to get started.",
+    "noBranchesAction": "Create branch",
+    "status": {
+      "draft": "Draft",
+      "active": "Active",
+      "archived": "Archived"
+    },
+    "actions": {
+      "activate": "Activate",
+      "activateTitle": "Activate {name}?",
+      "activateBody": "New customers of this branch will join this program. Each branch can have only one active program.",
+      "activateConfirm": "Yes, activate",
+      "archive": "Archive",
+      "archiveTitle": "Archive {name}?",
+      "archiveBody": "This can't be undone. Cards in progress keep working until they're complete, but no new customers join.",
+      "archiveConfirm": "Yes, archive",
+      "duplicate": "Duplicate",
+      "copyName": "{name} (copy)"
+    },
+    "images": {
+      "title": "Card images",
+      "logo": {
+        "label": "Program logo",
+        "hint": "PNG, up to 1 MB. Without one, the business logo is used."
+      },
+      "cover": {
+        "label": "Cover image (optional)",
+        "hint": "Landscape PNG, up to 1 MB. Shown on the Android card and in the preview."
+      }
+    },
+    "preview": {
+      "iphone": "iPhone style",
+      "android": "Android style",
+      "stamps": "Stamps",
+      "reward": "Reward",
+      "program": "Program",
+      "rewardPlaceholder": "Reward description",
+      "namePlaceholder": "Program name",
+      "logoAlt": "{name} logo"
+    },
+    "editor": {
+      "detailsTitle": "Program details",
+      "branch": "Branch",
+      "name": "Program name",
+      "stampsRequired": "Stamps for the reward",
+      "stampsHint": "Between {min} and {max}.",
+      "minMinutes": "Minimum minutes between stamps",
+      "minMinutesHint": "Avoids adding two stamps in a row by mistake. Recommended: 10.",
+      "reward": "Reward",
+      "rewardHint": "For example: a free coffee.",
+      "designTitle": "Card design",
+      "backgroundColor": "Background colour",
+      "foregroundColor": "Text colour",
+      "labelColor": "Label colour",
+      "contrast": {
+        "text": "The text has a {ratio}:1 contrast with the background, below the recommended minimum (4.5:1).",
+        "labels": "The labels have a {ratio}:1 contrast with the background, below the recommended minimum (4.5:1)."
+      },
+      "stampIcon": "Stamp icon",
+      "icons": {
+        "stamp": "Stamp",
+        "coffee": "Coffee",
+        "star": "Star",
+        "heart": "Heart",
+        "scissors": "Scissors",
+        "pizza": "Pizza",
+        "ice_cream": "Ice cream",
+        "paw": "Paw",
+        "gift": "Gift",
+        "sparkles": "Sparkles"
+      },
+      "proximityTitle": "Nearby notice",
+      "proximityEnabled": "Notify when the customer walks nearby",
+      "proximityHint": "The customer's wallet detects proximity; we never receive their location. The text only shows on iPhone.",
+      "proximityNeedsLocation": "To turn it on, first confirm the branch location on the map (Settings → Branches).",
+      "proximityText": "Notice text",
+      "proximityTextHint": "{count, plural, one {# character left} other {# characters left}}.",
+      "birthdayTitle": "Birthday benefit",
+      "birthdayEnabled": "Give a birthday benefit",
+      "birthdayHint": "On the birthday, the card shows the benefit and notifies the customer.",
+      "birthdayText": "Benefit",
+      "birthdayDays": "Days valid",
+      "termsTitle": "Terms and conditions",
+      "terms": "Terms and conditions",
+      "termsHint": "Short text shown on the back of the card.",
+      "previewTitle": "Preview",
+      "previewHint": "This is how the card will look, with 3 sample stamps.",
+      "create": "Create program",
+      "save": "Save changes",
+      "saved": "Your changes were saved.",
+      "errors": {
+        "name": "Enter a name between 2 and 60 characters.",
+        "stamps": "Choose a whole number between 2 and 30.",
+        "minMinutes": "Choose a whole number between 0 and 1440.",
+        "reward": "Describe the reward (2 to 120 characters).",
+        "color": "Use a colour in #RRGGBB format.",
+        "proximityText": "Enter the notice text (up to 60 characters).",
+        "birthdayText": "Enter the benefit (up to 120 characters).",
+        "birthdayDays": "Choose a whole number between 1 and 60.",
+        "terms": "Up to 2000 characters."
+      }
+    }
+  },
+  "activity": {
+    "title": "Activity log",
+    "intro": "Every change made in the panel, with the previous and new value.",
+    "filters": {
+      "entity": "What changed",
+      "all": "Everything",
+      "from": "From",
+      "to": "To",
+      "apply": "Filter"
+    },
+    "entities": {
+      "business": "Business",
+      "branch": "Branches",
+      "program": "Programs"
+    },
+    "timezoneNote": "Times are shown in Argentina time.",
+    "emptyTitle": "No activity",
+    "emptyBody": "There are no changes matching these filters yet.",
+    "changes": "{count, plural, one {See # change} other {See # changes}}",
+    "changesCaption": "Values before and after the change",
+    "field": "Field",
+    "before": "Before",
+    "after": "After",
+    "pagination": "Log pages",
+    "newest": "See the most recent",
+    "older": "See older",
+    "actions": {
+      "business": {
+        "register": "Business sign-up",
+        "rename": "Business renamed",
+        "update-settings": "Business details changed",
+        "change-logo": "Business logo changed"
+      },
+      "branch": {
+        "create": "Branch created",
+        "update": "Branch changed",
+        "confirm-location": "Branch location confirmed",
+        "archive": "Branch archived"
+      },
+      "program": {
+        "create": "Program created",
+        "update": "Program changed",
+        "activate": "Program activated",
+        "archive": "Program archived",
+        "duplicate": "Program duplicated",
+        "change-image": "Program image changed"
+      }
+    }
+  },
+  "images": {
+    "none": "No image",
+    "currentAlt": "Current {label}",
+    "remove": "Remove",
+    "notPng": "The image must be a PNG.",
+    "tooLarge": "The image is larger than 1 MB.",
+    "saved": "The image was saved."
   }
 }

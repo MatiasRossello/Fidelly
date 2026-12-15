@@ -3,8 +3,8 @@ import {
   ok,
   type Business,
   type BusinessId,
-  type BusinessName,
   type BusinessRepository,
+  type BusinessSettings,
   type RegisterWithOwnerError,
   type RegisterWithOwnerInput,
   type Result,
@@ -15,7 +15,7 @@ export class InMemoryBusinessRepository implements BusinessRepository {
   readonly saved: RegisterWithOwnerInput[] = [];
   readonly memberships = new Map<string, Business>();
   readonly byId = new Map<string, Business>();
-  readonly renames: { id: BusinessId; name: BusinessName }[] = [];
+  readonly writes: string[] = [];
   failNextWithRace = false;
 
   add(business: Business): void {
@@ -40,10 +40,17 @@ export class InMemoryBusinessRepository implements BusinessRepository {
     return Promise.resolve(ok(undefined));
   }
 
-  rename(id: BusinessId, name: BusinessName): Promise<void> {
-    this.renames.push({ id, name });
+  updateSettings(id: BusinessId, settings: BusinessSettings): Promise<void> {
+    this.writes.push(`settings:${id}`);
     const current = this.byId.get(id);
-    if (current) this.byId.set(id, { ...current, name });
+    if (current) this.byId.set(id, { ...current, ...settings });
+    return Promise.resolve();
+  }
+
+  setLogo(id: BusinessId, logoPath: string | null): Promise<void> {
+    this.writes.push(`logo:${id}:${logoPath ?? "none"}`);
+    const current = this.byId.get(id);
+    if (current) this.byId.set(id, { ...current, logoPath });
     return Promise.resolve();
   }
 }
