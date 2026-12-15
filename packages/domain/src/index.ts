@@ -25,3 +25,4 @@ export * from "./customer/customer";
 export * from "./customer/enrollment";
 export * from "./card/card";
 export * from "./ports/enrollment-repository";
+export * from "./ports/wallet-publisher";

@@ -44,3 +44,8 @@ export type CardIssued = DomainEvent<
     readonly platform: WalletPlatform | null;
   }
 >;
+
+/** Progress shown on the pass, e.g. "7/10" (CLAUDE.md §4.4, §4.5). */
+export function progressText(stamps: number, stampsRequired: number): string {
+  return `${String(stamps)}/${String(stampsRequired)}`;
+}

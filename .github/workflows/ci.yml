@@ -20,6 +20,10 @@ jobs:
   quality:
     name: lint · typecheck · test · audit
     runs-on: ubuntu-latest
+    env:
+      # Real Google Wallet API (demo issuer) for the wallet-google integration test.
+      GOOGLE_WALLET_ISSUER_ID: ${{ secrets.GOOGLE_WALLET_ISSUER_ID }}
+      GOOGLE_WALLET_SERVICE_ACCOUNT_KEY: ${{ secrets.GOOGLE_WALLET_SERVICE_ACCOUNT_KEY }}
     steps:
       - uses: actions/checkout@v7
       - uses: pnpm/action-setup@v6

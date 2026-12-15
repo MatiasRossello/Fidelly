@@ -1,0 +1,35 @@
+import type { Address, ConfirmedLocation } from "../branch/branch";
+import type { Card, WalletPlatform } from "../card/card";
+import type { Program } from "../program/program";
+import type { DomainError } from "../shared/errors";
+import type { Result } from "../shared/result";
+
+/** Everything a wallet pass shows for one card (CLAUDE.md §4.4, §4.5). */
+export interface PassView {
+  readonly card: Pick<Card, "id" | "publicToken" | "stamps" | "cycle" | "status">;
+  readonly holderName: string;
+  readonly businessName: string;
+  readonly program: Program;
+  readonly branch: {
+    readonly name: string;
+    readonly address: Address;
+    /** Confirmed pin; the proximity notice uses it only when the program enables it. */
+    readonly location: ConfirmedLocation | null;
+  };
+  /** Public HTTPS URLs (Google fetches them; Apple embeds the same images). */
+  readonly images: {
+    readonly logoUrl: string;
+    readonly progressUrl: string;
+  };
+}
+
+export type WalletPublishError = DomainError<"wallet_unavailable" | "wallet_rejected">;
+
+/**
+ * One per platform (CLAUDE.md §4.3). Creates or updates the pass of a card; idempotent.
+ * "wallet_unavailable" is worth retrying; "wallet_rejected" is not.
+ */
+export interface WalletPublisher {
+  readonly platform: WalletPlatform;
+  publish(view: PassView): Promise<Result<void, WalletPublishError>>;
+}
