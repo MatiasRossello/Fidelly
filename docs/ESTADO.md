@@ -1,0 +1,75 @@
+# Estado del proyecto
+
+Última actualización: 2026-12-14 · Rama de trabajo: `ezequiel`
+
+## Fase 0 — Fundaciones y seguridad base
+
+### Hecho
+
+- **Monorepo** pnpm + Turborepo con `apps/web` y los paquetes `domain`, `db`, `jobs`, `ui`, `config`, `wallet-apple`, `wallet-google` y `geo` (los tres últimos vacíos, con tests de ejemplo). TypeScript 6.0 `strict`, ESLint con límites entre capas, Prettier.
+- **Secretos:** husky + lint-staged + gitleaks en el pre-commit; `.env.example` completo; variables validadas al arrancar y en el build.
+- **Base de datos:** migración con `businesses`, `business_members`, `platform_admins`, `audit_log`, `outbox_events` y `job_failures`. RLS en todas las tablas, auditoría de solo-agregar, `register_business` atómica y superadmin con aal2. Tests pgTAP y de integración contra Supabase local (ADR 0002).
+- **Autenticación:** registro con email verificado, login, logout, recuperación de contraseña, Google OAuth, 2FA TOTP (alta, desafío y baja), rate limit de login por IP y por email (Upstash real). El comercio se crea en el primer ingreso verificado. Las sesiones cerradas en otro dispositivo van al login, no a una página de error.
+- **Envoltorios:** `publicAction`, `userAction`, `authedAction` (con auditoría en la misma transacción) y `publicRoute`, con reglas de lint que impiden saltearlos (ADR 0004). Acción de ejemplo: renombrar el comercio (Ajustes → Comercio).
+- **Cabeceras de seguridad:** CSP con nonce por request, HSTS, `frame-ancestors 'none'`, `Referrer-Policy`, `nosniff`, `Permissions-Policy` (cámara solo en el Escáner, geolocalización nunca).
+- **UI:** tokens "Violet & Butter" con contraste AA verificado por test, claro/oscuro, es/en. Panel con barra lateral (computadora) y barra inferior con hoja "Más" (celular), enlace para saltar al contenido y estados vacíos, de carga y de error en Resumen, Clientes, Analíticas, Programas, Escáner, Campañas y Ajustes.
+- **Tareas en segundo plano:** Inngest con la tarea `system/ping` y el adaptador `JobQueue`. Firma verificada en modo nube (probado: 401 sin firma o con firma falsa). Probado de punta a punta con el Dev Server.
+- **Observabilidad:** Sentry 11 en navegador, servidor y edge, con `dataCollection` apagado, scrubber propio y logger estructurado (ADR 0005). Probado con un evento real: llegó sin email, nombre, usuario ni IP.
+- **CI:** `.github/workflows/ci.yml` (formato, lint, typecheck, tests, `pnpm audit`, pgTAP + integración, e2e con Playwright y axe, gitleaks), `codeql.yml` y Dependabot.
+- **Documentos:** ADR 0001 a 0005, este archivo y `docs/security/rotacion-de-secretos.md`. `CLAUDE.md` actualizado (§3 y §6.1).
+
+### Criterios de aceptación
+
+| #   | Criterio                                                                | Estado | Cómo se verifica                                                                                                          |
+| --- | ----------------------------------------------------------------------- | ------ | ------------------------------------------------------------------------------------------------------------------------- |
+| 1   | Un import de `next` en `packages/domain` hace fallar el lint            | ✅     | `packages/config/test/boundaries.test.ts`                                                                                 |
+| 2   | gitleaks bloquea un commit con una clave falsa de AWS                   | ✅     | Probado en la tarea 2 con el hook real; además corre en CI                                                                |
+| 3   | El build falla si falta una variable obligatoria                        | ✅     | `apps/web/test/env-validation.test.ts` (corre `next build` de verdad)                                                     |
+| 4   | Registro, verificación de email, login con contraseña y con Google, 2FA | ⚠️     | Todo menos Google, con e2e (`e2e/auth.spec.ts`). Google: configurado; **falta tu confirmación** de que lo probaste a mano |
+| 5   | pgTAP: el comercio A no lee el `business` ni el `audit_log` de B        | ✅     | `packages/db/supabase/tests/database/010_tenant_isolation.test.sql`                                                       |
+| 6   | Una server action sin sesión devuelve error y no toca la base           | ✅     | `apps/web/e2e/authed-action.spec.ts`                                                                                      |
+| 7   | Las cabeceras de seguridad aparecen en las respuestas                   | ✅     | `apps/web/e2e/security-headers.spec.ts`                                                                                   |
+| 8   | Panel vacío con teclado, claro/oscuro, es/en, sin violaciones de axe    | ✅     | `apps/web/e2e/panel.spec.ts` (computadora y celular)                                                                      |
+| 9   | El CI corre completo en verde en un PR                                  | ⏳     | Requiere push, PR y los secretos de abajo                                                                                 |
+
+### Pendiente para cerrar la fase
+
+1. **Push y PR** de `ezequiel` a `main` en `MatiasRossello/Fidelly` (criterio 9).
+2. **Secretos de GitHub Actions** (Settings → Secrets and variables → Actions):
+   - `CI_UPSTASH_REDIS_REST_URL` y `CI_UPSTASH_REDIS_REST_TOKEN`: **una base de Upstash separada para CI**, así los tests no comparten contadores de rate limit con desarrollo;
+   - `SUPABASE_AUTH_EXTERNAL_GOOGLE_CLIENT_ID` y `SUPABASE_AUTH_EXTERNAL_GOOGLE_SECRET`;
+   - variable (no secreto) `NEXT_PUBLIC_SENTRY_DSN`.
+3. **Proteger `main`**: exigir los checks de CI y CodeQL antes de mergear.
+4. **Confirmar Google OAuth** (criterio 4).
+
+### Pendiente para cuando se despliegue (no bloquea la fase)
+
+- **Supabase de la nube** (`fidelly`, sa-east-1): aplicar la migración (`supabase db push`), cargar las plantillas de email (`packages/db/supabase/templates`), las URLs de redirección (`/auth/callback` y `/auth/confirm` del dominio real), la política de contraseñas, MFA TOTP y el proveedor Google. Hoy todo eso está solo en `config.jsonc` (local).
+- **Vercel:** crear el proyecto, cargar las variables (incluidas `INNGEST_SIGNING_KEY`, `INNGEST_EVENT_KEY` y `SENTRY_AUTH_TOKEN`), activar Deployment Protection en las vistas previas y conectar la app de Inngest.
+- **e2e en la vista previa** (§6.8): hoy corren contra un build local con Supabase local; se mueven cuando exista el proyecto de Vercel.
+- **Alertas de Sentry** (§6.10): picos de logins fallidos, captchas fallidos, rate limits y fallos de sincronización con las wallets. Se configuran cuando haya tráfico real.
+
+### Supuestos tomados
+
+- **Migraciones SQL como fuente de verdad** y Drizzle como espejo tipado con test de desalineación, en lugar de generar las migraciones desde Drizzle (ADR 0002).
+- **Tres envoltorios de acciones** en lugar de uno: `publicAction` y `userAction` cubren lo que no puede tener comercio (ADR 0004).
+- **Rate limits** (ajustables en `apps/web/src/server/rate-limit.ts`): 30 requests públicos por IP cada 10 min, 5 intentos de login por email cada 15 min, 3 recuperaciones por email por hora, 60 acciones por usuario cada 10 min y 5 intentos de 2FA cada 5 min.
+- **Sentry:** 10 % de trazas en producción, sin Session Replay y sin usuario en los eventos (ADR 0005).
+- La landing pública la hace otra persona; la página de inicio actual es provisoria.
+
+## Cómo correr el proyecto en local
+
+Requisitos: Node 24, pnpm 12, Docker Desktop, la CLI de Supabase y gitleaks.
+
+```bash
+pnpm install
+cd packages/db && supabase start && cd ../..   # Postgres, Auth y Mailpit (http://127.0.0.1:54324)
+pnpm --filter @fidelly/web dev                 # http://localhost:3000
+pnpm dev:jobs                                  # Inngest Dev Server (http://localhost:8288)
+```
+
+`apps/web/.env.local` se arma a partir de `.env.example` (los valores de Supabase local salen de `supabase status`).
+
+Chequeos: `pnpm lint && pnpm typecheck && pnpm test && pnpm test:rls && pnpm test:e2e`.
+
+**Nota:** los e2e usan el rate limiter real (Upstash). Cada corrida usa su propio espacio de contadores (`RATE_LIMIT_NAMESPACE`, lo pone Playwright), así las corridas seguidas no se suman; dentro de una corrida los límites se aplican igual. Si la suite llega a superar 30 registros por corrida, hay que reutilizar cuentas entre tests.
