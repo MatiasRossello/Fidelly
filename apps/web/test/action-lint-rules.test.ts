@@ -16,7 +16,8 @@ async function messagesFor(code: string, filePath: string): Promise<string[]> {
     .map((message) => message.message);
 }
 
-describe("server action lint rules", () => {
+// These lint real files with type information; slow under turbo's parallel load.
+describe("server action lint rules", { timeout: 30_000 }, () => {
   it('rejects "use server" outside src/server/actions', async () => {
     const messages = await messagesFor(
       '"use server";\nexport const x = 1;\n',
@@ -55,7 +56,7 @@ describe("server action lint rules", () => {
   });
 });
 
-describe("route handler lint rules", () => {
+describe("route handler lint rules", { timeout: 30_000 }, () => {
   it("rejects plain function handlers", async () => {
     const code = `export async function GET() {\n  return new Response("ok");\n}\n`;
     const messages = await messagesFor(code, "src/app/api/rogue/route.ts");

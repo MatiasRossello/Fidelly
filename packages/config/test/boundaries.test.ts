@@ -16,7 +16,9 @@ async function boundaryErrors(code: string, relativePath: string): Promise<strin
     .map((message) => message.message);
 }
 
-describe("architecture boundaries (CLAUDE.md §4.2)", () => {
+// Each case lints real files with type information; under turbo's parallel load that can
+// take more than the default 5 s.
+describe("architecture boundaries (CLAUDE.md §4.2)", { timeout: 30_000 }, () => {
   it("rejects a Next.js import inside domain", async () => {
     const errors = await boundaryErrors(
       'import { NextResponse } from "next/server";\nexport const response = NextResponse;\n',
