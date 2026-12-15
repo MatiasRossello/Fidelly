@@ -17,6 +17,7 @@
     "@fidelly/domain": "workspace:*",
     "@fidelly/jobs": "workspace:*",
     "@fidelly/ui": "workspace:*",
+    "@sentry/nextjs": "^11.27.0",
     "@supabase/ssr": "^0.12.0",
     "@supabase/supabase-js": "^2.0.0",
     "@t3-oss/env-nextjs": "^0.13.0",

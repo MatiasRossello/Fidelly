@@ -1,4 +1,5 @@
 import type { NextConfig } from "next";
+import { withSentryConfig } from "@sentry/nextjs/config";
 import createNextIntlPlugin from "next-intl/plugin";
 import { permissionsPolicy, scannerPathPatterns, securityHeaders } from "./src/security/headers";
 // Validates every environment variable when the build starts (CLAUDE.md §6.1).
@@ -22,4 +23,18 @@ const nextConfig: NextConfig = {
   },
 };
 
-export default withNextIntl(nextConfig);
+/**
+ * Sentry build step: source maps are uploaded (then deleted from the output) only when
+ * SENTRY_AUTH_TOKEN exists, i.e. in Vercel. No tunnel route: the CSP allows the DSN origin.
+ */
+const authToken = process.env.SENTRY_AUTH_TOKEN;
+
+export default withSentryConfig(withNextIntl(nextConfig), {
+  org: process.env.SENTRY_ORG,
+  project: process.env.SENTRY_PROJECT,
+  authToken,
+  silent: !process.env.CI,
+  telemetry: false,
+  widenClientFileUpload: true,
+  sourcemaps: { upload: Boolean(authToken), delete: true },
+});
