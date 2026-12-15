@@ -16,8 +16,10 @@ dist/
 coverage/
 *.log
 
-# Local tooling
+# Claude Code (personal settings)
 .claude/settings.local.json
+
+# Local tooling
 playwright-report/
 test-results/
 .idea/

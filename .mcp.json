@@ -2,7 +2,7 @@
   "mcpServers": {
     "supabase": {
       "type": "http",
-      "url": "https://mcp.supabase.com/mcp?read_only=true&features=database,docs"
+      "url": "https://mcp.supabase.com/mcp?read_only=true&features=database,docs,debugging,development"
     },
     "context7": {
       "type": "http",
@@ -10,20 +10,20 @@
     },
     "next-devtools": {
       "type": "stdio",
-      "command": "cmd",
-      "args": ["/c", "npx", "-y", "next-devtools-mcp@latest"],
+      "command": "npx",
+      "args": ["-y", "next-devtools-mcp@latest"],
       "env": {}
     },
     "playwright": {
       "type": "stdio",
-      "command": "cmd",
-      "args": ["/c", "npx", "-y", "@playwright/mcp@latest"],
+      "command": "npx",
+      "args": ["-y", "@playwright/mcp@latest"],
       "env": {}
     },
     "shadcn": {
       "type": "stdio",
-      "command": "cmd",
-      "args": ["/c", "npx", "-y", "shadcn@latest", "mcp"],
+      "command": "npx",
+      "args": ["-y", "shadcn@latest", "mcp"],
       "env": {}
     },
     "inngest-dev": {
