@@ -15,6 +15,8 @@ export const env = createEnv({
     DATABASE_URL: z.url(),
     // service_role for background jobs only (Storage uploads of pass images, CLAUDE.md §6.2).
     SUPABASE_SECRET_KEY: z.string().min(1),
+    // Cloudflare Turnstile on the public sign-up (CLAUDE.md §6.4).
+    TURNSTILE_SECRET_KEY: z.string().min(1),
     // Google Wallet (CLAUDE.md §4.5). Without them Android passes are not issued nor synced.
     GOOGLE_WALLET_ISSUER_ID: z
       .string()
@@ -58,12 +60,14 @@ export const env = createEnv({
     NEXT_PUBLIC_SUPABASE_URL: z.url(),
     NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY: z.string().min(1),
     NEXT_PUBLIC_SENTRY_DSN: z.url(),
+    NEXT_PUBLIC_TURNSTILE_SITE_KEY: z.string().min(1),
   },
   experimental__runtimeEnv: {
     NEXT_PUBLIC_APP_URL: process.env.NEXT_PUBLIC_APP_URL,
     NEXT_PUBLIC_SUPABASE_URL: process.env.NEXT_PUBLIC_SUPABASE_URL,
     NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY: process.env.NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY,
     NEXT_PUBLIC_SENTRY_DSN: process.env.NEXT_PUBLIC_SENTRY_DSN,
+    NEXT_PUBLIC_TURNSTILE_SITE_KEY: process.env.NEXT_PUBLIC_TURNSTILE_SITE_KEY,
   },
   emptyStringAsUndefined: true,
   // `next typegen` only reads the route tree to generate types; dev, build and start validate.

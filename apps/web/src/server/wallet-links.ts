@@ -1,0 +1,61 @@
+import "server-only";
+import type { Card, Customer, PassContent, SignupBranch } from "@fidelly/domain";
+import { passImagePaths } from "@fidelly/jobs";
+import { downloadToken } from "@fidelly/wallet-apple";
+import { loyaltyClassOf, loyaltyObjectOf, saveToWalletUrl } from "@fidelly/wallet-google";
+import { assetUrl } from "@/lib/assets";
+import { appleWalletConfig } from "@/server/apple-wallet";
+import { googleWalletConfig } from "@/server/google-wallet";
+
+/** What the new card's pass shows, from what the sign-up already has in hand. */
+function contentOf(card: Card, customer: Customer, signup: SignupBranch): PassContent | null {
+  if (signup.program === null) return null;
+  return {
+    card,
+    holderName: [customer.firstName, customer.lastName].filter(Boolean).join(" "),
+    businessName: signup.business.name,
+    logoPath: signup.business.logoPath,
+    program: signup.program,
+    // The sync job adds the confirmed pin to the class; the save link does not need it.
+    branch: { name: signup.branch.name, address: signup.branch.address, location: null },
+  };
+}
+
+/**
+ * The "add to wallet" link of a card just issued (CLAUDE.md §2.7), built locally so the customer
+ * never waits for Google or Apple (§4.3). null when that wallet is not configured (Apple without
+ * the certificate shows "disponible pronto").
+ */
+export function walletLinkFor(
+  issued: { readonly card: Card; readonly customer: Customer; readonly signup: SignupBranch },
+  now: Date,
+): string | null {
+  const { card } = issued;
+  if (card.platform === "apple") {
+    const apple = appleWalletConfig();
+    if (apple?.certificates == null) return null;
+    const token = downloadToken(
+      apple.authSecret,
+      { cardId: card.id, businessId: card.businessId },
+      now,
+    );
+    return `/api/wallet/apple/${token}`;
+  }
+  if (card.platform !== "google") return null;
+  const google = googleWalletConfig();
+  const content = contentOf(card, issued.customer, issued.signup);
+  if (google === null || content === null) return null;
+  const paths = passImagePaths(content);
+  const view = {
+    ...content,
+    images: { logoUrl: assetUrl(paths.logo), progressUrl: assetUrl(paths.strip) },
+  };
+  return saveToWalletUrl(
+    google,
+    {
+      loyaltyClass: loyaltyClassOf(google.issuerId, view),
+      loyaltyObject: loyaltyObjectOf(google.issuerId, view),
+    },
+    now,
+  );
+}

@@ -46,6 +46,11 @@ export const actionErrorCodes = [
   "image_too_big_dimensions",
   "upload_failed",
   "geocoder_unavailable",
+  // Public customer sign-up.
+  "captcha_failed",
+  "unsupported_device",
+  "no_active_program",
+  "invalid_customer",
 ] as const;
 export type ActionErrorCode = (typeof actionErrorCodes)[number];
 
@@ -91,7 +96,7 @@ const baseClient = createSafeActionClient({
 });
 
 /**
- * Unauthenticated actions (login, sign-up, password reset) only: Zod validation plus a
+ * Unauthenticated actions (login, sign-up, password reset, customer sign-up) only: Zod validation plus a
  * mandatory rate limit per IP and action (ADR 0004).
  */
 export const publicAction = baseClient.use(async ({ next, metadata }) => {

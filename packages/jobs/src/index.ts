@@ -5,7 +5,7 @@ import { walletFunctions, type WalletJobDeps } from "./functions/wallet";
 export { inngest } from "./client";
 export { outboxPending, systemPing, walletSyncCard } from "./events";
 export { InngestJobQueue } from "./job-queue";
-export { SupabasePassImageStore, type StorageConfig } from "./pass-images";
+export { passImagePaths, SupabasePassImageStore, type StorageConfig } from "./pass-images";
 export type { WalletJobDeps } from "./functions/wallet";
 
 /** Every function served by apps/web/src/app/api/inngest, wired with the app's configuration. */

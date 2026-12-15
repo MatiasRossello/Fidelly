@@ -16,6 +16,28 @@ type MakePng = () => Promise<Uint8Array>;
 const encodePath = (path: string) => path.split("/").map(encodeURIComponent).join("/");
 
 /**
+ * Where a pass's images live in the bucket: deterministic, so the sign-up page can put the same
+ * URLs in the Google save link that the sync job fills a moment later.
+ */
+export function passImagePaths(content: PassContent): {
+  readonly strip: string;
+  readonly logo: string;
+  readonly placeholderLogo: boolean;
+} {
+  const { design, stampsRequired } = content.program;
+  const fingerprint = createHash("sha256")
+    .update(JSON.stringify([design.backgroundColor, design.foregroundColor, stampsRequired]))
+    .digest("hex")
+    .slice(0, 16);
+  const folder = `${content.program.businessId}/passes/${content.program.id}/${fingerprint}`;
+  return {
+    strip: `${folder}/strip-${String(content.card.stamps)}.png`,
+    logo: content.logoPath ?? `${folder}/logo.png`,
+    placeholderLogo: content.logoPath === null,
+  };
+}
+
+/**
  * Pass images in Supabase Storage, cached by program design and stamp count (CLAUDE.md §4.4):
  * `{business}/passes/{program}/{design}/strip-{n}.png`. A design change gets a new folder, so
  * passes never show a stale image. Uploaded only when missing.
@@ -36,13 +58,8 @@ export class SupabasePassImageStore implements PassImageStore {
 
   async urlsFor(content: PassContent) {
     const { design, stampsRequired } = content.program;
-    const fingerprint = createHash("sha256")
-      .update(JSON.stringify([design.backgroundColor, design.foregroundColor, stampsRequired]))
-      .digest("hex")
-      .slice(0, 16);
-    const folder = `${content.program.businessId}/passes/${content.program.id}/${fingerprint}`;
-    const strip = `${folder}/strip-${String(content.card.stamps)}.png`;
-    await this.ensure(strip, () =>
+    const paths = passImagePaths(content);
+    await this.ensure(paths.strip, () =>
       this.renderer.render(
         {
           stamps: content.card.stamps,
@@ -53,14 +70,12 @@ export class SupabasePassImageStore implements PassImageStore {
         3,
       ),
     );
-    let logo = content.logoPath;
-    if (logo === null) {
-      logo = `${folder}/logo.png`;
-      await this.ensure(logo, () =>
+    if (paths.placeholderLogo) {
+      await this.ensure(paths.logo, () =>
         this.placeholderLogo(design.backgroundColor, design.foregroundColor),
       );
     }
-    return { logoUrl: this.publicUrl(logo), progressUrl: this.publicUrl(strip) };
+    return { logoUrl: this.publicUrl(paths.logo), progressUrl: this.publicUrl(paths.strip) };
   }
 
   private async ensure(path: string, make: MakePng): Promise<void> {

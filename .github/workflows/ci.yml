@@ -103,6 +103,9 @@ jobs:
               `UPSTASH_REDIS_REST_TOKEN=${process.env.UPSTASH_REDIS_REST_TOKEN}`,
               `NEXT_PUBLIC_SENTRY_DSN=${process.env.NEXT_PUBLIC_SENTRY_DSN}`,
               "INNGEST_DEV=1",
+              // Cloudflare's official test keys: this pair always passes (e2e uses the failing pair too).
+              "NEXT_PUBLIC_TURNSTILE_SITE_KEY=1x00000000000000000000AA",
+              "TURNSTILE_SECRET_KEY=1x0000000000000000000000000000000AA",
             ];
             require("fs").writeFileSync("../../apps/web/.env.local", lines.join("\n") + "\n");
           '

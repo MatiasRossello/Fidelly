@@ -15,3 +15,4 @@ export {
   type AppleWalletConfig,
   type AppleWebServiceDeps,
 } from "./web-service";
+export { downloadToken, readDownloadToken, type DownloadClaims } from "./download-token";
