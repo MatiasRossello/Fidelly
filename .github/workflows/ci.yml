@@ -115,6 +115,10 @@ jobs:
   gitleaks:
     name: gitleaks
     runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      # The action lists the commits of the pull request.
+      pull-requests: read
     steps:
       - uses: actions/checkout@v7
         with:

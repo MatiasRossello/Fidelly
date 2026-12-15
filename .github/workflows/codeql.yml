@@ -11,6 +11,8 @@ on:
 permissions:
   contents: read
   security-events: write
+  # The analyze step reads its own workflow run.
+  actions: read
 
 jobs:
   analyze:
