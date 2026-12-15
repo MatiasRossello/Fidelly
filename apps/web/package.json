@@ -7,9 +7,9 @@
     "dev": "pnpm vendor && next dev",
     "build": "pnpm vendor && next build",
     "start": "next start",
-    "lint": "eslint .",
+    "lint": "next typegen && eslint .",
     "typecheck": "next typegen && tsc --noEmit",
-    "test": "vitest run --passWithNoTests",
+    "test": "next typegen && vitest run --passWithNoTests",
     "test:e2e": "playwright test",
     "vendor": "node scripts/copy-vendor.mjs"
   },
