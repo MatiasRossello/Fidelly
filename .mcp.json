@@ -11,30 +11,24 @@
     "next-devtools": {
       "type": "stdio",
       "command": "npx",
-      "args": [
-        "-y",
-        "next-devtools-mcp@latest"
-      ],
+      "args": ["-y", "next-devtools-mcp@latest"],
       "env": {}
     },
     "playwright": {
       "type": "stdio",
       "command": "npx",
-      "args": [
-        "-y",
-        "@playwright/mcp@latest"
-      ],
+      "args": ["-y", "@playwright/mcp@latest"],
       "env": {}
     },
     "shadcn": {
       "type": "stdio",
       "command": "npx",
-      "args": [
-        "-y",
-        "shadcn@latest",
-        "mcp"
-      ],
+      "args": ["-y", "shadcn@latest", "mcp"],
       "env": {}
+    },
+    "inngest-dev": {
+      "type": "http",
+      "url": "http://127.0.0.1:8288/mcp"
     },
     "sentry": {
       "type": "http",

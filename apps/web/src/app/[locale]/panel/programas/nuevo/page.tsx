@@ -1,0 +1,66 @@
+import { DEFAULT_MIN_MINUTES_BETWEEN_STAMPS, type ProgramDetails } from "@fidelly/domain";
+import { getTranslations } from "next-intl/server";
+import { redirect } from "next/navigation";
+import { BackLink } from "@/components/panel/back-link";
+import { editorValuesOf } from "@/components/programs/editor-values";
+import { ProgramEditor } from "@/components/programs/program-editor";
+import { assetUrl } from "@/lib/assets";
+import { paths, withLocale } from "@/lib/paths";
+import { requireOwner } from "@/server/auth/guards";
+import { loadBranches } from "@/server/panel-data";
+
+interface Props {
+  readonly searchParams: Promise<{ sucursal?: string }>;
+}
+
+export async function generateMetadata() {
+  const t = await getTranslations("programs");
+  return { title: t("new") };
+}
+
+export default async function NewProgramPage({ searchParams }: Props) {
+  const owner = await requireOwner();
+  const branches = await loadBranches(owner);
+  if (branches.length === 0) redirect(withLocale(owner.locale, paths.programs));
+  const t = await getTranslations("programs");
+  const requested = (await searchParams).sucursal;
+  const initialBranch = branches.find((branch) => branch.id === requested) ?? branches[0];
+  const { business } = owner;
+  // New programs start from the brand colours (Ajustes → Comercio).
+  const defaults: ProgramDetails = {
+    name: "",
+    stampsRequired: 10,
+    rewardDescription: "",
+    design: {
+      backgroundColor: business.brandPrimary,
+      foregroundColor: "#FFFFFF" as ProgramDetails["design"]["foregroundColor"],
+      labelColor: business.brandSecondary,
+      stampIcon: "stamp",
+    },
+    proximity: { enabled: false, text: "" },
+    birthday: { enabled: false, text: "", validDays: 7 },
+    minMinutesBetweenStamps: DEFAULT_MIN_MINUTES_BETWEEN_STAMPS,
+    terms: "",
+  };
+  return (
+    <div className="grid gap-6">
+      <BackLink href={paths.programs}>{t("backToList")}</BackLink>
+      <h1 className="text-3xl">{t("new")}</h1>
+      <p className="text-muted-foreground">{t("newHint")}</p>
+      <ProgramEditor
+        programId={null}
+        branches={branches.map((branch) => ({
+          id: branch.id,
+          name: branch.name,
+          locationConfirmed: branch.location !== null,
+        }))}
+        initialBranchId={initialBranch?.id ?? ""}
+        initial={editorValuesOf(defaults)}
+        businessName={business.name}
+        logoUrl={business.logoPath ? assetUrl(business.logoPath) : null}
+        coverUrl={null}
+        readOnly={false}
+      />
+    </div>
+  );
+}

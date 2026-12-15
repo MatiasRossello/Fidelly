@@ -1,0 +1,285 @@
+import AxeBuilder from "@axe-core/playwright";
+import { expect, test, type BrowserContext, type Page } from "@playwright/test";
+import { alert, newAccount, signUpAndConfirm } from "./support/accounts";
+import { openDatabase } from "./support/database";
+import { violetPng } from "./support/png";
+
+/**
+ * Fase 1 end to end (FASES.md): the owner leaves the business ready to operate. Branch with a
+ * closed day and split hours (overlap rejected), map pin confirmed with the keyboard, real
+ * logo upload, program with live preview and contrast warning, one active program per branch,
+ * duplicate and archive, and every change in the activity log with before and after.
+ * One real account, steps in order.
+ */
+// Long real flows (several server round trips each): more than the default 30 s.
+test.describe.configure({ mode: "serial", timeout: 120_000 });
+// The flow runs on desktop; on phone, panel.spec.ts runs axe on the new list and form pages.
+test.skip(({ isMobile }) => isMobile, "the full flow runs on the desktop project");
+
+const sql = openDatabase();
+const account = newAccount();
+let context: BrowserContext;
+let page: Page;
+let businessId = "";
+
+test.beforeAll(async ({ browser }) => {
+  // AxeBuilder needs a page from an explicit context.
+  context = await browser.newContext();
+  page = await context.newPage();
+  await signUpAndConfirm(page, account);
+  const rows = await sql<{ id: string }[]>`
+    select m.business_id as id from public.business_members m
+    join auth.users u on u.id = m.user_id where u.email = ${account.email}`;
+  businessId = rows[0]?.id ?? "";
+});
+
+test.afterAll(async () => {
+  await context.close();
+  await sql.end();
+});
+
+async function expectNoAxeViolations() {
+  const results = await new AxeBuilder({ page })
+    .withTags(["wcag2a", "wcag2aa", "wcag21a", "wcag21aa", "wcag22aa"])
+    .analyze();
+  expect(results.violations).toEqual([]);
+}
+
+/** Every CSP violation the browser reports (securitypolicyviolation), from page load on. */
+async function trackCspViolations() {
+  await page.addInitScript(() => {
+    const seen: string[] = [];
+    Object.assign(window, { __cspViolations: seen });
+    document.addEventListener("securitypolicyviolation", (event) => {
+      seen.push(`${event.violatedDirective} ${event.sourceFile}:${String(event.lineNumber)}`);
+    });
+  });
+}
+
+async function cspViolations(): Promise<string[]> {
+  return page.evaluate(
+    () => (window as unknown as { __cspViolations?: string[] }).__cspViolations ?? [],
+  );
+}
+
+function status(text: string | RegExp) {
+  return page.getByRole("status").filter({ hasText: text });
+}
+
+test("business settings: brand, contact and a real logo upload", async () => {
+  await page.goto("/panel/ajustes/comercio");
+  await page.getByLabel("Teléfono").fill("+54 11 4444-5555");
+  await page.getByLabel("Sitio web").fill("http://inseguro.example");
+  await page.getByRole("button", { name: "Guardar cambios" }).click();
+  await expect(page.getByText("Escribí una dirección que empiece con https://")).toBeVisible();
+
+  await page.getByLabel("Sitio web").fill("https://fidelly.example");
+  await page.getByLabel("Color principal").fill("#FFE08A");
+  await expect(page.getByText(/El texto blanco sobre el color principal/)).toBeVisible();
+  await page.getByLabel("Color principal").fill("#603BC2");
+  await page.getByRole("button", { name: "Guardar cambios" }).click();
+  await expect(status("Los cambios se guardaron")).toBeVisible();
+
+  await page.getByLabel("Logo del comercio").setInputFiles({
+    name: "logo.png",
+    mimeType: "image/png",
+    buffer: violetPng(64, 64),
+  });
+  const logo = page.getByRole("img", { name: "Logo del comercio actual" });
+  await expect(logo).toBeVisible();
+  const src = await logo.getAttribute("src");
+  expect(src).toBeTruthy();
+  const response = await page.request.get(src ?? "");
+  expect(response.status()).toBe(200);
+  expect(response.headers()["content-type"]).toBe("image/png");
+
+  const [row] = await sql<{ logo_path: string | null; contact_phone: string | null }[]>`
+    select logo_path, contact_phone from public.businesses where id = ${businessId}`;
+  expect(row?.logo_path).toMatch(new RegExp(`^${businessId}/logo-[0-9a-f-]+\\.png$`));
+  expect(row?.contact_phone).toBe("+54 11 4444-5555");
+});
+
+test("branch: closed day, split hours and overlap rejected", async () => {
+  await page.goto("/panel/ajustes");
+  await page.getByRole("link", { name: /^Sucursales/ }).click();
+  await expect(page.getByRole("heading", { name: "Todavía no tenés sucursales" })).toBeVisible();
+  await page.getByRole("link", { name: "Nueva sucursal" }).click();
+
+  await page.getByLabel("Nombre", { exact: true }).fill("Palermo");
+  await page.getByLabel("Calle").fill("Av. Santa Fe");
+  await page.getByLabel("Número").fill("3253");
+  await page.getByLabel("Ciudad o localidad").fill("Buenos Aires");
+  await page.getByLabel("Código postal").fill("1425");
+
+  // Monday: add a second range that overlaps the first one.
+  await page.getByRole("button", { name: "Agregar rango al Lunes" }).click();
+  const mondaySecond = page.getByRole("group", { name: "Lunes, rango 2" });
+  await mondaySecond.getByLabel("Abre").fill("17:00");
+  await page.getByRole("button", { name: "Crear sucursal" }).click();
+  await expect(page.getByText("Los rangos de este día se superponen.")).toBeVisible();
+
+  // Split schedule: 09–13 and 17–21.
+  const mondayFirst = page.getByRole("group", { name: "Lunes, rango 1" });
+  await mondayFirst.getByLabel("Cierra").fill("13:00");
+  await mondaySecond.getByLabel("Cierra").fill("21:00");
+  // Saturday opens; Sunday stays closed.
+  await page.getByRole("switch", { name: "Sábado: abierto" }).click();
+  await expect(page.getByRole("switch", { name: "Domingo: abierto" })).not.toBeChecked();
+  await page.getByRole("button", { name: "Crear sucursal" }).click();
+
+  await expect(status("La sucursal se creó")).toBeVisible();
+  await expect(page.getByRole("heading", { level: 1, name: "Palermo" })).toBeVisible();
+  await expect(page.getByText("Ubicación sin confirmar")).toBeVisible();
+
+  const hours = await sql<{ weekday: number; opens_minute: number; closes_minute: number }[]>`
+    select h.weekday, h.opens_minute, h.closes_minute from public.branch_hours h
+    join public.branches b on b.id = h.branch_id
+    where b.business_id = ${businessId} order by weekday, opens_minute`;
+  const monday = hours.filter((range) => range.weekday === 1); // ISO weekday: 1 = Monday
+  expect(monday.map((range) => [range.opens_minute, range.closes_minute])).toEqual([
+    [9 * 60, 13 * 60],
+    [17 * 60, 21 * 60],
+  ]);
+  expect(hours.some((range) => range.weekday === 6)).toBe(true);
+  expect(hours.some((range) => range.weekday === 7)).toBe(false);
+});
+
+test("map: the pin is confirmed with the keyboard, without CSP violations", async () => {
+  await trackCspViolations();
+  await page.reload();
+  await expect(page.locator(".maplibregl-canvas")).toBeVisible({ timeout: 20_000 });
+
+  await page.getByLabel("Latitud").fill("-34.5889");
+  await page.getByLabel("Longitud").fill("-58.4306");
+  await page.getByRole("button", { name: "Confirmar ubicación" }).focus();
+  await page.keyboard.press("Enter");
+  await expect(status("La ubicación quedó confirmada")).toBeVisible();
+  await expect(page.getByText("Ubicación confirmada", { exact: true })).toBeVisible();
+  expect(await cspViolations()).toEqual([]);
+
+  const [branch] = await sql<{ latitude: number; longitude: number }[]>`
+    select latitude, longitude from public.branches where business_id = ${businessId}`;
+  expect(branch).toEqual({ latitude: -34.5889, longitude: -58.4306 });
+});
+
+test("program: live preview, contrast warning, activate, duplicate, archive", async () => {
+  await page.goto("/panel/programas");
+  await page.getByRole("link", { name: "Nuevo programa" }).click();
+
+  await page.getByLabel("Nombre del programa").fill("Café de la casa");
+  await page.getByLabel("Premio", { exact: true }).fill("Un café gratis");
+  const iphone = page.getByTestId("preview-iphone");
+  await expect(iphone).toContainText("Café de la casa");
+  await expect(iphone).toContainText("Un café gratis");
+  await expect(page.getByTestId("preview-android")).toContainText("3/10");
+
+  await page.getByLabel("Color del texto").fill("#FFE08A");
+  await page.getByLabel("Color de fondo").fill("#FFFFFF");
+  await expect(page.getByText(/El texto tiene un contraste de/)).toBeVisible();
+  await page.getByLabel("Color de fondo").fill("#241D32");
+  await expect(page.getByText(/El texto tiene un contraste de/)).toBeHidden();
+
+  await page.getByRole("switch", { name: "Avisar cuando el cliente pase cerca" }).click();
+  await page.getByLabel("Texto del aviso").fill("¡Pasá por tu café!");
+  const coffee = page.getByRole("radio", { name: "Café" });
+  // The radio is visually hidden; people click its icon (the label).
+  await page.locator("label").filter({ has: coffee }).click();
+  await expect(coffee).toBeChecked();
+  await page.getByRole("button", { name: "Crear programa" }).click();
+
+  await expect(status("El programa se creó como borrador")).toBeVisible();
+  // The editor (switches, live preview with inline colours) loads without CSP violations.
+  await page.reload();
+  await expect(page.getByTestId("preview-iphone")).toBeVisible();
+  expect(await cspViolations()).toEqual([]);
+  await expect(page.getByText("Borrador", { exact: true })).toBeVisible();
+  await expectNoAxeViolations();
+
+  await page.getByRole("button", { name: "Activar" }).click();
+  await page.getByRole("dialog").getByRole("button", { name: "Sí, activar" }).click();
+  await expect(page.getByText("Activo", { exact: true })).toBeVisible();
+
+  // A design change on an active program queues the pass update (outbox, same transaction).
+  await page.getByLabel("Color de fondo").fill("#603BC2");
+  await page.getByRole("button", { name: "Guardar cambios" }).click();
+  await expect(status("Los cambios se guardaron")).toBeVisible();
+
+  await page.getByRole("button", { name: "Duplicar" }).click();
+  await expect(
+    page.getByRole("heading", { level: 1, name: "Café de la casa (copia)" }),
+  ).toBeVisible();
+  await page.getByRole("button", { name: "Activar" }).click();
+  await page.getByRole("dialog").getByRole("button", { name: "Sí, activar" }).click();
+  await expect(alert(page, "Esta sucursal ya tiene un programa activo")).toBeVisible();
+
+  await page.getByRole("button", { name: "Archivar" }).click();
+  await page.getByRole("dialog").getByRole("button", { name: "Sí, archivar" }).click();
+  await expect(status("Este programa está archivado")).toBeVisible();
+
+  const programs = await sql<{ name: string; status: string; proximity_enabled: boolean }[]>`
+    select name, status, proximity_enabled from public.programs
+    where business_id = ${businessId} order by created_at`;
+  expect(programs.map((program) => [program.name, program.status])).toEqual([
+    ["Café de la casa", "active"],
+    ["Café de la casa (copia)", "archived"],
+  ]);
+  const outbox = await sql<{ count: number }[]>`
+    select count(*)::int as count from public.outbox_events
+    where business_id = ${businessId} and type = 'ProgramDesignChanged'`;
+  expect(outbox[0]?.count).toBe(1);
+});
+
+test("activity log: every change with before and after, filtered by entity", async () => {
+  await page.goto("/panel/ajustes/actividad");
+  const log = page.getByRole("list").filter({ hasText: "Alta de sucursal" });
+  for (const action of [
+    "Programa archivado",
+    "Programa duplicado",
+    "Programa activado",
+    "Alta de programa",
+    "Confirmación de ubicación de una sucursal",
+    "Alta de sucursal",
+    "Cambio del logo del comercio",
+    "Cambio en los datos del comercio",
+  ]) {
+    await expect(log.getByText(action, { exact: true }).first()).toBeVisible();
+  }
+  const location = log.getByRole("listitem").filter({ hasText: "Confirmación de ubicación" });
+  await location.getByText(/Ver \d+ cambios?/).click();
+  await expect(location.getByRole("rowheader", { name: "location.latitude" })).toBeVisible();
+  await expect(location.getByRole("cell", { name: "-34.5889" })).toBeVisible();
+  await expectNoAxeViolations();
+
+  await page.getByLabel("Qué cambió").selectOption("program");
+  await page.getByRole("button", { name: "Filtrar" }).click();
+  await expect(page).toHaveURL(/entidad=program/);
+  await expect(page.getByText("Alta de programa", { exact: true })).toBeVisible();
+  await expect(page.getByText("Alta de sucursal", { exact: true })).toBeHidden();
+});
+
+test("accessibility of the new screens: light and dark, Spanish and English", async () => {
+  const [branch] = await sql<{ id: string }[]>`
+    select id from public.branches where business_id = ${businessId}`;
+  const [program] = await sql<{ id: string }[]>`
+    select id from public.programs where business_id = ${businessId} and status = 'active'`;
+  const paths = [
+    "/panel/ajustes/sucursales",
+    "/panel/ajustes/sucursales/nueva",
+    `/panel/ajustes/sucursales/${branch?.id ?? ""}`,
+    "/panel/programas",
+    "/panel/programas/nuevo",
+    `/panel/programas/${program?.id ?? ""}`,
+    "/panel/ajustes/actividad",
+  ];
+  for (const locale of ["es", "en"] as const) {
+    for (const theme of ["light", "dark"] as const) {
+      await page.emulateMedia({ colorScheme: theme });
+      for (const path of paths) {
+        await page.goto(locale === "es" ? path : `/en${path}`);
+        await expect(page.locator("html")).toHaveClass(new RegExp(theme));
+        await expect(page.getByRole("heading", { level: 1 })).toBeVisible();
+        await expectNoAxeViolations();
+      }
+    }
+  }
+});
