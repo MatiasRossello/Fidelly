@@ -5,6 +5,8 @@ import type { ReactNode } from "react";
 
 import { cn } from "@fidelly/ui/lib/utils";
 
+import { cssom } from "./cssom";
+
 /* Decorative 3D scenes behind each feature of the showcase. Pure SVG/CSS, no data. */
 
 export type BackdropKind = "scanner" | "nearby" | "birthday" | "stats" | "campaigns" | "branches";
@@ -194,8 +196,8 @@ function ScannerBackdrop() {
   return (
     <div className={cn("absolute inset-0 overflow-hidden [perspective:700px]", EDGE_FADE)}>
       <motion.div
-        className="absolute inset-x-[-50%] top-[38%] h-[140%] [background-image:linear-gradient(var(--primary)_1px,transparent_1px),linear-gradient(90deg,var(--primary)_1px,transparent_1px)] [background-size:48px_48px] opacity-25"
-        style={{ rotateX: 68, transformOrigin: "top center" }}
+        className="absolute inset-x-[-50%] top-[38%] h-[140%] origin-top [background-image:linear-gradient(var(--primary)_1px,transparent_1px),linear-gradient(90deg,var(--primary)_1px,transparent_1px)] [background-size:48px_48px] opacity-25"
+        style={{ rotateX: 68 }}
         animate={{ backgroundPositionY: ["0px", "48px"] }}
         transition={{ duration: 1.8, repeat: Infinity, ease: "linear" }}
       />
@@ -239,7 +241,7 @@ function BirthdayBackdrop() {
         <motion.span
           key={`${left}-${top}`}
           className={cn("absolute rounded-full bg-accent/40 blur-2xl", size)}
-          style={{ left, top }}
+          ref={cssom({ left, top })}
           animate={{ opacity: [0.4, 0.9, 0.4], scale: [1, 1.15, 1] }}
           transition={{ duration: 4, delay, repeat: Infinity, ease: "easeInOut" }}
         />
@@ -248,7 +250,7 @@ function BirthdayBackdrop() {
         <motion.div
           key={left}
           className="absolute bottom-0 motion-reduce:hidden"
-          style={{ left, width: size }}
+          ref={cssom({ left, width: `${size}px` })}
           initial={{ y: "120%", opacity: 0 }}
           animate={{ y: ["120%", "-560%"], opacity: [0, 0.85, 0.85, 0], rotate: [-6, 6, -6] }}
           transition={{ duration, delay, repeat: Infinity, ease: "linear" }}
@@ -375,7 +377,7 @@ const WAVE = { duration: 3, repeat: Infinity, ease: "easeOut" } as const;
 function CampaignsBackdrop() {
   return (
     <div className={cn("absolute inset-0 overflow-hidden [perspective:900px]", EDGE_FADE)}>
-      <div className="absolute inset-0" style={{ transform: "rotateX(35deg)" }}>
+      <div className="absolute inset-0 [transform:rotateX(35deg)]">
         {[0, 1, 2].map((wave) => (
           <motion.span
             key={wave}
@@ -392,7 +394,7 @@ function CampaignsBackdrop() {
               "absolute size-7 -translate-x-1/2 -translate-y-1/2 rounded-full border-2 border-surface shadow-md",
               consented ? "bg-primary" : "bg-muted-foreground/40",
             )}
-            style={{ left: `${left}%`, top: `${top}%` }}
+            ref={cssom({ left: `${left}%`, top: `${top}%` })}
             animate={consented ? { scale: [1, 1, 1.35, 1, 1] } : undefined}
             transition={{ duration: 3, times: [0, 0.2, 0.3, 0.45, 1], delay, repeat: Infinity }}
           >

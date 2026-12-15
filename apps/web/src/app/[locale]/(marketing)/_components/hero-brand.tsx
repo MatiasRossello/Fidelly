@@ -4,6 +4,8 @@ import { motion } from "motion/react";
 
 import { cn } from "@fidelly/ui/lib/utils";
 
+import { cssom } from "./cssom";
+
 const BREATHE = { duration: 7, repeat: Infinity, ease: "easeInOut" } as const;
 /** Every card of the isotype leans the same way. */
 const TILT = -18;
@@ -68,8 +70,14 @@ const LAYERS: readonly Layer[] = [
 
 const FRONT = { width: 218, height: 110 };
 
+/** Card size, centred on the stage. Applied through the CSSOM (see ./cssom). */
 function cardBox(width: number, height: number) {
-  return { width, height, marginLeft: -width / 2, marginTop: -height / 2, rotate: TILT };
+  return cssom({
+    width: `${width}px`,
+    height: `${height}px`,
+    marginLeft: `${-width / 2}px`,
+    marginTop: `${-height / 2}px`,
+  });
 }
 
 /**
@@ -100,7 +108,8 @@ export function HeroBrand({ start }: { start: boolean }) {
             <motion.div
               key={layer.id}
               className={cn("absolute rounded-[1.35rem] shadow-lg", layer.className)}
-              style={cardBox(layer.width, layer.height)}
+              ref={cardBox(layer.width, layer.height)}
+              style={{ rotate: TILT }}
               initial={{ x: layer.x, y: layer.y, z: layer.z }}
               animate={{
                 x: [layer.x, layer.x * SPREAD, layer.x],
@@ -114,7 +123,8 @@ export function HeroBrand({ start }: { start: boolean }) {
           {/* Front card: deep violet into pink, with a glass sheen */}
           <motion.div
             className="absolute rounded-[1.4rem] bg-[linear-gradient(150deg,var(--iso-violet-deep)_0%,var(--iso-violet)_55%,var(--iso-pink)_105%)] shadow-[0_30px_60px_-20px_rgb(36_29_50/0.55)]"
-            style={cardBox(FRONT.width, FRONT.height)}
+            ref={cardBox(FRONT.width, FRONT.height)}
+            style={{ rotate: TILT }}
             initial={{ z: 30 }}
             animate={{ z: [30, 60, 30] }}
             transition={BREATHE}

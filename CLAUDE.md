@@ -98,22 +98,24 @@ Beacons · app nativa · varios usuarios o roles por comercio (pero el modelo s�
 | Capa | Elección |
 |---|---|
 | Monorepo | pnpm workspaces + Turborepo |
-| App | Next.js (App Router, última versión estable) + React + TypeScript `strict` |
+| App | Next.js (App Router, última versión estable) + React + TypeScript `strict` (6.0, ver ADR 0003) |
 | UI | Tailwind CSS + shadcn/ui (Radix) + next-themes (claro/oscuro) + Motion (animaciones simples) |
 | i18n | next-intl (es por defecto, en) |
-| Base de datos | Supabase (Postgres) + Drizzle ORM + migraciones versionadas (Supabase CLI) |
+| Base de datos | Supabase (Postgres) + migraciones SQL versionadas (Supabase CLI) + Drizzle ORM como espejo tipado + driver `postgres` (ADR 0002) |
 | Auth | Supabase Auth con `@supabase/ssr` (email + contraseña, Google OAuth, 2FA TOTP) |
 | Validación | Zod en todos los bordes |
-| Server actions | next-safe-action, a través del envoltorio único (§6.1) |
+| Server actions | next-safe-action, solo a través de `src/server/safe-action.ts` (§6.1, ADR 0004) |
+| Variables de entorno | `@t3-oss/env-nextjs` |
 | Tareas en segundo plano | Inngest, detrás del puerto `JobQueue` |
 | Rate limiting | Upstash Redis (`@upstash/ratelimit`) |
 | Captcha | Cloudflare Turnstile |
-| Mapas y geocodificación | MapLibre GL + Mapbox Geocoding, detrás del puerto `Geocoder` |
+| Mapas y geocodificación | MapLibre GL + OpenFreeMap (mapa) y Georef (geocodificación), detrás del puerto `Geocoder` (ADR 0006) |
 | Apple Wallet | Generación de `.pkpass` (por ejemplo `passkit-generator`) + web service propio + APNs por HTTP/2 |
 | Google Wallet | REST API de Google Wallet (Loyalty Class/Object) + JWT "Save to Google Wallet" (`google-auth-library`) |
 | Escaneo de QR | API `BarcodeDetector` con fallback a `@zxing/browser` |
-| Tests | Vitest (unitarios e integración), Playwright (e2e), pgTAP (políticas RLS) |
-| Observabilidad | Sentry (con filtrado de datos personales) |
+| Tests | Vitest (unitarios e integración), Playwright (e2e) + `@axe-core/playwright`, pgTAP (políticas RLS) |
+| Calidad de código | ESLint (`typescript-eslint`, `eslint-plugin-boundaries`), Prettier, husky + lint-staged + gitleaks |
+| Observabilidad | Sentry 11 (con filtrado de datos personales y `dataCollection` apagado, ADR 0005) |
 | Hosting | Vercel (plan Pro para uso comercial) |
 
 **OBLIGATORIO:**
@@ -199,8 +201,12 @@ Referencia general: **OWASP ASVS nivel 2**.
 - **Zod** valida todo lo que entra: formularios, parámetros, cuerpos de requests y headers relevantes.
 - Variables de entorno validadas al arrancar (t3-env o equivalente). **Ningún secreto lleva `NEXT_PUBLIC_`.**
 - `import "server-only"` en todo módulo de servidor.
-- **Envoltorio único de server actions** (`authedAction`, con next-safe-action) que siempre: (1) valida la sesión, (2) resuelve el `business_id` y comprueba la membresía, (3) valida los datos con Zod, (4) aplica rate limit, (5) registra en la auditoría las acciones que modifican datos. **Prohibido** escribir server actions por fuera de él.
-- Los route handlers públicos usan su propio envoltorio con rate limit y validación.
+- **Módulo único de server actions** (`apps/web/src/server/safe-action.ts`, con next-safe-action; ADR 0004). Es el único que importa `next-safe-action` y exporta tres envoltorios:
+  - **`authedAction`** (todo lo del panel), que siempre: (1) valida la sesión y el paso de 2FA, (2) aplica rate limit, (3) resuelve el `business_id` y comprueba la membresía dentro de una transacción con RLS, (4) valida los datos con Zod, (5) registra en la auditoría, en la misma transacción, las acciones que modifican datos;
+  - **`publicAction`** (solo registro, login y recuperación de contraseña): rate limit por IP (y por email hasheado), Zod y respuestas genéricas;
+  - **`userAction`** (cuenta sin comercio todavía o sin datos de un comercio: 2FA, contraseña, logout, alta del comercio): sesión verificada, rate limit por usuario y Zod.
+- **Prohibido** escribir server actions por fuera de esos envoltorios. El lint lo hace cumplir: `"use server"` solo en `src/server/actions/**`, y cada export ahí se construye con `.action(...)` de un envoltorio.
+- Los route handlers usan `publicRoute()` (`src/server/public-route.ts`): rate limit, Zod, CORS cerrado y errores normalizados. Única excepción: `/api/inngest`, que usa `serve()` de Inngest con verificación de firma. También lo verifica el lint.
 
 ### 6.2 Base de datos
 - **RLS activado en todas las tablas**, sin acceso por defecto. Las políticas se basan en `auth.uid()` → `business_members`.
@@ -234,7 +240,7 @@ Referencia general: **OWASP ASVS nivel 2**.
 - Vista previa de Vercel con Deployment Protection.
 
 ### 6.7 Secretos
-- El certificado de Apple (.p12 en base64 + contraseña), la clave de la cuenta de servicio de Google y las claves de Supabase, Inngest, Upstash, Turnstile, Mapbox y Sentry van **solo** en las variables cifradas de Vercel y en `.env.local` (en `.gitignore`).
+- El certificado de Apple (.p12 en base64 + contraseña), la clave de la cuenta de servicio de Google y las claves de Supabase, Inngest, Upstash, Turnstile y Sentry van **solo** en las variables cifradas de Vercel y en `.env.local` (en `.gitignore`).
 - Hay un `.env.example` sin valores.
 - **gitleaks** en el hook de pre-commit (husky + lint-staged) y en el CI.
 - `docs/security/rotacion-de-secretos.md` describe cómo rotar cada secreto.

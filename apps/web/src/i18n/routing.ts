@@ -1,11 +1,9 @@
+import { defaultLocale, locales } from "@fidelly/domain";
 import { defineRouting } from "next-intl/routing";
 
+/** Spanish is the default and has no URL prefix; English lives under /en (CLAUDE.md §1). */
 export const routing = defineRouting({
-  locales: ["es", "en"],
-  defaultLocale: "es",
+  locales,
+  defaultLocale,
   localePrefix: "as-needed",
-  // Always Spanish at "/", whatever the browser language; English only at "/en".
-  localeDetection: false,
 });
-
-export type Locale = (typeof routing.locales)[number];

@@ -1,48 +1,143 @@
 # Estado del proyecto
 
-_Última actualización: 2026-12-14 (branch `matias`)_
+Última actualización: 2026-12-14 · Rama de trabajo: `ezequiel`
 
-## Hecho
+## Fase 0 — Fundaciones y seguridad base
 
-### Adelanto de la Fase 0 (esqueleto mínimo)
+### Hecho
 
-- Monorepo con pnpm 11 y Turborepo: `apps/web`, `packages/ui` y `packages/config`.
-- TypeScript 6.0.3 strict con `noUncheckedIndexedAccess`. ESLint 9 con `no-explicit-any` en error y `no-console` en error.
-- Next.js 16.5 (App Router, `src/proxy.ts`), React 19.3, Tailwind CSS 4.3.
-- next-intl con es (por defecto, sin prefijo) y en (`/en`). next-themes para claro y oscuro.
-- Tokens "Violet & Butter" en `packages/ui/src/styles/globals.css`, en claro y oscuro.
-- Cabeceras de seguridad básicas: HSTS, nosniff, Referrer-Policy, `frame-ancestors 'none'` y Permissions-Policy (cámara, micrófono, geolocalización y pago deshabilitados).
-- pnpm con `minimumReleaseAge` activo y sin excepciones. Los scripts de instalación de dependencias están bloqueados (`allowBuilds`).
+- **Monorepo** pnpm + Turborepo con `apps/web` y los paquetes `domain`, `db`, `jobs`, `ui`, `config`, `wallet-apple`, `wallet-google` y `geo` (los tres últimos vacíos, con tests de ejemplo). TypeScript 6.0 `strict`, ESLint con límites entre capas, Prettier.
+- **Secretos:** husky + lint-staged + gitleaks en el pre-commit; `.env.example` completo; variables validadas al arrancar y en el build.
+- **Base de datos:** migración con `businesses`, `business_members`, `platform_admins`, `audit_log`, `outbox_events` y `job_failures`. RLS en todas las tablas, auditoría de solo-agregar, `register_business` atómica y superadmin con aal2. Tests pgTAP y de integración contra Supabase local (ADR 0002).
+- **Autenticación:** registro con email verificado, login, logout, recuperación de contraseña, Google OAuth, 2FA TOTP (alta, desafío y baja), rate limit de login por IP y por email (Upstash real). El comercio se crea en el primer ingreso verificado. Las sesiones cerradas en otro dispositivo van al login, no a una página de error.
+- **Envoltorios:** `publicAction`, `userAction`, `authedAction` (con auditoría en la misma transacción) y `publicRoute`, con reglas de lint que impiden saltearlos (ADR 0004). Acción de ejemplo: renombrar el comercio (Ajustes → Comercio).
+- **Cabeceras de seguridad:** CSP con nonce por request, HSTS, `frame-ancestors 'none'`, `Referrer-Policy`, `nosniff`, `Permissions-Policy` (cámara solo en el Escáner, geolocalización nunca).
+- **UI:** tokens "Violet & Butter" con contraste AA verificado por test, claro/oscuro, es/en. Panel con barra lateral (computadora) y barra inferior con hoja "Más" (celular), enlace para saltar al contenido y estados vacíos, de carga y de error en Resumen, Clientes, Analíticas, Programas, Escáner, Campañas y Ajustes.
+- **Tareas en segundo plano:** Inngest con la tarea `system/ping` y el adaptador `JobQueue`. Firma verificada en modo nube (probado: 401 sin firma o con firma falsa). Probado de punta a punta con el Dev Server.
+- **Observabilidad:** Sentry 11 en navegador, servidor y edge, con `dataCollection` apagado, scrubber propio y logger estructurado (ADR 0005). Probado con un evento real: llegó sin email, nombre, usuario ni IP.
+- **CI:** `.github/workflows/ci.yml` (formato, lint, typecheck, tests, `pnpm audit`, pgTAP + integración, e2e con Playwright y axe, gitleaks), `codeql.yml` y Dependabot.
+- **Documentos:** ADR 0001 a 0005, este archivo y `docs/security/rotacion-de-secretos.md`. `CLAUDE.md` actualizado (§3 y §6.1).
 
-### Adelanto de la Fase 6 (landing)
+### Criterios de aceptación
 
-- Secciones: hero 3D, cómo funciona, funciones, Apple y Google Wallet, precios, preguntas frecuentes, CTA final y footer.
-- El hero se basa en el componente de 21st.dev "Animated 3D Perspective Hero with Floating Glass Layers" (@themeocean), adaptado a la marca y con Motion.
-- Loader de marca antes de la entrada del hero. Por defecto: español y modo claro (sin detección automática de idioma ni de tema).
-- "Cómo funciona" rediseñado. La sección de Apple y Google Wallet muestra un iPhone 15 Pro y un Pixel 8 con sus proporciones reales.
-- Funciones: vitrina fija mientras se scrollea. Cada tramo de scroll muestra una función distinta, con un fondo animado propio (mapa en 3D, grilla del escáner, globos, gráfico, ondas de campaña, red de sucursales).
-- Modo oscuro inverso: fondo violeta profundo, blanco en el rol de `primary` y amarillo para destacar.
-- Hero en celular propio: el isotipo de Fidelly redibujado en capas 3D que flotan y respiran, a pantalla completa. Desde tablet se mantiene el escenario 3D con la tarjeta.
-- Borradores de `/privacidad` y `/terminos`, con `noindex`.
-- `sitemap.xml`, `robots.txt`, Open Graph y favicons.
-- Verificado:
-  - `typecheck`, `lint` y `build` en verde (todas las páginas son estáticas);
-  - axe (WCAG 2.2 AA) sin violaciones en 390, 768 y 1440 px, en claro y oscuro, en es y en;
-  - sin scroll horizontal;
-  - navegación con teclado;
-  - `prefers-reduced-motion`.
+| #   | Criterio                                                                | Estado | Cómo se verifica                                                                       |
+| --- | ----------------------------------------------------------------------- | ------ | -------------------------------------------------------------------------------------- |
+| 1   | Un import de `next` en `packages/domain` hace fallar el lint            | ✅     | `packages/config/test/boundaries.test.ts`                                              |
+| 2   | gitleaks bloquea un commit con una clave falsa de AWS                   | ✅     | Probado en la tarea 2 con el hook real; además corre en CI                             |
+| 3   | El build falla si falta una variable obligatoria                        | ✅     | `apps/web/test/env-validation.test.ts` (corre `next build` de verdad)                  |
+| 4   | Registro, verificación de email, login con contraseña y con Google, 2FA | ✅     | e2e (`e2e/auth.spec.ts`); Google probado a mano por el dueño del proyecto (2026-12-14) |
+| 5   | pgTAP: el comercio A no lee el `business` ni el `audit_log` de B        | ✅     | `packages/db/supabase/tests/database/010_tenant_isolation.test.sql`                    |
+| 6   | Una server action sin sesión devuelve error y no toca la base           | ✅     | `apps/web/e2e/authed-action.spec.ts`                                                   |
+| 7   | Las cabeceras de seguridad aparecen en las respuestas                   | ✅     | `apps/web/e2e/security-headers.spec.ts`                                                |
+| 8   | Panel vacío con teclado, claro/oscuro, es/en, sin violaciones de axe    | ✅     | `apps/web/e2e/panel.spec.ts` (computadora y celular)                                   |
+| 9   | El CI corre completo en verde en un PR                                  | ⏳     | Requiere push, PR y los secretos de abajo                                              |
 
-## Pendiente
+### Pendiente para cerrar la fase
 
-- **CSP con nonces** (§6.6): hoy solo hay `frame-ancestors`. Usar nonces obliga a renderizar todo dinámicamente y hay que resolverlo junto con los estilos inline de Motion. Queda para la Fase 0.
-- **Rutas `/registro` e `/ingresar`:** los botones de la landing ya apuntan ahí, pero hoy dan 404. Se crean en la Fase 0.
-- **Lint de límites entre capas**, CI, gitleaks en pre-commit, validación de variables de entorno, Vitest y Playwright en el repo: todo en la Fase 0.
-- **[PENDIENTE]** Logo final en SVG: hoy se usan los PNG de `assets/`.
-- **[PENDIENTE]** Textos legales definitivos, a revisar con un abogado.
-- **[PENDIENTE]** Planes y precios: la sección muestra "Próximamente".
-- **[PENDIENTE]** Dominio: `NEXT_PUBLIC_SITE_URL` cae a localhost si no está definida.
+1. **Push y PR** de `ezequiel` a `main` en `MatiasRossello/Fidelly` (criterio 9).
+2. **Secretos de GitHub Actions** (Settings → Secrets and variables → Actions):
+   - `CI_UPSTASH_REDIS_REST_URL` y `CI_UPSTASH_REDIS_REST_TOKEN`: la misma base de Upstash que en desarrollo (el plan gratis permite una sola). Los contadores no se mezclan: cada corrida de e2e usa su propio prefijo (`RATE_LIMIT_NAMESPACE`). Para producción conviene una base aparte (plan pay-as-you-go), así un token de CI filtrado no toca la de producción;
+   - `SUPABASE_AUTH_EXTERNAL_GOOGLE_CLIENT_ID` y `SUPABASE_AUTH_EXTERNAL_GOOGLE_SECRET`;
+   - variable (no secreto) `NEXT_PUBLIC_SENTRY_DSN`.
+3. **Proteger `main`**: exigir los checks de CI y CodeQL antes de mergear.
 
-## Supuestos tomados
+### Pendiente para cuando se despliegue (no bloquea la fase)
 
-- Café Luna, Sofía M. y los demás datos de la landing son de ejemplo.
-- Las tarjetas de muestra usan colores fijos (`pass-*`), porque representan el diseño de un comercio y no dependen del tema del sitio.
+- **Supabase de la nube** (`fidelly`, sa-east-1): **apagar la Data API** (Settings → Data API; ADR 0002), aplicar la migración (`supabase db push`), cargar las plantillas de email (`packages/db/supabase/templates`), las URLs de redirección (`/auth/callback` y `/auth/confirm` del dominio real), la política de contraseñas, MFA TOTP y el proveedor Google. Hoy todo eso está solo en `config.jsonc` (local).
+- **Vercel:** crear el proyecto, cargar las variables (incluidas `INNGEST_SIGNING_KEY`, `INNGEST_EVENT_KEY` y `SENTRY_AUTH_TOKEN`), activar Deployment Protection en las vistas previas y conectar la app de Inngest.
+- **e2e en la vista previa** (§6.8): hoy corren contra un build local con Supabase local; se mueven cuando exista el proyecto de Vercel.
+- **Alertas de Sentry** (§6.10): picos de logins fallidos, captchas fallidos, rate limits y fallos de sincronización con las wallets. Se configuran cuando haya tráfico real.
+
+### Supuestos tomados
+
+- **Migraciones SQL como fuente de verdad** y Drizzle como espejo tipado con test de desalineación, en lugar de generar las migraciones desde Drizzle (ADR 0002).
+- **Tres envoltorios de acciones** en lugar de uno: `publicAction` y `userAction` cubren lo que no puede tener comercio (ADR 0004).
+- **Rate limits** (ajustables en `apps/web/src/server/rate-limit.ts`): 30 requests públicos por IP cada 10 min, 5 intentos de login por email cada 15 min, 3 recuperaciones por email por hora, 60 acciones por usuario cada 10 min y 5 intentos de 2FA cada 5 min.
+- **Sentry:** 10 % de trazas en producción, sin Session Replay y sin usuario en los eventos (ADR 0005).
+- La landing pública (rama `matias`) ya está unida: vive en `apps/web/src/app/[locale]/(marketing)` y reemplaza la página de inicio provisoria. Sus botones tienen estilo propio (`landing-button.tsx`) para no tocar el botón del panel.
+- El modo oscuro es el inverso (fondo violeta profundo, CLAUDE.md §7) y aplica también al panel.
+- Con la CSP estricta, la landing no usa atributos `style` en el HTML: las posiciones y tamaños que salen de datos se aplican por CSSOM (`_components/cssom.ts`). Quedan avisos en la consola por los valores iniciales que Motion escribe en el HTML; Motion los vuelve a aplicar al hidratar, así que no afectan lo que se ve.
+
+## Fase 1 — Sucursales, ajustes y programas
+
+### Hecho
+
+- **Ajustes → Comercio:**
+  - nombre, idioma del panel, colores de marca con aviso de contraste y datos de contacto;
+  - logo PNG subido a Supabase Storage con la sesión del dueño. Las políticas de Storage solo dejan escribir en la carpeta del propio comercio.
+- **Ajustes → Sucursales:**
+  - alta, edición y archivo, con dirección, teléfono, zona horaria y horarios por día (días cerrados y hasta 4 rangos);
+  - mapa MapLibre + OpenFreeMap con pin arrastrable, búsqueda de la dirección con Georef y coordenadas escritas como alternativa por teclado. El dueño confirma la ubicación;
+  - cambiar la dirección borra la confirmación (ADR 0006).
+- **Programas:**
+  - lista por sucursal y alta como borrador;
+  - editor con vista previa en vivo estilo iPhone y estilo Android y aviso de contraste AA;
+  - imágenes del programa (logo y portada);
+  - activar y archivar (con confirmación) y duplicar.
+  - Cambiar el diseño de un programa activo encola `ProgramDesignChanged` en el outbox, en la misma transacción. Se procesa desde la Fase 2.
+- **Ajustes → Actividad:** registro paginado (por cursor), filtrable por entidad y fechas, con el detalle antes → después de cada campo, en hora de Argentina.
+- Todas las acciones pasan por `authedAction` y quedan auditadas. Los errores de dominio llegan traducidos a los formularios.
+- **CSP estricta intacta:**
+  - orígenes de Storage y de OpenFreeMap agregados;
+  - el worker de MapLibre se sirve desde nuestro origen;
+  - Zod en modo `jitless` en el navegador;
+  - el `Switch` de Radix se renderiza después de la hidratación.
+
+  Un e2e registra cualquier violación de CSP en el mapa y en el editor.
+
+### Criterios de aceptación
+
+| #   | Criterio                                                                                 | Estado | Cómo se verifica                                                                                                            |
+| --- | ---------------------------------------------------------------------------------------- | ------ | --------------------------------------------------------------------------------------------------------------------------- |
+| 1   | No se puede activar un segundo programa en la misma sucursal                             | ✅     | Dominio (`programs.test.ts`), base (índice parcial único: pgTAP `040` e integración con la carrera) y e2e (`fase1.spec.ts`) |
+| 2   | Sin pin confirmado: "Ubicación sin confirmar" y el aviso de cercanía no se puede activar | ✅     | Dominio (`location_not_confirmed`), e2e (badge, confirmación por teclado) y el editor deshabilita el aviso                  |
+| 3   | Horarios con días cerrados y horario cortado; rangos superpuestos rechazados             | ✅     | Dominio, base (`EXCLUDE` con pgTAP) y e2e (superposición rechazada, 09–13 y 17–21, domingo cerrado)                         |
+| 4   | Toda creación o edición aparece en el registro con antes y después                       | ✅     | e2e (cada acción en Actividad, con el detalle) y `test/activity-labels.test.ts` (toda acción auditada tiene su texto)       |
+| 5   | La vista previa se actualiza en vivo y avisa si el contraste no cumple AA                | ✅     | e2e (`fase1.spec.ts`) y tests de contraste del dominio                                                                      |
+| 6   | pgTAP de aislamiento entre comercios para las tablas nuevas                              | ✅     | `packages/db/supabase/tests/database/040_branches_programs.test.sql` (tablas y Storage)                                     |
+
+Además: axe sin violaciones en las 7 pantallas nuevas en claro/oscuro y es/en, y en el celular las listas y formularios. Suite e2e completa: 73 tests en verde.
+
+### Pendiente
+
+- **Supabase de la nube:** aplicar la migración `20261215120000_branches_and_programs` (crea el bucket `brand-assets` y sus políticas) junto con las demás al desplegar.
+- `ProgramUsage.hasCardsInProgress` responde siempre `false` hasta que exista la tabla `cards` (Fase 2). La regla ya está testeada en el dominio.
+- Los archivos de imágenes reemplazadas quedan en Storage (no se borran): evita romper pases ya emitidos que apunten a la URL vieja. Se puede limpiar con una tarea más adelante.
+- **De la revisión de código, abierto a propósito:**
+  - archivar una sucursal y activar uno de sus programas **en el mismo instante** (dos pestañas) podría dejar un programa activo en una sucursal archivada. Es improbable con un solo usuario por comercio; se cierra con un bloqueo de la fila de la sucursal cuando haya empleados (§5.3);
+  - la subida de imágenes ocurre dentro de la transacción de `authedAction` (hasta 1 MB a Storage). La búsqueda en el mapa ya corre fuera de la transacción.
+- **Defensa en profundidad:** `branches` y `programs` dan `UPDATE` sobre toda la fila (RLS limita al propio comercio). Hoy no hay forma de usarlo porque la Data API está apagada; si alguna vez se enciende, pasar a permisos por columna como `businesses`.
+
+### Supuestos tomados
+
+- **Mapa y geocodificación gratis y sin cuentas:** Georef + OpenFreeMap en lugar de Mapbox, detrás del puerto `Geocoder` (ADR 0006, decisión del dueño del proyecto).
+- **Horarios:**
+  - sin rangos que crucen la medianoche: un bar de 20 a 2 se carga como 20:00–24:00 y 00:00–02:00 del día siguiente;
+  - máximo 4 rangos por día.
+- **Zonas horarias:** solo `America/Argentina/*`; por defecto, Buenos Aires.
+- **Estados del programa:** `draft → active → archived` y `draft → archived`. `archived` es final: para reutilizar un programa se duplica.
+- **Aviso de cercanía:** solo con la ubicación confirmada; se vuelve a comprobar al activar el programa.
+- **Archivar una sucursal** archiva también sus borradores (nunca podrían activarse). Los programas de sucursales archivadas siguen visibles en Programas, en un grupo aparte.
+- **Imágenes de marca:** en Storage solo se agregan archivos nuevos; nadie puede sobrescribirlos ni borrarlos.
+- **Imágenes:** solo PNG (lo exige Apple Wallet), hasta 1 MB y 2000 px por lado, validado por los bytes del archivo. Bucket de lectura pública porque Google Wallet necesita URLs públicas.
+- **Registro de actividad:** fechas y filtros en hora de Argentina (`America/Argentina/Buenos_Aires`), no en la del navegador.
+- **Colores de marca:** son los valores iniciales de cada programa nuevo (texto blanco por defecto).
+
+## Cómo correr el proyecto en local
+
+Requisitos: Node 24, pnpm 12, Docker Desktop, la CLI de Supabase y gitleaks.
+
+```bash
+pnpm install
+cd packages/db && supabase start && cd ../..   # Postgres, Auth, Storage y Mailpit (http://127.0.0.1:54324)
+pnpm --filter @fidelly/web dev                 # http://localhost:3000
+pnpm dev:jobs                                  # Inngest Dev Server (http://localhost:8288)
+```
+
+`apps/web/.env.local` se arma a partir de `.env.example` (los valores de Supabase local salen de `supabase status`).
+
+Chequeos: `pnpm lint && pnpm typecheck && pnpm test && pnpm test:rls && pnpm test:e2e`.
+
+**Nota:** los e2e usan el rate limiter real (Upstash). Cada corrida usa su propio espacio de contadores (`RATE_LIMIT_NAMESPACE`, lo pone Playwright), así las corridas seguidas no se suman; dentro de una corrida los límites se aplican igual. Si la suite llega a superar 30 registros por corrida, hay que reutilizar cuentas entre tests.
+
+**Windows: si `supabase start` falla con "ports are not available" en el puerto 54322**, es porque Windows reservó ese rango al arrancar (WinNAT/Hyper-V; se ve con `netsh interface ipv4 show excludedportrange protocol=tcp`). Se libera desde una PowerShell como administrador con `net stop winnat` y `net start winnat`.

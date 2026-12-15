@@ -1,0 +1,67 @@
+import { defaultLocale, locales, type Locale } from "@fidelly/domain";
+
+/** App routes without the locale prefix (Spanish has none, English lives under /en). */
+export const paths = {
+  home: "/",
+  login: "/login",
+  loginMfa: "/login/mfa",
+  signUp: "/registro",
+  forgotPassword: "/recuperar",
+  resetPassword: "/restablecer",
+  onboarding: "/bienvenida",
+  mfaSetup: "/seguridad",
+  panel: "/panel",
+  customers: "/panel/clientes",
+  analytics: "/panel/analiticas",
+  programs: "/panel/programas",
+  newProgram: "/panel/programas/nuevo",
+  scanner: "/panel/escaner",
+  campaigns: "/panel/campanas",
+  settings: "/panel/ajustes",
+  account: "/panel/ajustes/cuenta",
+  businessSettings: "/panel/ajustes/comercio",
+  branches: "/panel/ajustes/sucursales",
+  newBranch: "/panel/ajustes/sucursales/nueva",
+  activity: "/panel/ajustes/actividad",
+  admin: "/admin",
+} as const;
+
+/** Detail pages: `/panel/ajustes/sucursales/<id>`, `/panel/programas/<id>`. */
+export const branchPath = (id: string) => `${paths.branches}/${id}`;
+export const programPath = (id: string) => `${paths.programs}/${id}`;
+
+export function withLocale(locale: Locale, path: string): string {
+  if (locale === defaultLocale) return path;
+  return path === "/" ? `/${locale}` : `/${locale}${path}`;
+}
+
+/** Splits `/en/panel` into `{ locale: "en", path: "/panel" }`. */
+export function splitLocale(pathname: string): { locale: Locale; path: string } {
+  for (const locale of locales) {
+    if (locale === defaultLocale) continue;
+    if (pathname === `/${locale}`) return { locale, path: "/" };
+    if (pathname.startsWith(`/${locale}/`)) {
+      return { locale, path: pathname.slice(locale.length + 1) };
+    }
+  }
+  return { locale: defaultLocale, path: pathname };
+}
+
+/**
+ * Keeps a `next` redirect target only if it is a path on this site: no scheme, no host,
+ * no protocol-relative `//` or `/\` tricks (open redirect protection).
+ */
+export function safeNextPath(raw: string | null | undefined, fallback: string): string {
+  if (!raw || raw.length > 512) return fallback;
+  if (!raw.startsWith("/") || raw.startsWith("//") || raw.startsWith("/\\")) return fallback;
+  try {
+    const url = new URL(raw, "http://fidelly.invalid");
+    if (url.origin !== "http://fidelly.invalid") return fallback;
+    const path = `${url.pathname}${url.search}`;
+    // Dot segments are resolved by the parser: "/.//evil.com" becomes "//evil.com".
+    if (path.startsWith("//") || path.startsWith("/\\")) return fallback;
+    return path;
+  } catch {
+    return fallback;
+  }
+}

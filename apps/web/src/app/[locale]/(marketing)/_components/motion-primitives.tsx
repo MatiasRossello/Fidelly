@@ -3,6 +3,7 @@
 import {
   MotionConfig,
   motion,
+  stagger,
   useMotionTemplate,
   useMotionValue,
   useScroll,
@@ -54,7 +55,7 @@ export function Reveal({ children, className, delay = 0, from = "below" }: Revea
 
 const groupVariants: Variants = {
   hidden: {},
-  shown: { transition: { staggerChildren: 0.11, delayChildren: 0.05 } },
+  shown: { transition: { delayChildren: stagger(0.11, { startDelay: 0.05 }) } },
 };
 
 const itemVariants: Variants = {

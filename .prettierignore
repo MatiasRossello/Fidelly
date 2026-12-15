@@ -1,11 +1,14 @@
+pnpm-lock.yaml
+node_modules
 .next
 .turbo
-node_modules
-pnpm-lock.yaml
-.claude/skills
-skills-lock.json
+dist
+coverage
 assets
-
-# Project docs maintained by hand
+**/supabase/.temp
+**/supabase/migrations/meta
 CLAUDE.md
 FASES.md
+apps/web/public/vendor
+# Vendored skills, pinned in skills-lock.json: kept as published
+.claude/skills

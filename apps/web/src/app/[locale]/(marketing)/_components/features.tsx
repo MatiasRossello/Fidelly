@@ -23,12 +23,13 @@ import {
 } from "motion/react";
 import Image from "next/image";
 import { useTranslations } from "next-intl";
-import { useRef, useState, type KeyboardEvent, type ReactNode } from "react";
+import { useEffect, useRef, useState, type KeyboardEvent, type ReactNode } from "react";
 
 import { cn } from "@fidelly/ui/lib/utils";
 
 import { sectionIds } from "@/lib/site";
 
+import { cssom } from "./cssom";
 import { FeatureBackdrop } from "./feature-backdrops";
 import { QrArt } from "./qr-art";
 import { SectionHeading } from "./section-heading";
@@ -210,7 +211,7 @@ function BirthdayVisual() {
         <motion.span
           key={left}
           className={cn("absolute top-0 h-2.5 w-1.5 rounded-sm motion-reduce:hidden", color)}
-          style={{ left }}
+          ref={cssom({ left })}
           initial={{ y: -10, opacity: 0 }}
           animate={{ y: [-10, 170], opacity: [0, 1, 1, 0], rotate: [0, rotate] }}
           transition={{ duration: 2.8, delay, repeat: Infinity, ease: "easeIn" }}
@@ -259,7 +260,7 @@ function StatsVisual() {
               "flex-1 origin-bottom rounded-t-md",
               index === PEAK_DAY ? "bg-primary" : "bg-primary-soft dark:bg-primary/35",
             )}
-            style={{ height: `${height}%` }}
+            ref={cssom({ height: `${height}%` })}
             initial={{ scaleY: 0 }}
             whileInView={{ scaleY: 1 }}
             viewport={VIEWPORT}
@@ -394,7 +395,7 @@ type Feature = {
   reward?: boolean;
 };
 
-const FEATURES: Feature[] = [
+const FEATURES: [Feature, ...Feature[]] = [
   {
     key: "scanner",
     Icon: ScanLine,
@@ -416,6 +417,7 @@ const FEATURES: Feature[] = [
 
 const PANEL_ID = "features-panel";
 const tabId = (key: FeatureKey) => `features-tab-${key}`;
+const FIRST_FEATURE = FEATURES[0];
 const STEP_VH = 55;
 
 export function Features() {
@@ -437,7 +439,12 @@ export function Features() {
     setActive((previous) => (previous === index ? previous : index));
   });
 
-  const current = FEATURES[active] ?? FEATURES[0]!;
+  const current = FEATURES[active] ?? FIRST_FEATURE;
+
+  // Track height through the CSSOM: the strict CSP blocks server-rendered style attributes.
+  useEffect(() => {
+    trackRef.current?.style.setProperty("height", `${FEATURES.length * STEP_VH}svh`);
+  }, []);
 
   /** Scrolls the page to the middle of a feature's step. */
   function goTo(index: number, focus = false) {
@@ -485,11 +492,7 @@ export function Features() {
       />
 
       {/* Scroll track: its height sets how much scrolling each feature takes */}
-      <div
-        ref={trackRef}
-        className="relative"
-        style={{ height: `${FEATURES.length * STEP_VH}svh` }}
-      >
+      <div ref={trackRef} className="relative">
         <div className="sticky top-16 flex h-[calc(100svh-4rem)] items-center">
           <div className="mx-auto grid w-full max-w-6xl gap-4 lg:grid-cols-[minmax(0,5fr)_minmax(0,7fr)] lg:gap-10">
             {/* Feature list: a row of icons on phones, a full list on desktop */}
@@ -512,8 +515,12 @@ export function Features() {
                     aria-selected={selected}
                     aria-controls={PANEL_ID}
                     tabIndex={selected ? 0 : -1}
-                    onClick={() => goTo(index)}
-                    onKeyDown={(event) => onTabKeyDown(event, index)}
+                    onClick={() => {
+                      goTo(index);
+                    }}
+                    onKeyDown={(event) => {
+                      onTabKeyDown(event, index);
+                    }}
                     className={cn(
                       "relative overflow-hidden rounded-2xl border p-1.5 text-left transition-[background-color,border-color,box-shadow] duration-300 lg:w-full lg:p-4 lg:px-5",
                       selected

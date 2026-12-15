@@ -1,7 +1,7 @@
 import { Check } from "lucide-react";
 import { useTranslations } from "next-intl";
 
-import { Button } from "@fidelly/ui/components/button";
+import { Button } from "./landing-button";
 
 import { Link } from "@/i18n/navigation";
 import { appRoutes, sectionIds } from "@/lib/site";

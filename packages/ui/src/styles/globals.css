@@ -1,56 +1,60 @@
 @import "tailwindcss";
 @import "tw-animate-css";
-
-/* Scan the shared components and every app that imports this file. */
-@source "../components";
-@source "../../../../apps";
+@import "shadcn/tailwind.css";
 
 @custom-variant dark (&:is(.dark *));
+@source "../../../../apps/web/src/**/*.{ts,tsx}";
+@source "../**/*.{ts,tsx}";
 
 /*
- * Fidelly brand palette "Violet & Butter" (CLAUDE.md §7).
- * Hex values live ONLY here; components use the tokens.
- * Contrast checked for every text/background pair (WCAG 2.2 AA).
+ * "Violet & Butter" brand palette (CLAUDE.md §7). The only place with raw colour values:
+ * components use the tokens. Every text/background pair is checked for WCAG AA in
+ * test/contrast.test.ts, which reads this file.
+ *
+ * Brand tokens map onto shadcn's semantic variables:
+ *   surface → card, surface-elevated → popover, primary-soft → secondary/muted.
+ *   accent (Butter Yellow) is the reward colour: rewards, benefits, highlights. It is a
+ *   background for dark text, never a text colour on light backgrounds.
  */
 :root {
-  --background: #fffdf6; /* Warm White */
-  --foreground: #241d32; /* Deep Plum */
+  --background: #fffdf6;
+  --foreground: #241d32;
   --surface: #ffffff;
   --surface-elevated: #ffffff;
-  --card: #ffffff;
-  --card-foreground: #241d32;
-  --popover: #ffffff;
-  --popover-foreground: #241d32;
-
-  --primary: #603bc2; /* Fidelly Violet */
+  --card: var(--surface);
+  --card-foreground: var(--foreground);
+  --popover: var(--surface-elevated);
+  --popover-foreground: var(--foreground);
+  --primary: #603bc2;
   --primary-foreground: #ffffff;
-  --primary-soft: #eae2ff; /* Soft Violet */
-  --primary-soft-foreground: #4a2c9c;
-
-  --accent: #ffe08a; /* Butter Yellow: rewards only, never text on light */
-  --accent-foreground: #241d32;
-  --accent-soft: #fff2c9; /* Soft Butter */
-
-  --muted: #f5f1fb;
+  --primary-soft: #eae2ff;
+  --primary-soft-foreground: #241d32;
+  --secondary: var(--primary-soft);
+  --secondary-foreground: var(--primary-soft-foreground);
+  --muted: var(--primary-soft);
   --muted-foreground: #62596f;
-  --border: #e6dff2;
-  --input: #ddd4ec;
+  --accent: #ffe08a;
+  --accent-foreground: #241d32;
+  --accent-soft: #fff2c9;
+  --accent-soft-foreground: #241d32;
+  --destructive: #b3261e;
+  --destructive-foreground: #ffffff;
+  --border: #ddd5ea;
+  --input: #8a809a;
   --ring: #603bc2;
-  --destructive: #b42318;
-
-  /* Sample wallet pass (a shop's own design): same in both themes. */
+  /* Landing: sample wallet pass (a shop's own design), same in both themes. */
   --pass: #603bc2;
   --pass-foreground: #ffffff;
   --pass-label: #ffe08a;
   --pass-muted: #ddd3ff;
-  /* Isotype colours (the logo's own palette), used to draw it live in the mobile hero */
+  /* Landing: isotype colours (the logo's own palette), to draw it live in the mobile hero. */
   --iso-violet-deep: #5a2be0;
   --iso-violet: #8b3cf2;
   --iso-violet-back: #6a2ee6;
   --iso-pink: #f39ae0;
   --iso-yellow: #ffcf5c;
   --iso-orange: #ffa62b;
-  /* Phone mockups */
+  /* Landing: phone mockups. */
   --device: #120e1a;
   --device-frame: #241d32;
   --device-foreground: #ffffff;
@@ -61,46 +65,45 @@
   --device-porcelain-edge: #d6cebf;
   --device-light: #f8f6fb;
   --device-light-foreground: #1f1b24;
-
-  --radius: 0.875rem;
+  --radius: 0.75rem;
 }
 
 .dark {
   /*
-   * Inverse theme: a deep Fidelly Violet canvas, lighter violet layers on top,
+   * Inverse theme (CLAUDE.md §7): a deep Fidelly Violet canvas, lighter violet layers on top,
    * white for the primary role and Butter Yellow for highlights.
    */
   --background: #3d2192;
   --foreground: #ffffff;
   --surface: #4a2ba6;
   --surface-elevated: #5735b8;
-  --card: #4a2ba6;
-  --card-foreground: #ffffff;
-  --popover: #4a2ba6;
-  --popover-foreground: #ffffff;
-
+  --card: var(--surface);
+  --card-foreground: var(--foreground);
+  --popover: var(--surface-elevated);
+  --popover-foreground: var(--foreground);
   --primary: #ffffff;
   --primary-foreground: #4a2aa3;
   --primary-soft: #4a2ba6;
   --primary-soft-foreground: #eae2ff;
-
+  --secondary: var(--primary-soft);
+  --secondary-foreground: var(--primary-soft-foreground);
+  --muted: var(--primary-soft);
+  --muted-foreground: #ddd3ff;
   --accent: #ffe08a;
   --accent-foreground: #241d32;
-  --accent-soft: color-mix(in oklab, #ffe08a 14%, #3d2192);
-
-  --muted: #4a2ba6;
-  --muted-foreground: #ddd3ff;
-  --border: #6447c4;
-  --input: #7257cf;
-  --ring: #ffe08a;
+  --accent-soft: #583c91;
+  --accent-soft-foreground: #ffffff;
   --destructive: #ffc2bb;
-
+  --destructive-foreground: #3d2192;
+  --border: #6447c4;
+  --input: #9a85e6;
+  --ring: #ffe08a;
   --device-frame: #0b0811;
 }
 
 @theme inline {
   --font-sans: var(--font-jakarta), ui-sans-serif, system-ui, sans-serif;
-
+  --font-heading: var(--font-jakarta), ui-sans-serif, system-ui, sans-serif;
   --color-background: var(--background);
   --color-foreground: var(--foreground);
   --color-surface: var(--surface);
@@ -113,15 +116,19 @@
   --color-primary-foreground: var(--primary-foreground);
   --color-primary-soft: var(--primary-soft);
   --color-primary-soft-foreground: var(--primary-soft-foreground);
+  --color-secondary: var(--secondary);
+  --color-secondary-foreground: var(--secondary-foreground);
+  --color-muted: var(--muted);
+  --color-muted-foreground: var(--muted-foreground);
   --color-accent: var(--accent);
   --color-accent-foreground: var(--accent-foreground);
   --color-accent-soft: var(--accent-soft);
-  --color-muted: var(--muted);
-  --color-muted-foreground: var(--muted-foreground);
+  --color-accent-soft-foreground: var(--accent-soft-foreground);
+  --color-destructive: var(--destructive);
+  --color-destructive-foreground: var(--destructive-foreground);
   --color-border: var(--border);
   --color-input: var(--input);
   --color-ring: var(--ring);
-  --color-destructive: var(--destructive);
   --color-pass: var(--pass);
   --color-pass-foreground: var(--pass-foreground);
   --color-pass-label: var(--pass-label);
@@ -142,49 +149,58 @@
   --color-device-porcelain-edge: var(--device-porcelain-edge);
   --color-device-light: var(--device-light);
   --color-device-light-foreground: var(--device-light-foreground);
-
-  --radius-sm: calc(var(--radius) - 6px);
-  --radius-md: calc(var(--radius) - 3px);
+  --radius-sm: calc(var(--radius) * 0.6);
+  --radius-md: calc(var(--radius) * 0.8);
   --radius-lg: var(--radius);
-  --radius-xl: calc(var(--radius) + 4px);
-  --radius-2xl: calc(var(--radius) + 10px);
+  --radius-xl: calc(var(--radius) * 1.4);
+  --radius-2xl: calc(var(--radius) * 1.8);
 }
 
 @layer base {
   * {
-    @apply border-border outline-ring/50;
+    @apply border-border;
   }
-
   html {
     color-scheme: light;
     -webkit-text-size-adjust: 100%;
   }
-
   html.dark {
     color-scheme: dark;
   }
-
   @media (prefers-reduced-motion: no-preference) {
     html {
       scroll-behavior: smooth;
     }
   }
-
-  body {
-    @apply bg-background text-foreground antialiased;
-    font-feature-settings: "ss01";
-  }
-
-  :focus-visible {
-    @apply outline-2 outline-offset-2 outline-ring;
-  }
-
   [id] {
     scroll-margin-top: 6rem;
   }
+  body {
+    @apply bg-background text-foreground font-sans antialiased;
+  }
+  h1,
+  h2,
+  h3 {
+    @apply font-heading font-extrabold tracking-tight;
+  }
+  /* Visible focus for keyboard users on every interactive element (WCAG 2.2 AA). */
+  :focus-visible {
+    @apply outline-2 outline-offset-2 outline-ring;
+  }
 }
 
-/* Fallback for the page loader when JavaScript never runs. */
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+}
+
+/* Landing: fallback for the page loader when JavaScript never runs. */
 @keyframes page-loader-out {
   to {
     opacity: 0;
@@ -192,7 +208,7 @@
   }
 }
 
-/* Pointer glow on feature cards. */
+/* Landing: pointer glow on feature cards. */
 :root {
   --spotlight: color-mix(in srgb, var(--primary) 14%, transparent);
 }

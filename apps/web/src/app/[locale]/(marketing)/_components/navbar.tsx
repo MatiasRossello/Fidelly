@@ -4,7 +4,7 @@ import { Menu, Moon, Sun } from "lucide-react";
 import { useLocale, useTranslations } from "next-intl";
 import { useTheme } from "next-themes";
 
-import { Button } from "@fidelly/ui/components/button";
+import { Button } from "./landing-button";
 import {
   Sheet,
   SheetClose,
@@ -36,7 +36,9 @@ function ThemeToggle() {
       variant="ghost"
       size="icon"
       aria-label={t("themeToggle")}
-      onClick={() => setTheme(resolvedTheme === "dark" ? "light" : "dark")}
+      onClick={() => {
+        setTheme(resolvedTheme === "dark" ? "light" : "dark");
+      }}
     >
       <Sun className="size-5 dark:hidden" aria-hidden="true" />
       <Moon className="hidden size-5 dark:block" aria-hidden="true" />

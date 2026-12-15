@@ -13,7 +13,15 @@ const STAMPS = 5;
 
 function whenPageLoaded(): Promise<void> {
   if (document.readyState === "complete") return Promise.resolve();
-  return new Promise((resolve) => window.addEventListener("load", () => resolve(), { once: true }));
+  return new Promise((resolve) => {
+    window.addEventListener(
+      "load",
+      () => {
+        resolve();
+      },
+      { once: true },
+    );
+  });
 }
 
 /**

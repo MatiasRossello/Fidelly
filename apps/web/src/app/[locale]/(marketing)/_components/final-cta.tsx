@@ -2,7 +2,7 @@ import { ArrowRight, Coffee } from "lucide-react";
 import Image from "next/image";
 import { useTranslations } from "next-intl";
 
-import { Button } from "@fidelly/ui/components/button";
+import { Button } from "./landing-button";
 
 import { Link } from "@/i18n/navigation";
 import { appRoutes } from "@/lib/site";

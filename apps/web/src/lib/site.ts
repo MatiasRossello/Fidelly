@@ -1,15 +1,15 @@
-/**
- * Public site constants.
- * [PENDIENTE] Domain: set NEXT_PUBLIC_SITE_URL once [DOMINIO] is defined.
- */
-export const siteUrl = process.env.NEXT_PUBLIC_SITE_URL ?? "http://localhost:3000";
+import { paths } from "@/lib/paths";
 
 /**
- * Panel routes. [PENDIENTE] They are built in Fase 0 (auth); until then they 404.
+ * Public site constants.
+ * [PENDIENTE] Domain: NEXT_PUBLIC_APP_URL points at [DOMINIO] once it is defined.
  */
+export const siteUrl = process.env.NEXT_PUBLIC_APP_URL ?? "http://localhost:3000";
+
+/** Routes the landing links to. */
 export const appRoutes = {
-  signup: "/registro",
-  login: "/ingresar",
+  signup: paths.signUp,
+  login: paths.login,
   privacy: "/privacidad",
   terms: "/terminos",
 } as const;

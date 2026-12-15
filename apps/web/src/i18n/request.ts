@@ -1,15 +1,18 @@
 import { hasLocale } from "next-intl";
 import { getRequestConfig } from "next-intl/server";
-
+import { notFound } from "next/navigation";
+import * as rootParams from "next/root-params";
 import { routing } from "./routing";
 
-export default getRequestConfig(async ({ requestLocale }) => {
-  const requested = await requestLocale;
-  const locale = hasLocale(routing.locales, requested) ? requested : routing.defaultLocale;
-
-  return {
-    locale,
-    timeZone: "America/Argentina/Buenos_Aires",
-    messages: (await import(`../../messages/${locale}.json`)).default,
+export default getRequestConfig(async ({ locale }) => {
+  let resolved = locale;
+  if (!resolved) {
+    const paramValue = await rootParams.locale();
+    if (!hasLocale(routing.locales, paramValue)) notFound();
+    resolved = paramValue;
+  }
+  const messages = (await import(`../../messages/${resolved}.json`)) as {
+    default: Record<string, unknown>;
   };
+  return { locale: resolved, messages: messages.default };
 });

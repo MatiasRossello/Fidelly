@@ -1,0 +1,5 @@
+# gitleaks configuration (CLAUDE.md §6.7). Uses the default rule set.
+title = "Fidelly"
+
+[extend]
+useDefault = true

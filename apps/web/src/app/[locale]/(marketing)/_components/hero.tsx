@@ -20,7 +20,7 @@ import {
 import { useTranslations } from "next-intl";
 import type { PointerEvent, ReactNode } from "react";
 
-import { Button } from "@fidelly/ui/components/button";
+import { Button } from "./landing-button";
 
 import { Link } from "@/i18n/navigation";
 import { appRoutes, sectionIds } from "@/lib/site";
@@ -195,18 +195,16 @@ export function Hero() {
             {...rise(0.42, start)}
             role="img"
             aria-label={t("stageLabel")}
-            className="relative mt-24 hidden w-full max-w-3xl sm:block"
-            style={{ perspective: 1200 }}
+            className="relative mt-24 hidden w-full max-w-3xl [perspective:1200px] sm:block"
           >
             <motion.div
-              style={{ rotateX, rotateY, transformStyle: "preserve-3d" }}
-              className="relative"
+              style={{ rotateX, rotateY }}
+              className="relative [transform-style:preserve-3d]"
             >
               {/* Floor shadow */}
               <div
                 aria-hidden="true"
-                className="absolute inset-x-10 -bottom-8 h-16 rounded-full bg-primary/30 blur-3xl"
-                style={{ transform: "translateZ(-80px)" }}
+                className="absolute inset-x-10 -bottom-8 h-16 rounded-full bg-primary/30 blur-3xl [transform:translateZ(-80px)]"
               />
 
               {/* Brand "stacked cards" layers behind the pass, like the isotype */}

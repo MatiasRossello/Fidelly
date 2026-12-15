@@ -1,8 +1,9 @@
+import type { Locale } from "@fidelly/domain";
+import type { Metadata } from "next";
 import { useTranslations } from "next-intl";
-import { setRequestLocale } from "next-intl/server";
-import { use } from "react";
+import { getTranslations } from "next-intl/server";
 
-import type { Locale } from "@/i18n/routing";
+import { siteUrl } from "@/lib/site";
 
 import { Faq } from "./_components/faq";
 import { Features } from "./_components/features";
@@ -16,9 +17,31 @@ import { Wallets } from "./_components/wallets";
 
 type PageProps = { params: Promise<{ locale: Locale }> };
 
-export default function LandingPage({ params }: PageProps) {
-  const { locale } = use(params);
-  setRequestLocale(locale);
+export async function generateMetadata({ params }: PageProps): Promise<Metadata> {
+  const { locale } = await params;
+  const t = await getTranslations({ locale, namespace: "Metadata" });
+
+  return {
+    metadataBase: new URL(siteUrl),
+    title: t("title"),
+    description: t("description"),
+    alternates: {
+      canonical: locale === "en" ? "/en" : "/",
+      languages: { es: "/", en: "/en" },
+    },
+    openGraph: {
+      type: "website",
+      siteName: "Fidelly",
+      title: t("title"),
+      description: t("description"),
+      locale: locale === "en" ? "en_US" : "es_AR",
+      images: [{ url: "/brand/og.png", width: 2090, height: 710, alt: t("ogAlt") }],
+    },
+    twitter: { card: "summary_large_image", title: t("title"), description: t("description") },
+  };
+}
+
+export default function LandingPage() {
   const t = useTranslations("Common");
 
   return (

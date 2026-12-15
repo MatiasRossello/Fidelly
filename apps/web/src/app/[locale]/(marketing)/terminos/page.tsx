@@ -1,8 +1,7 @@
 import type { Metadata } from "next";
-import { getTranslations, setRequestLocale } from "next-intl/server";
-import { use } from "react";
+import { getTranslations } from "next-intl/server";
 
-import type { Locale } from "@/i18n/routing";
+import type { Locale } from "@fidelly/domain";
 
 import { LegalPage } from "../_components/legal-page";
 
@@ -14,8 +13,6 @@ export async function generateMetadata({ params }: PageProps): Promise<Metadata>
   return { title: `${t("terms.title")} · Fidelly`, robots: { index: false } };
 }
 
-export default function TermsPage({ params }: PageProps) {
-  const { locale } = use(params);
-  setRequestLocale(locale);
+export default function TermsPage() {
   return <LegalPage doc="terms" />;
 }
