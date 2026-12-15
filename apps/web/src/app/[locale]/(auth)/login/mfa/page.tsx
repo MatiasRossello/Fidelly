@@ -3,7 +3,7 @@ import { redirect } from "next/navigation";
 import { MfaChallengeForm } from "@/components/auth/auth-forms";
 import { paths, safeNextPath, withLocale } from "@/lib/paths";
 import { requireUser } from "@/server/auth/guards";
-import { needsMfaStep } from "@/server/auth/session";
+import { sessionStep } from "@/server/auth/session";
 
 export async function generateMetadata() {
   const t = await getTranslations("auth.mfa");
@@ -17,7 +17,9 @@ export default async function MfaPage({ searchParams }: PageProps<"/[locale]/log
     typeof query.next === "string" ? query.next : null,
     withLocale(locale, paths.panel),
   );
-  if (!(await needsMfaStep(supabase, claims))) {
+  const step = await sessionStep(supabase, claims);
+  if (step === "ended") redirect(withLocale(locale, paths.login));
+  if (step === "ok") {
     // Already aal2, or no factor at all: the superadmin area needs one set up first.
     redirect(claims.aal === "aal2" ? next : withLocale(locale, paths.account));
   }

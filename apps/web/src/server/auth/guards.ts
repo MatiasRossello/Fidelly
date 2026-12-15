@@ -3,7 +3,7 @@ import { localeSchema } from "@fidelly/domain";
 import { getLocale } from "next-intl/server";
 import { notFound, redirect } from "next/navigation";
 import { paths, withLocale } from "@/lib/paths";
-import { getSessionClaims, needsMfaStep } from "@/server/auth/session";
+import { getSessionClaims, sessionStep } from "@/server/auth/session";
 import { findBusinessOf, isPlatformAdminSession } from "@/server/business";
 import { createSupabaseServerClient } from "@/server/supabase/server";
 
@@ -23,9 +23,9 @@ export async function requireUser() {
 /** Signed-in user who already passed 2FA if they have it enabled. */
 export async function requireFullySignedInUser() {
   const session = await requireUser();
-  if (await needsMfaStep(session.supabase, session.claims)) {
-    redirect(withLocale(session.locale, paths.loginMfa));
-  }
+  const step = await sessionStep(session.supabase, session.claims);
+  if (step === "ended") redirect(withLocale(session.locale, paths.login));
+  if (step === "mfa") redirect(withLocale(session.locale, paths.loginMfa));
   return session;
 }
 

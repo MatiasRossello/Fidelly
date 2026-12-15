@@ -3,7 +3,7 @@ import { redirect } from "next/navigation";
 import { ResetPasswordForm } from "@/components/auth/auth-forms";
 import { paths, withLocale } from "@/lib/paths";
 import { requireUser } from "@/server/auth/guards";
-import { needsMfaStep } from "@/server/auth/session";
+import { sessionStep } from "@/server/auth/session";
 
 export async function generateMetadata() {
   const t = await getTranslations("auth.reset");
@@ -13,7 +13,9 @@ export async function generateMetadata() {
 /** Reached from the recovery email: the link already signed the user in. */
 export default async function ResetPasswordPage() {
   const { supabase, claims, locale } = await requireUser();
-  if (await needsMfaStep(supabase, claims)) {
+  const step = await sessionStep(supabase, claims);
+  if (step === "ended") redirect(`${withLocale(locale, paths.login)}?error=link`);
+  if (step === "mfa") {
     const next = encodeURIComponent(withLocale(locale, paths.resetPassword));
     redirect(`${withLocale(locale, paths.loginMfa)}?next=${next}`);
   }

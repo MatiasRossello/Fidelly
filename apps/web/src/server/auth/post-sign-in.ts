@@ -1,7 +1,7 @@
 import "server-only";
 import { localeSchema, type Locale } from "@fidelly/domain";
 import { paths, withLocale } from "@/lib/paths";
-import { getSessionClaims, isEmailVerified, needsMfaStep } from "@/server/auth/session";
+import { getSessionClaims, isEmailVerified, sessionStep } from "@/server/auth/session";
 import { findBusinessOf, registerBusinessFor } from "@/server/business";
 import { logger } from "@/server/logger";
 import { getRequestContext } from "@/server/request-context";
@@ -20,7 +20,9 @@ export async function resolvePostSignInPath(
   const claims = await getSessionClaims(supabase);
   if (!claims) return withLocale(locale, paths.login);
 
-  if (await needsMfaStep(supabase, claims)) {
+  const step = await sessionStep(supabase, claims);
+  if (step === "ended") return withLocale(locale, paths.login);
+  if (step === "mfa") {
     return `${withLocale(locale, paths.loginMfa)}?next=${encodeURIComponent(next)}`;
   }
 

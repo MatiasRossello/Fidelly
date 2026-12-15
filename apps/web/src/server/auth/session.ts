@@ -1,5 +1,6 @@
 import "server-only";
 import type { VerifiedClaims } from "@fidelly/db";
+import { isAuthSessionMissingError } from "@supabase/supabase-js";
 import { z } from "zod";
 import type { SupabaseServerClient } from "@/server/supabase/server";
 
@@ -27,16 +28,29 @@ export async function getSessionClaims(
   return parsed.success ? parsed.data : null;
 }
 
-/** True when the user has a verified 2FA factor but this session has not passed it yet. */
-export async function needsMfaStep(
-  supabase: SupabaseServerClient,
-  claims: SessionClaims,
-): Promise<boolean> {
-  if (claims.aal === "aal2") return false;
+/**
+ * Verified TOTP factors of the signed-in user, or null when the session no longer exists on
+ * the server (logged out elsewhere, revoked) even though its JWT has not expired yet.
+ */
+export async function listVerifiedFactors(supabase: SupabaseServerClient) {
   const { data, error } = await supabase.auth.mfa.listFactors();
+  if (isAuthSessionMissingError(error)) return null;
   if (error) throw error;
   // `totp` only lists verified factors.
-  return data.totp.length > 0;
+  return data.totp;
+}
+
+/**
+ * Where this session stands: "ok", "mfa" (has 2FA, not passed yet in this session) or
+ * "ended" (the JWT is valid but the session was closed on the server).
+ */
+export async function sessionStep(
+  supabase: SupabaseServerClient,
+  claims: SessionClaims,
+): Promise<"ok" | "mfa" | "ended"> {
+  const factors = await listVerifiedFactors(supabase);
+  if (!factors) return "ended";
+  return claims.aal !== "aal2" && factors.length > 0 ? "mfa" : "ok";
 }
 
 /** Whether the user's email is confirmed, read from Supabase Auth (server-verified). */

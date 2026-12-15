@@ -149,6 +149,34 @@ test.describe("access barriers", () => {
   });
 });
 
+test.describe("ended sessions", () => {
+  test.skip(({ isMobile }) => isMobile, "auth flows run on the desktop project only");
+
+  test("a session closed elsewhere goes to login, never to an error page", async ({
+    page,
+    browser,
+  }) => {
+    const account = newAccount();
+    await signUpAndConfirm(page, account);
+
+    // Same cookies in a second browser, as if the owner had two devices.
+    const other = await browser.newContext({ storageState: await page.context().storageState() });
+    const otherPage = await other.newPage();
+    await otherPage.goto("/panel");
+    await expect(otherPage).toHaveURL(/\/panel$/);
+
+    await page.getByRole("button", { name: "Cerrar sesión" }).click();
+    await expect(page).toHaveURL(/\/login/);
+
+    for (const path of ["/panel", "/panel/ajustes/cuenta"]) {
+      const response = await otherPage.goto(path);
+      expect(response?.status()).toBeLessThan(500);
+      await expect(otherPage).toHaveURL(/\/login/);
+    }
+    await other.close();
+  });
+});
+
 test.describe("auth screens accessibility (axe, WCAG 2.2 AA)", () => {
   for (const path of ["/login", "/registro", "/recuperar", "/en/login", "/en/registro"]) {
     for (const theme of ["light", "dark"] as const) {

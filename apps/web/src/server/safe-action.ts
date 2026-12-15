@@ -8,7 +8,7 @@ import {
 import { userIdSchema, type Business, type UserId } from "@fidelly/domain";
 import { createSafeActionClient, type MiddlewareResult } from "next-safe-action";
 import { z } from "zod";
-import { getSessionClaims, needsMfaStep } from "@/server/auth/session";
+import { getSessionClaims, sessionStep } from "@/server/auth/session";
 import { database } from "@/server/db";
 import { logger } from "@/server/logger";
 import { rateLimits } from "@/server/rate-limit";
@@ -124,7 +124,9 @@ export const authedAction = baseClient.use(async ({ next, metadata }) => {
   const supabase = await createSupabaseServerClient();
   const claims = await getSessionClaims(supabase);
   if (!claims) throw new ActionError("unauthenticated");
-  if (await needsMfaStep(supabase, claims)) throw new ActionError("mfa_required");
+  const step = await sessionStep(supabase, claims);
+  if (step === "ended") throw new ActionError("unauthenticated");
+  if (step === "mfa") throw new ActionError("mfa_required");
 
   const decision = await rateLimits.user.limit(`${metadata.action}:${claims.sub}`);
   if (!decision.allowed) throw new ActionError("rate_limited");
