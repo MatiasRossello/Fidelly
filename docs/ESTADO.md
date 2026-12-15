@@ -20,17 +20,17 @@
 
 ### Criterios de aceptación
 
-| #   | Criterio                                                                | Estado | Cómo se verifica                                                                                                          |
-| --- | ----------------------------------------------------------------------- | ------ | ------------------------------------------------------------------------------------------------------------------------- |
-| 1   | Un import de `next` en `packages/domain` hace fallar el lint            | ✅     | `packages/config/test/boundaries.test.ts`                                                                                 |
-| 2   | gitleaks bloquea un commit con una clave falsa de AWS                   | ✅     | Probado en la tarea 2 con el hook real; además corre en CI                                                                |
-| 3   | El build falla si falta una variable obligatoria                        | ✅     | `apps/web/test/env-validation.test.ts` (corre `next build` de verdad)                                                     |
-| 4   | Registro, verificación de email, login con contraseña y con Google, 2FA | ⚠️     | Todo menos Google, con e2e (`e2e/auth.spec.ts`). Google: configurado; **falta tu confirmación** de que lo probaste a mano |
-| 5   | pgTAP: el comercio A no lee el `business` ni el `audit_log` de B        | ✅     | `packages/db/supabase/tests/database/010_tenant_isolation.test.sql`                                                       |
-| 6   | Una server action sin sesión devuelve error y no toca la base           | ✅     | `apps/web/e2e/authed-action.spec.ts`                                                                                      |
-| 7   | Las cabeceras de seguridad aparecen en las respuestas                   | ✅     | `apps/web/e2e/security-headers.spec.ts`                                                                                   |
-| 8   | Panel vacío con teclado, claro/oscuro, es/en, sin violaciones de axe    | ✅     | `apps/web/e2e/panel.spec.ts` (computadora y celular)                                                                      |
-| 9   | El CI corre completo en verde en un PR                                  | ⏳     | Requiere push, PR y los secretos de abajo                                                                                 |
+| #   | Criterio                                                                | Estado | Cómo se verifica                                                                       |
+| --- | ----------------------------------------------------------------------- | ------ | -------------------------------------------------------------------------------------- |
+| 1   | Un import de `next` en `packages/domain` hace fallar el lint            | ✅     | `packages/config/test/boundaries.test.ts`                                              |
+| 2   | gitleaks bloquea un commit con una clave falsa de AWS                   | ✅     | Probado en la tarea 2 con el hook real; además corre en CI                             |
+| 3   | El build falla si falta una variable obligatoria                        | ✅     | `apps/web/test/env-validation.test.ts` (corre `next build` de verdad)                  |
+| 4   | Registro, verificación de email, login con contraseña y con Google, 2FA | ✅     | e2e (`e2e/auth.spec.ts`); Google probado a mano por el dueño del proyecto (2026-12-14) |
+| 5   | pgTAP: el comercio A no lee el `business` ni el `audit_log` de B        | ✅     | `packages/db/supabase/tests/database/010_tenant_isolation.test.sql`                    |
+| 6   | Una server action sin sesión devuelve error y no toca la base           | ✅     | `apps/web/e2e/authed-action.spec.ts`                                                   |
+| 7   | Las cabeceras de seguridad aparecen en las respuestas                   | ✅     | `apps/web/e2e/security-headers.spec.ts`                                                |
+| 8   | Panel vacío con teclado, claro/oscuro, es/en, sin violaciones de axe    | ✅     | `apps/web/e2e/panel.spec.ts` (computadora y celular)                                   |
+| 9   | El CI corre completo en verde en un PR                                  | ⏳     | Requiere push, PR y los secretos de abajo                                              |
 
 ### Pendiente para cerrar la fase
 
@@ -40,7 +40,6 @@
    - `SUPABASE_AUTH_EXTERNAL_GOOGLE_CLIENT_ID` y `SUPABASE_AUTH_EXTERNAL_GOOGLE_SECRET`;
    - variable (no secreto) `NEXT_PUBLIC_SENTRY_DSN`.
 3. **Proteger `main`**: exigir los checks de CI y CodeQL antes de mergear.
-4. **Confirmar Google OAuth** (criterio 4).
 
 ### Pendiente para cuando se despliegue (no bloquea la fase)
 
