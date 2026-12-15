@@ -54,7 +54,7 @@ jobs:
       - run: pnpm install --frozen-lockfile
       - name: Start local Supabase
         working-directory: packages/db
-        run: supabase start -x studio,imgproxy,vector,logflare,edge-runtime,realtime,storage-api
+        run: supabase start -x studio,imgproxy,vector,logflare,edge-runtime,realtime
       - run: pnpm test:rls
 
   e2e:
@@ -75,9 +75,9 @@ jobs:
         with:
           version: ${{ env.SUPABASE_CLI_VERSION }}
       - run: pnpm install --frozen-lockfile
-      - name: Start local Supabase (Auth + Mailpit)
+      - name: Start local Supabase (Auth, Storage + Mailpit)
         working-directory: packages/db
-        run: supabase start -x studio,imgproxy,vector,logflare,edge-runtime,realtime,storage-api
+        run: supabase start -x studio,imgproxy,vector,logflare,edge-runtime,realtime
       - name: Write apps/web/.env.local from the local stack and repository secrets
         working-directory: packages/db
         env:

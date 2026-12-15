@@ -56,13 +56,72 @@
 - **Sentry:** 10 % de trazas en producción, sin Session Replay y sin usuario en los eventos (ADR 0005).
 - La landing pública la hace otra persona; la página de inicio actual es provisoria.
 
+## Fase 1 — Sucursales, ajustes y programas
+
+### Hecho
+
+- **Ajustes → Comercio:**
+  - nombre, idioma del panel, colores de marca con aviso de contraste y datos de contacto;
+  - logo PNG subido a Supabase Storage con la sesión del dueño. Las políticas de Storage solo dejan escribir en la carpeta del propio comercio.
+- **Ajustes → Sucursales:**
+  - alta, edición y archivo, con dirección, teléfono, zona horaria y horarios por día (días cerrados y hasta 4 rangos);
+  - mapa MapLibre + OpenFreeMap con pin arrastrable, búsqueda de la dirección con Georef y coordenadas escritas como alternativa por teclado. El dueño confirma la ubicación;
+  - cambiar la dirección borra la confirmación (ADR 0006).
+- **Programas:**
+  - lista por sucursal y alta como borrador;
+  - editor con vista previa en vivo estilo iPhone y estilo Android y aviso de contraste AA;
+  - imágenes del programa (logo y portada);
+  - activar y archivar (con confirmación) y duplicar.
+  - Cambiar el diseño de un programa activo encola `ProgramDesignChanged` en el outbox, en la misma transacción. Se procesa desde la Fase 2.
+- **Ajustes → Actividad:** registro paginado (por cursor), filtrable por entidad y fechas, con el detalle antes → después de cada campo, en hora de Argentina.
+- Todas las acciones pasan por `authedAction` y quedan auditadas. Los errores de dominio llegan traducidos a los formularios.
+- **CSP estricta intacta:**
+  - orígenes de Storage y de OpenFreeMap agregados;
+  - el worker de MapLibre se sirve desde nuestro origen;
+  - Zod en modo `jitless` en el navegador;
+  - el `Switch` de Radix se renderiza después de la hidratación.
+
+  Un e2e registra cualquier violación de CSP en el mapa y en el editor.
+
+### Criterios de aceptación
+
+| #   | Criterio                                                                                 | Estado | Cómo se verifica                                                                                                            |
+| --- | ---------------------------------------------------------------------------------------- | ------ | --------------------------------------------------------------------------------------------------------------------------- |
+| 1   | No se puede activar un segundo programa en la misma sucursal                             | ✅     | Dominio (`programs.test.ts`), base (índice parcial único: pgTAP `040` e integración con la carrera) y e2e (`fase1.spec.ts`) |
+| 2   | Sin pin confirmado: "Ubicación sin confirmar" y el aviso de cercanía no se puede activar | ✅     | Dominio (`location_not_confirmed`), e2e (badge, confirmación por teclado) y el editor deshabilita el aviso                  |
+| 3   | Horarios con días cerrados y horario cortado; rangos superpuestos rechazados             | ✅     | Dominio, base (`EXCLUDE` con pgTAP) y e2e (superposición rechazada, 09–13 y 17–21, domingo cerrado)                         |
+| 4   | Toda creación o edición aparece en el registro con antes y después                       | ✅     | e2e (cada acción en Actividad, con el detalle) y `test/activity-labels.test.ts` (toda acción auditada tiene su texto)       |
+| 5   | La vista previa se actualiza en vivo y avisa si el contraste no cumple AA                | ✅     | e2e (`fase1.spec.ts`) y tests de contraste del dominio                                                                      |
+| 6   | pgTAP de aislamiento entre comercios para las tablas nuevas                              | ✅     | `packages/db/supabase/tests/database/040_branches_programs.test.sql` (tablas y Storage)                                     |
+
+Además: axe sin violaciones en las 7 pantallas nuevas en claro/oscuro y es/en, y en el celular las listas y formularios. Suite e2e completa: 73 tests en verde.
+
+### Pendiente
+
+- **Supabase de la nube:** aplicar la migración `20261215120000_branches_and_programs` (crea el bucket `brand-assets` y sus políticas) junto con las demás al desplegar.
+- `ProgramUsage.hasCardsInProgress` responde siempre `false` hasta que exista la tabla `cards` (Fase 2). La regla ya está testeada en el dominio.
+- Los archivos de imágenes reemplazadas quedan en Storage (no se borran): evita romper pases ya emitidos que apunten a la URL vieja. Se puede limpiar con una tarea más adelante.
+
+### Supuestos tomados
+
+- **Mapa y geocodificación gratis y sin cuentas:** Georef + OpenFreeMap en lugar de Mapbox, detrás del puerto `Geocoder` (ADR 0006, decisión del dueño del proyecto).
+- **Horarios:**
+  - sin rangos que crucen la medianoche: un bar de 20 a 2 se carga como 20:00–24:00 y 00:00–02:00 del día siguiente;
+  - máximo 4 rangos por día.
+- **Zonas horarias:** solo `America/Argentina/*`; por defecto, Buenos Aires.
+- **Estados del programa:** `draft → active → archived` y `draft → archived`. `archived` es final: para reutilizar un programa se duplica.
+- **Aviso de cercanía:** solo con la ubicación confirmada.
+- **Imágenes:** solo PNG (lo exige Apple Wallet), hasta 1 MB y 2000 px por lado, validado por los bytes del archivo. Bucket de lectura pública porque Google Wallet necesita URLs públicas.
+- **Registro de actividad:** fechas y filtros en hora de Argentina (`America/Argentina/Buenos_Aires`), no en la del navegador.
+- **Colores de marca:** son los valores iniciales de cada programa nuevo (texto blanco por defecto).
+
 ## Cómo correr el proyecto en local
 
 Requisitos: Node 24, pnpm 12, Docker Desktop, la CLI de Supabase y gitleaks.
 
 ```bash
 pnpm install
-cd packages/db && supabase start && cd ../..   # Postgres, Auth y Mailpit (http://127.0.0.1:54324)
+cd packages/db && supabase start && cd ../..   # Postgres, Auth, Storage y Mailpit (http://127.0.0.1:54324)
 pnpm --filter @fidelly/web dev                 # http://localhost:3000
 pnpm dev:jobs                                  # Inngest Dev Server (http://localhost:8288)
 ```
@@ -72,3 +131,5 @@ pnpm dev:jobs                                  # Inngest Dev Server (http://loca
 Chequeos: `pnpm lint && pnpm typecheck && pnpm test && pnpm test:rls && pnpm test:e2e`.
 
 **Nota:** los e2e usan el rate limiter real (Upstash). Cada corrida usa su propio espacio de contadores (`RATE_LIMIT_NAMESPACE`, lo pone Playwright), así las corridas seguidas no se suman; dentro de una corrida los límites se aplican igual. Si la suite llega a superar 30 registros por corrida, hay que reutilizar cuentas entre tests.
+
+**Windows: si `supabase start` falla con "ports are not available" en el puerto 54322**, es porque Windows reservó ese rango al arrancar (WinNAT/Hyper-V; se ve con `netsh interface ipv4 show excludedportrange protocol=tcp`). Se libera desde una PowerShell como administrador con `net stop winnat` y `net start winnat`.

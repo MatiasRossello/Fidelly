@@ -109,7 +109,7 @@ Beacons · app nativa · varios usuarios o roles por comercio (pero el modelo s�
 | Tareas en segundo plano | Inngest, detrás del puerto `JobQueue` |
 | Rate limiting | Upstash Redis (`@upstash/ratelimit`) |
 | Captcha | Cloudflare Turnstile |
-| Mapas y geocodificación | MapLibre GL + Mapbox Geocoding, detrás del puerto `Geocoder` |
+| Mapas y geocodificación | MapLibre GL + OpenFreeMap (mapa) y Georef (geocodificación), detrás del puerto `Geocoder` (ADR 0006) |
 | Apple Wallet | Generación de `.pkpass` (por ejemplo `passkit-generator`) + web service propio + APNs por HTTP/2 |
 | Google Wallet | REST API de Google Wallet (Loyalty Class/Object) + JWT "Save to Google Wallet" (`google-auth-library`) |
 | Escaneo de QR | API `BarcodeDetector` con fallback a `@zxing/browser` |
@@ -240,7 +240,7 @@ Referencia general: **OWASP ASVS nivel 2**.
 - Vista previa de Vercel con Deployment Protection.
 
 ### 6.7 Secretos
-- El certificado de Apple (.p12 en base64 + contraseña), la clave de la cuenta de servicio de Google y las claves de Supabase, Inngest, Upstash, Turnstile, Mapbox y Sentry van **solo** en las variables cifradas de Vercel y en `.env.local` (en `.gitignore`).
+- El certificado de Apple (.p12 en base64 + contraseña), la clave de la cuenta de servicio de Google y las claves de Supabase, Inngest, Upstash, Turnstile y Sentry van **solo** en las variables cifradas de Vercel y en `.env.local` (en `.gitignore`).
 - Hay un `.env.example` sin valores.
 - **gitleaks** en el hook de pre-commit (husky + lint-staged) y en el CI.
 - `docs/security/rotacion-de-secretos.md` describe cómo rotar cada secreto.
