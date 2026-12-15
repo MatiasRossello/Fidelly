@@ -11,6 +11,7 @@ import {
   passAuthToken,
   passFiles,
   passJsonSchema,
+  placeholderLogo,
   SharpStripRenderer,
   signPass,
   stripSvg,
@@ -206,5 +207,12 @@ describe("signing (feature flag on)", () => {
     for (const name of ["pass.json", "manifest.json", "signature", "strip@3x.png"]) {
       expect(names).toContain(name);
     }
+  });
+});
+
+describe("placeholder logo", () => {
+  it("is a 660 × 660 PNG in the card colours", async () => {
+    const logo = await placeholderLogo("#603BC2", "#FFFFFF");
+    expect(await sharp(logo).metadata()).toMatchObject({ format: "png", width: 660, height: 660 });
   });
 });

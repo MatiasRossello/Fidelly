@@ -5,3 +5,16 @@ import { z } from "zod";
 export const systemPing = eventType("system/ping", {
   schema: z.object({ requestedAt: z.iso.datetime() }),
 });
+
+/** Sent after a commit that wrote outbox events, so they leave without waiting for the cron. */
+export const outboxPending = eventType("outbox/pending", { schema: z.object({}) });
+
+export const walletSyncCardSchema = z.object({
+  eventId: z.uuid(),
+  businessId: z.uuid(),
+  cardId: z.uuid(),
+  platform: z.enum(["apple", "google"]),
+});
+
+/** Bring one card's wallet pass up to date. */
+export const walletSyncCard = eventType("wallet/sync-card", { schema: walletSyncCardSchema });

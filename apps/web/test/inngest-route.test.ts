@@ -11,6 +11,16 @@ const saved = { ...process.env };
 beforeAll(() => {
   process.env.INNGEST_DEV = "0";
   process.env.INNGEST_SIGNING_KEY = `signkey-prod-${randomBytes(32).toString("hex")}`;
+  // The route wires the jobs at import time; requests are rejected before anything connects.
+  process.env.INNGEST_EVENT_KEY ??= randomBytes(16).toString("hex");
+  process.env.DATABASE_URL ??= "postgres://unused@127.0.0.1:9/unused";
+  process.env.SUPABASE_SECRET_KEY ??= randomBytes(16).toString("hex");
+  process.env.UPSTASH_REDIS_REST_URL ??= "https://unused.invalid";
+  process.env.UPSTASH_REDIS_REST_TOKEN ??= randomBytes(16).toString("hex");
+  process.env.NEXT_PUBLIC_APP_URL ??= "http://localhost:3000";
+  process.env.NEXT_PUBLIC_SUPABASE_URL ??= "http://127.0.0.1:9";
+  process.env.NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY ??= randomBytes(16).toString("hex");
+  process.env.NEXT_PUBLIC_SENTRY_DSN ??= "https://unused@sentry.invalid/1";
 });
 
 afterAll(() => {

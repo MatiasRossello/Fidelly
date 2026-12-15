@@ -44,3 +44,8 @@ export interface WalletPublisher {
 export interface PassContentSource {
   load(cardId: CardId): Promise<PassContent | null>;
 }
+
+/** Public URLs of a pass's images (logo, progress strip), stored once per design and count. */
+export interface PassImageStore {
+  urlsFor(content: PassContent): Promise<PassView["images"]>;
+}

@@ -23,3 +23,9 @@ export {
 export { DrizzleEnrollmentRepository } from "./repositories/enrollment-repository";
 export { DrizzleApplePassRegistry } from "./repositories/apple-pass-registry";
 export { DrizzlePassContentSource } from "./queries/pass-content";
+export {
+  claimPendingEvents,
+  markEventsProcessed,
+  recordJobFailure,
+  type OutboxEvent,
+} from "./queries/outbox";

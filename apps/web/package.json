@@ -20,6 +20,7 @@
     "@fidelly/jobs": "workspace:*",
     "@fidelly/ui": "workspace:*",
     "@fidelly/wallet-apple": "workspace:*",
+    "@fidelly/wallet-google": "workspace:*",
     "@sentry/nextjs": "^11.27.0",
     "@supabase/ssr": "^0.12.0",
     "@supabase/supabase-js": "^2.0.0",

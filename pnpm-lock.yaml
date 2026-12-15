@@ -227,6 +227,9 @@ importers:
       '@fidelly/wallet-apple':
         specifier: workspace:*
         version: link:../../packages/wallet-apple
+      '@fidelly/wallet-google':
+        specifier: workspace:*
+        version: link:../../packages/wallet-google
       '@sentry/nextjs':
         specifier: ^11.27.0
         version: 11.27.0(next@16.5.1(@babel/core@7.29.19(supports-color@7.2.0))(@opentelemetry/api@1.9.1)(@playwright/test@1.66.0)(@types/node@24.19.5)(react-dom@19.3.1(react@19.3.1))(react@19.3.1))(react@19.3.1)(vite@8.4.2(@types/node@24.19.5)(jiti@2.7.0)(yaml@2.9.1))
@@ -439,9 +442,18 @@ importers:
 
   packages/jobs:
     dependencies:
+      '@fidelly/db':
+        specifier: workspace:*
+        version: link:../db
       '@fidelly/domain':
         specifier: workspace:*
         version: link:../domain
+      '@fidelly/wallet-apple':
+        specifier: workspace:*
+        version: link:../wallet-apple
+      '@fidelly/wallet-google':
+        specifier: workspace:*
+        version: link:../wallet-google
       inngest:
         specifier: ^4.27.0
         version: 4.27.0(@opentelemetry/core@3.1.2(@opentelemetry/api@1.10.0))(next@16.5.1(@babel/core@7.29.19(supports-color@7.2.0))(@opentelemetry/api@1.10.0)(@playwright/test@1.66.0)(@types/node@24.19.5)(react-dom@19.3.1(react@19.3.1))(react@19.3.1))(react@19.3.1)(supports-color@7.2.0)(typescript@6.0.3)(zod@4.6.7)

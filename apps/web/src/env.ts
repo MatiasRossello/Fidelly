@@ -13,6 +13,15 @@ const inngestCloudMode = !process.env.INNGEST_DEV || process.env.INNGEST_DEV ===
 export const env = createEnv({
   server: {
     DATABASE_URL: z.url(),
+    // service_role for background jobs only (Storage uploads of pass images, CLAUDE.md §6.2).
+    SUPABASE_SECRET_KEY: z.string().min(1),
+    // Google Wallet (CLAUDE.md §4.5). Without them Android passes are not issued nor synced.
+    GOOGLE_WALLET_ISSUER_ID: z
+      .string()
+      .regex(/^\d{10,25}$/)
+      .optional(),
+    // Service account key JSON, base64-encoded.
+    GOOGLE_WALLET_SERVICE_ACCOUNT_KEY: z.base64().optional(),
     UPSTASH_REDIS_REST_URL: z.url(),
     UPSTASH_REDIS_REST_TOKEN: z.string().min(1),
     // Only needed to upload source maps during the build.
