@@ -36,7 +36,7 @@
 
 1. **Push y PR** de `ezequiel` a `main` en `MatiasRossello/Fidelly` (criterio 9).
 2. **Secretos de GitHub Actions** (Settings → Secrets and variables → Actions):
-   - `CI_UPSTASH_REDIS_REST_URL` y `CI_UPSTASH_REDIS_REST_TOKEN`: **una base de Upstash separada para CI**, así los tests no comparten contadores de rate limit con desarrollo;
+   - `CI_UPSTASH_REDIS_REST_URL` y `CI_UPSTASH_REDIS_REST_TOKEN`: la misma base de Upstash que en desarrollo (el plan gratis permite una sola). Los contadores no se mezclan: cada corrida de e2e usa su propio prefijo (`RATE_LIMIT_NAMESPACE`). Para producción conviene una base aparte (plan pay-as-you-go), así un token de CI filtrado no toca la de producción;
    - `SUPABASE_AUTH_EXTERNAL_GOOGLE_CLIENT_ID` y `SUPABASE_AUTH_EXTERNAL_GOOGLE_SECRET`;
    - variable (no secreto) `NEXT_PUBLIC_SENTRY_DSN`.
 3. **Proteger `main`**: exigir los checks de CI y CodeQL antes de mergear.

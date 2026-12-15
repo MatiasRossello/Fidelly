@@ -36,9 +36,9 @@ Google Cloud Console → APIs & Services → Credentials → el OAuth client →
 
 ## Upstash Redis (rate limit)
 
-| Secreto                    | Dónde                                                                                           |
-| -------------------------- | ----------------------------------------------------------------------------------------------- |
-| `UPSTASH_REDIS_REST_TOKEN` | Vercel, `.env.local`, secretos de GitHub (`CI_UPSTASH_REDIS_REST_TOKEN`, base separada para CI) |
+| Secreto                    | Dónde                                                                                                      |
+| -------------------------- | ---------------------------------------------------------------------------------------------------------- |
+| `UPSTASH_REDIS_REST_TOKEN` | Vercel, `.env.local`, secretos de GitHub (`CI_UPSTASH_REDIS_REST_TOKEN`; hoy la misma base que desarrollo) |
 
 Console de Upstash → la base → **Reset password/token**. El token anterior deja de funcionar al instante: cargá el nuevo en Vercel y redesplegá inmediatamente. Sin token, el login y el registro fallan (no hay modo sin rate limit, a propósito).
 
