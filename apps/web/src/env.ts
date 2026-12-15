@@ -20,8 +20,13 @@ export const env = createEnv({
     SENTRY_ORG: z.string().min(1).optional(),
     SENTRY_PROJECT: z.string().min(1).optional(),
     INNGEST_DEV: z.enum(["0", "1"]).optional(),
+    RATE_LIMIT_NAMESPACE: z
+      .string()
+      .regex(/^[a-z0-9-]{1,40}$/)
+      .optional(),
     INNGEST_EVENT_KEY: inngestCloudMode ? z.string().min(1) : z.string().min(1).optional(),
     INNGEST_SIGNING_KEY: inngestCloudMode ? z.string().min(1) : z.string().min(1).optional(),
+    INNGEST_SIGNING_KEY_FALLBACK: z.string().min(1).optional(),
   },
   client: {
     NEXT_PUBLIC_APP_URL: z.url(),

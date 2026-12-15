@@ -10,8 +10,11 @@ type Window = `${number} ${"s" | "m" | "h"}`;
 const redis = new Redis({ url: env.UPSTASH_REDIS_REST_URL, token: env.UPSTASH_REDIS_REST_TOKEN });
 
 // Separate key spaces per Vercel environment; anything off Vercel (dev, local builds, CI) is
-// "local", so test runs never consume production quotas.
-const environment = process.env.VERCEL_ENV ?? "local";
+// "local", so test runs never consume production quotas. Off Vercel, RATE_LIMIT_NAMESPACE
+// gives each e2e run its own counters (the limits still apply within the run).
+const environment =
+  process.env.VERCEL_ENV ??
+  (env.RATE_LIMIT_NAMESPACE ? `local-${env.RATE_LIMIT_NAMESPACE}` : "local");
 
 /** RateLimiter port backed by Upstash Redis (sliding window). */
 class UpstashRateLimiter implements RateLimiter {

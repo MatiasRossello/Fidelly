@@ -33,5 +33,7 @@ export default defineConfig({
     url: baseURL,
     timeout: 300_000,
     reuseExistingServer: !process.env.CI,
+    // Fresh rate-limit counters per run: repeated runs within a window do not add up.
+    env: { RATE_LIMIT_NAMESPACE: `e2e-${Date.now().toString(36)}` },
   },
 });
