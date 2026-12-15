@@ -21,6 +21,8 @@ _Última actualización: 2026-12-14 (branch `matias`)_
 - Loader de marca antes de la entrada del hero. Por defecto: español y modo claro (sin detección automática de idioma ni de tema).
 - "Cómo funciona" rediseñado. La sección de Apple y Google Wallet muestra un iPhone 15 Pro y un Pixel 8 con sus proporciones reales.
 - Funciones: vitrina fija mientras se scrollea. Cada tramo de scroll muestra una función distinta, con un fondo animado propio (mapa en 3D, grilla del escáner, globos, gráfico, ondas de campaña, red de sucursales).
+- Modo oscuro inverso: fondo violeta profundo, blanco en el rol de `primary` y amarillo para destacar.
+- Hero en celular propio: el isotipo de Fidelly redibujado en capas 3D que flotan y respiran, a pantalla completa. Desde tablet se mantiene el escenario 3D con la tarjeta.
 - Borradores de `/privacidad` y `/terminos`, con `noindex`.
 - `sitemap.xml`, `robots.txt`, Open Graph y favicons.
 - Verificado:

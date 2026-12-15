@@ -82,7 +82,7 @@ export function HeroPass() {
       {/* Soft light, like the brand isotype */}
       <div
         aria-hidden="true"
-        className="pointer-events-none absolute -top-24 -right-16 size-72 rounded-full bg-pass-muted/25 blur-3xl"
+        className="pointer-events-none absolute -top-24 -right-16 hidden size-72 rounded-full bg-pass-muted/25 blur-3xl sm:block"
       />
       <div className="relative flex items-start justify-between gap-4">
         <div className="flex items-center gap-3">
@@ -103,7 +103,7 @@ export function HeroPass() {
       <div className="relative mt-6 flex flex-col gap-6 sm:mt-8 sm:flex-row sm:items-end sm:justify-between">
         <div className="flex flex-col gap-6">
           <StampGrid earned={EARNED} total={TOTAL} animateNext size="lg" />
-          <div className="grid grid-cols-2 gap-6">
+          <div className="grid grid-cols-[minmax(0,1fr)_auto] gap-6 sm:grid-cols-2">
             <Field label={t("rewardLabel")} value={t("reward")} />
             <Field label={t("memberLabel")} value={t("member")} />
           </div>

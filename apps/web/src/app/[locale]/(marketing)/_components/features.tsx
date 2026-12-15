@@ -416,7 +416,7 @@ const FEATURES: Feature[] = [
 
 const PANEL_ID = "features-panel";
 const tabId = (key: FeatureKey) => `features-tab-${key}`;
-const STEP_VH = 80;
+const STEP_VH = 55;
 
 export function Features() {
   const t = useTranslations("Features");

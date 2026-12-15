@@ -7,7 +7,7 @@
  * a wallet pass on the stage, brand "stacked cards" layers behind it, reduced-motion via MotionConfig.
  */
 
-import { ArrowRight, Check, WalletCards } from "lucide-react";
+import { ArrowDown, ArrowRight, Check, WalletCards } from "lucide-react";
 import {
   MotionConfig,
   motion,
@@ -26,6 +26,7 @@ import { Link } from "@/i18n/navigation";
 import { appRoutes, sectionIds } from "@/lib/site";
 
 import { NearbyNotification, StampToast } from "./hero-widgets";
+import { HeroBrand } from "./hero-brand";
 import { useIntro } from "./intro-context";
 import { HeroPass } from "./wallet-pass";
 
@@ -52,12 +53,12 @@ function bob(distance: number, duration: number) {
 /** Yellow highlighter stroke that draws itself under the highlighted phrase. */
 function Highlight({ children, start }: { children: ReactNode; start: boolean }) {
   return (
-    <span className="relative inline-block text-primary">
+    <span className="relative inline-block text-primary dark:text-accent">
       <motion.svg
         aria-hidden="true"
         viewBox="0 0 300 24"
         preserveAspectRatio="none"
-        className="absolute -bottom-1 left-0 -z-10 h-[0.42em] w-full text-accent sm:-bottom-2"
+        className="absolute -bottom-1 left-0 -z-10 h-[0.42em] w-full text-accent sm:-bottom-2 dark:text-primary/20"
       >
         <motion.path
           d="M4 16 C 60 6, 140 4, 296 12"
@@ -77,6 +78,7 @@ function Highlight({ children, start }: { children: ReactNode; start: boolean })
 
 export function Hero() {
   const t = useTranslations("Hero");
+  const tNav = useTranslations("Nav");
   const reduced = useReducedMotion();
   const { done: start } = useIntro();
 
@@ -128,7 +130,9 @@ export function Hero() {
           <div className="absolute bottom-10 left-1/2 h-72 w-[46rem] max-w-full -translate-x-1/2 rounded-full bg-accent/30 blur-3xl dark:bg-accent/15" />
         </div>
 
-        <div className="mx-auto flex w-full max-w-6xl flex-col items-center px-4 pt-32 pb-20 text-center sm:px-8 sm:pt-40 sm:pb-28">
+        <div className="mx-auto flex min-h-svh w-full max-w-6xl flex-col items-center px-5 pt-20 pb-10 text-center sm:min-h-0 sm:px-8 sm:pt-40 sm:pb-28">
+          <HeroBrand start={start} />
+
           <motion.span
             {...rise(0, start)}
             className="inline-flex items-center gap-2 rounded-full border border-border bg-surface px-3.5 py-1.5 text-xs font-semibold shadow-sm sm:text-sm"
@@ -140,21 +144,22 @@ export function Hero() {
           <motion.h1
             id="hero-title"
             {...rise(0.08, start)}
-            className="mt-7 max-w-4xl text-[2.35rem] leading-[1.05] font-extrabold tracking-tight text-balance sm:text-6xl lg:text-7xl"
+            className="mt-6 max-w-4xl text-[clamp(2.25rem,11vw,2.75rem)] leading-[1.02] font-extrabold tracking-tight text-balance sm:text-6xl lg:text-7xl"
           >
             {t.rich("title", { hl: (chunks) => <Highlight start={start}>{chunks}</Highlight> })}
           </motion.h1>
 
           <motion.p
             {...rise(0.16, start)}
-            className="mt-7 max-w-2xl text-base leading-7 text-pretty text-muted-foreground sm:text-lg sm:leading-8"
+            className="mt-5 max-w-2xl text-base leading-7 text-pretty text-muted-foreground sm:mt-7 sm:text-lg sm:leading-8"
           >
-            {t("subtitle")}
+            <span className="sm:hidden">{t("subtitleShort")}</span>
+            <span className="hidden sm:inline">{t("subtitle")}</span>
           </motion.p>
 
           <motion.div
             {...rise(0.24, start)}
-            className="mt-9 flex w-full flex-col items-center justify-center gap-3 sm:w-auto sm:flex-row"
+            className="mt-7 flex w-full flex-col items-center justify-center gap-1 sm:mt-9 sm:w-auto sm:flex-row sm:gap-3"
           >
             <Button asChild size="lg" className="group w-full sm:w-auto">
               <Link href={appRoutes.signup}>
@@ -165,14 +170,21 @@ export function Hero() {
                 />
               </Link>
             </Button>
-            <Button asChild size="lg" variant="secondary" className="w-full sm:w-auto">
+            <Button asChild size="lg" variant="secondary" className="hidden sm:inline-flex">
               <a href={`#${sectionIds.how}`}>{t("secondaryCta")}</a>
             </Button>
+            <a
+              href={`#${sectionIds.how}`}
+              className="inline-flex min-h-11 items-center gap-1.5 rounded-full px-3 text-sm font-semibold text-foreground underline-offset-4 hover:underline sm:hidden"
+            >
+              {tNav("how")}
+              <ArrowDown className="size-4" aria-hidden="true" />
+            </a>
           </motion.div>
 
           <motion.p
             {...rise(0.3, start)}
-            className="mt-5 flex items-center gap-2 text-sm text-muted-foreground"
+            className="mt-3 flex items-center gap-2 text-xs text-muted-foreground sm:mt-5 sm:text-sm"
           >
             <Check className="size-4 text-primary" aria-hidden="true" />
             {t("trust")}
@@ -183,7 +195,7 @@ export function Hero() {
             {...rise(0.42, start)}
             role="img"
             aria-label={t("stageLabel")}
-            className="relative mt-32 w-full max-w-3xl sm:mt-24"
+            className="relative mt-24 hidden w-full max-w-3xl sm:block"
             style={{ perspective: 1200 }}
           >
             <motion.div
@@ -225,7 +237,7 @@ export function Hero() {
               {/* Left: nearby alert, mid depth */}
               <motion.div
                 style={{ x: leftX, y: leftY, z: 90 }}
-                className="absolute -bottom-14 left-1 z-10 origin-bottom-left scale-[0.68] text-left sm:-bottom-10 sm:-left-12 sm:scale-90 lg:-left-24 lg:scale-100"
+                className="absolute -bottom-24 left-0 z-10 origin-bottom-left scale-[0.72] text-left sm:-bottom-10 sm:-left-12 sm:scale-90 lg:-left-24 lg:scale-100"
               >
                 <motion.div {...bob(9, 5.2)}>
                   <NearbyNotification />
@@ -235,7 +247,7 @@ export function Hero() {
               {/* Right: "+1 stamp", closest to the viewer */}
               <motion.div
                 style={{ x: rightX, y: rightY, z: 140 }}
-                className="absolute -top-12 right-1 z-10 origin-top-right scale-[0.68] text-left sm:-top-10 sm:-right-10 sm:scale-90 lg:-right-20 lg:scale-100"
+                className="absolute -top-5 right-5 z-10 origin-top-right scale-[0.72] text-left sm:-top-10 sm:-right-10 sm:scale-90 lg:-right-20 lg:scale-100"
               >
                 <motion.div {...bob(12, 6.4)}>
                   <StampToast />

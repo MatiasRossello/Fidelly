@@ -43,6 +43,13 @@
   --pass-foreground: #ffffff;
   --pass-label: #ffe08a;
   --pass-muted: #ddd3ff;
+  /* Isotype colours (the logo's own palette), used to draw it live in the mobile hero */
+  --iso-violet-deep: #5a2be0;
+  --iso-violet: #8b3cf2;
+  --iso-violet-back: #6a2ee6;
+  --iso-pink: #f39ae0;
+  --iso-yellow: #ffcf5c;
+  --iso-orange: #ffa62b;
   /* Phone mockups */
   --device: #120e1a;
   --device-frame: #241d32;
@@ -59,30 +66,34 @@
 }
 
 .dark {
-  --background: #1a1525;
+  /*
+   * Inverse theme: a deep Fidelly Violet canvas, lighter violet layers on top,
+   * white for the primary role and Butter Yellow for highlights.
+   */
+  --background: #3d2192;
   --foreground: #ffffff;
-  --surface: #2a2238;
-  --surface-elevated: #322644;
-  --card: #2a2238;
+  --surface: #4a2ba6;
+  --surface-elevated: #5735b8;
+  --card: #4a2ba6;
   --card-foreground: #ffffff;
-  --popover: #2a2238;
+  --popover: #4a2ba6;
   --popover-foreground: #ffffff;
 
-  --primary: #c6b6ff; /* Light Violet */
-  --primary-foreground: #241d32;
-  --primary-soft: #322644;
-  --primary-soft-foreground: #ddd3ff;
+  --primary: #ffffff;
+  --primary-foreground: #4a2aa3;
+  --primary-soft: #4a2ba6;
+  --primary-soft-foreground: #eae2ff;
 
   --accent: #ffe08a;
   --accent-foreground: #241d32;
-  --accent-soft: color-mix(in oklab, #ffe08a 16%, #1a1525);
+  --accent-soft: color-mix(in oklab, #ffe08a 14%, #3d2192);
 
-  --muted: #2a2238;
-  --muted-foreground: #d8d0e6;
-  --border: #3d3252;
-  --input: #46395e;
-  --ring: #c6b6ff;
-  --destructive: #ff8a80;
+  --muted: #4a2ba6;
+  --muted-foreground: #ddd3ff;
+  --border: #6447c4;
+  --input: #7257cf;
+  --ring: #ffe08a;
+  --destructive: #ffc2bb;
 
   --device-frame: #0b0811;
 }
@@ -115,6 +126,12 @@
   --color-pass-foreground: var(--pass-foreground);
   --color-pass-label: var(--pass-label);
   --color-pass-muted: var(--pass-muted);
+  --color-iso-violet-deep: var(--iso-violet-deep);
+  --color-iso-violet: var(--iso-violet);
+  --color-iso-violet-back: var(--iso-violet-back);
+  --color-iso-pink: var(--iso-pink);
+  --color-iso-yellow: var(--iso-yellow);
+  --color-iso-orange: var(--iso-orange);
   --color-device: var(--device);
   --color-device-frame: var(--device-frame);
   --color-device-foreground: var(--device-foreground);
