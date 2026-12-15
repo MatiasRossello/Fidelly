@@ -22,7 +22,7 @@ export default async function ProgramsPage() {
   const t = await getTranslations("programs");
   const section = await getTranslations("sections.programs");
 
-  if (branches.length === 0) {
+  if (branches.length === 0 && programs.length === 0) {
     return (
       <div className="grid gap-6">
         <h1 className="text-3xl">{section("title")}</h1>
@@ -41,6 +41,20 @@ export default async function ProgramsPage() {
     );
   }
 
+  // Programs of archived branches stay reachable (their cards may still be in progress).
+  const activeBranchIds = new Set(branches.map((branch) => branch.id));
+  const orphans = programs.filter((program) => !activeBranchIds.has(program.branchId));
+  const groups = [
+    ...branches.map((branch) => ({
+      id: branch.id,
+      name: branch.name,
+      programs: programs.filter((program) => program.branchId === branch.id),
+    })),
+    ...(orphans.length > 0
+      ? [{ id: "archived", name: t("archivedBranchesTitle"), programs: orphans }]
+      : []),
+  ];
+
   const newProgram = (
     <Button asChild className="w-fit">
       <Link href={paths.newProgram}>
@@ -54,21 +68,21 @@ export default async function ProgramsPage() {
     <div className="grid gap-6">
       <div className="flex flex-wrap items-center justify-between gap-3">
         <h1 className="text-3xl">{section("title")}</h1>
-        {programs.length > 0 ? newProgram : null}
+        {branches.length > 0 && programs.length > 0 ? newProgram : null}
       </div>
       {programs.length === 0 ? (
         <EmptyState icon={Stamp} title={section("emptyTitle")} action={newProgram}>
           {section("emptyBody")}
         </EmptyState>
       ) : (
-        branches.map((branch) => {
-          const own = programs
-            .filter((program) => program.branchId === branch.id)
-            .sort((a, b) => statusOrder[a.status] - statusOrder[b.status]);
+        groups.map((group) => {
+          const own = [...group.programs].sort(
+            (a, b) => statusOrder[a.status] - statusOrder[b.status],
+          );
           return (
-            <section key={branch.id} aria-labelledby={`branch-${branch.id}`} className="grid gap-3">
-              <h2 id={`branch-${branch.id}`} className="text-xl">
-                {branch.name}
+            <section key={group.id} aria-labelledby={`branch-${group.id}`} className="grid gap-3">
+              <h2 id={`branch-${group.id}`} className="text-xl">
+                {group.name}
               </h2>
               {own.length === 0 ? (
                 <p className="text-sm text-muted-foreground">{t("branchWithoutPrograms")}</p>

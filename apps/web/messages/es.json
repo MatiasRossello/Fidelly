@@ -474,7 +474,8 @@
         "birthdayDays": "Elegí un número entero entre 1 y 60.",
         "terms": "Hasta 2000 caracteres."
       }
-    }
+    },
+    "archivedBranchesTitle": "Programas de sucursales archivadas"
   },
   "activity": {
     "title": "Registro de actividad",

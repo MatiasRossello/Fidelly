@@ -39,12 +39,22 @@ export const optionalText = <T extends z.ZodType<string, string>>(schema: T) =>
     .transform((value) => (value === "" ? null : value))
     .pipe(schema.nullable());
 
-export const phoneSchema = z.string().regex(/^\+?[0-9 ()-]{6,30}$/);
+/** Same limit as the database checks (30 characters, the "+" included). */
+export const phoneSchema = z
+  .string()
+  .max(30)
+  .regex(/^\+?[0-9 ()-]{6,30}$/);
 
 export const businessContactSchema = z.object({
   email: optionalText(z.email().max(254)),
   phone: optionalText(phoneSchema),
-  website: optionalText(z.url({ protocol: /^https$/ }).max(200)),
+  // The scheme is checked case-insensitively by the URL parser; the database expects lower case.
+  website: optionalText(
+    z
+      .url({ protocol: /^https$/ })
+      .max(200)
+      .transform((value) => value.replace(/^https:/i, "https:")),
+  ),
   instagram: optionalText(z.string().regex(/^@?[A-Za-z0-9._]{1,30}$/)),
 });
 export type BusinessContact = z.infer<typeof businessContactSchema>;

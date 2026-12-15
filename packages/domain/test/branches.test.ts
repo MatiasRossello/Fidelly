@@ -203,6 +203,29 @@ describe("branch use cases", () => {
     expect(await branches.findById(branch.id)).toBeNull();
   });
 
+  it("archives the drafts of the branch with it (they could never be activated)", async () => {
+    const branch = aBranch(business.id);
+    const other = aBranch(business.id);
+    branches.add(branch);
+    branches.add(other);
+    const draft = aProgram(branch);
+    const otherDraft = aProgram(other);
+    programs.add(draft);
+    programs.add(otherDraft);
+    const result = await archiveBranch(
+      { branches, programs, clock },
+      { businessId: business.id, branchId: branch.id },
+    );
+    expect(result.ok && result.value.archivedDrafts.map((change) => change.after.id)).toEqual([
+      draft.id,
+    ]);
+    expect(programs.byId.get(draft.id)).toMatchObject({
+      status: "archived",
+      archivedAt: clock.now(),
+    });
+    expect(programs.byId.get(otherDraft.id)?.status).toBe("draft");
+  });
+
   it("suggests a location through the geocoder and passes its failures through", async () => {
     const found: Geocoder = {
       geocode: () => Promise.resolve(ok({ latitude: -34.6, longitude: -58.4 })),

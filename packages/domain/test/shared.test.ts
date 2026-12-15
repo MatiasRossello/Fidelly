@@ -82,3 +82,29 @@ describe("schemas parse their own output (wrapper and use case both parse)", () 
     expect(programDetailsSchema.parse(once)).toEqual(once);
   });
 });
+
+describe("contact fields match the database checks", () => {
+  const settings = (contact: Record<string, string>) => ({
+    name: "Café",
+    defaultLocale: "es",
+    brandPrimary: "#603BC2",
+    brandSecondary: "#FFE08A",
+    contact: { email: "", phone: "", website: "", instagram: "", ...contact },
+  });
+
+  it("rejects phones longer than 30 characters, the + included", () => {
+    expect(
+      businessSettingsSchema.safeParse(settings({ phone: `+${"1".repeat(29)}` })).success,
+    ).toBe(true);
+    expect(
+      businessSettingsSchema.safeParse(settings({ phone: `+${"1".repeat(30)}` })).success,
+    ).toBe(false);
+  });
+
+  it("stores the https scheme in lower case", () => {
+    const parsed = businessSettingsSchema.parse(
+      settings({ website: "HTTPS://micafe.com.ar/menu" }),
+    );
+    expect(parsed.contact.website).toBe("https://micafe.com.ar/menu");
+  });
+});

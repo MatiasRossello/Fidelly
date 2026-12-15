@@ -246,6 +246,23 @@ describe("branches and programs against the real database, under RLS", () => {
       expect(response.headers.get("content-type")).toBe("image/png");
     });
 
+    it("an uploaded image can be neither overwritten nor removed", async () => {
+      const path = `${ownerA.business.id}/logo-${randomUUID()}.png`;
+      const storage = ownerA.client.storage.from("brand-assets");
+      const original = png(64, 64);
+      expect((await storage.upload(path, original, { contentType: "image/png" })).error).toBeNull();
+      const overwrite = await storage.upload(path, png(8, 8), {
+        contentType: "image/png",
+        upsert: true,
+      });
+      expect(overwrite.error).not.toBeNull();
+      const removed = await storage.remove([path]);
+      expect(removed.data ?? []).toEqual([]);
+      const response = await fetch(storage.getPublicUrl(path).data.publicUrl);
+      expect(response.status).toBe(200);
+      expect(Buffer.from(await response.arrayBuffer())).toEqual(Buffer.from(original));
+    });
+
     it("an owner cannot upload into another business's folder", async () => {
       const { error } = await ownerB.client.storage
         .from("brand-assets")

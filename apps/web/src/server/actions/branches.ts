@@ -14,7 +14,7 @@ import {
 } from "@fidelly/domain";
 import { GeorefGeocoder } from "@fidelly/geo";
 import { z } from "zod";
-import { authedAction, failWith } from "@/server/safe-action";
+import { authedAction, failWith, userAction } from "@/server/safe-action";
 import { clock, ids } from "@/server/runtime";
 
 const geocoder = new GeorefGeocoder();
@@ -75,12 +75,24 @@ export const archiveBranchAction = authedAction
       { businessId: ctx.business.id, branchId: parsedInput.branchId },
     );
     if (!result.ok) failWith(result.error);
-    ctx.recordChange({ entityId: parsedInput.branchId, before: result.value, after: null });
+    const { branch, archivedDrafts } = result.value;
+    ctx.recordChange({ entityId: branch.id, before: branch, after: null });
+    for (const draft of archivedDrafts) {
+      ctx.recordChange({
+        entity: "program",
+        entityId: draft.after.id,
+        before: draft.before,
+        after: draft.after,
+      });
+    }
     return { archived: true };
   });
 
-/** Suggested pin for the map (Georef). Reads only: rate limited, not audited. */
-export const suggestBranchLocationAction = authedAction
+/**
+ * Suggested pin for the map (Georef). Touches no business data, so it runs without the RLS
+ * transaction of authedAction: a slow Georef never holds a pooled connection. Rate limited.
+ */
+export const suggestBranchLocationAction = userAction
   .metadata({ action: "branch.suggest-location" })
   .inputSchema(z.object({ address: addressSchema }))
   .action(async ({ parsedInput }) => {

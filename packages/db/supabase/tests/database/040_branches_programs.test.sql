@@ -1,7 +1,7 @@
 -- Fase 1: branches, opening hours, programs and brand assets are isolated per business,
 -- one active program per branch and no overlapping hours (FASES.md, Fase 1).
 begin;
-select plan(21);
+select plan(22);
 
 select tests.create_user('owner-a-f1@fidelly.test') as a \gset user_
 select tests.create_user('owner-b-f1@fidelly.test') as b \gset user_
@@ -87,7 +87,14 @@ select throws_ok(
          :'business_b' || '/logo.png', :'business_a'),
   '23514', null, 'the business logo must live in its own folder');
 
--- Storage: brand assets are written only inside the business folder.
+-- Storage: brand assets are written only inside the business folder, and never rewritten:
+-- an image used by a live pass cannot change behind the audit log.
+select is(
+  (select count(*)::int from pg_policies
+    where schemaname = 'storage' and tablename = 'objects'
+      and cmd in ('UPDATE', 'DELETE', 'ALL')),
+  0,
+  'no policy lets anyone update or delete stored objects');
 select lives_ok(
   format($$insert into storage.objects (bucket_id, name, owner_id) values ('brand-assets', %L, %L)$$,
          :'business_a' || '/logo-1.png', :'user_a'),

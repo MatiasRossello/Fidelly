@@ -101,6 +101,10 @@ Además: axe sin violaciones en las 7 pantallas nuevas en claro/oscuro y es/en, 
 - **Supabase de la nube:** aplicar la migración `20261215120000_branches_and_programs` (crea el bucket `brand-assets` y sus políticas) junto con las demás al desplegar.
 - `ProgramUsage.hasCardsInProgress` responde siempre `false` hasta que exista la tabla `cards` (Fase 2). La regla ya está testeada en el dominio.
 - Los archivos de imágenes reemplazadas quedan en Storage (no se borran): evita romper pases ya emitidos que apunten a la URL vieja. Se puede limpiar con una tarea más adelante.
+- **De la revisión de código, abierto a propósito:**
+  - archivar una sucursal y activar uno de sus programas **en el mismo instante** (dos pestañas) podría dejar un programa activo en una sucursal archivada. Es improbable con un solo usuario por comercio; se cierra con un bloqueo de la fila de la sucursal cuando haya empleados (§5.3);
+  - la subida de imágenes ocurre dentro de la transacción de `authedAction` (hasta 1 MB a Storage). La búsqueda en el mapa ya corre fuera de la transacción.
+- **Defensa en profundidad:** `branches` y `programs` dan `UPDATE` sobre toda la fila (RLS limita al propio comercio). Hoy no hay forma de usarlo porque la Data API está apagada; si alguna vez se enciende, pasar a permisos por columna como `businesses`.
 
 ### Supuestos tomados
 
@@ -110,7 +114,9 @@ Además: axe sin violaciones en las 7 pantallas nuevas en claro/oscuro y es/en, 
   - máximo 4 rangos por día.
 - **Zonas horarias:** solo `America/Argentina/*`; por defecto, Buenos Aires.
 - **Estados del programa:** `draft → active → archived` y `draft → archived`. `archived` es final: para reutilizar un programa se duplica.
-- **Aviso de cercanía:** solo con la ubicación confirmada.
+- **Aviso de cercanía:** solo con la ubicación confirmada; se vuelve a comprobar al activar el programa.
+- **Archivar una sucursal** archiva también sus borradores (nunca podrían activarse). Los programas de sucursales archivadas siguen visibles en Programas, en un grupo aparte.
+- **Imágenes de marca:** en Storage solo se agregan archivos nuevos; nadie puede sobrescribirlos ni borrarlos.
 - **Imágenes:** solo PNG (lo exige Apple Wallet), hasta 1 MB y 2000 px por lado, validado por los bytes del archivo. Bucket de lectura pública porque Google Wallet necesita URLs públicas.
 - **Registro de actividad:** fechas y filtros en hora de Argentina (`America/Argentina/Buenos_Aires`), no en la del navegador.
 - **Colores de marca:** son los valores iniciales de cada programa nuevo (texto blanco por defecto).

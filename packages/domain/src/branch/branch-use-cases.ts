@@ -2,6 +2,7 @@ import type { BranchRepository } from "../ports/branch-repository";
 import type { Geocoder } from "../ports/geocoder";
 import type { Clock, IdGenerator } from "../ports/infrastructure";
 import type { ProgramRepository } from "../ports/program-repository";
+import type { Program } from "../program/program";
 import type { Change } from "../business/update-business-settings";
 import { domainError, type DomainError } from "../shared/errors";
 import { branchIdSchema, type BranchId, type BusinessId } from "../shared/ids";
@@ -97,14 +98,31 @@ export async function archiveBranch(
     readonly clock: Clock;
   },
   input: { readonly businessId: BusinessId; readonly branchId: BranchId },
-): Promise<Result<Branch, BranchNotFound | DomainError<"branch_has_active_program">>> {
+): Promise<
+  Result<
+    { readonly branch: Branch; readonly archivedDrafts: readonly Change<Program>[] },
+    BranchNotFound | DomainError<"branch_has_active_program">
+  >
+> {
   const branch = await findOwnBranch(deps.branches, input.businessId, input.branchId);
   if (!branch) return err(domainError("branch_not_found"));
   if (await deps.programs.findActiveByBranch(branch.id)) {
     return err(domainError("branch_has_active_program"));
   }
-  await deps.branches.archive(branch.id, deps.clock.now());
-  return ok(branch);
+  const now = deps.clock.now();
+  // Drafts of an archived branch could never be activated: they are archived with it.
+  const drafts = (await deps.programs.listByBusiness(input.businessId)).filter(
+    (program) => program.branchId === branch.id && program.status === "draft",
+  );
+  const archivedDrafts: Change<Program>[] = [];
+  for (const before of drafts) {
+    const after: Program = { ...before, status: "archived", archivedAt: now };
+    const saved = await deps.programs.update(after, null);
+    if (!saved.ok) throw new Error("archiving a draft reported a conflict");
+    archivedDrafts.push({ before, after });
+  }
+  await deps.branches.archive(branch.id, now);
+  return ok({ branch, archivedDrafts });
 }
 
 /** Suggested pin for an address; the owner confirms or moves it on the map. */

@@ -474,7 +474,8 @@
         "birthdayDays": "Choose a whole number between 1 and 60.",
         "terms": "Up to 2000 characters."
       }
-    }
+    },
+    "archivedBranchesTitle": "Programs of archived branches"
   },
   "activity": {
     "title": "Activity log",

@@ -124,6 +124,8 @@ export const userAction = baseClient.use(async ({ next, metadata }) => {
 
 /** One audited change, reported by the action with `ctx.recordChange`. */
 export interface RecordedChange {
+  /** Defaults to `metadata.audit.entity`; set it for side effects on other entities. */
+  readonly entity?: "business" | "branch" | "program";
   readonly entityId: string | null;
   readonly before: unknown;
   readonly after: unknown;
@@ -202,7 +204,7 @@ export const authedAction = baseClient.use(async ({ next, metadata }) => {
             actorId: userId,
             actorKind: "owner",
             action: metadata.action,
-            entity: metadata.audit.entity,
+            entity: change.entity ?? metadata.audit.entity,
             entityId: change.entityId,
             before: change.before,
             after: change.after,

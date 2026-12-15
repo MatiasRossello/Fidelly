@@ -116,6 +116,18 @@ describe("program use cases", () => {
       });
     });
 
+    it("refuses a draft with the proximity notice when the branch lost its pin", async () => {
+      // Saved while the pin was confirmed; the address changed afterwards (pin cleared).
+      const program = aProgram(branch, { proximity: { enabled: true, text: "Pasá" } });
+      programs.add(program);
+      const result = await activateProgram(deps(), {
+        businessId: business.id,
+        programId: program.id,
+      });
+      expect(result).toEqual({ ok: false, error: { code: "location_not_confirmed" } });
+      expect(programs.byId.get(program.id)?.status).toBe("draft");
+    });
+
     it("refuses a second active program in the same branch", async () => {
       programs.add(aProgram(branch, { status: "active" }));
       const second = aProgram(branch);

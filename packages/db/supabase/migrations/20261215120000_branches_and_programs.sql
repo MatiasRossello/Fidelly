@@ -208,10 +208,5 @@ create policy brand_assets_insert on storage.objects
     bucket_id = 'brand-assets'
     and (select private.is_member(private.business_folder(name)))
   );
-create policy brand_assets_update on storage.objects
-  for update to authenticated
-  using (bucket_id = 'brand-assets' and (select private.is_member(private.business_folder(name))))
-  with check (bucket_id = 'brand-assets' and (select private.is_member(private.business_folder(name))));
-create policy brand_assets_delete on storage.objects
-  for delete to authenticated
-  using (bucket_id = 'brand-assets' and (select private.is_member(private.business_folder(name))));
+-- No UPDATE or DELETE policies: the app only adds new, uniquely named files, so an image used
+-- by a live pass cannot be overwritten or removed behind the audit log (CLAUDE.md §2.8).

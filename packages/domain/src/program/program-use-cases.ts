@@ -185,18 +185,25 @@ export async function changeProgramImage(
   return ok({ before, after });
 }
 
-/** Draft → active. At most one active program per branch (CLAUDE.md §2.2). */
+/**
+ * Draft → active. At most one active program per branch (CLAUDE.md §2.2). The branch may have
+ * lost its pin since the draft was saved (address changed): proximity needs it again (§2.6).
+ */
 export async function activateProgram(
   deps: ProgramDeps,
   input: { readonly businessId: BusinessId; readonly programId: ProgramId },
 ): Promise<
-  Result<Change<Program>, ProgramNotFound | BranchNotFound | InvalidTransition | ActiveConflict>
+  Result<
+    Change<Program>,
+    ProgramNotFound | BranchNotFound | InvalidTransition | ActiveConflict | LocationNotConfirmed
+  >
 > {
   const before = await findOwnProgram(deps.programs, input.businessId, input.programId);
   if (!before) return err(domainError("program_not_found"));
   if (before.status !== "draft") return err(domainError("invalid_transition"));
   const branch = await findOwnBranch(deps.branches, input.businessId, before.branchId);
   if (!branch) return err(domainError("branch_not_found"));
+  if (!proximityAllowed(before, branch)) return err(domainError("location_not_confirmed"));
   if (await deps.programs.findActiveByBranch(branch.id)) {
     return err(domainError("branch_has_active_program"));
   }
