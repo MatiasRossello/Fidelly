@@ -42,6 +42,8 @@ class UpstashRateLimiter implements RateLimiter {
 export const rateLimits = {
   /** Every public action, per IP and action name. */
   publicIp: new UpstashRateLimiter("public-ip", 30, "10 m"),
+  /** Apple Wallet devices, per IP: many iPhones can share a carrier IP (CLAUDE.md §6.4). */
+  appleDevices: new UpstashRateLimiter("apple-devices", 300, "10 m"),
   /** Login attempts per email, from any IP. */
   loginEmail: new UpstashRateLimiter("login-email", 5, "15 m"),
   /** Password reset emails per address. */

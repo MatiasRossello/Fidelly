@@ -27,6 +27,22 @@ export const env = createEnv({
     INNGEST_EVENT_KEY: inngestCloudMode ? z.string().min(1) : z.string().min(1).optional(),
     INNGEST_SIGNING_KEY: inngestCloudMode ? z.string().min(1) : z.string().min(1).optional(),
     INNGEST_SIGNING_KEY_FALLBACK: z.string().min(1).optional(),
+    // Apple Wallet (CLAUDE.md §4.4). Without the pass type the web service answers 404.
+    APPLE_PASS_TYPE_IDENTIFIER: z
+      .string()
+      .regex(/^pass\.[A-Za-z0-9.-]+$/)
+      .optional(),
+    APPLE_TEAM_IDENTIFIER: z
+      .string()
+      .regex(/^[A-Z0-9]{10}$/)
+      .optional(),
+    // Derives each pass's authentication token; 32 or more random bytes.
+    APPLE_PASS_AUTH_SECRET: z.string().min(43).optional(),
+    // Feature flag: signing and APNs turn on when the certificate values exist (PEM in base64).
+    APPLE_WWDR_CERT_BASE64: z.base64().optional(),
+    APPLE_SIGNER_CERT_BASE64: z.base64().optional(),
+    APPLE_SIGNER_KEY_BASE64: z.base64().optional(),
+    APPLE_SIGNER_KEY_PASSPHRASE: z.string().min(1).optional(),
   },
   client: {
     NEXT_PUBLIC_APP_URL: z.url(),
