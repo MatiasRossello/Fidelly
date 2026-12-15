@@ -2,7 +2,8 @@ import { businessNameSchema } from "@fidelly/domain";
 import { z } from "zod";
 
 /** Shared by forms (client) and server actions: the server always validates again. */
-export const emailSchema = z.email().max(254).trim().toLowerCase();
+// Trim before validating: in Zod 4 a format check runs before a later .trim().
+export const emailSchema = z.string().trim().toLowerCase().pipe(z.email().max(254));
 
 /**
  * Minimum 12 characters with lower case, upper case and digits (CLAUDE.md §6.3), the same rule

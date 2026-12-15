@@ -1,5 +1,6 @@
 import type { LucideIcon } from "lucide-react";
 import { getTranslations } from "next-intl/server";
+import { requireOwner } from "@/server/auth/guards";
 import { EmptyState } from "./empty-state";
 
 type SectionKey = "summary" | "customers" | "analytics" | "programs" | "scanner" | "campaigns";
@@ -12,6 +13,8 @@ export async function EmptySectionPage({
   readonly section: SectionKey;
   readonly icon: LucideIcon;
 }) {
+  // Every page checks again: the shared layout is not re-rendered on client navigation.
+  await requireOwner();
   const t = await getTranslations(`sections.${section}`);
   return (
     <div className="grid gap-6">

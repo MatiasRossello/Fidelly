@@ -93,6 +93,11 @@
       },
       "mfa_required": "Enter your verification code to continue.",
       "forbidden": "You don't have permission to do this."
+    },
+    "mfaSetup": {
+      "title": "Two-step verification",
+      "subtitle": "Turn it on to continue. You will need an authenticator app.",
+      "continue": "Continue"
     }
   },
   "account": {

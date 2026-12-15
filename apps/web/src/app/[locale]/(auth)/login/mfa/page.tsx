@@ -20,8 +20,13 @@ export default async function MfaPage({ searchParams }: PageProps<"/[locale]/log
   const step = await sessionStep(supabase, claims);
   if (step === "ended") redirect(withLocale(locale, paths.login));
   if (step === "ok") {
-    // Already aal2, or no factor at all: the superadmin area needs one set up first.
-    redirect(claims.aal === "aal2" ? next : withLocale(locale, paths.account));
+    // Already aal2, or no factor at all: the superadmin area needs one set up first. The setup
+    // page works without a business (a superadmin may not own one).
+    redirect(
+      claims.aal === "aal2"
+        ? next
+        : `${withLocale(locale, paths.mfaSetup)}?next=${encodeURIComponent(next)}`,
+    );
   }
   const t = await getTranslations("auth.mfa");
   return (

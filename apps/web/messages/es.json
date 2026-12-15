@@ -93,6 +93,11 @@
       },
       "mfa_required": "Ingresá tu código de verificación para continuar.",
       "forbidden": "No tenés permiso para hacer esto."
+    },
+    "mfaSetup": {
+      "title": "Verificación en dos pasos",
+      "subtitle": "Activala para continuar. Vas a necesitar una app de autenticación.",
+      "continue": "Continuar"
     }
   },
   "account": {

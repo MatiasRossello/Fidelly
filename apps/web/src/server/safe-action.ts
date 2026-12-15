@@ -46,6 +46,8 @@ const metadataSchema = z.object({
   action: z.string().regex(/^[a-z]+(\.[a-z-]+)+$/),
   /** Present on every action that changes data: the wrapper writes the audit entry. */
   audit: z.object({ entity: z.string().regex(/^[a-z_]+$/) }).optional(),
+  /** userAction only: allowed while the 2FA step is pending (the 2FA challenge itself). */
+  allowPendingMfa: z.literal(true).optional(),
 });
 
 const baseClient = createSafeActionClient({
@@ -78,6 +80,12 @@ export const userAction = baseClient.use(async ({ next, metadata }) => {
   const supabase = await createSupabaseServerClient();
   const claims = await getSessionClaims(supabase);
   if (!claims) throw new ActionError("unauthenticated");
+  if (!metadata.allowPendingMfa) {
+    // Password changes, recovery and onboarding need the 2FA step done, like the pages.
+    const step = await sessionStep(supabase, claims);
+    if (step === "ended") throw new ActionError("unauthenticated");
+    if (step === "mfa") throw new ActionError("mfa_required");
+  }
   const decision = await rateLimits.user.limit(`${metadata.action}:${claims.sub}`);
   if (!decision.allowed) throw new ActionError("rate_limited");
   const request = await getRequestContext();

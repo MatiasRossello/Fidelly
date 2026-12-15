@@ -14,7 +14,7 @@ const JWT = /\beyJ[\w-]+\.[\w-]+\.[\w-]+/g;
 const BEARER = /\b(bearer|applepass)\s+[\w.~+/=-]+/gi;
 /** Sensitive query parameters inside URLs. */
 const QUERY_SECRET =
-  /((?:^|[?&])(?:token|token_hash|code|access_token|refresh_token|email|next)=)[^&#\s]*/gi;
+  /((?:^|[?&#])(?:token|token_hash|code|access_token|refresh_token|email|next)=)[^&#\s]*/gi;
 
 const MAX_DEPTH = 8;
 

@@ -3,6 +3,7 @@ import { getTranslations } from "next-intl/server";
 import { sectionMetadata } from "@/components/panel/section-page";
 import { Link } from "@/i18n/navigation";
 import { paths } from "@/lib/paths";
+import { requireOwner } from "@/server/auth/guards";
 
 export function generateMetadata() {
   return sectionMetadata("settings");
@@ -10,6 +11,7 @@ export function generateMetadata() {
 
 /** Ajustes index: each group of settings is its own page. */
 export default async function SettingsPage() {
+  await requireOwner();
   const t = await getTranslations("sections.settings");
   const business = await getTranslations("settings.business");
   const account = await getTranslations("account");

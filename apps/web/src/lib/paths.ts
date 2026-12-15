@@ -9,6 +9,7 @@ export const paths = {
   forgotPassword: "/recuperar",
   resetPassword: "/restablecer",
   onboarding: "/bienvenida",
+  mfaSetup: "/seguridad",
   panel: "/panel",
   customers: "/panel/clientes",
   analytics: "/panel/analiticas",
@@ -48,7 +49,10 @@ export function safeNextPath(raw: string | null | undefined, fallback: string): 
   try {
     const url = new URL(raw, "http://fidelly.invalid");
     if (url.origin !== "http://fidelly.invalid") return fallback;
-    return `${url.pathname}${url.search}`;
+    const path = `${url.pathname}${url.search}`;
+    // Dot segments are resolved by the parser: "/.//evil.com" becomes "//evil.com".
+    if (path.startsWith("//") || path.startsWith("/\\")) return fallback;
+    return path;
   } catch {
     return fallback;
   }

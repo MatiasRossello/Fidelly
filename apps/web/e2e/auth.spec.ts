@@ -149,6 +149,35 @@ test.describe("access barriers", () => {
   });
 });
 
+test.describe("redirect targets after login", () => {
+  test.skip(({ isMobile }) => isMobile, "auth flows run on the desktop project only");
+
+  test("dot-segment tricks in next never leave the site", async ({ page }) => {
+    const account = newAccount();
+    await signUpAndConfirm(page, account);
+    await page.context().clearCookies();
+
+    await page.goto("/login?next=" + encodeURIComponent("/.//evil.example"));
+    await page.getByLabel("Email").fill(account.email);
+    await page.getByLabel("Contraseña").fill(account.password);
+    await page.getByRole("button", { name: "Ingresar" }).click();
+    await expect(page).toHaveURL(/^http:\/\/localhost:3000\/panel$/);
+  });
+
+  test("without 2FA, the superadmin area leads to 2FA setup (no business needed)", async ({
+    page,
+  }) => {
+    await signUpAndConfirm(page, newAccount());
+    await page.goto("/admin");
+    await expect(page).toHaveURL(/\/seguridad\?next=%2Fadmin$/);
+    await expect(page.getByRole("heading", { level: 1 })).toHaveText("Verificación en dos pasos");
+    const results = await new AxeBuilder({ page })
+      .withTags(["wcag2a", "wcag2aa", "wcag21a", "wcag21aa", "wcag22aa"])
+      .analyze();
+    expect(results.violations).toEqual([]);
+  });
+});
+
 test.describe("ended sessions", () => {
   test.skip(({ isMobile }) => isMobile, "auth flows run on the desktop project only");
 

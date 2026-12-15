@@ -141,7 +141,7 @@ export const changePassword = userAction
 
 /** Second step of the login for users with 2FA. */
 export const verifyMfa = userAction
-  .metadata({ action: "auth.mfa-verify" })
+  .metadata({ action: "auth.mfa-verify", allowPendingMfa: true })
   .inputSchema(mfaVerifySchema.extend({ locale: localeSchema }))
   .action(async ({ parsedInput, ctx }) => {
     const decision = await rateLimits.mfaUser.limit(ctx.claims.sub);
