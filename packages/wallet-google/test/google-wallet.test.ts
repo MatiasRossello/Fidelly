@@ -43,6 +43,7 @@ function aView(overrides: Partial<PassView> = {}): PassView {
       cycle: 1,
       status: "in_progress",
     },
+    logoPath: null,
     holderName: "Ana Pérez",
     businessName: "Café La Esquina",
     program: {

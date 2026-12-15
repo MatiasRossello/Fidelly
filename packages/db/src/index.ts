@@ -21,3 +21,5 @@ export {
   type AuditLogPage,
 } from "./queries/audit-log";
 export { DrizzleEnrollmentRepository } from "./repositories/enrollment-repository";
+export { DrizzleApplePassRegistry } from "./repositories/apple-pass-registry";
+export { DrizzlePassContentSource } from "./queries/pass-content";

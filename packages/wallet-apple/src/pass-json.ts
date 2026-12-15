@@ -1,5 +1,5 @@
 import "server-only";
-import { progressText, type PassView } from "@fidelly/domain";
+import { progressText, type PassContent } from "@fidelly/domain";
 import { z } from "zod";
 
 const rgbSchema = z.string().regex(/^rgb\(\d{1,3}, \d{1,3}, \d{1,3}\)$/);
@@ -70,7 +70,7 @@ function rgb(hex: string): string {
 }
 
 /** Builds and validates pass.json for one card. Texts in Spanish: the market is Argentina. */
-export function buildPassJson(view: PassView, identity: PassIdentity): PassJson {
+export function buildPassJson(view: PassContent, identity: PassIdentity): PassJson {
   const { card, program, branch } = view;
   const { address } = branch;
   const location = program.proximity.enabled ? branch.location : null;
@@ -114,7 +114,8 @@ export function buildPassJson(view: PassView, identity: PassIdentity): PassJson 
         },
       ],
       secondaryFields: [{ key: "reward", label: "Premio", value: program.rewardDescription }],
-      auxiliaryFields: [{ key: "holder", label: "Cliente", value: view.holderName }],
+      auxiliaryFields:
+        view.holderName === "" ? [] : [{ key: "holder", label: "Cliente", value: view.holderName }],
       backFields: back,
     },
   });

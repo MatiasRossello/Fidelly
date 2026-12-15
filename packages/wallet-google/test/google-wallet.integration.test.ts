@@ -50,6 +50,7 @@ describe.skipIf(!configured)("Google Wallet API (demo issuer)", () => {
       cycle: 1,
       status: "in_progress",
     },
+    logoPath: null,
     holderName: "Prueba Integración",
     businessName: "Fidelly Test",
     program: {

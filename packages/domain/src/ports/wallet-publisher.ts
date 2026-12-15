@@ -1,11 +1,12 @@
 import type { Address, ConfirmedLocation } from "../branch/branch";
 import type { Card, WalletPlatform } from "../card/card";
+import type { CardId } from "../shared/ids";
 import type { Program } from "../program/program";
 import type { DomainError } from "../shared/errors";
 import type { Result } from "../shared/result";
 
-/** Everything a wallet pass shows for one card (CLAUDE.md §4.4, §4.5). */
-export interface PassView {
+/** What a wallet pass shows for one card, as stored (CLAUDE.md §4.4, §4.5). */
+export interface PassContent {
   readonly card: Pick<Card, "id" | "publicToken" | "stamps" | "cycle" | "status">;
   readonly holderName: string;
   readonly businessName: string;
@@ -16,7 +17,12 @@ export interface PassView {
     /** Confirmed pin; the proximity notice uses it only when the program enables it. */
     readonly location: ConfirmedLocation | null;
   };
-  /** Public HTTPS URLs (Google fetches them; Apple embeds the same images). */
+  /** Storage path of the business logo, if any. */
+  readonly logoPath: string | null;
+}
+
+/** PassContent plus the public image URLs Google fetches (Apple embeds the images instead). */
+export interface PassView extends PassContent {
   readonly images: {
     readonly logoUrl: string;
     readonly progressUrl: string;
@@ -32,4 +38,9 @@ export type WalletPublishError = DomainError<"wallet_unavailable" | "wallet_reje
 export interface WalletPublisher {
   readonly platform: WalletPlatform;
   publish(view: PassView): Promise<Result<void, WalletPublishError>>;
+}
+
+/** Reads what a card's pass shows; null when the card does not exist. */
+export interface PassContentSource {
+  load(cardId: CardId): Promise<PassContent | null>;
 }

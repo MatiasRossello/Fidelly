@@ -27,3 +27,4 @@ export * from "./card/card";
 export * from "./ports/enrollment-repository";
 export * from "./ports/wallet-publisher";
 export * from "./ports/strip-renderer";
+export * from "./ports/apple-pass-registry";
