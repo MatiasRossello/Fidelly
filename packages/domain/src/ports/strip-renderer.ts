@@ -1,0 +1,17 @@
+import type { HexColor } from "../shared/color";
+
+/** What the progress strip shows (CLAUDE.md §4.4): filled and empty stamps over the card colour. */
+export interface StripRequest {
+  readonly stamps: number;
+  readonly stampsRequired: number;
+  readonly backgroundColor: HexColor;
+  readonly foregroundColor: HexColor;
+}
+
+/** Pixel density: Apple wants @1x, @2x and @3x; Google uses the @3x image. */
+export type StripScale = 1 | 2 | 3;
+
+/** Renders the strip as PNG. Cached by program design + stamp count, so it must be deterministic. */
+export interface StripRenderer {
+  render(request: StripRequest, scale: StripScale): Promise<Uint8Array>;
+}

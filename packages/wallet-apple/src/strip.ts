@@ -1,0 +1,57 @@
+import "server-only";
+import type { StripRenderer, StripRequest, StripScale } from "@fidelly/domain";
+import sharp from "sharp";
+
+// Store card strip: 375 × 144 points (Apple "Pass Design and Creation").
+const WIDTH = 375;
+const HEIGHT = 144;
+const PADDING = 12;
+// Brand reward colour (CLAUDE.md §7): stamps earned are Butter Yellow with a Deep Plum tick.
+const EARNED = "#FFE08A";
+const TICK = "#241D32";
+
+function rowsFor(total: number): number {
+  if (total <= 10) return 1;
+  return total <= 20 ? 2 : 3;
+}
+
+/** SVG of the strip in points; sharp rasterises it at the requested density. */
+export function stripSvg(request: StripRequest): string {
+  const total = request.stampsRequired;
+  const rows = rowsFor(total);
+  const perRow = Math.ceil(total / rows);
+  const cell = Math.min((WIDTH - PADDING * 2) / perRow, (HEIGHT - PADDING * 2) / rows);
+  const radius = (cell * 0.8) / 2;
+  const offsetY = (HEIGHT - cell * rows) / 2;
+  const circles: string[] = [];
+  for (let index = 0; index < total; index += 1) {
+    const row = Math.floor(index / perRow);
+    const inRow = row === rows - 1 ? total - perRow * (rows - 1) : perRow;
+    const offsetX = (WIDTH - cell * inRow) / 2;
+    const cx = offsetX + cell * (index % perRow) + cell / 2;
+    const cy = offsetY + cell * row + cell / 2;
+    if (index < request.stamps) {
+      const tick = `M${String(cx - radius * 0.4)} ${String(cy)} l${String(radius * 0.3)} ${String(radius * 0.3)} l${String(radius * 0.55)} ${String(-radius * 0.6)}`;
+      circles.push(
+        `<circle cx="${String(cx)}" cy="${String(cy)}" r="${String(radius)}" fill="${EARNED}"/>`,
+        `<path d="${tick}" fill="none" stroke="${TICK}" stroke-width="${String(radius * 0.18)}" stroke-linecap="round" stroke-linejoin="round"/>`,
+      );
+    } else {
+      circles.push(
+        `<circle cx="${String(cx)}" cy="${String(cy)}" r="${String(radius * 0.92)}" fill="none" stroke="${request.foregroundColor}" stroke-opacity="0.6" stroke-width="${String(radius * 0.12)}"/>`,
+      );
+    }
+  }
+  return `<svg xmlns="http://www.w3.org/2000/svg" width="${String(WIDTH)}" height="${String(HEIGHT)}" viewBox="0 0 ${String(WIDTH)} ${String(HEIGHT)}"><rect width="100%" height="100%" fill="${request.backgroundColor}"/>${circles.join("")}</svg>`;
+}
+
+/** StripRenderer with sharp: no text, so no fonts are needed on the server. */
+export class SharpStripRenderer implements StripRenderer {
+  async render(request: StripRequest, scale: StripScale): Promise<Uint8Array> {
+    const png = await sharp(Buffer.from(stripSvg(request)), { density: 72 * scale })
+      .resize(WIDTH * scale, HEIGHT * scale)
+      .png()
+      .toBuffer();
+    return new Uint8Array(png);
+  }
+}
