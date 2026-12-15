@@ -307,8 +307,8 @@ importers:
         specifier: ^16.0.0
         version: 16.5.1(@typescript-eslint/parser@8.75.0(eslint@10.17.0(jiti@2.7.0)(supports-color@7.2.0))(supports-color@7.2.0)(typescript@6.0.3))(eslint@10.17.0(jiti@2.7.0)(supports-color@7.2.0))(supports-color@7.2.0)(typescript@6.0.3)
       postgres:
-        specifier: ^3.4.11
-        version: 3.4.11
+        specifier: ^4.3.0
+        version: 4.3.0
       tailwindcss:
         specifier: ^4.0.0
         version: 4.3.5
@@ -354,10 +354,10 @@ importers:
         version: link:../domain
       drizzle-orm:
         specifier: ^0.45.4
-        version: 0.45.4(@opentelemetry/api@1.9.1)(@types/pg@8.15.6)(@upstash/redis@1.41.1)(postgres@3.4.11)
+        version: 0.45.4(@opentelemetry/api@1.9.1)(@types/pg@8.15.6)(@upstash/redis@1.41.1)(postgres@4.3.0)
       postgres:
-        specifier: ^3.4.11
-        version: 3.4.11
+        specifier: ^4.3.0
+        version: 4.3.0
       server-only:
         specifier: ^0.0.1
         version: 0.0.1
@@ -5487,9 +5487,9 @@ packages:
     resolution: {integrity: sha512-9ZhXKM/rw350N1ovuWHbGxnGh/SNJ4cnxHiM0rxE4VN41wsg8P8zWn9hv/buK00RP4WvlOyr/RBDiptyxVbkZQ==}
     engines: {node: '>=0.10.0'}
 
-  postgres@3.4.11:
-    resolution: {integrity: sha512-Nq+91BoO4YpEuINyPO+Vq61gyZSqLnhYxxlmTM4yFnJNljC8awbwLlIfUyWlLFLb05Vkx3pPfv6FSvCu/CA2CA==}
-    engines: {node: '>=12'}
+  postgres@4.3.0:
+    resolution: {integrity: sha512-szNqTXEd4J7oYteLv420B2uDz1dVciUuS15aLjiJUdLma3vRpgxXJgX6cbYiAK8BfLmSwhhdnqe8xgC5Dsuy2w==}
+    engines: {node: '>=18'}
 
   potpack@2.1.0:
     resolution: {integrity: sha512-pcaShQc1Shq0y+E7GqJqvZj8DTthWV1KeHGdi0Z6IAin2Oi3JnLCOfwnCo84qc+HAp52wT9nK9H7FAJp5a44GQ==}
@@ -9776,12 +9776,12 @@ snapshots:
 
   dotenv@17.4.2: {}
 
-  drizzle-orm@0.45.4(@opentelemetry/api@1.9.1)(@types/pg@8.15.6)(@upstash/redis@1.41.1)(postgres@3.4.11):
+  drizzle-orm@0.45.4(@opentelemetry/api@1.9.1)(@types/pg@8.15.6)(@upstash/redis@1.41.1)(postgres@4.3.0):
     optionalDependencies:
       '@opentelemetry/api': 1.9.1
       '@types/pg': 8.15.6
       '@upstash/redis': 1.41.1
-      postgres: 3.4.11
+      postgres: 4.3.0
 
   dunder-proto@1.0.1:
     dependencies:
@@ -11380,7 +11380,7 @@ snapshots:
     dependencies:
       xtend: 4.0.2
 
-  postgres@3.4.11: {}
+  postgres@4.3.0: {}
 
   potpack@2.1.0: {}
 
