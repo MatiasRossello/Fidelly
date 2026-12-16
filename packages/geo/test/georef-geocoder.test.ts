@@ -2,7 +2,8 @@ import type { Address } from "@fidelly/domain";
 import { describe, expect, it, type TestContext } from "vitest";
 import { GeorefGeocoder } from "../src";
 
-type GeocodeResult = Awaited<ReturnType<GeorefGeocoder["geocode"]>>;
+type GeocodeResult =
+  Awaited<ReturnType<GeorefGeocoder["geocode"]>> | Awaited<ReturnType<GeorefGeocoder["locate"]>>;
 
 /**
  * Georef is a public service that sometimes refuses or drops shared CI addresses. When it cannot
@@ -66,6 +67,25 @@ describe("GeorefGeocoder (live API)", () => {
     );
     skipIfUnreachable(context, result);
     expect(result).toEqual({ ok: true, value: null });
+  });
+
+  it("answers the town's centre while the number is still empty", async (context) => {
+    const result = await geocoder.geocode({
+      street: "San Martín",
+      number: "",
+      city: "Godoy Cruz",
+      province: "mendoza",
+    });
+    skipIfUnreachable(context, result);
+    if (!result.ok || !result.value) throw new Error("expected coordinates");
+    expect(result.value.latitude).toBeCloseTo(-32.93, 1);
+    expect(result.value.longitude).toBeCloseTo(-68.85, 1);
+  });
+
+  it("names the town a point is in", async (context) => {
+    const result = await geocoder.locate({ latitude: -32.927, longitude: -68.845 });
+    skipIfUnreachable(context, result);
+    expect(result).toEqual({ ok: true, value: "Godoy Cruz" });
   });
 
   it("reports the service as unavailable when it cannot be reached", async () => {

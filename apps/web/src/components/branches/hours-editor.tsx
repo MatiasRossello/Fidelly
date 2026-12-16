@@ -126,6 +126,7 @@ export function HoursEditor({
                   type="button"
                   variant="outline"
                   className="w-fit"
+                  aria-label={t("addRangeLabel", { day: t(`days.${key}`) })}
                   onClick={() => {
                     const last = ranges.at(-1);
                     const opens = last && last.closes !== "24:00" ? last.closes : "18:00";
@@ -133,7 +134,7 @@ export function HoursEditor({
                   }}
                 >
                   <Plus aria-hidden="true" />
-                  {t("addRange", { day: t(`days.${key}`) })}
+                  {t("addRange")}
                 </Button>
               ) : null}
               {dayIssue ? (

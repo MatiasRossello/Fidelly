@@ -65,6 +65,32 @@ export const addressSchema = z.object({
 });
 export type Address = z.infer<typeof addressSchema>;
 
+/**
+ * Where Fidelly sells today [SUPUESTO]: new branches are in Mendoza, with its time zone, and the
+ * map opens on Mendoza city. Change it here to open another region.
+ */
+export const SERVICE_REGION = {
+  province: "mendoza",
+  timezone: "America/Argentina/Mendoza",
+  center: { latitude: -32.8895, longitude: -68.8458 },
+} as const satisfies {
+  readonly province: Province;
+  readonly timezone: BranchTimezone;
+  readonly center: { readonly latitude: number; readonly longitude: number };
+};
+
+/**
+ * What the map needs to look an address up while the owner types: the postal code is not
+ * needed and the number may still be empty (the town's centre is then the answer).
+ */
+export const geocodeQuerySchema = z.object({
+  street: z.string().trim().min(1).max(120),
+  number: z.string().trim().max(10),
+  city: z.string().trim().min(1).max(80),
+  province: z.enum(provinces),
+});
+export type GeocodeQuery = z.infer<typeof geocodeQuerySchema>;
+
 /** Inside Argentina's bounding box (continental, Tierra del Fuego and islands). */
 export const coordinatesSchema = z.object({
   latitude: z.number().min(-56).max(-21),

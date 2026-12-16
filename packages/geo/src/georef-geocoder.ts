@@ -4,8 +4,8 @@ import {
   domainError,
   err,
   ok,
-  type Address,
   type Coordinates,
+  type GeocodeQuery,
   type DomainError,
   type Geocoder,
   type Province,
@@ -48,6 +48,10 @@ const PROVINCE_NAMES: Record<Province, string> = {
 const point = z.object({ lat: z.number().nullable(), lon: z.number().nullable() });
 const addressesResponse = z.object({ direcciones: z.array(z.object({ ubicacion: point })) });
 const localitiesResponse = z.object({ localidades: z.array(z.object({ centroide: point })) });
+const named = z.object({ nombre: z.string().nullable() }).nullable().optional();
+const locationResponse = z.object({
+  ubicacion: z.object({ gobierno_local: named, departamento: named }),
+});
 
 type Unavailable = DomainError<"geocoder_unavailable">;
 
@@ -67,8 +71,10 @@ export class GeorefGeocoder implements Geocoder {
     private readonly fetchImpl: typeof fetch = fetch,
   ) {}
 
-  async geocode(address: Address): Promise<Result<Coordinates | null, Unavailable>> {
+  async geocode(address: GeocodeQuery): Promise<Result<Coordinates | null, Unavailable>> {
     const province = PROVINCE_NAMES[address.province];
+    // Without a number Georef answers any point of the street: the town's centre is closer.
+    if (address.number === "") return this.townCentre(address.city, province);
     const street = await this.get("direcciones", addressesResponse, {
       direccion: `${address.street} ${address.number}`,
       provincia: province,
@@ -80,9 +86,26 @@ export class GeorefGeocoder implements Geocoder {
     if (!street.ok) return street;
     const exact = street.value.direcciones.map((d) => coordinatesOf(d.ubicacion)).find(Boolean);
     if (exact) return ok(exact);
+    return this.townCentre(address.city, province);
+  }
 
+  /** The local government (municipio) a point is in, else its department. */
+  async locate(coordinates: Coordinates): Promise<Result<string | null, Unavailable>> {
+    const place = await this.get("ubicacion", locationResponse, {
+      lat: String(coordinates.latitude),
+      lon: String(coordinates.longitude),
+    });
+    if (!place.ok) return place;
+    const { gobierno_local: local, departamento } = place.value.ubicacion;
+    return ok(local?.nombre ?? departamento?.nombre ?? null);
+  }
+
+  private async townCentre(
+    city: string,
+    province: string,
+  ): Promise<Result<Coordinates | null, Unavailable>> {
     const town = await this.get("localidades", localitiesResponse, {
-      nombre: address.city,
+      nombre: city,
       provincia: province,
       max: "1",
       campos: "centroide",
