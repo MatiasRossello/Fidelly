@@ -5,6 +5,7 @@ export * from "./shared/locale";
 export * from "./shared/events";
 export * from "./shared/color";
 export * from "./shared/image";
+export * from "./shared/local-time";
 export * from "./business/business";
 export * from "./business/register-business";
 export * from "./business/update-business-settings";
