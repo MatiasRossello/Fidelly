@@ -514,7 +514,8 @@
     "entities": {
       "business": "Business",
       "branch": "Branches",
-      "program": "Programs"
+      "program": "Programs",
+      "card": "Cards"
     },
     "timezoneNote": "Times are shown in Argentina time.",
     "emptyTitle": "No activity",
@@ -547,6 +548,12 @@
         "archive": "Program archived",
         "duplicate": "Program duplicated",
         "change-image": "Program image changed"
+      },
+      "card": {
+        "stamp": "Stamp added",
+        "redeem": "Reward redeemed",
+        "adjust": "Manual stamp adjustment",
+        "reissue": "Pass reissued"
       }
     }
   },
@@ -590,6 +597,42 @@
     "terms": {
       "title": "Terms and conditions",
       "body": "Stamps are valid only at the branch where you joined and do not expire. Each business sets its own reward and conditions."
+    }
+  },
+  "scanner": {
+    "intro": "Scan the customer's card QR to add a stamp or redeem the reward.",
+    "branch": "Branch",
+    "cameraHeading": "Camera",
+    "startCamera": "Scan with the camera",
+    "stopCamera": "Stop the camera",
+    "cameraHint": "Point at the card's QR on the customer's phone.",
+    "cameraError": "We couldn't open the camera. Check the browser permission or type the code.",
+    "codeForm": "Find a card by its code",
+    "codeLabel": "Card code",
+    "codeHint": "A connected reader types it, or you can paste it.",
+    "lookup": "Find card",
+    "resultLabel": "Scanned card",
+    "anonymous": "Customer",
+    "progress": "{stamps} of {required} stamps",
+    "rewardReady": "Reward available: {reward}",
+    "addStamp": "Add stamp",
+    "redeem": "Redeem reward",
+    "redeemTitle": "Redeem {name}'s reward?",
+    "redeemBody": "{reward}. The card then goes back to 0 stamps.",
+    "redeemConfirm": "Redeem",
+    "stamped": "Done: {stamps} of {required} stamps.",
+    "redeemed": "Reward redeemed. The card starts over.",
+    "noBranchesTitle": "Create a branch first",
+    "noBranchesBody": "The scanner adds stamps to the cards of your branches.",
+    "noBranchesAction": "Create branch",
+    "refusals": {
+      "card_not_found": "We couldn't find that card in your business.",
+      "wrong_branch": "This card belongs to another branch: stamps only count where it was issued.",
+      "card_not_active": "This card is no longer active.",
+      "reward_pending": "This card already has its reward available: redeem it before adding stamps.",
+      "too_soon": "It got a stamp a moment ago. You can add another in {minutes, plural, one {# minute} other {# minutes}}.",
+      "no_reward": "This card doesn't have its reward available yet.",
+      "invalid_adjustment": "The adjustment isn't valid."
     }
   }
 }

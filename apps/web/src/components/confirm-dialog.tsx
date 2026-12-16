@@ -21,6 +21,8 @@ export function ConfirmDialog({
   description,
   confirmLabel,
   destructive = false,
+  triggerVariant,
+  triggerClassName,
   pending,
   onConfirm,
   children,
@@ -30,6 +32,9 @@ export function ConfirmDialog({
   readonly description: string;
   readonly confirmLabel: string;
   readonly destructive?: boolean;
+  /** Defaults to outline (destructive for destructive actions). */
+  readonly triggerVariant?: "default" | "outline" | "destructive";
+  readonly triggerClassName?: string;
   readonly pending: boolean;
   readonly onConfirm: () => void;
   readonly children?: ReactNode;
@@ -39,7 +44,12 @@ export function ConfirmDialog({
   return (
     <Dialog open={open} onOpenChange={setOpen}>
       <DialogTrigger asChild>
-        <Button type="button" variant={destructive ? "destructive" : "outline"} disabled={pending}>
+        <Button
+          type="button"
+          variant={triggerVariant ?? (destructive ? "destructive" : "outline")}
+          className={triggerClassName}
+          disabled={pending}
+        >
           {trigger}
         </Button>
       </DialogTrigger>

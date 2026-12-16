@@ -74,7 +74,11 @@ export interface CardSnapshot {
   readonly cycle: number;
   readonly status: Card["status"];
   readonly minMinutesBetweenStamps: number;
+  /** The card before this operation, for the audit log; null when nothing changed (lookup, replay). */
+  readonly changedFrom: CardProgress | null;
 }
+
+export type CardProgress = Pick<Card, "stamps" | "cycle" | "status">;
 
 export interface StampDeps {
   readonly stamps: StampRepository;
@@ -89,7 +93,12 @@ interface ScanInput {
 }
 
 function snapshotOf(target: StampTarget, card: Card = target.card): CardSnapshot {
+  const before = target.card;
   return {
+    changedFrom:
+      card === before
+        ? null
+        : { stamps: before.stamps, cycle: before.cycle, status: before.status },
     cardId: card.id,
     customerFirstName: target.customerFirstName,
     programName: target.program.name,

@@ -95,9 +95,13 @@ describe("addStamp", () => {
 
   it("answers a repeated key with the same card and adds nothing (double tap)", async () => {
     const input = scan();
-    await addStamp(deps, input);
+    const first = await addStamp(deps, input);
+    expect(first).toMatchObject({
+      ok: true,
+      value: { changedFrom: { stamps: 0, cycle: 1, status: "in_progress" } },
+    });
     const again = await addStamp(deps, input);
-    expect(again).toMatchObject({ ok: true, value: { stamps: 1 } });
+    expect(again).toMatchObject({ ok: true, value: { stamps: 1, changedFrom: null } });
     expect(repository.saved).toHaveLength(1);
   });
 

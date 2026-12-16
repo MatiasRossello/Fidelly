@@ -514,7 +514,8 @@
     "entities": {
       "business": "Comercio",
       "branch": "Sucursales",
-      "program": "Programas"
+      "program": "Programas",
+      "card": "Tarjetas"
     },
     "timezoneNote": "Las fechas están en hora de Argentina.",
     "emptyTitle": "No hay actividad",
@@ -547,6 +548,12 @@
         "archive": "Programa archivado",
         "duplicate": "Programa duplicado",
         "change-image": "Cambio de imagen de un programa"
+      },
+      "card": {
+        "stamp": "Sello sumado",
+        "redeem": "Premio canjeado",
+        "adjust": "Ajuste manual de sellos",
+        "reissue": "Pase reemitido"
       }
     }
   },
@@ -590,6 +597,42 @@
     "terms": {
       "title": "Términos y condiciones",
       "body": "Los sellos valen solo en la sucursal donde te sumaste y no vencen. Cada comercio define su premio y sus condiciones."
+    }
+  },
+  "scanner": {
+    "intro": "Escaneá el QR de la tarjeta del cliente para sumar un sello o canjear el premio.",
+    "branch": "Sucursal",
+    "cameraHeading": "Cámara",
+    "startCamera": "Escanear con la cámara",
+    "stopCamera": "Detener la cámara",
+    "cameraHint": "Apuntá al QR de la tarjeta en el celular del cliente.",
+    "cameraError": "No pudimos abrir la cámara. Revisá el permiso del navegador o escribí el código.",
+    "codeForm": "Buscar una tarjeta por su código",
+    "codeLabel": "Código de la tarjeta",
+    "codeHint": "Lo escribe un lector conectado o lo podés pegar.",
+    "lookup": "Buscar tarjeta",
+    "resultLabel": "Tarjeta escaneada",
+    "anonymous": "Cliente",
+    "progress": "{stamps} de {required} sellos",
+    "rewardReady": "Premio disponible: {reward}",
+    "addStamp": "Sumar sello",
+    "redeem": "Canjear premio",
+    "redeemTitle": "¿Canjear el premio de {name}?",
+    "redeemBody": "{reward}. Después la tarjeta vuelve a 0 sellos.",
+    "redeemConfirm": "Canjear",
+    "stamped": "Listo: {stamps} de {required} sellos.",
+    "redeemed": "Premio canjeado. La tarjeta empieza de nuevo.",
+    "noBranchesTitle": "Primero creá una sucursal",
+    "noBranchesBody": "El escáner suma sellos en las tarjetas de tus sucursales.",
+    "noBranchesAction": "Crear sucursal",
+    "refusals": {
+      "card_not_found": "No encontramos esa tarjeta en tu comercio.",
+      "wrong_branch": "Esta tarjeta es de otra sucursal: los sellos valen solo donde se emitió.",
+      "card_not_active": "Esta tarjeta está dada de baja.",
+      "reward_pending": "Esta tarjeta ya tiene el premio disponible: canjealo antes de sumar sellos.",
+      "too_soon": "Ya sumó un sello hace poco. Vas a poder sumar otro en {minutes, plural, one {# minuto} other {# minutos}}.",
+      "no_reward": "Esta tarjeta todavía no tiene el premio disponible.",
+      "invalid_adjustment": "El ajuste no es válido."
     }
   }
 }

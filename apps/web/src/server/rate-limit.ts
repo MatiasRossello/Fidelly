@@ -54,6 +54,8 @@ export const rateLimits = {
   recoveryEmail: new UpstashRateLimiter("recovery-email", 3, "1 h"),
   /** Signed-in actions, per user and action name. */
   user: new UpstashRateLimiter("user", 60, "10 m"),
+  /** Counter actions (scan, stamp, redeem), per user and action: a busy shift, not a script. */
+  counter: new UpstashRateLimiter("counter", 600, "10 m"),
   /** 2FA code attempts per user. */
   mfaUser: new UpstashRateLimiter("mfa-user", 5, "5 m"),
 } satisfies Record<string, RateLimiter>;
