@@ -1,5 +1,11 @@
 import "server-only";
-import type { Card, Customer, PassContent, SignupBranch } from "@fidelly/domain";
+import {
+  passLogoPath,
+  type Card,
+  type Customer,
+  type PassContent,
+  type SignupBranch,
+} from "@fidelly/domain";
 import { passImagePaths } from "@fidelly/jobs";
 import { downloadToken } from "@fidelly/wallet-apple";
 import { loyaltyClassOf, loyaltyObjectOf, saveToWalletUrl } from "@fidelly/wallet-google";
@@ -14,7 +20,7 @@ function contentOf(card: Card, customer: Customer, signup: SignupBranch): PassCo
     card,
     holderName: [customer.firstName, customer.lastName].filter(Boolean).join(" "),
     businessName: signup.business.name,
-    logoPath: signup.business.logoPath,
+    logoPath: passLogoPath(signup.program, signup.business.logoPath),
     program: signup.program,
     // The sync job adds the confirmed pin to the class; the save link does not need it.
     branch: { name: signup.branch.name, address: signup.branch.address, location: null },

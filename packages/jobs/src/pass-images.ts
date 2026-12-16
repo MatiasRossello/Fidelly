@@ -19,7 +19,11 @@ const encodePath = (path: string) => path.split("/").map(encodeURIComponent).joi
  * Where a pass's images live in the bucket: deterministic, so the sign-up page can put the same
  * URLs in the Google save link that the sync job fills a moment later.
  */
-export function passImagePaths(content: PassContent): {
+export function passImagePaths(content: {
+  readonly program: PassContent["program"];
+  readonly logoPath: string | null;
+  readonly card: { readonly stamps: number };
+}): {
   readonly strip: string;
   readonly logo: string;
   readonly placeholderLogo: boolean;

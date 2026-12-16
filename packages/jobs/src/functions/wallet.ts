@@ -1,9 +1,12 @@
 import "server-only";
 import {
   DrizzlePassContentSource,
+  cardsInWallets,
   claimPendingEvents,
   markEventsProcessed,
   recordJobFailure,
+  touchApplePasses,
+  type CardToSync,
   type Database,
   type OutboxEvent,
 } from "@fidelly/db";
@@ -32,24 +35,51 @@ const cardIssuedPayload = z.object({
   cardId: z.uuid(),
   platform: z.enum(["apple", "google"]).nullable(),
 });
+const designChangedPayload = z.object({ programId: z.uuid() });
 
-/** One sync per CardIssued event that has a platform; the event id is the idempotency key. */
-export function syncEventsFor(events: readonly OutboxEvent[]) {
+/** Programs whose design changed in these events (their cards need new passes). */
+export function changedPrograms(events: readonly OutboxEvent[]): string[] {
+  const ids = events.flatMap((event) => {
+    if (event.type !== "ProgramDesignChanged") return [];
+    const payload = designChangedPayload.safeParse(event.payload);
+    return payload.success ? [payload.data.programId] : [];
+  });
+  return [...new Set(ids)];
+}
+
+function syncOf(event: OutboxEvent, cardId: string, platform: "apple" | "google", id: string) {
+  return {
+    id,
+    name: SYNC_JOB,
+    data: walletSyncCardSchema.parse({
+      eventId: event.id,
+      businessId: event.businessId,
+      cardId,
+      platform,
+    }),
+  };
+}
+
+/**
+ * The syncs for a batch of events; ids are idempotency keys (event id, plus the card for a
+ * design change). CardIssued: that card. ProgramDesignChanged: every Google card of the program
+ * (Apple passes are marked changed by the dispatcher instead).
+ */
+export function syncEventsFor(
+  events: readonly OutboxEvent[],
+  cardsByProgram: ReadonlyMap<string, readonly CardToSync[]> = new Map(),
+) {
   return events.flatMap((event) => {
+    if (event.type === "ProgramDesignChanged") {
+      const payload = designChangedPayload.safeParse(event.payload);
+      if (!payload.success) return [];
+      return (cardsByProgram.get(payload.data.programId) ?? [])
+        .filter((card) => card.platform === "google")
+        .map((card) => syncOf(event, card.id, card.platform, `sync-card-${event.id}-${card.id}`));
+    }
     const payload = cardIssuedPayload.safeParse(event.payload);
     if (!payload.success || payload.data.platform === null) return [];
-    return [
-      {
-        id: `sync-card-${event.id}`,
-        name: SYNC_JOB,
-        data: walletSyncCardSchema.parse({
-          eventId: event.id,
-          businessId: event.businessId,
-          cardId: payload.data.cardId,
-          platform: payload.data.platform,
-        }),
-      },
-    ];
+    return [syncOf(event, payload.data.cardId, payload.data.platform, `sync-card-${event.id}`)];
   });
 }
 
@@ -74,13 +104,29 @@ function dispatchOutbox(deps: WalletJobDeps) {
     async ({ step }) =>
       step.run("dispatch", () =>
         withServiceRole(deps.database, async (tx) => {
-          const events = await claimPendingEvents(tx, ["CardIssued"], BATCH);
-          const syncs = syncEventsFor(events);
+          const events = await claimPendingEvents(
+            tx,
+            ["CardIssued", "ProgramDesignChanged"],
+            BATCH,
+          );
+          const now = new Date();
+          const cardsByProgram = new Map<string, CardToSync[]>();
+          for (const programId of changedPrograms(events)) {
+            const programCards = await cardsInWallets(tx, programId);
+            cardsByProgram.set(programId, programCards);
+            const apple = programCards.filter((card) => card.platform === "apple");
+            await touchApplePasses(
+              tx,
+              apple.map((card) => card.id),
+              now,
+            );
+          }
+          const syncs = syncEventsFor(events, cardsByProgram);
           if (syncs.length > 0) await inngest.send(syncs);
           await markEventsProcessed(
             tx,
             events.map((event) => event.id),
-            new Date(),
+            now,
           );
           return { claimed: events.length, dispatched: syncs.length };
         }),

@@ -157,7 +157,7 @@ docs/
 - **Sincronización con wallets:** asíncrona, idempotente, con reintentos y backoff exponencial. Las tareas que fallan definitivamente van a una tabla de fallos visible para el superadmin. **Una operación del dueño nunca espera a Apple o Google.**
 
 ### 4.4 Apple Wallet — detalles
-- Tipo de pase: `storeCard`. Cada pase lleva `serialNumber`, `authenticationToken` (aleatorio, 32 bytes o más) y `webServiceURL`.
+- Tipo de pase: `storeCard`. Cada pase lleva `serialNumber`, `authenticationToken` (32 bytes o más, derivado con HMAC del serial; ver ADR 0008) y `webServiceURL`.
 - Web service (v1), dentro de `apps/web`:
   - `POST/DELETE /v1/devices/{deviceLibraryIdentifier}/registrations/{passTypeIdentifier}/{serialNumber}`
   - `GET /v1/devices/{deviceLibraryIdentifier}/registrations/{passTypeIdentifier}?passesUpdatedSince=`
@@ -170,7 +170,7 @@ docs/
 
 ### 4.5 Google Wallet — detalles
 - Una **LoyaltyClass** por programa, una **LoyaltyObject** por tarjeta.
-- Se agrega a la wallet con el botón "Save to Google Wallet" (JWT firmado con la cuenta de servicio, con vencimiento corto).
+- Se agrega a la wallet con el botón "Save to Google Wallet" (JWT firmado con la cuenta de servicio; la API no admite vencimiento: se muestra una sola vez, ver ADR 0008).
 - Progreso: `loyaltyPoints` ("7/10"); imágenes según lo que permita la API actual (verificalo).
 - Notificaciones: `notifyPreference` en las actualizaciones y `TEXT_AND_NOTIFY` en los mensajes, **respetando 3 por pase cada 24 h**.
 - Se desarrolla en **modo demo** (solo usuarios de prueba; los pases muestran "[TEST ONLY]").

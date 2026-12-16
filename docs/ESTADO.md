@@ -146,6 +146,10 @@ Además: axe sin violaciones en las 7 pantallas nuevas en claro/oscuro y es/en, 
   - `outbox-dispatch` corre cada minuto y también cuando el alta lo avisa; toma los eventos con `SKIP LOCKED`;
   - `wallet-sync-card` es idempotente por evento y reintenta 5 veces con backoff;
   - al fallar definitivamente escribe en `job_failures`.
+- **Cambio de diseño de un programa activo:** el dispatcher procesa `ProgramDesignChanged`. Vuelve a publicar cada tarjeta de Google y marca como cambiados los pases de Apple, que se actualizan en el próximo chequeo del iPhone (el aviso inmediato llega con APNs).
+- Al activar o editar un programa, se suben con la sesión del dueño la imagen strip vacía y el logo provisorio. Así el botón de Google del primer cliente no apunta a imágenes que todavía no existen.
+- Revisión de código: `enroll_customer` arma el evento `CardIssued` en la base, sin aceptar payload ni fechas de quien lo llama (migración `20261216120000`); el límite por email se aplica después del captcha; el logo del pase prefiere el del diseño del programa; volver a agregar un pase en el iPhone deja de contarlo como borrado.
+- ADR 0008: el JWT de Google no vence (la API no lo admite) y el token de Apple se deriva con HMAC.
 - `ProgramUsage.hasCardsInProgress` ya consulta las tarjetas reales: la cantidad de sellos queda bloqueada si hay tarjetas en curso (pendiente de la Fase 1).
 - Scrubbing: el scrubber ahora también tapa las fechas sueltas (fechas de nacimiento) en texto libre.
 
@@ -170,6 +174,7 @@ Suite e2e completa: 85 tests en verde.
   - **Turnstile:** las claves reales del widget. Hoy `.env.local` tiene las claves de prueba de Cloudflare.
 - **Supabase de la nube:** aplicar la migración `20261215180000_customers_and_cards` y cargar `SUPABASE_SECRET_KEY` en Vercel.
 - **APNs** (avisar a los iPhone que su pase cambió): llega en la Fase 3, junto con los sellos, que es cuando los pases cambian. La firma ya está detrás del flag.
+- La portada del programa y el ícono de sello todavía no se usan en los pases: la strip dibuja círculos. Queda para la Fase 3, junto con los sellos.
 - En local, las URLs de las imágenes son `http://127.0.0.1` y Google podría rechazarlas; en la nube son HTTPS.
 - El web service de Apple mantiene abierta la transacción mientras firma el pase. Es aceptable con el volumen actual; si crece, separar la lectura de la firma.
 

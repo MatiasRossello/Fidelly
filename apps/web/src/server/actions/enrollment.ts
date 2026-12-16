@@ -36,14 +36,16 @@ export const joinBranch = publicAction
     const { joinCode, turnstileToken, website, ...form } = parsedInput;
     const ip = ctx.request.ip ?? "unknown";
     const byIp = await rateLimits.enrollmentIp.limit(ip);
-    const byEmail = await rateLimits.enrollmentEmail.limit(emailKey(form.email));
-    if (!byIp.allowed || !byEmail.allowed) throw new ActionError("rate_limited");
+    if (!byIp.allowed) throw new ActionError("rate_limited");
 
     // A filled honeypot gets the usual answer and nothing is written.
     if (website !== "") return { message: "check_wallet" as const, walletLink: null };
     if (!(await verifyTurnstile(turnstileToken, ctx.request.ip))) {
       throw new ActionError("captcha_failed");
     }
+    // Only after the captcha: otherwise anyone could use up someone else's email quota.
+    const byEmail = await rateLimits.enrollmentEmail.limit(emailKey(form.email));
+    if (!byEmail.allowed) throw new ActionError("rate_limited");
     const platform = platformOf(ctx.request.userAgent);
     if (platform === null) throw new ActionError("unsupported_device");
 

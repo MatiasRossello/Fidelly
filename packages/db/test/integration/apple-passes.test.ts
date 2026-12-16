@@ -5,6 +5,7 @@ import { beforeAll, describe, expect, inject, it } from "vitest";
 import { withServiceRole } from "../../src/admin";
 import { getDatabase } from "../../src/client";
 import { DrizzlePassContentSource } from "../../src/queries/pass-content";
+import { cardsInWallets, touchApplePasses } from "../../src/queries/program-cards";
 import { DrizzleApplePassRegistry } from "../../src/repositories/apple-pass-registry";
 import { applePasses, cards } from "../../src/schema";
 import { asOwner, businessWithActiveProgram, enrollAnonymously, type Owner } from "./card-fixture";
@@ -91,6 +92,20 @@ describe("Apple passes and device registrations (service_role, CLAUDE.md §4.4)"
       tx.select({ removed: cards.walletRemovedAt }).from(cards).where(eq(cards.id, cardId)),
     );
     expect(card?.removed).toEqual(at);
+
+    // Added back to an iPhone: no longer counted as removed.
+    await asService((registry) =>
+      registry.register({
+        deviceLibraryId: "device-c",
+        serialNumber: pass.serialNumber,
+        businessId: owner.business.id,
+        pushToken: "push-c",
+      }),
+    );
+    const [back] = await asOwner(database, owner, (tx) =>
+      tx.select({ removed: cards.walletRemovedAt }).from(cards).where(eq(cards.id, cardId)),
+    );
+    expect(back?.removed).toBeNull();
   });
 
   it("owners see their pass but never the token hash nor the push tokens", async () => {
@@ -124,5 +139,23 @@ describe("Apple passes and device registrations (service_role, CLAUDE.md §4.4)"
       new DrizzlePassContentSource(tx).load(cardIdSchema.parse(randomUUID())),
     );
     expect(missing).toBeNull();
+  });
+
+  it("a design change finds the program's cards in wallets and marks their Apple passes", async () => {
+    const [row] = await asOwner(database, owner, (tx) =>
+      tx.select({ programId: cards.programId }).from(cards).where(eq(cards.id, cardId)),
+    );
+    const programId = row?.programId ?? "";
+    const before = await asService((registry) => registry.findBySerial(pass.serialNumber));
+    const at = new Date(Date.now() + 60_000);
+    const found = await withServiceRole(database, async (tx) => {
+      const inWallets = await cardsInWallets(tx, programId);
+      await touchApplePasses(tx, [cardId], at);
+      return inWallets;
+    });
+    expect(found).toContainEqual({ id: cardId, platform: "apple" });
+    const after = await asService((registry) => registry.findBySerial(pass.serialNumber));
+    expect(after?.updatedAt).toEqual(at);
+    expect(after?.updatedAt.getTime()).toBeGreaterThan(before?.updatedAt.getTime() ?? 0);
   });
 });

@@ -1,7 +1,7 @@
 -- Fase 2: anonymous sign-up through the branch link; customers, cards and passes isolated per
 -- business; one card in progress per customer and branch (FASES.md, Fase 2).
 begin;
-select plan(24);
+select plan(25);
 
 select tests.create_user('owner-a-f2@fidelly.test') as a \gset user_
 select tests.create_user('owner-b-f2@fidelly.test') as b \gset user_
@@ -59,31 +59,26 @@ select gen_random_uuid() as one \gset card_
 select is(
   public.enroll_customer(
     :'branch_a', :'program_a', :'customer_one', 'Ana', 'Pérez', 'ana@example.com', '1990-05-20',
-    '2026-12-15', null, :'card_one', repeat('a', 43), 'google', gen_random_uuid(),
-    '{}'::jsonb, now()),
+    '2026-12-15', null, :'card_one', repeat('a', 43), 'google', gen_random_uuid()),
   'issued',
   'anon enrolls a new customer');
 select is(
   public.enroll_customer(
     :'branch_a', :'program_a', gen_random_uuid(), 'Otra', 'Persona', 'ana@example.com', '1980-01-01',
-    '2026-12-15', null, gen_random_uuid(), repeat('b', 43), 'apple', gen_random_uuid(),
-    '{}'::jsonb, now()),
+    '2026-12-15', null, gen_random_uuid(), repeat('b', 43), 'apple', gen_random_uuid()),
   'existing',
   'the same email in the same branch answers existing');
 select throws_ok(
   format($$select public.enroll_customer(%L, %L, gen_random_uuid(), 'Ana', 'P', 'b@example.com',
-    '1990-05-20', '2026-12-15', null, gen_random_uuid(), repeat('c', 43), null, gen_random_uuid(),
-    '{}'::jsonb, now())$$, :'branch_b', :'program_draft'),
+    '1990-05-20', '2026-12-15', null, gen_random_uuid(), repeat('c', 43), null, gen_random_uuid())$$, :'branch_b', :'program_draft'),
   'FL002', null, 'a branch without an active program refuses the sign-up');
 select throws_ok(
   format($$select public.enroll_customer(%L, %L, gen_random_uuid(), 'Ana', 'P', 'b@example.com',
-    '1990-05-20', '2026-12-15', null, gen_random_uuid(), repeat('c', 43), null, gen_random_uuid(),
-    '{}'::jsonb, now())$$, :'branch_b', :'program_a'),
+    '1990-05-20', '2026-12-15', null, gen_random_uuid(), repeat('c', 43), null, gen_random_uuid())$$, :'branch_b', :'program_a'),
   'FL002', null, 'a program of another branch cannot be enrolled into');
 select throws_ok(
   format($$select public.enroll_customer(%L, %L, gen_random_uuid(), 'Ana', 'P', 'Mayus@Example.com',
-    '1990-05-20', '2026-12-15', null, gen_random_uuid(), repeat('d', 43), null, gen_random_uuid(),
-    '{}'::jsonb, now())$$, :'branch_a', :'program_a'),
+    '1990-05-20', '2026-12-15', null, gen_random_uuid(), repeat('d', 43), null, gen_random_uuid())$$, :'branch_a', :'program_a'),
   '23514', null, 'emails are stored lower-cased only');
 
 -- anon never reads a table.
@@ -101,6 +96,11 @@ select results_eq(
          :'business_a'),
   array[1],
   'one CardIssued event in the outbox, written with the card');
+select is(
+  (select payload from public.outbox_events where business_id = :'business_a' and type = 'CardIssued'),
+  jsonb_build_object('cardId', :'card_one'::uuid, 'programId', :'program_a'::uuid,
+                     'branchId', :'branch_a'::uuid, 'platform', 'google'),
+  'the event is built by the database from the card it wrote');
 
 -- One card in progress per customer and branch.
 select throws_ok(

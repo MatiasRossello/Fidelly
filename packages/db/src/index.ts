@@ -24,6 +24,7 @@ export { DrizzleEnrollmentRepository } from "./repositories/enrollment-repositor
 export { DrizzleApplePassRegistry } from "./repositories/apple-pass-registry";
 export { DrizzlePassContentSource } from "./queries/pass-content";
 export { branchJoinCode } from "./queries/join-code";
+export { cardsInWallets, touchApplePasses, type CardToSync } from "./queries/program-cards";
 export {
   claimPendingEvents,
   markEventsProcessed,

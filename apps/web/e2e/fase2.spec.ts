@@ -108,6 +108,12 @@ test("the branch page shares the sign-up link, the QR and a printable version", 
   const link = await page.getByLabel("Link de alta").inputValue();
   expect(link).toMatch(/\/unirse\/[a-z2-7]{10}$/);
   joinPath = new URL(link).pathname;
+  // Activating the program left the empty strip ready for the first Google save link.
+  const strips = await sql<{ count: number }[]>`
+    select count(*)::int as count from storage.objects o
+    join public.branches b on o.name like b.business_id::text || '/passes/%/strip-0.png'
+    where o.bucket_id = 'brand-assets' and b.id = ${branchId}`;
+  expect(strips[0]?.count).toBe(1);
   await expect(
     page.getByAltText("Código QR para sumarse a la tarjeta de esta sucursal"),
   ).toBeVisible();

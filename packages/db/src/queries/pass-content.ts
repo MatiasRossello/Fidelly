@@ -3,6 +3,7 @@ import {
   addressSchema,
   cardIdSchema,
   cardStatuses,
+  passLogoPath,
   publicTokenSchema,
   type CardId,
   type PassContent,
@@ -39,6 +40,7 @@ export class DrizzlePassContentSource implements PassContentSource {
     const { card, customer, program, branch, business } = row;
     const located =
       branch.latitude !== null && branch.longitude !== null && branch.locationConfirmedAt !== null;
+    const passProgram = toProgram(program);
     return {
       card: {
         id: cardIdSchema.parse(card.id),
@@ -50,8 +52,8 @@ export class DrizzlePassContentSource implements PassContentSource {
       // Erased customers keep no name (CLAUDE.md §2.7); their pass is voided anyway.
       holderName: [customer.firstName, customer.lastName].filter(Boolean).join(" "),
       businessName: business.name,
-      logoPath: business.logoPath,
-      program: toProgram(program),
+      logoPath: passLogoPath(passProgram, business.logoPath),
+      program: passProgram,
       branch: {
         name: branch.name,
         address: addressSchema.parse({

@@ -5,6 +5,7 @@ import {
   domainError,
   err,
   ok,
+  passLogoPath,
   publicTokenSchema,
   syncCardPass,
   type PassContent,
@@ -88,5 +89,15 @@ describe("syncCardPass (CLAUDE.md §4.3)", () => {
       platform: "google",
     });
     expect(result).toEqual(err(domainError("wallet_unavailable")));
+  });
+});
+
+describe("passLogoPath", () => {
+  it("prefers the card design's logo and falls back to the business logo", () => {
+    const withLogo = { images: { logoPath: "b/programs/p/logo.png" } };
+    const without = { images: { logoPath: null } };
+    expect(passLogoPath(withLogo, "b/logo.png")).toBe("b/programs/p/logo.png");
+    expect(passLogoPath(without, "b/logo.png")).toBe("b/logo.png");
+    expect(passLogoPath(without, null)).toBeNull();
   });
 });

@@ -19,7 +19,7 @@ import { postgresErrorCode } from "../postgres-errors";
 import { programs } from "../schema";
 import { toProgram } from "./program-repository";
 
-/** Raised by enroll_customer when the program is no longer active (migration 20261215180000). */
+/** Raised by enroll_customer when the program is no longer active (migration 20261216120000). */
 const PROGRAM_UNAVAILABLE = "FL002";
 
 const signupSchema = z.object({
@@ -115,8 +115,7 @@ export class DrizzleEnrollmentRepository implements EnrollmentRepository {
           ${customer.branchId}, ${card.programId}, ${customer.id}, ${customer.firstName},
           ${customer.lastName}, ${customer.email}, ${customer.birthDate}::date,
           ${customer.privacyTextVersion}, ${customer.marketingTextVersion}, ${card.id},
-          ${card.publicToken}, ${card.platform}::public.wallet_platform, ${event.id},
-          ${JSON.stringify(event.payload)}::jsonb, ${event.occurredAt.toISOString()}::timestamptz
+          ${card.publicToken}, ${card.platform}::public.wallet_platform, ${event.id}
         ) as outcome
       `),
       );

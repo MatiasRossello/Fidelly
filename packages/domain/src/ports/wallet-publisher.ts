@@ -17,8 +17,16 @@ export interface PassContent {
     /** Confirmed pin; the proximity notice uses it only when the program enables it. */
     readonly location: ConfirmedLocation | null;
   };
-  /** Storage path of the business logo, if any. */
+  /** Storage path of the pass logo (passLogoPath), if any. */
   readonly logoPath: string | null;
+}
+
+/** The card design's own logo when the owner uploaded one, else the business logo (§2.2). */
+export function passLogoPath(
+  program: { readonly images: { readonly logoPath: string | null } },
+  businessLogoPath: string | null,
+): string | null {
+  return program.images.logoPath ?? businessLogoPath;
 }
 
 /** PassContent plus the public image URLs Google fetches (Apple embeds the images instead). */

@@ -6,7 +6,7 @@ import {
   type ApplePassRegistry,
   type CardId,
 } from "@fidelly/domain";
-import { and, eq, max, sql } from "drizzle-orm";
+import { and, eq, inArray, max, sql } from "drizzle-orm";
 import type { Transaction } from "../client";
 import { applePasses, appleRegistrations, cards } from "../schema";
 
@@ -71,6 +71,19 @@ export class DrizzleApplePassRegistry implements ApplePassRegistry {
       })
       // xmax = 0 only for a freshly inserted row.
       .returning({ inserted: sql<boolean>`(xmax = 0)` });
+    // Back in a wallet: the card no longer counts as removed (iOS metric, CLAUDE.md §4.4).
+    await this.tx
+      .update(cards)
+      .set({ walletRemovedAt: null })
+      .where(
+        inArray(
+          cards.id,
+          this.tx
+            .select({ id: applePasses.cardId })
+            .from(applePasses)
+            .where(eq(applePasses.serialNumber, registration.serialNumber)),
+        ),
+      );
     return row?.inserted ? "created" : "updated";
   }
 
