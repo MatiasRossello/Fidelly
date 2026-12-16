@@ -11,8 +11,10 @@ import {
   redeemReward,
   reissuePass,
   restartAfterRedeem,
+  redeemBirthdayBenefit,
   type Card,
   type StampDeps,
+  type StampTarget,
 } from "../src";
 import { aBranch, aBusiness, aProgram } from "./support/fixtures";
 import { InMemoryStampRepository } from "./support/in-memory-stamp-repository";
@@ -44,7 +46,11 @@ let repository: InMemoryStampRepository;
 let deps: StampDeps;
 let card: Card;
 
-function seed(overrides: Partial<Card> = {}, lastStampAt: Date | null = null): void {
+function seed(
+  overrides: Partial<Card> = {},
+  lastStampAt: Date | null = null,
+  birthdayBenefit: StampTarget["birthdayBenefit"] = null,
+): void {
   card = aCard(overrides);
   repository.targets.clear();
   repository.add({
@@ -57,6 +63,7 @@ function seed(overrides: Partial<Card> = {}, lastStampAt: Date | null = null): v
       minMinutesBetweenStamps: 10,
     },
     customerFirstName: "Ana",
+    birthdayBenefit,
   });
 }
 
@@ -303,6 +310,57 @@ describe("reissuePass", () => {
     expect(await reissue("google", aBusiness().id)).toEqual({
       ok: false,
       error: { code: "card_not_found" },
+    });
+  });
+});
+
+describe("redeemBirthdayBenefit", () => {
+  const benefit = {
+    id: randomUUID(),
+    text: "Un café de regalo",
+    expiresAt: new Date("2026-12-20T13:00:00.000Z"),
+  };
+
+  it("shows the available benefit when the card is scanned", async () => {
+    seed({}, null, benefit);
+    const result = await lookupCard(deps, scan());
+    expect(result).toMatchObject({
+      ok: true,
+      value: { birthdayBenefit: { text: benefit.text, expiresAt: benefit.expiresAt } },
+    });
+  });
+
+  it("redeems once without touching the stamps, and a repeated key replays", async () => {
+    seed({ stamps: 2 }, null, benefit);
+    const operation = scan();
+    const first = await redeemBirthdayBenefit(deps, operation);
+    expect(first).toMatchObject({
+      ok: true,
+      value: { stamps: 2, birthdayBenefit: null, redeemedBirthdayBenefitId: benefit.id },
+    });
+    expect(repository.birthdayRedemptions).toHaveLength(1);
+    expect(repository.birthdayRedemptions[0]?.outbox.type).toBe("BirthdayBenefitRedeemed");
+
+    const replayed = await redeemBirthdayBenefit(deps, operation);
+    expect(replayed).toMatchObject({ ok: true, value: { redeemedBirthdayBenefitId: null } });
+    expect(await redeemBirthdayBenefit(deps, scan())).toEqual({
+      ok: false,
+      error: { code: "no_birthday_benefit" },
+    });
+    expect(repository.birthdayRedemptions).toHaveLength(1);
+    expect(repository.saved).toHaveLength(0);
+  });
+
+  it("refuses without a benefit or once it expired", async () => {
+    expect(await redeemBirthdayBenefit(deps, scan())).toEqual({
+      ok: false,
+      error: { code: "no_birthday_benefit" },
+    });
+    seed({}, null, benefit);
+    now = benefit.expiresAt;
+    expect(await redeemBirthdayBenefit(deps, scan())).toEqual({
+      ok: false,
+      error: { code: "no_birthday_benefit" },
     });
   });
 });

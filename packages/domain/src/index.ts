@@ -33,6 +33,8 @@ export * from "./wallet/sync-card-pass";
 export * from "./card/stamps";
 export * from "./card/reissue";
 export * from "./ports/stamp-repository";
+export * from "./birthday/birthday";
+export * from "./ports/birthday-repository";
 export * from "./customer/tags";
 export * from "./customer/erasure";
 export * from "./customer/csv";

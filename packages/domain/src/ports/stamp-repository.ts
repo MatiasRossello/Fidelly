@@ -1,4 +1,5 @@
 import type { Card, PublicToken } from "../card/card";
+import type { BirthdayBenefitRedeemed } from "../birthday/birthday";
 import type { RewardRedeemed, StampAdded, StampEvent, StampsAdjusted } from "../card/stamps";
 import type { BusinessId, CardId } from "../shared/ids";
 
@@ -14,11 +15,19 @@ export interface StampTarget {
   };
   /** First name only: what the counter needs to greet the customer. */
   readonly customerFirstName: string;
+  /** The card's birthday benefit that is still unused and unexpired, if any (CLAUDE.md §2.4). */
+  readonly birthdayBenefit: AvailableBirthdayBenefit | null;
+}
+
+export interface AvailableBirthdayBenefit {
+  readonly id: string;
+  readonly text: string;
+  readonly expiresAt: Date;
 }
 
 /** What one idempotency key already did (a double tap answers with the same result). */
 export interface RecordedOperation {
-  readonly kind: StampEvent["kind"];
+  readonly kind: StampEvent["kind"] | "birthday";
   readonly cardId: CardId;
 }
 
@@ -26,6 +35,14 @@ export interface StampChange {
   readonly card: Card;
   readonly stampEvent: StampEvent;
   readonly outbox: StampAdded | RewardRedeemed | StampsAdjusted;
+}
+
+export interface BirthdayRedemption {
+  readonly benefitId: string;
+  readonly businessId: BusinessId;
+  readonly idempotencyKey: string;
+  readonly redeemedAt: Date;
+  readonly outbox: BirthdayBenefitRedeemed;
 }
 
 /**
@@ -36,8 +53,14 @@ export interface StampChange {
 export interface StampRepository {
   lockByToken(businessId: BusinessId, token: PublicToken): Promise<StampTarget | null>;
   lockById(businessId: BusinessId, cardId: CardId): Promise<StampTarget | null>;
+  /** What this key already did: a stamp operation or a birthday redemption. */
   findOperation(businessId: BusinessId, idempotencyKey: string): Promise<RecordedOperation | null>;
   save(change: StampChange): Promise<void>;
+  /**
+   * Marks the benefit used, only if it still is unused (one redemption, whatever the app does),
+   * and writes the outbox event. Returns false when it was already used.
+   */
+  redeemBirthday(redemption: BirthdayRedemption): Promise<boolean>;
   /** The wallet the card now lives in (reissued on another phone). */
   changePlatform(card: Card): Promise<void>;
 }
