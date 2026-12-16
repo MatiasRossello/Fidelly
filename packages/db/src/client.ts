@@ -55,3 +55,22 @@ export async function withRls<T>(
     return work(tx);
   });
 }
+
+/**
+ * Runs `work` in a transaction as Supabase's `anon` role: for the public sign-up page and form.
+ * anon reads no table; it may only call the security definer functions granted to it, which
+ * write atomically and answer only what the page may know (ADR 0007).
+ */
+export async function withAnon<T>(
+  database: Database,
+  work: (tx: Transaction) => Promise<T>,
+): Promise<T> {
+  return database.transaction(async (tx) => {
+    await tx.execute(sql`
+      select
+        set_config('request.jwt.claims', ${JSON.stringify({ role: "anon" })}, true),
+        set_config('role', 'anon', true)
+    `);
+    return work(tx);
+  });
+}

@@ -28,3 +28,9 @@ export interface Job<Name extends string = string, Data = unknown> {
 export interface JobQueue {
   enqueue(job: Job): Promise<void>;
 }
+
+/** Cryptographically secure random tokens. */
+export interface SecureTokens {
+  /** URL-safe token (base64url, no padding) carrying `bytes` random bytes. */
+  random(bytes: number): string;
+}

@@ -18,11 +18,17 @@ describe("Drizzle schema mirrors the SQL migrations (ADR 0002)", () => {
 
   it("covers every table of the migrations", () => {
     expect(tables.map((table) => getTableConfig(table).name).sort()).toEqual([
+      "apple_passes",
+      "apple_registrations",
       "audit_log",
       "branch_hours",
       "branches",
       "business_members",
       "businesses",
+      "cards",
+      "customers",
+      "google_classes",
+      "google_objects",
       "job_failures",
       "outbox_events",
       "platform_admins",

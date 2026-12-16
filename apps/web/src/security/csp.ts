@@ -9,6 +9,8 @@ export interface CspOptions {
   readonly formActionSources: readonly string[];
   /** Extra image origins (Supabase Storage brand images, map tiles). */
   readonly imageSources?: readonly string[];
+  /** Origins the page may frame (Cloudflare Turnstile widget). */
+  readonly frameSources?: readonly string[];
 }
 
 /**
@@ -33,7 +35,7 @@ export function buildContentSecurityPolicy(options: CspOptions): string {
     "object-src": ["'none'"],
     "base-uri": ["'self'"],
     "frame-ancestors": ["'none'"],
-    "frame-src": ["'none'"],
+    "frame-src": options.frameSources?.length ? [...options.frameSources] : ["'none'"],
     "worker-src": ["'self'", "blob:"],
     "manifest-src": ["'self'"],
   };

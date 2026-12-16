@@ -113,6 +113,7 @@ Beacons · app nativa · varios usuarios o roles por comercio (pero el modelo s�
 | Apple Wallet | Generación de `.pkpass` (por ejemplo `passkit-generator`) + web service propio + APNs por HTTP/2 |
 | Google Wallet | REST API de Google Wallet (Loyalty Class/Object) + JWT "Save to Google Wallet" (`google-auth-library`) |
 | Escaneo de QR | API `BarcodeDetector` con fallback a `@zxing/browser` |
+| Imágenes y QR | `sharp` (imagen *strip* de sellos del pase) y `qrcode` (QR de alta de cada sucursal) |
 | Tests | Vitest (unitarios e integración), Playwright (e2e) + `@axe-core/playwright`, pgTAP (políticas RLS) |
 | Calidad de código | ESLint (`typescript-eslint`, `eslint-plugin-boundaries`), Prettier, husky + lint-staged + gitleaks |
 | Observabilidad | Sentry 11 (con filtrado de datos personales y `dataCollection` apagado, ADR 0005) |
@@ -156,7 +157,7 @@ docs/
 - **Sincronización con wallets:** asíncrona, idempotente, con reintentos y backoff exponencial. Las tareas que fallan definitivamente van a una tabla de fallos visible para el superadmin. **Una operación del dueño nunca espera a Apple o Google.**
 
 ### 4.4 Apple Wallet — detalles
-- Tipo de pase: `storeCard`. Cada pase lleva `serialNumber`, `authenticationToken` (aleatorio, 32 bytes o más) y `webServiceURL`.
+- Tipo de pase: `storeCard`. Cada pase lleva `serialNumber`, `authenticationToken` (32 bytes o más, derivado con HMAC del serial; ver ADR 0008) y `webServiceURL`.
 - Web service (v1), dentro de `apps/web`:
   - `POST/DELETE /v1/devices/{deviceLibraryIdentifier}/registrations/{passTypeIdentifier}/{serialNumber}`
   - `GET /v1/devices/{deviceLibraryIdentifier}/registrations/{passTypeIdentifier}?passesUpdatedSince=`
@@ -169,7 +170,7 @@ docs/
 
 ### 4.5 Google Wallet — detalles
 - Una **LoyaltyClass** por programa, una **LoyaltyObject** por tarjeta.
-- Se agrega a la wallet con el botón "Save to Google Wallet" (JWT firmado con la cuenta de servicio, con vencimiento corto).
+- Se agrega a la wallet con el botón "Save to Google Wallet" (JWT firmado con la cuenta de servicio; la API no admite vencimiento: se muestra una sola vez, ver ADR 0008).
 - Progreso: `loyaltyPoints` ("7/10"); imágenes según lo que permita la API actual (verificalo).
 - Notificaciones: `notifyPreference` en las actualizaciones y `TEXT_AND_NOTIFY` en los mensajes, **respetando 3 por pase cada 24 h**.
 - Se desarrolla en **modo demo** (solo usuarios de prueba; los pases muestran "[TEST ONLY]").
@@ -203,7 +204,7 @@ Referencia general: **OWASP ASVS nivel 2**.
 - `import "server-only"` en todo módulo de servidor.
 - **Módulo único de server actions** (`apps/web/src/server/safe-action.ts`, con next-safe-action; ADR 0004). Es el único que importa `next-safe-action` y exporta tres envoltorios:
   - **`authedAction`** (todo lo del panel), que siempre: (1) valida la sesión y el paso de 2FA, (2) aplica rate limit, (3) resuelve el `business_id` y comprueba la membresía dentro de una transacción con RLS, (4) valida los datos con Zod, (5) registra en la auditoría, en la misma transacción, las acciones que modifican datos;
-  - **`publicAction`** (solo registro, login y recuperación de contraseña): rate limit por IP (y por email hasheado), Zod y respuestas genéricas;
+  - **`publicAction`** (solo registro, login, recuperación de contraseña y alta de clientes): rate limit por IP (y por email hasheado), Zod y respuestas genéricas. El alta de clientes suma Turnstile y campo trampa (§6.4);
   - **`userAction`** (cuenta sin comercio todavía o sin datos de un comercio: 2FA, contraseña, logout, alta del comercio): sesión verificada, rate limit por usuario y Zod.
 - **Prohibido** escribir server actions por fuera de esos envoltorios. El lint lo hace cumplir: `"use server"` solo en `src/server/actions/**`, y cada export ahí se construye con `.action(...)` de un envoltorio.
 - Los route handlers usan `publicRoute()` (`src/server/public-route.ts`): rate limit, Zod, CORS cerrado y errores normalizados. Única excepción: `/api/inngest`, que usa `serve()` de Inngest con verificación de firma. También lo verifica el lint.
@@ -240,7 +241,7 @@ Referencia general: **OWASP ASVS nivel 2**.
 - Vista previa de Vercel con Deployment Protection.
 
 ### 6.7 Secretos
-- El certificado de Apple (.p12 en base64 + contraseña), la clave de la cuenta de servicio de Google y las claves de Supabase, Inngest, Upstash, Turnstile y Sentry van **solo** en las variables cifradas de Vercel y en `.env.local` (en `.gitignore`).
+- El certificado de Apple (certificado y clave en PEM, en base64, + contraseña de la clave; ver la guía de rotación), la clave de la cuenta de servicio de Google y las claves de Supabase, Inngest, Upstash, Turnstile y Sentry van **solo** en las variables cifradas de Vercel y en `.env.local` (en `.gitignore`).
 - Hay un `.env.example` sin valores.
 - **gitleaks** en el hook de pre-commit (husky + lint-staged) y en el CI.
 - `docs/security/rotacion-de-secretos.md` describe cómo rotar cada secreto.

@@ -11,7 +11,7 @@ import type { SessionClaims } from "@/server/auth/session";
 import { database } from "@/server/db";
 
 /** Reads for the panel pages, always as the signed-in owner under RLS (CLAUDE.md §6.2). */
-interface Owner {
+export interface Owner {
   readonly claims: SessionClaims;
   readonly business: Business;
 }

@@ -1,8 +1,12 @@
 import { defineConfig, devices } from "@playwright/test";
 import { existsSync } from "node:fs";
+import { testAppleWalletEnv } from "./e2e/support/apple";
 
 // Same environment as the app (local Supabase, Upstash): tests read DATABASE_URL from it.
 if (existsSync(".env.local")) process.loadEnvFile(".env.local");
+
+// Without real Apple values, a self-signed stand-in (set once: workers inherit process.env).
+if (!process.env.APPLE_PASS_TYPE_IDENTIFIER) Object.assign(process.env, testAppleWalletEnv());
 
 const port = 3000;
 const baseURL = `http://localhost:${port}`;

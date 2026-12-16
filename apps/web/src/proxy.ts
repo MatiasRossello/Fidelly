@@ -12,6 +12,8 @@ const supabaseOrigin = new URL(env.NEXT_PUBLIC_SUPABASE_URL).origin;
 const sentryOrigin = new URL(env.NEXT_PUBLIC_SENTRY_DSN).origin;
 /** Map style, vector tiles, fonts and sprites (OpenFreeMap, ADR 0006). */
 const mapTilesOrigin = "https://tiles.openfreemap.org";
+/** Turnstile widget iframe on the customer sign-up (CLAUDE.md §6.4); its script loads with the nonce. */
+const turnstileOrigin = "https://challenges.cloudflare.com";
 const servedOverHttps = new URL(env.NEXT_PUBLIC_APP_URL).protocol === "https:";
 
 function isUnder(path: string, base: string): boolean {
@@ -54,6 +56,7 @@ export async function proxy(request: NextRequest) {
     connectSources: [supabaseOrigin, sentryOrigin, mapTilesOrigin],
     imageSources: [supabaseOrigin, mapTilesOrigin],
     formActionSources: [supabaseOrigin],
+    frameSources: [turnstileOrigin],
   });
 
   // Next.js reads the nonce from the request's CSP header and applies it to its own scripts.

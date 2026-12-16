@@ -16,7 +16,9 @@
     "typecheck": {
       "dependsOn": ["^typecheck"]
     },
-    "test": {},
+    "test": {
+      "passThroughEnv": ["CI", "GOOGLE_WALLET_ISSUER_ID", "GOOGLE_WALLET_SERVICE_ACCOUNT_KEY"]
+    },
     "test:rls": {
       "cache": false
     },

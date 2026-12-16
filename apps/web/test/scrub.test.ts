@@ -39,6 +39,12 @@ describe("scrub", () => {
     expect(result).toContain("failed with");
   });
 
+  it("removes calendar dates (birth dates) but keeps timestamps", () => {
+    const result = scrubString("born 1990-05-20 at 2026-12-15T16:00:00Z");
+    expect(result).not.toContain("1990-05-20");
+    expect(result).toContain("2026-12-15T16:00:00Z");
+  });
+
   it("redacts secrets in URL query strings and keeps the rest", () => {
     const url = "https://app.test/auth/confirm?token_hash=abc123&type=email&next=%2Fpanel";
     expect(scrubString(url)).toBe(

@@ -1,5 +1,6 @@
 export {
   getDatabase,
+  withAnon,
   withRls,
   type Database,
   type Transaction,
@@ -19,3 +20,14 @@ export {
   type AuditLogFilters,
   type AuditLogPage,
 } from "./queries/audit-log";
+export { DrizzleEnrollmentRepository } from "./repositories/enrollment-repository";
+export { DrizzleApplePassRegistry } from "./repositories/apple-pass-registry";
+export { DrizzlePassContentSource } from "./queries/pass-content";
+export { branchJoinCode } from "./queries/join-code";
+export { cardsInWallets, touchApplePasses, type CardToSync } from "./queries/program-cards";
+export {
+  claimPendingEvents,
+  markEventsProcessed,
+  recordJobFailure,
+  type OutboxEvent,
+} from "./queries/outbox";
