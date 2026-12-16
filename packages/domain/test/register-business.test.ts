@@ -51,6 +51,20 @@ describe("registerBusiness", () => {
     expect(saved.event.id).not.toBe(saved.business.id);
   });
 
+  it("keeps the category picked at sign-up", async () => {
+    const result = await run({ category: "bakery" });
+
+    expect(result.ok && result.value.category).toBe("bakery");
+  });
+
+  it("stores no category when none or an unknown one arrives", async () => {
+    const none = await run();
+    expect(none.ok && none.value.category).toBeNull();
+    businesses = new InMemoryBusinessRepository();
+    const unknown = await run({ category: "casino" });
+    expect(unknown.ok && unknown.value.category).toBeNull();
+  });
+
   it("trims the business name", async () => {
     const result = await run({ businessName: "   Panadería Sol  " });
 

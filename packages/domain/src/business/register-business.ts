@@ -5,6 +5,7 @@ import { businessIdSchema, eventIdSchema, type UserId } from "../shared/ids";
 import type { Locale } from "../shared/locale";
 import { err, ok, type Result } from "../shared/result";
 import {
+  businessCategorySchema,
   businessNameSchema,
   DEFAULT_BRAND_PRIMARY,
   DEFAULT_BRAND_SECONDARY,
@@ -17,6 +18,8 @@ export interface RegisterBusinessInput {
   readonly emailVerified: boolean;
   readonly businessName: string;
   readonly locale: Locale;
+  /** The category picked at sign-up; anything outside the list is stored as null. */
+  readonly category?: unknown;
 }
 
 export type RegisterBusinessError = DomainError<
@@ -61,6 +64,7 @@ export async function registerBusiness(
     contact: { email: null, phone: null, website: null, instagram: null },
     logoPath: null,
     status: "active",
+    category: businessCategorySchema.safeParse(input.category).data ?? null,
     createdAt: now,
   };
   const event: BusinessRegistered = {

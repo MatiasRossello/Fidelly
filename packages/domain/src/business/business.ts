@@ -19,6 +19,24 @@ export type BusinessName = z.infer<typeof businessNameSchema>;
 export const businessStatuses = ["active", "suspended"] as const;
 export type BusinessStatus = (typeof businessStatuses)[number];
 
+/**
+ * Business category ("rubro"), chosen at sign-up. Same list as the database check
+ * (migration 20261218120000_business_category).
+ */
+export const businessCategories = [
+  "cafe",
+  "restaurant",
+  "bakery",
+  "ice_cream",
+  "hair_barber",
+  "beauty",
+  "clothing",
+  "grocery",
+  "other",
+] as const;
+export const businessCategorySchema = z.enum(businessCategories);
+export type BusinessCategory = z.infer<typeof businessCategorySchema>;
+
 /** Roles inside a business. Only `owner` exists today (CLAUDE.md §5.3). */
 export const memberRoles = ["owner"] as const;
 export type MemberRole = (typeof memberRoles)[number];
@@ -72,6 +90,8 @@ export type BusinessSettings = z.infer<typeof businessSettingsSchema>;
 export interface Business extends BusinessSettings {
   readonly id: BusinessId;
   readonly status: BusinessStatus;
+  /** Null for businesses created before the category existed. */
+  readonly category: BusinessCategory | null;
   /** Path of the logo in the brand assets storage, or null. */
   readonly logoPath: string | null;
   readonly createdAt: Date;
