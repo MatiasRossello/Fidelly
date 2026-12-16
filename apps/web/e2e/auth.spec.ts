@@ -2,6 +2,7 @@ import AxeBuilder from "@axe-core/playwright";
 import { expect, test } from "@playwright/test";
 import { alert, logIn, newAccount, newPassword, signUpAndConfirm } from "./support/accounts";
 import { countEmailsTo, waitForAuthLink } from "./support/mailpit";
+import { chooseTheme } from "./support/theme";
 import { totp } from "./support/totp";
 
 /**
@@ -210,7 +211,7 @@ test.describe("auth screens accessibility (axe, WCAG 2.2 AA)", () => {
   for (const path of ["/login", "/registro", "/recuperar", "/en/login", "/en/registro"]) {
     for (const theme of ["light", "dark"] as const) {
       test(`${path} (${theme})`, async ({ page }) => {
-        await page.emulateMedia({ colorScheme: theme });
+        await chooseTheme(page, theme);
         await page.goto(path);
         await expect(page.locator("html")).toHaveClass(new RegExp(theme));
         const results = await new AxeBuilder({ page })
