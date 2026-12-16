@@ -59,7 +59,7 @@ export async function BrandPanel() {
       <Isotype
         size={416}
         large
-        className="pointer-events-none absolute top-1/2 -right-40 size-[26rem] -translate-y-1/2 -rotate-12 drop-shadow-2xl xl:-right-36"
+        className="pointer-events-none absolute top-[60%] -right-64 size-[38rem] -translate-y-1/2 -rotate-12 drop-shadow-2xl xl:-right-56 xl:size-[44rem]"
       />
       <div className="relative grid max-w-md gap-4">
         <p className="font-heading text-6xl leading-[0.95] font-extrabold tracking-tight xl:text-7xl">
