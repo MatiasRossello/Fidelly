@@ -28,7 +28,6 @@
     "businessName": "Business name",
     "code": "6-digit code",
     "passwordHint": "At least 12 characters, with upper case, lower case and numbers.",
-    "orContinue": "or",
     "google": "Continue with Google",
     "signUp": {
       "title": "Create your account",
@@ -46,7 +45,8 @@
       "noAccount": "No account yet?",
       "signUp": "Create one",
       "linkError": "The link is invalid or expired. Ask for a new one.",
-      "oauthError": "We couldn't complete the Google sign-in. Please try again."
+      "oauthError": "We couldn't complete the Google sign-in. Please try again.",
+      "subtitle": "Sign in to your business panel."
     },
     "mfa": {
       "title": "Two-step verification",
@@ -123,7 +123,21 @@
       "title": "Two-step verification",
       "subtitle": "Turn it on to continue. You will need an authenticator app.",
       "continue": "Continue"
-    }
+    },
+    "brand": {
+      "headline": "Your customers come back.",
+      "body": "Stamp cards in Apple Wallet and Google Wallet. Every visit counts, and every reward is a reason to return.",
+      "toastTitle": "+1 stamp",
+      "toastBody": "Just now, at the counter",
+      "cardName": "Corner Café",
+      "cardLabel": "Stamps",
+      "cardReward": "Reward: a free coffee",
+      "rewardLabel": "Almost there",
+      "rewardName": "Free coffee"
+    },
+    "orEmail": "or with your email",
+    "showPassword": "Show",
+    "hidePassword": "Hide"
   },
   "account": {
     "title": "Account",

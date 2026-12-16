@@ -26,6 +26,9 @@ export default defineConfig({
     // Argentina first: Spanish unless a test opens an /en page (next-intl reads Accept-Language).
     locale: "es-AR",
     timezoneId: "America/Argentina/Buenos_Aires",
+    // No fades or colour transitions: axe measures contrast on the final colours, not on a
+    // frame in between (globals.css cuts animations under prefers-reduced-motion).
+    contextOptions: { reducedMotion: "reduce" },
     trace: "retain-on-failure",
   },
   projects: [

@@ -8,21 +8,26 @@ export function initialsOf(name: string): string {
   return letters.filter(Boolean).join("").toLocaleUpperCase() || "?";
 }
 
-/** Initials in a soft violet circle; decorative, the name is always written next to it. */
+/**
+ * Initials in a soft violet circle. Decorative by default (the name is written next to it);
+ * `decorative={false}` when the initials are the only visible text of a control.
+ */
 function Avatar({
   name,
   size = "default",
   tone = "soft",
+  decorative = true,
   className,
   ...props
 }: Omit<React.ComponentProps<"span">, "children"> & {
   readonly name: string;
   readonly size?: "sm" | "default" | "lg";
   readonly tone?: "soft" | "primary" | "reward";
+  readonly decorative?: boolean;
 }) {
   return (
     <span
-      aria-hidden="true"
+      aria-hidden={decorative ? true : undefined}
       data-slot="avatar"
       className={cn(
         "inline-flex shrink-0 items-center justify-center rounded-full font-heading font-extrabold select-none",

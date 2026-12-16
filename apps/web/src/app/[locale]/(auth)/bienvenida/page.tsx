@@ -20,7 +20,7 @@ export default async function OnboardingPage() {
   return (
     <>
       <div className="grid gap-1">
-        <h1 className="text-2xl">{t("title")}</h1>
+        <h1 className="text-4xl">{t("title")}</h1>
         <p className="text-muted-foreground">{t("subtitle")}</p>
       </div>
       <OnboardingForm defaultName={defaultName} />

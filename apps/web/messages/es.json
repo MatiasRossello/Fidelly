@@ -28,7 +28,6 @@
     "businessName": "Nombre del comercio",
     "code": "Código de 6 dígitos",
     "passwordHint": "Mínimo 12 caracteres, con mayúsculas, minúsculas y números.",
-    "orContinue": "o",
     "google": "Continuar con Google",
     "signUp": {
       "title": "Creá tu cuenta",
@@ -46,7 +45,8 @@
       "noAccount": "¿No tenés cuenta?",
       "signUp": "Creá una",
       "linkError": "El enlace no es válido o venció. Pedí uno nuevo.",
-      "oauthError": "No pudimos completar el ingreso con Google. Probá de nuevo."
+      "oauthError": "No pudimos completar el ingreso con Google. Probá de nuevo.",
+      "subtitle": "Entrá al panel de tu comercio."
     },
     "mfa": {
       "title": "Verificación en dos pasos",
@@ -123,7 +123,21 @@
       "title": "Verificación en dos pasos",
       "subtitle": "Activala para continuar. Vas a necesitar una app de autenticación.",
       "continue": "Continuar"
-    }
+    },
+    "brand": {
+      "headline": "Tus clientes vuelven.",
+      "body": "Tarjetas de sellos en Apple Wallet y Google Wallet. Cada visita suma, y cada premio es un motivo para volver.",
+      "toastTitle": "+1 sello",
+      "toastBody": "Recién, en el mostrador",
+      "cardName": "Café de la esquina",
+      "cardLabel": "Sellos",
+      "cardReward": "Premio: un café gratis",
+      "rewardLabel": "Ya casi",
+      "rewardName": "Café gratis"
+    },
+    "orEmail": "o con tu email",
+    "showPassword": "Ver",
+    "hidePassword": "Ocultar"
   },
   "account": {
     "title": "Cuenta",
