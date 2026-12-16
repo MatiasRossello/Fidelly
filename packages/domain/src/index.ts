@@ -35,6 +35,8 @@ export * from "./card/reissue";
 export * from "./ports/stamp-repository";
 export * from "./birthday/birthday";
 export * from "./ports/birthday-repository";
+export * from "./campaign/campaign";
+export * from "./ports/campaign-repository";
 export * from "./customer/tags";
 export * from "./customer/erasure";
 export * from "./customer/csv";
