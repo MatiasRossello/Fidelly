@@ -48,7 +48,7 @@
     "@fidelly/config": "workspace:*",
     "@playwright/test": "^1.0.0",
     "@tailwindcss/postcss": "^4.0.0",
-    "@types/node": "^24.0.0",
+    "@types/node": "^26.6.12",
     "@types/qrcode": "^1.5.6",
     "@types/react": "^19.0.0",
     "@types/react-dom": "^19.0.0",
