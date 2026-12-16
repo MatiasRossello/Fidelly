@@ -392,7 +392,7 @@ Además: e2e de Campañas, Escáner y ficha con axe en 390, 820 y 1280 px, en cl
   - un error de formulario es un recuadro marcado, se centra en pantalla y toma el foco;
   - si falta un campo, el formulario lleva al primero con problemas y le pone el foco.
 - **Contraseña:** cada requisito se marca en vivo con ✓ o ✗ en el alta, la recuperación y el cambio de contraseña.
-- **Rubro:** se elige al crear la cuenta, con email o con Google (onboarding). Va en la columna `businesses.category` (migración `20261218120000_business_category`, con check de valores y pgTAP).
+- **Rubro:** se elige al crear la cuenta, con email o con Google (onboarding). Va en la columna `businesses.category` (migración `20261218130000_business_category`, con check de valores y pgTAP).
 - **Barra lateral:** abajo aparecen el usuario (el nombre de Google o el email), Ajustes y Cerrar sesión.
 - **Google:**
   - el botón lleva el logo;
@@ -402,7 +402,7 @@ Además: e2e de Campañas, Escáner y ficha con axe en 390, 820 y 1280 px, en cl
 ### Pendiente
 
 - **Supabase de la nube:**
-  - aplicar la migración `20261218120000_business_category`;
+  - aplicar la migración `20261218130000_business_category`;
   - en Authentication → Sign In / Providers → Email, tener activado **Confirm email**;
   - en Authentication → URL Configuration, que la lista de URLs permitidas incluya `https://fidelly-fidelly.vercel.app/**` (y el dominio propio cuando funcione).
 - **Mails en producción:** el envío que trae Supabase de fábrica manda muy pocos mails por hora. Hace falta un SMTP propio antes de abrir el registro al público.

@@ -21,7 +21,7 @@ export type BusinessStatus = (typeof businessStatuses)[number];
 
 /**
  * Business category ("rubro"), chosen at sign-up. Same list as the database check
- * (migration 20261218120000_business_category).
+ * (migration 20261218130000_business_category).
  */
 export const businessCategories = [
   "cafe",
