@@ -111,7 +111,9 @@
       "captcha_failed": "No pudimos verificar que seas una persona. Probá de nuevo.",
       "unsupported_device": "Abrí esta página desde tu celular para guardar la tarjeta.",
       "no_active_program": "Esta sucursal todavía no tiene una tarjeta disponible.",
-      "invalid_customer": "Revisá los datos marcados."
+      "invalid_customer": "Revisá los datos marcados.",
+      "card_not_active": "Esta tarjeta está dada de baja.",
+      "wallet_not_configured": "Esa wallet todavía no está disponible."
     },
     "mfaSetup": {
       "title": "Verificación en dos pasos",
@@ -508,7 +510,8 @@
     "entities": {
       "business": "Comercio",
       "branch": "Sucursales",
-      "program": "Programas"
+      "program": "Programas",
+      "card": "Tarjetas"
     },
     "timezoneNote": "Las fechas están en hora de Argentina.",
     "emptyTitle": "No hay actividad",
@@ -541,6 +544,12 @@
         "archive": "Programa archivado",
         "duplicate": "Programa duplicado",
         "change-image": "Cambio de imagen de un programa"
+      },
+      "card": {
+        "stamp": "Sello sumado",
+        "redeem": "Premio canjeado",
+        "adjust": "Ajuste manual de sellos",
+        "reissue": "Pase reemitido"
       }
     }
   },
@@ -551,6 +560,134 @@
     "notPng": "La imagen tiene que ser un PNG.",
     "tooLarge": "La imagen pesa más de 1 MB.",
     "saved": "La imagen se guardó."
+  },
+  "join": {
+    "title": "Sumate a {business}",
+    "notFound": "Página no encontrada",
+    "noProgram": "Esta sucursal todavía no tiene una tarjeta de sellos. Volvé a intentarlo más adelante.",
+    "reward": "Juntá {stamps} sellos y ganá: {reward}",
+    "firstName": "Nombre",
+    "lastName": "Apellido",
+    "email": "Email",
+    "birthDate": "Fecha de nacimiento",
+    "honeypot": "No completes este campo",
+    "privacy": "Acepto la <privacy>política de privacidad</privacy> y los <terms>términos y condiciones</terms>.",
+    "marketing": "Quiero recibir novedades y promociones de este comercio (opcional).",
+    "submit": "Obtener mi tarjeta",
+    "submitting": "Enviando…",
+    "doneTitle": "¡Listo!",
+    "doneBody": "Revisá tu wallet.",
+    "addToApple": "Agregar a Apple Wallet",
+    "addToGoogle": "Agregar a Google Wallet",
+    "appleSoon": "Apple Wallet disponible pronto.",
+    "desktop": "Escaneá este código con la cámara de tu celular para sumarte y guardar la tarjeta en tu wallet.",
+    "desktopQrAlt": "Código QR con el link de esta página",
+    "noScript": "Para sumarte necesitás tener JavaScript activado: lo usamos para verificar que seas una persona."
+  },
+  "scanner": {
+    "intro": "Escaneá el QR de la tarjeta del cliente para sumar un sello o canjear el premio.",
+    "branch": "Sucursal",
+    "cameraHeading": "Cámara",
+    "startCamera": "Escanear con la cámara",
+    "stopCamera": "Detener la cámara",
+    "cameraHint": "Apuntá al QR de la tarjeta en el celular del cliente.",
+    "cameraError": "No pudimos abrir la cámara. Revisá el permiso del navegador o escribí el código.",
+    "codeForm": "Buscar una tarjeta por su código",
+    "codeLabel": "Código de la tarjeta",
+    "codeHint": "Lo escribe un lector conectado o lo podés pegar.",
+    "lookup": "Buscar tarjeta",
+    "resultLabel": "Tarjeta escaneada",
+    "anonymous": "Cliente",
+    "progress": "{stamps} de {required} sellos",
+    "rewardReady": "Premio disponible: {reward}",
+    "addStamp": "Sumar sello",
+    "redeem": "Canjear premio",
+    "redeemTitle": "¿Canjear el premio de {name}?",
+    "redeemBody": "{reward}. Después la tarjeta vuelve a 0 sellos.",
+    "redeemConfirm": "Canjear",
+    "stamped": "Listo: {stamps} de {required} sellos.",
+    "redeemed": "Premio canjeado. La tarjeta empieza de nuevo.",
+    "noBranchesTitle": "Primero creá una sucursal",
+    "noBranchesBody": "El escáner suma sellos en las tarjetas de tus sucursales.",
+    "noBranchesAction": "Crear sucursal",
+    "refusals": {
+      "card_not_found": "No encontramos esa tarjeta en tu comercio.",
+      "wrong_branch": "Esta tarjeta es de otra sucursal: los sellos valen solo donde se emitió.",
+      "card_not_active": "Esta tarjeta está dada de baja.",
+      "reward_pending": "Esta tarjeta ya tiene el premio disponible: canjealo antes de sumar sellos.",
+      "too_soon": "Ya sumó un sello hace poco. Vas a poder sumar otro en {minutes, plural, one {# minuto} other {# minutos}}.",
+      "no_reward": "Esta tarjeta todavía no tiene el premio disponible.",
+      "invalid_adjustment": "El ajuste no es válido."
+    }
+  },
+  "customers": {
+    "intro": "Las personas que se sumaron a tus programas, con su tarjeta.",
+    "searchLabel": "Buscar por nombre o email",
+    "search": "Buscar",
+    "listLabel": "Clientes",
+    "progress": "{stamps}/{required}",
+    "reward": "Premio",
+    "emptyTitle": "Todavía no hay clientes",
+    "emptyBody": "Compartí el link o el QR de alta de tu sucursal para que se sumen.",
+    "emptyAction": "Ver sucursales",
+    "noResultsTitle": "Sin resultados",
+    "noResultsBody": "Nadie coincide con «{search}».",
+    "profile": {
+      "title": "Ficha del cliente",
+      "back": "Clientes",
+      "data": "Datos",
+      "email": "Email",
+      "birthDate": "Fecha de nacimiento",
+      "joined": "Se sumó",
+      "marketing": "Mensajes de marketing",
+      "marketingYes": "Aceptó el {date}",
+      "marketingNo": "No aceptó",
+      "card": "Tarjeta",
+      "noCard": "No tiene tarjeta.",
+      "progress": "{stamps} de {required} sellos",
+      "cycle": "Vuelta {cycle}",
+      "status": {
+        "in_progress": "En curso",
+        "reward_available": "Premio disponible",
+        "voided": "Dada de baja"
+      },
+      "platform": {
+        "google": "Android",
+        "apple": "iPhone",
+        "none": "Sin wallet"
+      },
+      "removed": "La borró de su iPhone el {date}.",
+      "adjustTitle": "Ajuste manual",
+      "reissueTitle": "Reemitir el pase",
+      "reissueBody": "Si perdió el pase o cambió de teléfono, elegí su teléfono y que escanee el QR acá mismo. Conserva sus sellos.",
+      "history": "Historial",
+      "historyEmptyTitle": "Sin movimientos",
+      "historyEmptyBody": "Acá vas a ver los sellos, ajustes y canjes de la tarjeta.",
+      "kinds": {
+        "scan": "Sello sumado",
+        "manual": "Ajuste manual: {delta, plural, =1 {+1 sello} =-1 {−1 sello} other {{delta} sellos}}",
+        "redeem": "Premio canjeado"
+      }
+    },
+    "adjust": {
+      "delta": "Sellos a sumar o quitar",
+      "deltaHint": "Usá un número negativo para quitar (por ejemplo, −1).",
+      "reason": "Motivo",
+      "reasonHint": "Obligatorio. Queda en el registro de actividad.",
+      "submit": "Guardar ajuste",
+      "saved": "Ajuste guardado: {stamps} de {required} sellos."
+    },
+    "reissue": {
+      "google": "Para Android",
+      "apple": "Para iPhone",
+      "qrAlt": "QR para agregar el pase a la wallet",
+      "qrCaption": "Que el cliente lo escanee con la cámara de su teléfono. Vence en {minutes} minutos.",
+      "openLink": "Link del pase (para copiar)"
+    }
+  },
+  "passLink": {
+    "expiredTitle": "Este link ya no funciona",
+    "expiredBody": "Los links para agregar el pase duran 10 minutos. Pedile al comercio que te muestre uno nuevo."
   },
   "Metadata": {
     "title": "Fidelly — Tarjetas de fidelización en Apple y Google Wallet",
@@ -771,28 +908,5 @@
       "title": "Términos y condiciones",
       "body": "Los sellos valen solo en la sucursal donde te sumaste y no vencen. Cada comercio define su premio y sus condiciones."
     }
-  },
-  "join": {
-    "title": "Sumate a {business}",
-    "notFound": "Página no encontrada",
-    "noProgram": "Esta sucursal todavía no tiene una tarjeta de sellos. Volvé a intentarlo más adelante.",
-    "reward": "Juntá {stamps} sellos y ganá: {reward}",
-    "firstName": "Nombre",
-    "lastName": "Apellido",
-    "email": "Email",
-    "birthDate": "Fecha de nacimiento",
-    "honeypot": "No completes este campo",
-    "privacy": "Acepto la <privacy>política de privacidad</privacy> y los <terms>términos y condiciones</terms>.",
-    "marketing": "Quiero recibir novedades y promociones de este comercio (opcional).",
-    "submit": "Obtener mi tarjeta",
-    "submitting": "Enviando…",
-    "doneTitle": "¡Listo!",
-    "doneBody": "Revisá tu wallet.",
-    "addToApple": "Agregar a Apple Wallet",
-    "addToGoogle": "Agregar a Google Wallet",
-    "appleSoon": "Apple Wallet disponible pronto.",
-    "desktop": "Escaneá este código con la cámara de tu celular para sumarte y guardar la tarjeta en tu wallet.",
-    "desktopQrAlt": "Código QR con el link de esta página",
-    "noScript": "Para sumarte necesitás tener JavaScript activado: lo usamos para verificar que seas una persona."
   }
 }

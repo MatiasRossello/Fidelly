@@ -39,13 +39,36 @@ export interface PassView extends PassContent {
 
 export type WalletPublishError = DomainError<"wallet_unavailable" | "wallet_rejected">;
 
+export interface PublishOptions {
+  /** Ask the wallet to alert the customer (Google: notifyPreference; Apple: the push). */
+  readonly notify: boolean;
+}
+
 /**
  * One per platform (CLAUDE.md §4.3). Creates or updates the pass of a card; idempotent.
  * "wallet_unavailable" is worth retrying; "wallet_rejected" is not.
  */
 export interface WalletPublisher {
   readonly platform: WalletPlatform;
-  publish(view: PassView): Promise<Result<void, WalletPublishError>>;
+  publish(view: PassView, options: PublishOptions): Promise<Result<void, WalletPublishError>>;
+}
+
+/** Google shows at most 3 notifications per pass every 24 hours (CLAUDE.md §2.5, §4.5). */
+export const NOTIFICATIONS_PER_PASS = 3;
+export const NOTIFICATION_WINDOW_MS = 24 * 60 * 60 * 1000;
+
+/**
+ * Notifications sent per pass. `claim` takes one for this event when fewer than `limit` were sent
+ * since `since`; asking again for the same event gives the same answer (retried jobs).
+ */
+export interface NotificationLedger {
+  claim(request: {
+    readonly eventId: string;
+    readonly cardId: CardId;
+    readonly platform: WalletPlatform;
+    readonly limit: number;
+    readonly since: Date;
+  }): Promise<boolean>;
 }
 
 /** Reads what a card's pass shows; null when the card does not exist. */

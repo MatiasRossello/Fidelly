@@ -4,6 +4,7 @@ import {
   err,
   ok,
   type PassView,
+  type PublishOptions,
   type Result,
   type WalletPublisher,
   type WalletPublishError,
@@ -89,14 +90,21 @@ export class GoogleWalletPublisher implements WalletPublisher {
     private readonly http: WalletHttp = googleWalletHttp(config),
   ) {}
 
-  async publish(view: PassView): Promise<Result<void, WalletPublishError>> {
+  async publish(
+    view: PassView,
+    options: PublishOptions = { notify: false },
+  ): Promise<Result<void, WalletPublishError>> {
     const saved = await upsert(
       this.http,
       "loyaltyClass",
       loyaltyClassOf(this.config.issuerId, view),
     );
     if (!saved.ok) return saved;
-    return upsert(this.http, "loyaltyObject", loyaltyObjectOf(this.config.issuerId, view));
+    return upsert(
+      this.http,
+      "loyaltyObject",
+      loyaltyObjectOf(this.config.issuerId, view, options.notify),
+    );
   }
 
   /** Reads a resource back (integration tests and diagnostics). */

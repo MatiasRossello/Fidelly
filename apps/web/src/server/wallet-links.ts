@@ -27,30 +27,10 @@ function contentOf(card: Card, customer: Customer, signup: SignupBranch): PassCo
   };
 }
 
-/**
- * The "add to wallet" link of a card just issued (CLAUDE.md §2.7), built locally so the customer
- * never waits for Google or Apple (§4.3). null when that wallet is not configured (Apple without
- * the certificate shows "disponible pronto").
- */
-export function walletLinkFor(
-  issued: { readonly card: Card; readonly customer: Customer; readonly signup: SignupBranch },
-  now: Date,
-): string | null {
-  const { card } = issued;
-  if (card.platform === "apple") {
-    const apple = appleWalletConfig();
-    if (apple?.certificates == null) return null;
-    const token = downloadToken(
-      apple.authSecret,
-      { cardId: card.id, businessId: card.businessId },
-      now,
-    );
-    return `/api/wallet/apple/${token}`;
-  }
-  if (card.platform !== "google") return null;
+/** "Save to Google Wallet" link for this content, built locally (no call to Google). */
+export function googleSaveLink(content: PassContent, now: Date): string | null {
   const google = googleWalletConfig();
-  const content = contentOf(card, issued.customer, issued.signup);
-  if (google === null || content === null) return null;
+  if (google === null) return null;
   const paths = passImagePaths(content);
   const view = {
     ...content,
@@ -64,4 +44,32 @@ export function walletLinkFor(
     },
     now,
   );
+}
+
+/** Signed 10-minute download path of a card's Apple pass; null without the certificate. */
+export function appleDownloadPath(card: Pick<Card, "id" | "businessId">, now: Date): string | null {
+  const apple = appleWalletConfig();
+  if (apple?.certificates == null) return null;
+  const token = downloadToken(
+    apple.authSecret,
+    { cardId: card.id, businessId: card.businessId },
+    now,
+  );
+  return `/api/wallet/apple/${token}`;
+}
+
+/**
+ * The "add to wallet" link of a card just issued (CLAUDE.md §2.7), built locally so the customer
+ * never waits for Google or Apple (§4.3). null when that wallet is not configured (Apple without
+ * the certificate shows "disponible pronto").
+ */
+export function walletLinkFor(
+  issued: { readonly card: Card; readonly customer: Customer; readonly signup: SignupBranch },
+  now: Date,
+): string | null {
+  const { card } = issued;
+  if (card.platform === "apple") return appleDownloadPath(card, now);
+  if (card.platform !== "google") return null;
+  const content = contentOf(card, issued.customer, issued.signup);
+  return content === null ? null : googleSaveLink(content, now);
 }

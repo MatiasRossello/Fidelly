@@ -18,9 +18,25 @@ describe("outbox dispatch", () => {
       {
         id: `sync-card-${issued.id}`,
         name: "wallet/sync-card",
-        data: { eventId: issued.id, businessId: issued.businessId, cardId, platform: "google" },
+        data: {
+          eventId: issued.id,
+          businessId: issued.businessId,
+          cardId,
+          platform: "google",
+          notify: false,
+        },
       },
     ]);
+  });
+
+  it("alerts on stamps and redemptions, silently updates adjustments (CLAUDE.md §2.3)", () => {
+    const cardId = randomUUID();
+    const notifyOf = (type: string) =>
+      syncEventsFor([event({ cardId, platform: "apple", stamps: 1 }, type)])[0]?.data.notify;
+    expect(notifyOf("StampAdded")).toBe(true);
+    expect(notifyOf("RewardRedeemed")).toBe(true);
+    expect(notifyOf("StampsAdjusted")).toBe(false);
+    expect(syncEventsFor([event({ cardId, platform: "google" }, "SomethingElse")])).toEqual([]);
   });
 
   it("skips cards without a platform and malformed payloads", () => {
@@ -31,16 +47,17 @@ describe("outbox dispatch", () => {
 });
 
 describe("design changes", () => {
-  it("sync every Google card of the program, one idempotent job per event and card", () => {
+  it("syncs every card of the program in a wallet, silently, one job per event and card", () => {
     const programId = randomUUID();
     const changed = event({ programId }, "ProgramDesignChanged");
     const google = randomUUID();
+    const apple = randomUUID();
     const cards = new Map([
       [
         programId,
         [
           { id: google, platform: "google" as const },
-          { id: randomUUID(), platform: "apple" as const },
+          { id: apple, platform: "apple" as const },
         ],
       ],
     ]);
@@ -54,6 +71,18 @@ describe("design changes", () => {
           businessId: changed.businessId,
           cardId: google,
           platform: "google",
+          notify: false,
+        },
+      },
+      {
+        id: `sync-card-${changed.id}-${apple}`,
+        name: "wallet/sync-card",
+        data: {
+          eventId: changed.id,
+          businessId: changed.businessId,
+          cardId: apple,
+          platform: "apple",
+          notify: false,
         },
       },
     ]);

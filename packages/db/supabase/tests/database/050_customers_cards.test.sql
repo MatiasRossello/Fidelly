@@ -122,8 +122,8 @@ select tests.authenticate_as(:'user_b');
 select is_empty('select 1 from public.customers', 'B cannot read the customers of A');
 select is_empty('select 1 from public.cards', 'B cannot read the cards of A');
 select throws_ok(
-  format($$update public.cards set stamps = 5 where id = %L$$, :'card_one'),
-  '42501', null, 'owners cannot write cards directly');
+  format($$update public.cards set public_token = repeat('z', 43) where id = %L$$, :'card_one'),
+  '42501', null, 'owners cannot change the token, links or dates of a card');
 select throws_ok(
   'select auth_token_hash from public.apple_passes',
   '42501', null, 'owners never read the Apple auth token hashes');

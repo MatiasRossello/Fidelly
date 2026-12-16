@@ -25,6 +25,8 @@ export interface LoyaltyObject {
     readonly alternateText: string;
   };
   readonly heroImage: GoogleImage;
+  /** Transient: only on the request that should alert the customer (3 per pass in 24 h). */
+  readonly notifyPreference?: "NOTIFY_ON_UPDATE";
   readonly textModulesData: readonly {
     readonly id: string;
     readonly header: string;
@@ -73,7 +75,7 @@ export function loyaltyClassOf(issuerId: string, view: PassView): LoyaltyClass {
 }
 
 /** One object per card: progress "7/10", the QR with the public token (CLAUDE.md §5.2). */
-export function loyaltyObjectOf(issuerId: string, view: PassView): LoyaltyObject {
+export function loyaltyObjectOf(issuerId: string, view: PassView, notify = false): LoyaltyObject {
   const { card, program } = view;
   const progress = progressText(card.stamps, program.stampsRequired);
   const modules = [
@@ -90,5 +92,7 @@ export function loyaltyObjectOf(issuerId: string, view: PassView): LoyaltyObject
     barcode: { type: "QR_CODE", value: card.publicToken, alternateText: "" },
     heroImage: image(view.images.progressUrl, `${progress} sellos`),
     textModulesData: modules,
+    // A change of loyaltyPoints.balance with this field alerts the customer (CLAUDE.md §4.5).
+    ...(notify ? { notifyPreference: "NOTIFY_ON_UPDATE" as const } : {}),
   };
 }

@@ -1,10 +1,14 @@
 import type { WalletPlatform } from "../card/card";
-import type {
-  PassContentSource,
-  PassImageStore,
-  WalletPublisher,
-  WalletPublishError,
+import {
+  NOTIFICATION_WINDOW_MS,
+  NOTIFICATIONS_PER_PASS,
+  type NotificationLedger,
+  type PassContentSource,
+  type PassImageStore,
+  type WalletPublisher,
+  type WalletPublishError,
 } from "../ports/wallet-publisher";
+import type { Clock } from "../ports/infrastructure";
 import { domainError, type DomainError } from "../shared/errors";
 import type { CardId } from "../shared/ids";
 import { err, ok, type Result } from "../shared/result";
@@ -14,6 +18,8 @@ export interface SyncCardPassDeps {
   readonly images: PassImageStore;
   /** Platforms whose wallet is updated from the server (Google today; Apple pulls the pass). */
   readonly publishers: readonly WalletPublisher[];
+  readonly notifications: NotificationLedger;
+  readonly clock: Clock;
 }
 
 export type SyncCardPassError = WalletPublishError | DomainError<"card_not_found">;
@@ -25,13 +31,39 @@ export type SyncCardPassError = WalletPublishError | DomainError<"card_not_found
  */
 export async function syncCardPass(
   deps: SyncCardPassDeps,
-  input: { readonly cardId: CardId; readonly platform: WalletPlatform },
+  input: {
+    readonly cardId: CardId;
+    readonly platform: WalletPlatform;
+    /** The outbox event behind this sync: one notification claim per event. */
+    readonly eventId: string;
+    /** The change deserves an alert (a stamp, a redemption); design changes and adjustments do not. */
+    readonly notify: boolean;
+  },
 ): Promise<Result<"published" | "skipped", SyncCardPassError>> {
   const publisher = deps.publishers.find((candidate) => candidate.platform === input.platform);
   if (publisher === undefined) return ok("skipped");
   const content = await deps.passes.load(input.cardId);
   if (content === null) return err(domainError("card_not_found"));
   const images = await deps.images.urlsFor(content);
-  const published = await publisher.publish({ ...content, images });
+  const notify = input.notify && (await withinNotificationLimit(deps, input));
+  const published = await publisher.publish({ ...content, images }, { notify });
   return published.ok ? ok("published") : published;
+}
+
+/**
+ * Google allows 3 notifications per pass every 24 hours (CLAUDE.md §2.5): past that, the pass is
+ * still updated, silently. Apple has no such limit; its push is what makes the iPhone refresh.
+ */
+function withinNotificationLimit(
+  deps: SyncCardPassDeps,
+  input: { readonly cardId: CardId; readonly platform: WalletPlatform; readonly eventId: string },
+): Promise<boolean> {
+  if (input.platform === "apple") return Promise.resolve(true);
+  return deps.notifications.claim({
+    eventId: input.eventId,
+    cardId: input.cardId,
+    platform: input.platform,
+    limit: NOTIFICATIONS_PER_PASS,
+    since: new Date(deps.clock.now().getTime() - NOTIFICATION_WINDOW_MS),
+  });
 }

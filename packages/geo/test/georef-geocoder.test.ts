@@ -1,6 +1,20 @@
 import type { Address } from "@fidelly/domain";
-import { describe, expect, it } from "vitest";
+import { describe, expect, it, type TestContext } from "vitest";
 import { GeorefGeocoder } from "../src";
+
+type GeocodeResult = Awaited<ReturnType<GeorefGeocoder["geocode"]>>;
+
+/**
+ * Georef is a public service that sometimes refuses or drops shared CI addresses. When it cannot
+ * be reached the live answer says nothing about the adapter: the test is skipped, visibly,
+ * instead of failing. Any other answer is checked as usual.
+ */
+function skipIfUnreachable(context: TestContext, result: GeocodeResult): void {
+  // geocoder_unavailable is the only error the adapter reports.
+  if (!result.ok) {
+    context.skip("Georef could not be reached from this machine");
+  }
+}
 
 /** Real calls to Georef (no doubles): the adapter is only worth what the live API answers. */
 const geocoder = new GeorefGeocoder();
@@ -16,15 +30,16 @@ const address = (overrides: Partial<Address>): Address => ({
 });
 
 describe("GeorefGeocoder (live API)", () => {
-  it("finds a street address in Buenos Aires", async () => {
+  it("finds a street address in Buenos Aires", async (context) => {
     const result = await geocoder.geocode(address({}));
+    skipIfUnreachable(context, result);
     expect(result.ok).toBe(true);
     if (!result.ok || !result.value) throw new Error("expected coordinates");
     expect(result.value.latitude).toBeCloseTo(-34.5885, 2);
     expect(result.value.longitude).toBeCloseTo(-58.4109, 2);
   });
 
-  it("falls back to the town centre when the street has no coordinates", async () => {
+  it("falls back to the town centre when the street has no coordinates", async (context) => {
     const result = await geocoder.geocode(
       address({
         street: "Av. San Martín",
@@ -34,12 +49,13 @@ describe("GeorefGeocoder (live API)", () => {
         postalCode: "5152",
       }),
     );
+    skipIfUnreachable(context, result);
     if (!result.ok || !result.value) throw new Error("expected coordinates");
     expect(result.value.latitude).toBeCloseTo(-31.418, 1);
     expect(result.value.longitude).toBeCloseTo(-64.494, 1);
   });
 
-  it("returns null when neither the address nor the town exist", async () => {
+  it("returns null when neither the address nor the town exist", async (context) => {
     const result = await geocoder.geocode(
       address({
         street: "Calle Inexistente Xyzzy",
@@ -48,6 +64,7 @@ describe("GeorefGeocoder (live API)", () => {
         postalCode: "4400",
       }),
     );
+    skipIfUnreachable(context, result);
     expect(result).toEqual({ ok: true, value: null });
   });
 

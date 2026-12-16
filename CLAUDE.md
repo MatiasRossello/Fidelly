@@ -107,7 +107,7 @@ Beacons · app nativa · varios usuarios o roles por comercio (pero el modelo s�
 | Server actions | next-safe-action, solo a través de `src/server/safe-action.ts` (§6.1, ADR 0004) |
 | Variables de entorno | `@t3-oss/env-nextjs` |
 | Tareas en segundo plano | Inngest, detrás del puerto `JobQueue` |
-| Rate limiting | Upstash Redis (`@upstash/ratelimit`) |
+| Rate limiting | Upstash Redis (`@upstash/ratelimit`); también guarda 10 minutos los links de reemisión de pases |
 | Captcha | Cloudflare Turnstile |
 | Mapas y geocodificación | MapLibre GL + OpenFreeMap (mapa) y Georef (geocodificación), detrás del puerto `Geocoder` (ADR 0006) |
 | Apple Wallet | Generación de `.pkpass` (por ejemplo `passkit-generator`) + web service propio + APNs por HTTP/2 |

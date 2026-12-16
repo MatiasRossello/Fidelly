@@ -3,6 +3,7 @@ import { serve } from "inngest/next";
 import { env } from "@/env";
 import { BRAND_ASSETS_BUCKET } from "@/lib/assets";
 import { database } from "@/server/db";
+import { apnsConfig } from "@/server/apple-wallet";
 import { googleWalletConfig } from "@/server/google-wallet";
 
 /**
@@ -19,5 +20,6 @@ export const { GET, POST, PUT } = serve({
       bucket: BRAND_ASSETS_BUCKET,
     },
     google: googleWalletConfig(),
+    apple: apnsConfig(),
   }),
 });

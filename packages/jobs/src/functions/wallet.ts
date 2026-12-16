@@ -1,7 +1,10 @@
 import "server-only";
 import {
+  DrizzleNotificationLedger,
   DrizzlePassContentSource,
+  appleDevicesOf,
   cardsInWallets,
+  forgetAppleDevice,
   claimPendingEvents,
   markEventsProcessed,
   recordJobFailure,
@@ -11,8 +14,19 @@ import {
   type OutboxEvent,
 } from "@fidelly/db";
 import { withServiceRole } from "@fidelly/db/admin";
-import { cardIdSchema, syncCardPass, type WalletPublisher } from "@fidelly/domain";
-import { placeholderLogo, SharpStripRenderer } from "@fidelly/wallet-apple";
+import {
+  cardIdSchema,
+  syncCardPass,
+  type NotificationLedger,
+  type WalletPublisher,
+} from "@fidelly/domain";
+import {
+  ApnsClient,
+  ApplePushPublisher,
+  placeholderLogo,
+  SharpStripRenderer,
+  type ApnsConfig,
+} from "@fidelly/wallet-apple";
 import { GoogleWalletPublisher, type GoogleWalletConfig } from "@fidelly/wallet-google";
 import { NonRetriableError } from "inngest";
 import { z } from "zod";
@@ -25,13 +39,28 @@ export interface WalletJobDeps {
   readonly storage: StorageConfig;
   /** null while the Google Wallet issuer is not configured: Android passes are not synced. */
   readonly google: GoogleWalletConfig | null;
+  /** null while there is no Pass Type ID certificate: iPhones refresh only when they ask. */
+  readonly apple: ApnsConfig | null;
 }
 
 const SYNC_JOB = "wallet/sync-card";
 const BATCH = 100;
 const RETRIES = 5;
 
-const cardIssuedPayload = z.object({
+/** Events that change one card's pass, and whether the customer is alerted. */
+const CARD_EVENTS = {
+  CardIssued: false,
+  StampAdded: true,
+  RewardRedeemed: true,
+  StampsAdjusted: false,
+} as const satisfies Record<string, boolean>;
+const DISPATCHED = [...Object.keys(CARD_EVENTS), "ProgramDesignChanged"];
+
+function isCardEvent(type: string): type is keyof typeof CARD_EVENTS {
+  return Object.hasOwn(CARD_EVENTS, type);
+}
+
+const cardEventPayload = z.object({
   cardId: z.uuid(),
   platform: z.enum(["apple", "google"]).nullable(),
 });
@@ -47,23 +76,29 @@ export function changedPrograms(events: readonly OutboxEvent[]): string[] {
   return [...new Set(ids)];
 }
 
-function syncOf(event: OutboxEvent, cardId: string, platform: "apple" | "google", id: string) {
+function syncOf(
+  event: OutboxEvent,
+  card: { readonly id: string; readonly platform: "apple" | "google" },
+  id: string,
+  notify: boolean,
+) {
   return {
     id,
     name: SYNC_JOB,
     data: walletSyncCardSchema.parse({
       eventId: event.id,
       businessId: event.businessId,
-      cardId,
-      platform,
+      cardId: card.id,
+      platform: card.platform,
+      notify,
     }),
   };
 }
 
 /**
  * The syncs for a batch of events; ids are idempotency keys (event id, plus the card for a
- * design change). CardIssued: that card. ProgramDesignChanged: every Google card of the program
- * (Apple passes are marked changed by the dispatcher instead).
+ * design change). Card events: that card, alerting on stamps and redemptions.
+ * ProgramDesignChanged: every card of the program in a wallet, silently.
  */
 export function syncEventsFor(
   events: readonly OutboxEvent[],
@@ -73,13 +108,15 @@ export function syncEventsFor(
     if (event.type === "ProgramDesignChanged") {
       const payload = designChangedPayload.safeParse(event.payload);
       if (!payload.success) return [];
-      return (cardsByProgram.get(payload.data.programId) ?? [])
-        .filter((card) => card.platform === "google")
-        .map((card) => syncOf(event, card.id, card.platform, `sync-card-${event.id}-${card.id}`));
+      return (cardsByProgram.get(payload.data.programId) ?? []).map((card) =>
+        syncOf(event, card, `sync-card-${event.id}-${card.id}`, false),
+      );
     }
-    const payload = cardIssuedPayload.safeParse(event.payload);
+    if (!isCardEvent(event.type)) return [];
+    const payload = cardEventPayload.safeParse(event.payload);
     if (!payload.success || payload.data.platform === null) return [];
-    return [syncOf(event, payload.data.cardId, payload.data.platform, `sync-card-${event.id}`)];
+    const card = { id: payload.data.cardId, platform: payload.data.platform };
+    return [syncOf(event, card, `sync-card-${event.id}`, CARD_EVENTS[event.type])];
   });
 }
 
@@ -104,11 +141,7 @@ function dispatchOutbox(deps: WalletJobDeps) {
     async ({ step }) =>
       step.run("dispatch", () =>
         withServiceRole(deps.database, async (tx) => {
-          const events = await claimPendingEvents(
-            tx,
-            ["CardIssued", "ProgramDesignChanged"],
-            BATCH,
-          );
+          const events = await claimPendingEvents(tx, DISPATCHED, BATCH);
           const now = new Date();
           const cardsByProgram = new Map<string, CardToSync[]>();
           for (const programId of changedPrograms(events)) {
@@ -134,9 +167,24 @@ function dispatchOutbox(deps: WalletJobDeps) {
   );
 }
 
+/** APNs pushes to the devices of a card; each database step is its own short transaction. */
+function applePublisher(database: Database, config: ApnsConfig): ApplePushPublisher {
+  return new ApplePushPublisher(new ApnsClient(config), {
+    devicesOf: (cardId) => withServiceRole(database, (tx) => appleDevicesOf(tx, cardId)),
+    forget: (device) => withServiceRole(database, (tx) => forgetAppleDevice(tx, device)),
+  });
+}
+
 /** One card's pass, with retries and exponential backoff; final failures go to job_failures. */
 function syncCard(deps: WalletJobDeps) {
-  const publishers: WalletPublisher[] = deps.google ? [new GoogleWalletPublisher(deps.google)] : [];
+  const publishers: WalletPublisher[] = [
+    ...(deps.google ? [new GoogleWalletPublisher(deps.google)] : []),
+    ...(deps.apple ? [applePublisher(deps.database, deps.apple)] : []),
+  ];
+  const notifications: NotificationLedger = {
+    claim: (request) =>
+      withServiceRole(deps.database, (tx) => new DrizzleNotificationLedger(tx).claim(request)),
+  };
   const images = new SupabasePassImageStore(
     deps.storage,
     new SharpStripRenderer(),
@@ -169,8 +217,13 @@ function syncCard(deps: WalletJobDeps) {
     async ({ event, step }) =>
       step.run("publish", async () => {
         const result = await syncCardPass(
-          { passes, images, publishers },
-          { cardId: cardIdSchema.parse(event.data.cardId), platform: event.data.platform },
+          { passes, images, publishers, notifications, clock: { now: () => new Date() } },
+          {
+            cardId: cardIdSchema.parse(event.data.cardId),
+            platform: event.data.platform,
+            eventId: event.data.eventId,
+            notify: event.data.notify,
+          },
         );
         if (result.ok) return result.value;
         throw failureFor(result.error.code);

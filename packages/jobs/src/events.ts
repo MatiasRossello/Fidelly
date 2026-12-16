@@ -14,6 +14,8 @@ export const walletSyncCardSchema = z.object({
   businessId: z.uuid(),
   cardId: z.uuid(),
   platform: z.enum(["apple", "google"]),
+  /** Alert the customer (stamp, redemption); within the per-pass limit on Google. */
+  notify: z.boolean(),
 });
 
 /** Bring one card's wallet pass up to date. */

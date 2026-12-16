@@ -1,20 +1,10 @@
 import "server-only";
 import type { RateLimitDecision, RateLimiter } from "@fidelly/domain";
 import { Ratelimit } from "@upstash/ratelimit";
-import { Redis } from "@upstash/redis";
 import { createHash } from "node:crypto";
-import { env } from "@/env";
+import { redis, redisKey } from "@/server/redis";
 
 type Window = `${number} ${"s" | "m" | "h"}`;
-
-const redis = new Redis({ url: env.UPSTASH_REDIS_REST_URL, token: env.UPSTASH_REDIS_REST_TOKEN });
-
-// Separate key spaces per Vercel environment; anything off Vercel (dev, local builds, CI) is
-// "local", so test runs never consume production quotas. Off Vercel, RATE_LIMIT_NAMESPACE
-// gives each e2e run its own counters (the limits still apply within the run).
-const environment =
-  process.env.VERCEL_ENV ??
-  (env.RATE_LIMIT_NAMESPACE ? `local-${env.RATE_LIMIT_NAMESPACE}` : "local");
 
 /** RateLimiter port backed by Upstash Redis (sliding window). */
 class UpstashRateLimiter implements RateLimiter {
@@ -24,7 +14,7 @@ class UpstashRateLimiter implements RateLimiter {
     this.ratelimit = new Ratelimit({
       redis,
       limiter: Ratelimit.slidingWindow(requests, window),
-      prefix: `fidelly:${environment}:rl:${name}`,
+      prefix: redisKey(`rl:${name}`),
     });
   }
 
@@ -54,6 +44,8 @@ export const rateLimits = {
   recoveryEmail: new UpstashRateLimiter("recovery-email", 3, "1 h"),
   /** Signed-in actions, per user and action name. */
   user: new UpstashRateLimiter("user", 60, "10 m"),
+  /** Counter actions (scan, stamp, redeem), per user and action: a busy shift, not a script. */
+  counter: new UpstashRateLimiter("counter", 600, "10 m"),
   /** 2FA code attempts per user. */
   mfaUser: new UpstashRateLimiter("mfa-user", 5, "5 m"),
 } satisfies Record<string, RateLimiter>;

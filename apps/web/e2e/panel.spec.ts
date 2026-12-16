@@ -103,7 +103,7 @@ test.describe("panel navigation", () => {
       "aria-current",
       "page",
     );
-    await expect(page.getByRole("heading", { name: "Todavía no tenés clientes" })).toBeVisible();
+    await expect(page.getByRole("heading", { name: "Todavía no hay clientes" })).toBeVisible();
   });
 
   test("phone: bottom bar and the More sheet", async ({ page, isMobile }) => {

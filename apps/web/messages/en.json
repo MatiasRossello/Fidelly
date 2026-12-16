@@ -111,7 +111,9 @@
       "captcha_failed": "We could not verify that you are a person. Please try again.",
       "unsupported_device": "Open this page on your phone to save the card.",
       "no_active_program": "This branch does not have a card available yet.",
-      "invalid_customer": "Check the highlighted fields."
+      "invalid_customer": "Check the highlighted fields.",
+      "card_not_active": "This card is voided.",
+      "wallet_not_configured": "That wallet isn't available yet."
     },
     "mfaSetup": {
       "title": "Two-step verification",
@@ -508,7 +510,8 @@
     "entities": {
       "business": "Business",
       "branch": "Branches",
-      "program": "Programs"
+      "program": "Programs",
+      "card": "Cards"
     },
     "timezoneNote": "Times are shown in Argentina time.",
     "emptyTitle": "No activity",
@@ -541,6 +544,12 @@
         "archive": "Program archived",
         "duplicate": "Program duplicated",
         "change-image": "Program image changed"
+      },
+      "card": {
+        "stamp": "Stamp added",
+        "redeem": "Reward redeemed",
+        "adjust": "Manual stamp adjustment",
+        "reissue": "Pass reissued"
       }
     }
   },
@@ -551,6 +560,134 @@
     "notPng": "The image must be a PNG.",
     "tooLarge": "The image is larger than 1 MB.",
     "saved": "The image was saved."
+  },
+  "join": {
+    "title": "Join {business}",
+    "notFound": "Page not found",
+    "noProgram": "This branch does not have a stamp card yet. Please try again later.",
+    "reward": "Collect {stamps} stamps and get: {reward}",
+    "firstName": "First name",
+    "lastName": "Last name",
+    "email": "Email",
+    "birthDate": "Date of birth",
+    "honeypot": "Do not fill in this field",
+    "privacy": "I accept the <privacy>privacy policy</privacy> and the <terms>terms and conditions</terms>.",
+    "marketing": "I want to receive news and offers from this business (optional).",
+    "submit": "Get my card",
+    "submitting": "Sending…",
+    "doneTitle": "Done!",
+    "doneBody": "Check your wallet.",
+    "addToApple": "Add to Apple Wallet",
+    "addToGoogle": "Add to Google Wallet",
+    "appleSoon": "Apple Wallet coming soon.",
+    "desktop": "Scan this code with your phone camera to join and save the card in your wallet.",
+    "desktopQrAlt": "QR code with the link to this page",
+    "noScript": "You need JavaScript turned on to join: we use it to check that you are a person."
+  },
+  "scanner": {
+    "intro": "Scan the customer's card QR to add a stamp or redeem the reward.",
+    "branch": "Branch",
+    "cameraHeading": "Camera",
+    "startCamera": "Scan with the camera",
+    "stopCamera": "Stop the camera",
+    "cameraHint": "Point at the card's QR on the customer's phone.",
+    "cameraError": "We couldn't open the camera. Check the browser permission or type the code.",
+    "codeForm": "Find a card by its code",
+    "codeLabel": "Card code",
+    "codeHint": "A connected reader types it, or you can paste it.",
+    "lookup": "Find card",
+    "resultLabel": "Scanned card",
+    "anonymous": "Customer",
+    "progress": "{stamps} of {required} stamps",
+    "rewardReady": "Reward available: {reward}",
+    "addStamp": "Add stamp",
+    "redeem": "Redeem reward",
+    "redeemTitle": "Redeem {name}'s reward?",
+    "redeemBody": "{reward}. The card then goes back to 0 stamps.",
+    "redeemConfirm": "Redeem",
+    "stamped": "Done: {stamps} of {required} stamps.",
+    "redeemed": "Reward redeemed. The card starts over.",
+    "noBranchesTitle": "Create a branch first",
+    "noBranchesBody": "The scanner adds stamps to the cards of your branches.",
+    "noBranchesAction": "Create branch",
+    "refusals": {
+      "card_not_found": "We couldn't find that card in your business.",
+      "wrong_branch": "This card belongs to another branch: stamps only count where it was issued.",
+      "card_not_active": "This card is no longer active.",
+      "reward_pending": "This card already has its reward available: redeem it before adding stamps.",
+      "too_soon": "It got a stamp a moment ago. You can add another in {minutes, plural, one {# minute} other {# minutes}}.",
+      "no_reward": "This card doesn't have its reward available yet.",
+      "invalid_adjustment": "The adjustment isn't valid."
+    }
+  },
+  "customers": {
+    "intro": "The people who joined your programs, with their card.",
+    "searchLabel": "Search by name or email",
+    "search": "Search",
+    "listLabel": "Customers",
+    "progress": "{stamps}/{required}",
+    "reward": "Reward",
+    "emptyTitle": "No customers yet",
+    "emptyBody": "Share your branch's sign-up link or QR so people can join.",
+    "emptyAction": "See branches",
+    "noResultsTitle": "No results",
+    "noResultsBody": "Nobody matches “{search}”.",
+    "profile": {
+      "title": "Customer",
+      "back": "Customers",
+      "data": "Details",
+      "email": "Email",
+      "birthDate": "Date of birth",
+      "joined": "Joined",
+      "marketing": "Marketing messages",
+      "marketingYes": "Accepted on {date}",
+      "marketingNo": "Not accepted",
+      "card": "Card",
+      "noCard": "No card.",
+      "progress": "{stamps} of {required} stamps",
+      "cycle": "Round {cycle}",
+      "status": {
+        "in_progress": "In progress",
+        "reward_available": "Reward available",
+        "voided": "Voided"
+      },
+      "platform": {
+        "google": "Android",
+        "apple": "iPhone",
+        "none": "No wallet"
+      },
+      "removed": "Removed from their iPhone on {date}.",
+      "adjustTitle": "Manual adjustment",
+      "reissueTitle": "Reissue the pass",
+      "reissueBody": "If they lost the pass or changed phones, pick their phone and have them scan the QR right here. Their stamps stay.",
+      "history": "History",
+      "historyEmptyTitle": "No activity",
+      "historyEmptyBody": "Stamps, adjustments and redemptions of the card show up here.",
+      "kinds": {
+        "scan": "Stamp added",
+        "manual": "Manual adjustment: {delta, plural, =1 {+1 stamp} =-1 {−1 stamp} other {{delta} stamps}}",
+        "redeem": "Reward redeemed"
+      }
+    },
+    "adjust": {
+      "delta": "Stamps to add or remove",
+      "deltaHint": "Use a negative number to remove (for example, −1).",
+      "reason": "Reason",
+      "reasonHint": "Required. It goes to the activity log.",
+      "submit": "Save adjustment",
+      "saved": "Adjustment saved: {stamps} of {required} stamps."
+    },
+    "reissue": {
+      "google": "For Android",
+      "apple": "For iPhone",
+      "qrAlt": "QR to add the pass to the wallet",
+      "qrCaption": "Have the customer scan it with their phone camera. It expires in {minutes} minutes.",
+      "openLink": "Pass link (to copy)"
+    }
+  },
+  "passLink": {
+    "expiredTitle": "This link no longer works",
+    "expiredBody": "Links to add the pass last 10 minutes. Ask the business to show you a new one."
   },
   "Metadata": {
     "title": "Fidelly — Loyalty cards in Apple and Google Wallet",
@@ -771,28 +908,5 @@
       "title": "Terms and conditions",
       "body": "Stamps are valid only at the branch where you joined and do not expire. Each business sets its own reward and conditions."
     }
-  },
-  "join": {
-    "title": "Join {business}",
-    "notFound": "Page not found",
-    "noProgram": "This branch does not have a stamp card yet. Please try again later.",
-    "reward": "Collect {stamps} stamps and get: {reward}",
-    "firstName": "First name",
-    "lastName": "Last name",
-    "email": "Email",
-    "birthDate": "Date of birth",
-    "honeypot": "Do not fill in this field",
-    "privacy": "I accept the <privacy>privacy policy</privacy> and the <terms>terms and conditions</terms>.",
-    "marketing": "I want to receive news and offers from this business (optional).",
-    "submit": "Get my card",
-    "submitting": "Sending…",
-    "doneTitle": "Done!",
-    "doneBody": "Check your wallet.",
-    "addToApple": "Add to Apple Wallet",
-    "addToGoogle": "Add to Google Wallet",
-    "appleSoon": "Apple Wallet coming soon.",
-    "desktop": "Scan this code with your phone camera to join and save the card in your wallet.",
-    "desktopQrAlt": "QR code with the link to this page",
-    "noScript": "You need JavaScript turned on to join: we use it to check that you are a person."
   }
 }

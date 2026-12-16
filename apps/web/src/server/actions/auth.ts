@@ -20,14 +20,19 @@ import { resolvePostSignInPath } from "@/server/auth/post-sign-in";
 import { isEmailVerified } from "@/server/auth/session";
 import { registerBusinessFor } from "@/server/business";
 import { logger } from "@/server/logger";
+import { requestOrigin } from "@/server/request-context";
 import { emailKey, rateLimits } from "@/server/rate-limit";
 import { ActionError, publicAction, userAction } from "@/server/safe-action";
 
 const withLocaleInput = <T extends z.ZodRawShape>(shape: T) =>
   z.object({ ...shape, locale: localeSchema });
 
-function absoluteUrl(path: string): string {
-  return new URL(path, env.NEXT_PUBLIC_APP_URL).toString();
+/**
+ * A link back to this app on the domain the visitor is using, so the session cookies set before
+ * leaving (PKCE for Google) are there when they return. Falls back to the configured app URL.
+ */
+async function absoluteUrl(path: string): Promise<string> {
+  return new URL(path, (await requestOrigin()) ?? env.NEXT_PUBLIC_APP_URL).toString();
 }
 
 /**
@@ -42,7 +47,7 @@ export const signUp = publicAction
       email: parsedInput.email,
       password: parsedInput.password,
       options: {
-        emailRedirectTo: absoluteUrl(withLocale(parsedInput.locale, paths.panel)),
+        emailRedirectTo: await absoluteUrl(withLocale(parsedInput.locale, paths.panel)),
         data: { business_name: parsedInput.businessName, locale: parsedInput.locale },
       },
     });
@@ -76,7 +81,7 @@ export const signInWithGoogle = publicAction
     const next = safeNextPath(parsedInput.next, withLocale(parsedInput.locale, paths.panel));
     const { data, error } = await ctx.supabase.auth.signInWithOAuth({
       provider: "google",
-      options: { redirectTo: absoluteUrl(`/auth/callback?next=${encodeURIComponent(next)}`) },
+      options: { redirectTo: await absoluteUrl(`/auth/callback?next=${encodeURIComponent(next)}`) },
     });
     if (error) throw error;
     redirect(data.url);
@@ -98,7 +103,7 @@ export const requestPasswordReset = publicAction
     const decision = await rateLimits.recoveryEmail.limit(emailKey(parsedInput.email));
     if (decision.allowed) {
       const { error } = await ctx.supabase.auth.resetPasswordForEmail(parsedInput.email, {
-        redirectTo: absoluteUrl(withLocale(parsedInput.locale, paths.resetPassword)),
+        redirectTo: await absoluteUrl(withLocale(parsedInput.locale, paths.resetPassword)),
       });
       if (error) logger.warn("auth.password_reset_failed", { code: error.code ?? "unknown" });
     }

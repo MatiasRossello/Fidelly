@@ -51,6 +51,9 @@ export const actionErrorCodes = [
   "unsupported_device",
   "no_active_program",
   "invalid_customer",
+  // Cards (scanner and customer page).
+  "card_not_active",
+  "wallet_not_configured",
 ] as const;
 export type ActionErrorCode = (typeof actionErrorCodes)[number];
 
@@ -81,6 +84,8 @@ const metadataSchema = z.object({
   action: z.string().regex(/^[a-z]+(\.[a-z-]+)+$/),
   /** Present on every action that changes data: the wrapper writes the audit entry. */
   audit: z.object({ entity: z.string().regex(/^[a-z_]+$/) }).optional(),
+  /** authedAction only: the counter's higher limit (scanner, stamps, redemptions). */
+  limit: z.literal("counter").optional(),
   /** userAction only: allowed while the 2FA step is pending (the 2FA challenge itself). */
   allowPendingMfa: z.literal(true).optional(),
 });
@@ -173,7 +178,8 @@ export const authedAction = baseClient.use(async ({ next, metadata }) => {
   if (step === "ended") throw new ActionError("unauthenticated");
   if (step === "mfa") throw new ActionError("mfa_required");
 
-  const decision = await rateLimits.user.limit(`${metadata.action}:${claims.sub}`);
+  const limiter = metadata.limit === "counter" ? rateLimits.counter : rateLimits.user;
+  const decision = await limiter.limit(`${metadata.action}:${claims.sub}`);
   if (!decision.allowed) throw new ActionError("rate_limited");
 
   const request = await getRequestContext();

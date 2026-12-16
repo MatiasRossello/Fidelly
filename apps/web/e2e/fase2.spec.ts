@@ -10,6 +10,7 @@ import {
 import { createHmac, randomUUID } from "node:crypto";
 import { alert, newAccount, signUpAndConfirm } from "./support/accounts";
 import { TEST_PASS_TYPE } from "./support/apple";
+import { ownClientIp } from "./support/client-ip";
 import { openDatabase } from "./support/database";
 import { chooseTheme } from "./support/theme";
 
@@ -68,8 +69,12 @@ async function expectNoAxeViolations(page: Page) {
   expect(results.violations).toEqual([]);
 }
 
-async function phone(browser: Browser, device: typeof android) {
-  const context = await browser.newContext({ ...device, locale: "es-AR" });
+async function phone(
+  browser: Browser,
+  device: typeof android,
+  extraHTTPHeaders: Record<string, string> = {},
+) {
+  const context = await browser.newContext({ ...device, locale: "es-AR", extraHTTPHeaders });
   const page = await context.newPage();
   const violations: string[] = [];
   await page.exposeFunction("__reportCsp", (line: string) => violations.push(line));
@@ -138,7 +143,10 @@ test("Android: the customer joins and gets the Google Wallet button", async ({ b
 
   const email = `ana-${randomUUID()}@example.com`;
   await fillAndSend(page, email);
-  await expect(page.getByRole("status").filter({ hasText: "Revisá tu wallet." })).toBeVisible();
+  // The sign-up verifies the captcha with Cloudflare: slower than 5 s on a cold CI runner.
+  await expect(page.getByRole("status").filter({ hasText: "Revisá tu wallet." })).toBeVisible({
+    timeout: 15_000,
+  });
 
   const google = page.getByRole("link", { name: "Agregar a Google Wallet" });
   if (process.env.GOOGLE_WALLET_ISSUER_ID) {
@@ -158,7 +166,10 @@ test("Android: the customer joins and gets the Google Wallet button", async ({ b
   // Same email again: the same message, no second card, no wallet button.
   await page.goto(joinPath);
   await fillAndSend(page, email);
-  await expect(page.getByRole("status").filter({ hasText: "Revisá tu wallet." })).toBeVisible();
+  // The sign-up verifies the captcha with Cloudflare: slower than 5 s on a cold CI runner.
+  await expect(page.getByRole("status").filter({ hasText: "Revisá tu wallet." })).toBeVisible({
+    timeout: 15_000,
+  });
   await expect(google).toHaveCount(0);
   expect(await cardsOf(email)).toHaveLength(1);
   await context.close();
@@ -246,7 +257,8 @@ test("no Turnstile token: the server refuses and writes nothing", async ({ brows
 });
 
 test("20 sign-ups in a row from the same IP hit the rate limit", async ({ browser }) => {
-  const { context, page } = await phone(browser, android);
+  // Its own address: exhausting the limit must not block the other sign-ups of the run.
+  const { context, page } = await phone(browser, android, ownClientIp());
   await page.route("https://challenges.cloudflare.com/**", (route) => route.abort());
   await page.goto(joinPath);
   await page.getByLabel("Nombre", { exact: true }).fill("Dani");

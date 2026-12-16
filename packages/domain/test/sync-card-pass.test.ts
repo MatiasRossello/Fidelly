@@ -12,6 +12,7 @@ import {
   type PassView,
   type Result,
   type WalletPublisher,
+  type NotificationLedger,
   type WalletPublishError,
 } from "../src";
 import { aBranch, aBusiness, aProgram } from "./support/fixtures";
@@ -34,61 +35,124 @@ const content: PassContent = {
 };
 const images = { logoUrl: "https://x.test/logo.png", progressUrl: "https://x.test/strip.png" };
 
-function recordingPublisher(result: Result<undefined, WalletPublishError> = ok(undefined)) {
-  const published: PassView[] = [];
+function recordingPublisher(
+  result: Result<undefined, WalletPublishError> = ok(undefined),
+  platform: WalletPublisher["platform"] = "google",
+) {
+  const published: { view: PassView; notify: boolean }[] = [];
   const publisher: WalletPublisher = {
-    platform: "google",
-    publish: (view) => {
-      published.push(view);
+    platform,
+    publish: (view, options) => {
+      published.push({ view, notify: options.notify });
       return Promise.resolve(result);
     },
   };
   return { publisher, published };
 }
 
-const deps = (publisher: WalletPublisher, found: PassContent | null = content) => ({
+/** Ledger double: allows `allowed` claims and records what was asked. */
+function ledger(allowed = 3) {
+  const claims: { eventId: string; limit: number; since: Date }[] = [];
+  const notifications: NotificationLedger = {
+    claim: (request) => {
+      claims.push(request);
+      return Promise.resolve(claims.length <= allowed);
+    },
+  };
+  return { notifications, claims };
+}
+
+const now = new Date("2026-12-16T15:00:00.000Z");
+const deps = (
+  publisher: WalletPublisher,
+  found: PassContent | null = content,
+  notifications: NotificationLedger = ledger().notifications,
+) => ({
   passes: { load: () => Promise.resolve(found) },
   images: { urlsFor: () => Promise.resolve(images) },
   publishers: [publisher],
+  notifications,
+  clock: { now: () => now },
+});
+
+const input = (overrides: { platform?: "apple" | "google"; notify?: boolean } = {}) => ({
+  cardId: content.card.id,
+  platform: overrides.platform ?? ("google" as const),
+  eventId: randomUUID(),
+  notify: overrides.notify ?? false,
 });
 
 describe("syncCardPass (CLAUDE.md §4.3)", () => {
   it("publishes the card's current content with its image URLs", async () => {
     const { publisher, published } = recordingPublisher();
-    const result = await syncCardPass(deps(publisher), {
-      cardId: content.card.id,
-      platform: "google",
-    });
+    const result = await syncCardPass(deps(publisher), input());
     expect(result).toEqual(ok("published"));
-    expect(published).toEqual([{ ...content, images }]);
+    expect(published).toEqual([{ view: { ...content, images }, notify: false }]);
   });
 
-  it("skips platforms without a server-side publisher (Apple pulls its pass)", async () => {
+  it("skips platforms without a server-side publisher (Apple without its certificate)", async () => {
     const { publisher, published } = recordingPublisher();
-    const result = await syncCardPass(deps(publisher), {
-      cardId: content.card.id,
-      platform: "apple",
-    });
+    const result = await syncCardPass(deps(publisher), input({ platform: "apple" }));
     expect(result).toEqual(ok("skipped"));
     expect(published).toEqual([]);
   });
 
   it("reports a card that no longer exists", async () => {
     const { publisher } = recordingPublisher();
-    const result = await syncCardPass(deps(publisher, null), {
-      cardId: content.card.id,
-      platform: "google",
-    });
+    const result = await syncCardPass(deps(publisher, null), input());
     expect(result).toEqual(err(domainError("card_not_found")));
   });
 
   it("passes the wallet's error through so the job can retry or give up", async () => {
     const { publisher } = recordingPublisher(err(domainError("wallet_unavailable")));
-    const result = await syncCardPass(deps(publisher), {
-      cardId: content.card.id,
-      platform: "google",
-    });
+    const result = await syncCardPass(deps(publisher), input());
     expect(result).toEqual(err(domainError("wallet_unavailable")));
+  });
+});
+
+describe("notifications (CLAUDE.md §2.5: 3 per pass every 24 h on Google)", () => {
+  it("claims one of the pass's notifications over the last 24 hours", async () => {
+    const { publisher, published } = recordingPublisher();
+    const { notifications, claims } = ledger();
+    const sync = input({ notify: true });
+    await syncCardPass(deps(publisher, content, notifications), sync);
+    expect(published[0]?.notify).toBe(true);
+    expect(claims).toEqual([
+      expect.objectContaining({
+        eventId: sync.eventId,
+        limit: 3,
+        since: new Date("2026-12-15T15:00:00.000Z"),
+      }),
+    ]);
+  });
+
+  it("past the limit the pass is still updated, without a notification", async () => {
+    const { publisher, published } = recordingPublisher();
+    const { notifications } = ledger(0);
+    const result = await syncCardPass(
+      deps(publisher, content, notifications),
+      input({ notify: true }),
+    );
+    expect(result).toEqual(ok("published"));
+    expect(published[0]?.notify).toBe(false);
+  });
+
+  it("does not spend a notification on silent updates", async () => {
+    const { publisher } = recordingPublisher();
+    const { notifications, claims } = ledger();
+    await syncCardPass(deps(publisher, content, notifications), input({ notify: false }));
+    expect(claims).toEqual([]);
+  });
+
+  it("Apple is not counted: its push is what makes the iPhone refresh", async () => {
+    const { publisher, published } = recordingPublisher(ok(undefined), "apple");
+    const { notifications, claims } = ledger(0);
+    await syncCardPass(
+      deps(publisher, content, notifications),
+      input({ platform: "apple", notify: true }),
+    );
+    expect(published[0]?.notify).toBe(true);
+    expect(claims).toEqual([]);
   });
 });
 
