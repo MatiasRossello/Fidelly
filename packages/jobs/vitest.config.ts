@@ -8,4 +8,5 @@ export default defineConfig({
       "server-only": fileURLToPath(new URL("./test/server-only.ts", import.meta.url)),
     },
   },
+  test: { exclude: ["test/integration/**", "**/node_modules/**"] },
 });

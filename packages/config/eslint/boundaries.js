@@ -20,7 +20,12 @@ const elements = [
   { type: "jobs", pattern: "packages/jobs/**", partialMatch: false },
   { type: "ui", pattern: "packages/ui/**", partialMatch: false },
   { type: "config", pattern: "packages/config/**", partialMatch: false },
-  { type: "web-apple-service", pattern: "apps/web/src/app/v1/**", partialMatch: false },
+  {
+    // Apple web service and the pass download after sign-up (CLAUDE.md §6.2).
+    type: "web-apple-service",
+    pattern: ["apps/web/src/app/v1/**", "apps/web/src/app/api/wallet/apple/**"],
+    partialMatch: false,
+  },
   { type: "web", pattern: "apps/web/**", partialMatch: false },
 ];
 

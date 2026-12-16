@@ -21,13 +21,15 @@ import {
 import { z } from "zod";
 import { authedAction, failWith, type AuthedContext } from "@/server/safe-action";
 import { clock, ids } from "@/server/runtime";
+import { logger } from "@/server/logger";
+import { preparePassImages } from "@/server/pass-images";
 import { SupabaseAssetStorage } from "@/server/storage";
 
 function programDeps(ctx: AuthedContext) {
   return {
     programs: new DrizzleProgramRepository(ctx.tx),
     branches: new DrizzleBranchRepository(ctx.tx),
-    usage: new DrizzleProgramUsage(),
+    usage: new DrizzleProgramUsage(ctx.tx),
     clock,
     ids,
   };
@@ -37,6 +39,13 @@ const programTarget = z.object({ programId: programIdSchema });
 
 function recordProgramChange(ctx: AuthedContext, change: { before: Program; after: Program }) {
   ctx.recordChange({ entityId: change.after.id, before: change.before, after: change.after });
+}
+
+/** Images are an optimisation: failing to prepare them never fails the owner's action. */
+async function preparePassImagesSafely(ctx: AuthedContext, program: Program) {
+  await preparePassImages(ctx, program).catch((error: unknown) => {
+    logger.warn("program.pass_images_failed", { error: String(error) });
+  });
 }
 
 export const createProgramAction = authedAction
@@ -62,6 +71,7 @@ export const updateProgramAction = authedAction
     });
     if (!result.ok) failWith(result.error);
     recordProgramChange(ctx, result.value);
+    await preparePassImagesSafely(ctx, result.value.after);
     return { saved: true };
   });
 
@@ -75,6 +85,7 @@ export const activateProgramAction = authedAction
     });
     if (!result.ok) failWith(result.error);
     recordProgramChange(ctx, result.value);
+    await preparePassImagesSafely(ctx, result.value.after);
     return { status: result.value.after.status };
   });
 

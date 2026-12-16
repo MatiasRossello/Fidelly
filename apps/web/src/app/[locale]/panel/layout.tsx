@@ -20,9 +20,12 @@ export default async function PanelLayout({ children }: { children: ReactNode })
       >
         {common("skipToContent")}
       </a>
-      <Sidebar businessName={business.name} />
+      {/* The printable QR page prints only its own content. */}
+      <div className="contents print:hidden">
+        <Sidebar businessName={business.name} />
+      </div>
       <div className="flex min-w-0 flex-1 flex-col">
-        <header className="flex items-center border-b border-border bg-surface px-4 py-3 lg:hidden">
+        <header className="flex items-center border-b border-border bg-surface px-4 py-3 lg:hidden print:hidden">
           <Link href={paths.panel} className="font-heading text-lg font-extrabold text-primary">
             {business.name}
           </Link>
@@ -35,7 +38,9 @@ export default async function PanelLayout({ children }: { children: ReactNode })
           {children}
         </main>
       </div>
-      <BottomNav />
+      <div className="contents print:hidden">
+        <BottomNav />
+      </div>
     </div>
   );
 }

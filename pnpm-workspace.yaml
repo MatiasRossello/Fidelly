@@ -7,3 +7,7 @@ allowBuilds:
   "@parcel/watcher": false
   "@swc/core": false
   protobufjs: false
+
+# Security fixes in transitive dependencies (pnpm audit): passkit-generator pins joi 17.13.4.
+overrides:
+  joi@<17.13.9: 17.13.9

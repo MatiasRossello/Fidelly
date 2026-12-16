@@ -16,6 +16,9 @@ const BEARER = /\b(bearer|applepass)\s+[\w.~+/=-]+/gi;
 const QUERY_SECRET =
   /((?:^|[?&#])(?:token|token_hash|code|access_token|refresh_token|email|next)=)[^&#\s]*/gi;
 
+/** Calendar dates alone (a birth date in an error message); timestamps (with T) stay. */
+const DATE_ONLY = /\b\d{4}-\d{2}-\d{2}\b(?!T)/g;
+
 const MAX_DEPTH = 8;
 
 export function scrubString(value: string): string {
@@ -23,7 +26,8 @@ export function scrubString(value: string): string {
     .replace(EMAIL, REDACTED)
     .replace(JWT, REDACTED)
     .replace(BEARER, `$1 ${REDACTED}`)
-    .replace(QUERY_SECRET, `$1${REDACTED}`);
+    .replace(QUERY_SECRET, `$1${REDACTED}`)
+    .replace(DATE_ONLY, REDACTED);
 }
 
 export function isSensitiveKey(key: string): boolean {

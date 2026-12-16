@@ -91,7 +91,11 @@
         "password": "At least 12 characters, with upper case, lower case and numbers.",
         "currentPassword": "Enter your current password.",
         "businessName": "The name must be 2 to 80 characters long.",
-        "code": "The code has 6 digits."
+        "code": "The code has 6 digits.",
+        "firstName": "Enter your first name (up to 60 characters).",
+        "lastName": "Enter your last name (up to 60 characters).",
+        "birthDate": "Enter a valid date of birth.",
+        "privacyAccepted": "You need to accept the privacy policy to join."
       },
       "mfa_required": "Enter your verification code to continue.",
       "forbidden": "You don't have permission to do this.",
@@ -109,7 +113,11 @@
       "image_too_large": "The image is larger than 1 MB.",
       "image_too_big_dimensions": "The image is wider or taller than 2000 pixels.",
       "upload_failed": "We couldn't upload the image. Try again in a few minutes.",
-      "geocoder_unavailable": "The address search isn't responding. Place the pin on the map by hand or type the coordinates."
+      "geocoder_unavailable": "The address search isn't responding. Place the pin on the map by hand or type the coordinates.",
+      "captcha_failed": "We could not verify that you are a person. Please try again.",
+      "unsupported_device": "Open this page on your phone to save the card.",
+      "no_active_program": "This branch does not have a card available yet.",
+      "invalid_customer": "Check the highlighted fields."
     },
     "mfaSetup": {
       "title": "Two-step verification",
@@ -359,6 +367,22 @@
       "confirmTitle": "Archive {name}?",
       "confirmBody": "This can't be undone from the panel.",
       "confirm": "Yes, archive"
+    },
+    "signup": {
+      "title": "Customer sign-up",
+      "intro": "Share this link or put the QR on the counter: your customers join and save the card in their wallet.",
+      "qrAlt": "QR code to join this branch's card",
+      "linkLabel": "Sign-up link",
+      "copy": "Copy link",
+      "copied": "Link copied.",
+      "downloadPng": "Download PNG",
+      "downloadSvg": "Download SVG",
+      "print": "Printable version",
+      "fileName": "signup-qr-{branch}",
+      "printTitle": "Printable QR",
+      "printHeading": "Collect stamps",
+      "printBody": "Scan the code with your phone camera and save the card in your wallet.",
+      "printNow": "Print"
     }
   },
   "programs": {
@@ -533,5 +557,39 @@
     "notPng": "The image must be a PNG.",
     "tooLarge": "The image is larger than 1 MB.",
     "saved": "The image was saved."
+  },
+  "join": {
+    "title": "Join {business}",
+    "notFound": "Page not found",
+    "noProgram": "This branch does not have a stamp card yet. Please try again later.",
+    "reward": "Collect {stamps} stamps and get: {reward}",
+    "firstName": "First name",
+    "lastName": "Last name",
+    "email": "Email",
+    "birthDate": "Date of birth",
+    "honeypot": "Do not fill in this field",
+    "privacy": "I accept the <privacy>privacy policy</privacy> and the <terms>terms and conditions</terms>.",
+    "marketing": "I want to receive news and offers from this business (optional).",
+    "submit": "Get my card",
+    "submitting": "Sending…",
+    "doneTitle": "Done!",
+    "doneBody": "Check your wallet.",
+    "addToApple": "Add to Apple Wallet",
+    "addToGoogle": "Add to Google Wallet",
+    "appleSoon": "Apple Wallet coming soon.",
+    "desktop": "Scan this code with your phone camera to join and save the card in your wallet.",
+    "desktopQrAlt": "QR code with the link to this page",
+    "noScript": "You need JavaScript turned on to join: we use it to check that you are a person."
+  },
+  "legal": {
+    "draft": "Provisional text: the final version is under legal review.",
+    "privacy": {
+      "title": "Privacy policy",
+      "body": "We use your name, email and date of birth only for your loyalty card at this business and, if you agreed, to send you news. We never ask for or store your location. You can ask the business to erase your data at any time."
+    },
+    "terms": {
+      "title": "Terms and conditions",
+      "body": "Stamps are valid only at the branch where you joined and do not expire. Each business sets its own reward and conditions."
+    }
   }
 }

@@ -121,6 +121,73 @@ Además: axe sin violaciones en las 7 pantallas nuevas en claro/oscuro y es/en, 
 - **Registro de actividad:** fechas y filtros en hora de Argentina (`America/Argentina/Buenos_Aires`), no en la del navegador.
 - **Colores de marca:** son los valores iniciales de cada programa nuevo (texto blanco por defecto).
 
+## Fase 2 — Alta de clientes y emisión de tarjetas
+
+### Hecho
+
+- **Datos:** `customers`, `cards`, `google_classes`, `google_objects`, `apple_passes` y `apple_registrations`, con RLS y pgTAP. El alta es anónima, con funciones `security definer` y sin `service_role` (ADR 0007). Una sola tarjeta en curso por cliente y sucursal; el email es único por sucursal.
+- **Página pública de alta** `/unirse/{código}` (es y en):
+  - formulario §2.7 con errores accesibles y la casilla de marketing desmarcada;
+  - Turnstile verificado en el servidor, campo trampa, rate limit por IP (10 cada 10 min) y por email hasheado;
+  - la misma respuesta para emails nuevos y repetidos;
+  - aviso `<noscript>`; en computadora, un QR para abrirla en el celular.
+- **Panel → Sucursal → Alta de clientes:** link con botón de copiar, QR en PNG y SVG y una página para imprimir.
+- **Google Wallet** (`packages/wallet-google`):
+  - clase por programa y objeto por tarjeta (`loyaltyPoints` "0/10", QR con `public_token`, `heroImage` = strip);
+  - JWT "Save to Google Wallet" firmado en el request, sin llamar a Google;
+  - publicador REST (insert; si ya existe, update).
+- **Apple Wallet** (`packages/wallet-apple`):
+  - `pass.json` `storeCard` validado con un schema, bundle con manifest SHA-1 y firma con passkit-generator detrás del flag (variables del certificado);
+  - tokens por pase derivados con HMAC, guardados como hash y comparados en tiempo constante;
+  - web service v1 completo (`/v1/devices…`, `/v1/passes…`, `/v1/log`);
+  - descarga del pase con un link firmado que vence a los 10 minutos.
+- **Imagen strip:** generada con sharp según los sellos y cacheada en Storage por diseño y cantidad.
+- **Outbox → Inngest:**
+  - `outbox-dispatch` corre cada minuto y también cuando el alta lo avisa; toma los eventos con `SKIP LOCKED`;
+  - `wallet-sync-card` es idempotente por evento y reintenta 5 veces con backoff;
+  - al fallar definitivamente escribe en `job_failures`.
+- **Cambio de diseño de un programa activo:** el dispatcher procesa `ProgramDesignChanged`. Vuelve a publicar cada tarjeta de Google y marca como cambiados los pases de Apple, que se actualizan en el próximo chequeo del iPhone (el aviso inmediato llega con APNs).
+- Al activar o editar un programa, se suben con la sesión del dueño la imagen strip vacía y el logo provisorio. Así el botón de Google del primer cliente no apunta a imágenes que todavía no existen.
+- Revisión de código: `enroll_customer` arma el evento `CardIssued` en la base, sin aceptar payload ni fechas de quien lo llama (migración `20261216120000`); el límite por email se aplica después del captcha; el logo del pase prefiere el del diseño del programa; volver a agregar un pase en el iPhone deja de contarlo como borrado.
+- ADR 0008: el JWT de Google no vence (la API no lo admite) y el token de Apple se deriva con HMAC.
+- `ProgramUsage.hasCardsInProgress` ya consulta las tarjetas reales: la cantidad de sellos queda bloqueada si hay tarjetas en curso (pendiente de la Fase 1).
+- Scrubbing: el scrubber ahora también tapa las fechas sueltas (fechas de nacimiento) en texto libre.
+
+### Criterios de aceptación
+
+| #   | Criterio                                                                                                                        | Estado | Cómo se verifica                                                                                                                                                                                                                                        |
+| --- | ------------------------------------------------------------------------------------------------------------------------------- | ------ | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| 1   | En un Android de prueba: escanear el QR, completar el formulario y tener la tarjeta en Google Wallet con el diseño del programa | ⏳     | Flujo completo en e2e (`fase2.spec.ts`, Android emulado: alta real, tarjeta y evento en la base, botón con JWT cuando Google está configurado). **Falta la prueba en tu teléfono**, que necesita el Issuer ID y la cuenta de servicio de Google Wallet. |
+| 2   | Un segundo alta con el mismo email en la misma sucursal muestra el mismo mensaje y no crea otra tarjeta                         | ✅     | e2e (mismo texto, sin botón, 1 sola tarjeta), integración (`enrollment.test.ts`) y pgTAP `050`                                                                                                                                                          |
+| 3   | `pass.json` valida contra el schema; web service: token inválido → 401, válido → 200, `If-Modified-Since` → 304                 | ✅     | Unitarios (`wallet-apple`), e2e `apple-web-service.spec.ts` (401/404/400/204) y `fase2.spec.ts` (pase real descargado: 200, luego 304)                                                                                                                  |
+| 4   | 20 envíos seguidos desde la misma IP activan el rate limit                                                                      | ✅     | e2e contra Upstash real                                                                                                                                                                                                                                 |
+| 5   | Ningún dato personal en logs ni en Sentry                                                                                       | ✅     | `test/enrollment-scrubbing.test.ts` (logger, Sentry y evento completo), además de `scrub.test.ts` y `sentry-options.test.ts`                                                                                                                            |
+| 6   | La página de alta pasa axe y funciona sin JavaScript hasta el envío o muestra un aviso claro                                    | ✅     | e2e: axe en es/en y claro/oscuro, en el celular y en la computadora; aviso `<noscript>` sin JS; sin violaciones de CSP con Turnstile                                                                                                                    |
+
+Suite e2e completa: 85 tests en verde.
+
+### Pendiente
+
+- **Credenciales que faltan (las cargás vos):**
+  - **Google Wallet:** Issuer ID y clave de la cuenta de servicio, en `.env.local`, en Vercel y en los secretos de GitHub (`GOOGLE_WALLET_ISSUER_ID`, `GOOGLE_WALLET_SERVICE_ACCOUNT_KEY`).
+  - Hasta que estén los secretos de GitHub, CI saltea el test de integración real de Google con un aviso. Cuando los cargues, vuelve a correr solo.
+  - **Turnstile:** las claves reales del widget. Hoy `.env.local` tiene las claves de prueba de Cloudflare.
+- **Supabase de la nube:** aplicar la migración `20261215180000_customers_and_cards` y cargar `SUPABASE_SECRET_KEY` en Vercel.
+- **APNs** (avisar a los iPhone que su pase cambió): llega en la Fase 3, junto con los sellos, que es cuando los pases cambian. La firma ya está detrás del flag.
+- La portada del programa y el ícono de sello todavía no se usan en los pases: la strip dibuja círculos. Queda para la Fase 3, junto con los sellos.
+- En local, las URLs de las imágenes son `http://127.0.0.1` y Google podría rechazarlas; en la nube son HTTPS.
+- El web service de Apple mantiene abierta la transacción mientras firma el pase. Es aceptable con el volumen actual; si crece, separar la lectura de la firma.
+
+### Supuestos tomados
+
+- **Email repetido:** el mismo texto para todos, pero solo el alta nueva muestra el botón de agregar (decisión del dueño del proyecto, aislada en `presentEnrollment`).
+- **Link de alta:** `/unirse/{código}`, con un código aleatorio de 10 caracteres por sucursal. Sin programa activo, la página lo dice y no muestra el formulario.
+- **Links de guardado de corta vida:** el JWT de Google y la descarga de Apple (10 minutos) se muestran una sola vez, en la respuesta del alta. El `public_token` nunca da acceso al pase.
+- **Computadora:** no hay alta desde la computadora (no tiene wallet); se muestra el QR para seguir en el celular.
+- **Apple en local:** `webServiceURL` acepta `http` solo para `localhost`; en cualquier otro dominio exige HTTPS.
+- **Certificado de Apple:** se guarda como certificado y clave PEM en base64 (no `.p12`). La conversión está en la guía de rotación.
+- **Privacidad y términos:** páginas con texto provisorio hasta tener el texto legal ([PENDIENTE], abogado).
+
 ## Cómo correr el proyecto en local
 
 Requisitos: Node 24, pnpm 12, Docker Desktop, la CLI de Supabase y gitleaks.
@@ -129,7 +196,7 @@ Requisitos: Node 24, pnpm 12, Docker Desktop, la CLI de Supabase y gitleaks.
 pnpm install
 cd packages/db && supabase start && cd ../..   # Postgres, Auth, Storage y Mailpit (http://127.0.0.1:54324)
 pnpm --filter @fidelly/web dev                 # http://localhost:3000
-pnpm dev:jobs                                  # Inngest Dev Server (http://localhost:8288)
+pnpm dev:jobs                                  # Inngest Dev Server (http://localhost:8288): procesa el outbox y sincroniza las wallets
 ```
 
 `apps/web/.env.local` se arma a partir de `.env.example` (los valores de Supabase local salen de `supabase status`).

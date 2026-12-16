@@ -91,7 +91,11 @@
         "password": "Mínimo 12 caracteres, con mayúsculas, minúsculas y números.",
         "currentPassword": "Ingresá tu contraseña actual.",
         "businessName": "El nombre debe tener entre 2 y 80 caracteres.",
-        "code": "El código tiene 6 dígitos."
+        "code": "El código tiene 6 dígitos.",
+        "firstName": "Escribí tu nombre (hasta 60 caracteres).",
+        "lastName": "Escribí tu apellido (hasta 60 caracteres).",
+        "birthDate": "Ingresá una fecha de nacimiento válida.",
+        "privacyAccepted": "Para sumarte tenés que aceptar la política de privacidad."
       },
       "mfa_required": "Ingresá tu código de verificación para continuar.",
       "forbidden": "No tenés permiso para hacer esto.",
@@ -109,7 +113,11 @@
       "image_too_large": "La imagen pesa más de 1 MB.",
       "image_too_big_dimensions": "La imagen mide más de 2000 píxeles de lado.",
       "upload_failed": "No pudimos subir la imagen. Probá de nuevo en unos minutos.",
-      "geocoder_unavailable": "El buscador de direcciones no responde. Ubicá el pin a mano en el mapa o escribí las coordenadas."
+      "geocoder_unavailable": "El buscador de direcciones no responde. Ubicá el pin a mano en el mapa o escribí las coordenadas.",
+      "captcha_failed": "No pudimos verificar que seas una persona. Probá de nuevo.",
+      "unsupported_device": "Abrí esta página desde tu celular para guardar la tarjeta.",
+      "no_active_program": "Esta sucursal todavía no tiene una tarjeta disponible.",
+      "invalid_customer": "Revisá los datos marcados."
     },
     "mfaSetup": {
       "title": "Verificación en dos pasos",
@@ -359,6 +367,22 @@
       "confirmTitle": "¿Archivar {name}?",
       "confirmBody": "No se puede deshacer desde el panel.",
       "confirm": "Sí, archivar"
+    },
+    "signup": {
+      "title": "Alta de clientes",
+      "intro": "Compartí este link o poné el QR en el mostrador: tus clientes se suman y guardan la tarjeta en su wallet.",
+      "qrAlt": "Código QR para sumarse a la tarjeta de esta sucursal",
+      "linkLabel": "Link de alta",
+      "copy": "Copiar link",
+      "copied": "Link copiado.",
+      "downloadPng": "Descargar PNG",
+      "downloadSvg": "Descargar SVG",
+      "print": "Versión para imprimir",
+      "fileName": "qr-alta-{branch}",
+      "printTitle": "QR para imprimir",
+      "printHeading": "Sumá sellos",
+      "printBody": "Escaneá el código con la cámara de tu celular y guardá la tarjeta en tu wallet.",
+      "printNow": "Imprimir"
     }
   },
   "programs": {
@@ -533,5 +557,39 @@
     "notPng": "La imagen tiene que ser un PNG.",
     "tooLarge": "La imagen pesa más de 1 MB.",
     "saved": "La imagen se guardó."
+  },
+  "join": {
+    "title": "Sumate a {business}",
+    "notFound": "Página no encontrada",
+    "noProgram": "Esta sucursal todavía no tiene una tarjeta de sellos. Volvé a intentarlo más adelante.",
+    "reward": "Juntá {stamps} sellos y ganá: {reward}",
+    "firstName": "Nombre",
+    "lastName": "Apellido",
+    "email": "Email",
+    "birthDate": "Fecha de nacimiento",
+    "honeypot": "No completes este campo",
+    "privacy": "Acepto la <privacy>política de privacidad</privacy> y los <terms>términos y condiciones</terms>.",
+    "marketing": "Quiero recibir novedades y promociones de este comercio (opcional).",
+    "submit": "Obtener mi tarjeta",
+    "submitting": "Enviando…",
+    "doneTitle": "¡Listo!",
+    "doneBody": "Revisá tu wallet.",
+    "addToApple": "Agregar a Apple Wallet",
+    "addToGoogle": "Agregar a Google Wallet",
+    "appleSoon": "Apple Wallet disponible pronto.",
+    "desktop": "Escaneá este código con la cámara de tu celular para sumarte y guardar la tarjeta en tu wallet.",
+    "desktopQrAlt": "Código QR con el link de esta página",
+    "noScript": "Para sumarte necesitás tener JavaScript activado: lo usamos para verificar que seas una persona."
+  },
+  "legal": {
+    "draft": "Texto provisorio: la versión definitiva está en revisión legal.",
+    "privacy": {
+      "title": "Política de privacidad",
+      "body": "Usamos tu nombre, email y fecha de nacimiento solo para tu tarjeta de fidelización en este comercio y, si lo aceptaste, para enviarte novedades. No pedimos ni guardamos tu ubicación. Podés pedir que borremos tus datos en cualquier momento al comercio."
+    },
+    "terms": {
+      "title": "Términos y condiciones",
+      "body": "Los sellos valen solo en la sucursal donde te sumaste y no vencen. Cada comercio define su premio y sus condiciones."
+    }
   }
 }

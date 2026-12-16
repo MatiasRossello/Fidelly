@@ -95,7 +95,7 @@ describe("branches and programs against the real database, under RLS", () => {
   const deps = (tx: Transaction) => ({
     branches: new DrizzleBranchRepository(tx),
     programs: new DrizzleProgramRepository(tx),
-    usage: new DrizzleProgramUsage(),
+    usage: new DrizzleProgramUsage(tx),
     clock,
     ids,
   });
