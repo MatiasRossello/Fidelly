@@ -19,7 +19,7 @@ export default async function AuthLayout({ children }: { children: ReactNode }) 
         </div>
       </header>
       <main className="flex flex-1 items-start justify-center px-4 py-8 sm:items-center">
-        <div className="grid w-full max-w-md gap-6 rounded-2xl border border-border bg-surface p-6 shadow-sm sm:p-8">
+        <div className="grid w-full max-w-md gap-6 surface-card p-6 shadow-sm sm:p-8">
           {children}
         </div>
       </main>

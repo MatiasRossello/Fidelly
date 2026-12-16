@@ -44,3 +44,9 @@ export async function logIn(page: Page, email: string, password: string): Promis
 export function alert(page: Page, text: string) {
   return page.getByRole("alert").filter({ hasText: text });
 }
+
+/** Signs out from the panel's account menu (sidebar on desktop, header on phones). */
+export async function signOutFromPanel(page: Page): Promise<void> {
+  await page.getByRole("button", { name: "Tu cuenta" }).filter({ visible: true }).click();
+  await page.getByRole("menuitem", { name: "Cerrar sesión" }).click();
+}

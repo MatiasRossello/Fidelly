@@ -66,10 +66,7 @@ export default async function CampaignsPage() {
         ) : (
           <ul className="grid gap-3">
             {campaigns.map((campaign) => (
-              <li
-                key={campaign.id}
-                className="grid gap-2 rounded-2xl border border-border bg-surface p-4"
-              >
+              <li key={campaign.id} className="grid gap-2 surface-card p-4">
                 <div className="flex flex-wrap items-center justify-between gap-2">
                   <p className="text-sm text-muted-foreground">
                     {format.dateTime(campaign.createdAt, {

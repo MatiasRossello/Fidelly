@@ -12,10 +12,10 @@ import {
 import { Ellipsis } from "lucide-react";
 import { useTranslations } from "next-intl";
 import { useState } from "react";
-import { SignOutButton } from "@/components/auth/account-forms";
-import { LocaleSelect } from "@/components/locale-select";
-import { ThemeSelect } from "@/components/theme-select";
+import { Isotype } from "@/components/brand/isotype";
 import { Link, usePathname } from "@/i18n/navigation";
+import { paths } from "@/lib/paths";
+import { AccountMenu } from "./account-menu";
 import { isActive, navItems, type NavItem } from "./nav-items";
 
 function NavLink({
@@ -39,31 +39,42 @@ function NavLink({
       onClick={onNavigate}
       className={
         compact
-          ? `flex min-h-14 flex-1 flex-col items-center justify-center gap-1 rounded-lg px-1 text-xs font-medium transition-colors ${
+          ? `group flex min-h-14 flex-1 flex-col items-center justify-center gap-1 rounded-xl px-1 text-xs font-semibold transition-colors ${
               active ? "text-primary" : "text-muted-foreground hover:text-foreground"
             }`
-          : `flex min-h-11 items-center gap-3 rounded-lg px-3 text-sm font-medium transition-colors ${
+          : `flex min-h-11 items-center gap-3 rounded-xl px-3 text-sm font-semibold transition-colors ${
               active
-                ? "bg-primary-soft text-primary-soft-foreground"
-                : "text-muted-foreground hover:bg-primary-soft/60 hover:text-foreground"
+                ? "bg-primary text-primary-foreground shadow-card"
+                : "text-muted-foreground hover:bg-primary-soft/70 hover:text-foreground"
             }`
       }
     >
-      <Icon aria-hidden="true" className={compact ? "size-6" : "size-5"} />
+      {compact ? (
+        <span
+          className={`flex h-8 w-12 items-center justify-center rounded-full transition-colors ${
+            active ? "bg-primary-soft" : ""
+          }`}
+        >
+          <Icon aria-hidden="true" className="size-5" />
+        </span>
+      ) : (
+        <Icon aria-hidden="true" className="size-5" />
+      )}
       <span>{t(item.key)}</span>
     </Link>
   );
 }
 
-function Preferences() {
-  const t = useTranslations("nav");
+/** The Fidelly mark, linking to the panel's home. */
+export function BrandLink() {
   return (
-    <div className="grid gap-3">
-      <p className="text-sm font-medium text-muted-foreground">{t("preferences")}</p>
-      <LocaleSelect />
-      <ThemeSelect />
-      <SignOutButton />
-    </div>
+    <Link
+      href={paths.panel}
+      className="flex items-center gap-2.5 rounded-xl font-heading text-xl font-extrabold text-primary"
+    >
+      <Isotype size={32} priority />
+      Fidelly
+    </Link>
   );
 }
 
@@ -72,11 +83,11 @@ export function Sidebar({ businessName }: { readonly businessName: string }) {
   const t = useTranslations("nav");
   const pathname = usePathname();
   return (
-    <aside className="sticky top-0 hidden h-dvh w-64 shrink-0 flex-col gap-6 border-r border-border bg-surface p-4 lg:flex">
-      <Link href="/panel" className="px-3 font-heading text-xl font-extrabold text-primary">
-        {businessName}
-      </Link>
-      <nav aria-label={t("label")} className="flex-1">
+    <aside className="sticky top-0 hidden h-dvh w-64 shrink-0 flex-col gap-8 border-r border-border/70 bg-surface px-4 py-5 lg:flex">
+      <div className="px-2">
+        <BrandLink />
+      </div>
+      <nav aria-label={t("label")} className="flex-1 overflow-y-auto">
         <ul className="grid gap-1">
           {navItems.map((item) => (
             <li key={item.key}>
@@ -85,7 +96,9 @@ export function Sidebar({ businessName }: { readonly businessName: string }) {
           ))}
         </ul>
       </nav>
-      <Preferences />
+      <div className="border-t border-border/70 pt-3">
+        <AccountMenu businessName={businessName} />
+      </div>
     </aside>
   );
 }
@@ -100,7 +113,7 @@ export function BottomNav() {
   return (
     <nav
       aria-label={t("label")}
-      className="fixed inset-x-0 bottom-0 z-40 border-t border-border bg-surface pb-[env(safe-area-inset-bottom)] lg:hidden"
+      className="fixed inset-x-0 bottom-0 z-40 border-t border-border/70 bg-surface/95 pb-[env(safe-area-inset-bottom)] shadow-raised backdrop-blur lg:hidden"
     >
       <ul className="flex items-stretch gap-1 px-2 py-1">
         {navItems
@@ -115,11 +128,17 @@ export function BottomNav() {
             <SheetTrigger asChild>
               <Button
                 variant="ghost"
-                className={`h-auto min-h-14 flex-1 flex-col gap-1 px-1 text-xs font-medium ${
+                className={`h-auto min-h-14 flex-1 flex-col gap-1 rounded-xl px-1 text-xs font-semibold shadow-none ${
                   secondaryActive ? "text-primary" : "text-muted-foreground"
                 }`}
               >
-                <Ellipsis aria-hidden="true" className="size-6" />
+                <span
+                  className={`flex h-8 w-12 items-center justify-center rounded-full ${
+                    secondaryActive ? "bg-primary-soft" : ""
+                  }`}
+                >
+                  <Ellipsis aria-hidden="true" className="size-5" />
+                </span>
                 {t("more")}
               </Button>
             </SheetTrigger>
@@ -142,7 +161,6 @@ export function BottomNav() {
                   </li>
                 ))}
               </ul>
-              <Preferences />
             </SheetContent>
           </Sheet>
         </li>

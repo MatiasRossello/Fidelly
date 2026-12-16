@@ -92,7 +92,7 @@ export default async function ProgramsPage() {
                     <li key={program.id}>
                       <Link
                         href={programPath(program.id)}
-                        className="flex min-h-16 items-center justify-between gap-4 rounded-2xl border border-border bg-surface px-5 py-4 transition-colors hover:bg-primary-soft/50"
+                        className="flex min-h-16 items-center justify-between gap-4 surface-card px-5 py-4 transition-colors hover:bg-primary-soft/50"
                       >
                         <span className="grid gap-1">
                           <span className="font-medium">{program.name}</span>

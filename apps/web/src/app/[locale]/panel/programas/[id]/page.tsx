@@ -45,10 +45,7 @@ export default async function ProgramPage({ params, searchParams }: Props) {
       {created ? <FormMessage tone="success">{t("created")}</FormMessage> : null}
       {archived ? <FormMessage tone="info">{t("archivedNotice")}</FormMessage> : null}
       <ProgramActions programId={program.id} name={program.name} status={program.status} />
-      <section
-        aria-labelledby="images-title"
-        className="grid gap-3 rounded-2xl border border-border bg-surface p-6"
-      >
+      <section aria-labelledby="images-title" className="grid gap-3 surface-card p-6">
         <h2 id="images-title" className="text-xl">
           {t("images.title")}
         </h2>
@@ -59,7 +56,7 @@ export default async function ProgramPage({ params, searchParams }: Props) {
           disabled={archived}
         />
       </section>
-      <section className="rounded-2xl border border-border bg-surface p-6">
+      <section className="surface-card p-6">
         <ProgramEditor
           key={`${program.id}-${program.status}`}
           programId={program.id}

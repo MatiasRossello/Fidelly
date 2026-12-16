@@ -150,7 +150,9 @@
   },
   "panel": {
     "title": "Panel",
-    "welcome": "Hi, {business}"
+    "welcome": "Hi, {business}",
+    "newCampaign": "New campaign",
+    "openScanner": "Open scanner"
   },
   "admin": {
     "title": "Superadmin"
@@ -205,13 +207,15 @@
     "more": "More",
     "moreTitle": "More options",
     "close": "Close menu",
-    "preferences": "Preferences"
+    "preferences": "Preferences",
+    "account": "Your account"
   },
   "sections": {
     "summary": {
       "title": "Summary",
       "emptyTitle": "No activity yet",
-      "emptyBody": "Once your customers join and start collecting stamps, your business metrics will show up here."
+      "emptyBody": "Once your customers join and start collecting stamps, your business metrics will show up here.",
+      "description": "How your customers, stamps and rewards are doing."
     },
     "customers": {
       "title": "Customers",

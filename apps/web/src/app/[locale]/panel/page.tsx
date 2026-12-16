@@ -1,9 +1,10 @@
 import { Button } from "@fidelly/ui/components/button";
-import { ChartColumn, LayoutDashboard } from "lucide-react";
+import { CalendarRange, ChartColumn, LayoutDashboard, Megaphone, ScanLine } from "lucide-react";
 import { getFormatter, getTranslations } from "next-intl/server";
 import { InsightFilters } from "@/components/insights/insight-filters";
 import { SummaryCards } from "@/components/insights/summary-cards";
 import { EmptyState } from "@/components/panel/empty-state";
+import { PageHeader } from "@/components/panel/page-header";
 import { sectionMetadata } from "@/components/panel/section-page";
 import { Link } from "@/i18n/navigation";
 import { insightScopeOf } from "@/lib/insight-scope";
@@ -36,16 +37,33 @@ export default async function SummaryPage({ searchParams }: Props) {
 
   return (
     <div className="grid gap-6">
-      <div className="grid gap-1">
-        <h1 className="text-3xl">{panel("welcome", { business: owner.business.name })}</h1>
-        <p className="text-muted-foreground">{section("title")}</p>
-      </div>
+      <PageHeader
+        title={panel("welcome", { business: owner.business.name })}
+        description={section("description")}
+        actions={
+          <>
+            <Button asChild variant="outline">
+              <Link href={paths.campaigns}>
+                <Megaphone aria-hidden="true" />
+                {panel("newCampaign")}
+              </Link>
+            </Button>
+            <Button asChild>
+              <Link href={paths.scanner}>
+                <ScanLine aria-hidden="true" />
+                {panel("openScanner")}
+              </Link>
+            </Button>
+          </>
+        }
+      />
       <InsightFilters
         period={scope.period}
         branchId={insights.branch?.id ?? null}
         branches={insights.branches.map((branch) => ({ id: branch.id, name: branch.name }))}
       />
-      <p className="text-sm text-muted-foreground">
+      <p className="flex w-fit items-center gap-2 rounded-full bg-primary-soft px-3 py-1.5 text-sm font-medium text-primary-soft-foreground">
+        <CalendarRange aria-hidden="true" className="size-4" />
         {t("range", {
           from: format.dateTime(insights.range.from, {
             dateStyle: "medium",
@@ -72,7 +90,7 @@ export default async function SummaryPage({ searchParams }: Props) {
       ) : (
         <>
           <SummaryCards summary={insights.summary} />
-          <Button asChild variant="outline" className="w-fit">
+          <Button asChild variant="ghost" className="w-fit text-primary">
             <Link href={`${paths.analytics}?${query}`}>
               <ChartColumn aria-hidden="true" />
               {t("analyticsLink")}

@@ -1,9 +1,8 @@
 "use client";
 
-import { localeSchema } from "@fidelly/domain";
 import { Button } from "@fidelly/ui/components/button";
 import { useAction } from "next-safe-action/hooks";
-import { useLocale, useTranslations } from "next-intl";
+import { useTranslations } from "next-intl";
 import { useRouter } from "next/navigation";
 import type { SubmitEvent } from "react";
 import { Field, FormMessage, formValue, useActionErrors } from "@/components/form";
@@ -11,7 +10,6 @@ import {
   changePassword,
   confirmMfaEnrollment,
   disableMfa,
-  signOut,
   startMfaEnrollment,
 } from "@/server/actions/auth";
 
@@ -203,23 +201,5 @@ export function ChangePasswordForm() {
         {t("submit")}
       </Button>
     </form>
-  );
-}
-
-export function SignOutButton() {
-  const t = useTranslations("auth");
-  const locale = localeSchema.parse(useLocale());
-  const { execute, isPending } = useAction(signOut);
-  return (
-    <Button
-      type="button"
-      variant="ghost"
-      disabled={isPending}
-      onClick={() => {
-        execute({ locale });
-      }}
-    >
-      {t("signOut")}
-    </Button>
   );
 }

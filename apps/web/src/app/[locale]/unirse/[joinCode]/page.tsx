@@ -46,7 +46,7 @@ export default async function JoinPage({ params }: PageProps) {
 
   return (
     <div className="flex min-h-dvh items-start justify-center px-4 py-8 sm:items-center">
-      <main className="grid w-full max-w-md gap-6 rounded-2xl border border-border bg-surface p-6 shadow-sm sm:p-8">
+      <main className="grid w-full max-w-md gap-6 surface-card p-6 shadow-sm sm:p-8">
         <header className="flex items-center gap-3">
           {businessLogo ? (
             // eslint-disable-next-line @next/next/no-img-element

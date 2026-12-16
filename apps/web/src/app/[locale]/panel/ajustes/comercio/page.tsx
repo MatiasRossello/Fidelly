@@ -15,19 +15,13 @@ export default async function BusinessSettingsPage() {
   return (
     <div className="grid gap-8">
       <h1 className="text-3xl">{t("title")}</h1>
-      <section
-        aria-labelledby="logo-title"
-        className="grid gap-3 rounded-2xl border border-border bg-surface p-6"
-      >
+      <section aria-labelledby="logo-title" className="grid gap-3 surface-card p-6">
         <h2 id="logo-title" className="text-xl">
           {t("logoTitle")}
         </h2>
         <BusinessLogo logoPath={business.logoPath} />
       </section>
-      <section
-        aria-labelledby="business-title"
-        className="grid gap-3 rounded-2xl border border-border bg-surface p-6"
-      >
+      <section aria-labelledby="business-title" className="grid gap-3 surface-card p-6">
         <h2 id="business-title" className="text-xl">
           {t("nameTitle")}
         </h2>

@@ -36,10 +36,7 @@ export default async function BranchPage({ params, searchParams }: Props) {
       <h1 className="text-3xl">{branch.name}</h1>
       {created ? <FormMessage tone="success">{t("created")}</FormMessage> : null}
       {signup ? (
-        <section
-          aria-labelledby="signup-title"
-          className="grid gap-3 rounded-2xl border border-border bg-surface p-6"
-        >
+        <section aria-labelledby="signup-title" className="grid gap-3 surface-card p-6">
           <h2 id="signup-title" className="text-xl">
             {t("signup.title")}
           </h2>
@@ -53,10 +50,7 @@ export default async function BranchPage({ params, searchParams }: Props) {
           />
         </section>
       ) : null}
-      <section
-        aria-labelledby="location-title"
-        className="grid gap-3 rounded-2xl border border-border bg-surface p-6"
-      >
+      <section aria-labelledby="location-title" className="grid gap-3 surface-card p-6">
         <h2 id="location-title" className="text-xl">
           {t("map.title")}
         </h2>
@@ -72,19 +66,13 @@ export default async function BranchPage({ params, searchParams }: Props) {
           }
         />
       </section>
-      <section
-        aria-labelledby="details-title"
-        className="grid gap-3 rounded-2xl border border-border bg-surface p-6"
-      >
+      <section aria-labelledby="details-title" className="grid gap-3 surface-card p-6">
         <h2 id="details-title" className="text-xl">
           {t("form.detailsSection")}
         </h2>
         <BranchForm key={branch.id} branchId={branch.id} initial={valuesOf(branch)} />
       </section>
-      <section
-        aria-labelledby="archive-title"
-        className="grid gap-3 rounded-2xl border border-border bg-surface p-6"
-      >
+      <section aria-labelledby="archive-title" className="grid gap-3 surface-card p-6">
         <h2 id="archive-title" className="text-xl">
           {t("archive.title")}
         </h2>

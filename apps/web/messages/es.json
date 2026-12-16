@@ -150,7 +150,9 @@
   },
   "panel": {
     "title": "Panel",
-    "welcome": "Hola, {business}"
+    "welcome": "Hola, {business}",
+    "newCampaign": "Nueva campaña",
+    "openScanner": "Abrir escáner"
   },
   "admin": {
     "title": "Superadmin"
@@ -205,13 +207,15 @@
     "more": "Más",
     "moreTitle": "Más opciones",
     "close": "Cerrar menú",
-    "preferences": "Preferencias"
+    "preferences": "Preferencias",
+    "account": "Tu cuenta"
   },
   "sections": {
     "summary": {
       "title": "Resumen",
       "emptyTitle": "Todavía no hay actividad",
-      "emptyBody": "Cuando tus clientes se sumen y empiecen a juntar sellos, vas a ver acá las métricas de tu comercio."
+      "emptyBody": "Cuando tus clientes se sumen y empiecen a juntar sellos, vas a ver acá las métricas de tu comercio.",
+      "description": "Cómo vienen tus clientes, sellos y premios."
     },
     "customers": {
       "title": "Clientes",

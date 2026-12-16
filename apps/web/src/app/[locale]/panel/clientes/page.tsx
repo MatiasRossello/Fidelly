@@ -121,7 +121,7 @@ export default async function CustomersPage({ searchParams }: Props) {
       <form
         role="search"
         method="get"
-        className="grid gap-4 rounded-2xl border border-border bg-surface p-4 sm:grid-cols-2 lg:grid-cols-3"
+        className="grid gap-4 surface-card p-4 sm:grid-cols-2 lg:grid-cols-3"
       >
         <div className="grid gap-1.5 sm:col-span-2 lg:col-span-3">
           <Label htmlFor="customer-search">{t("searchLabel")}</Label>
@@ -215,7 +215,7 @@ export default async function CustomersPage({ searchParams }: Props) {
       ) : (
         <>
           <ExportCustomers filters={{ ...filters, page: 1 }} />
-          <div className="overflow-x-auto rounded-2xl border border-border bg-surface">
+          <div className="overflow-x-auto surface-card">
             <table className="w-full text-sm">
               <caption className="sr-only">{t("table.caption", { total: page.total })}</caption>
               <thead>

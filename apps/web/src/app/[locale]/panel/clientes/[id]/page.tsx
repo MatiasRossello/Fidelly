@@ -29,10 +29,7 @@ function Section({
   readonly children: React.ReactNode;
 }) {
   return (
-    <section
-      aria-labelledby={id}
-      className="grid gap-4 rounded-2xl border border-border bg-surface p-5"
-    >
+    <section aria-labelledby={id} className="grid gap-4 surface-card p-5">
       <h2 id={id} className="text-xl">
         {title}
       </h2>

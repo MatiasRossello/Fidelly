@@ -1,6 +1,13 @@
 import AxeBuilder from "@axe-core/playwright";
 import { expect, test } from "@playwright/test";
-import { alert, logIn, newAccount, newPassword, signUpAndConfirm } from "./support/accounts";
+import {
+  alert,
+  logIn,
+  newAccount,
+  newPassword,
+  signOutFromPanel,
+  signUpAndConfirm,
+} from "./support/accounts";
 import { countEmailsTo, waitForAuthLink } from "./support/mailpit";
 import { chooseTheme } from "./support/theme";
 import { totp } from "./support/totp";
@@ -43,7 +50,7 @@ test.describe("authentication", () => {
     await expect(page.getByText("Activada")).toBeVisible();
 
     // A new login stops at the 2FA step until the code is right.
-    await page.getByRole("button", { name: "Cerrar sesión" }).click();
+    await signOutFromPanel(page);
     await expect(page).toHaveURL(/\/login$/);
     await logIn(page, account.email, account.password);
     await expect(page).toHaveURL(/\/login\/mfa/);
@@ -114,7 +121,7 @@ test.describe("authentication", () => {
     await page.getByRole("button", { name: "Guardar contraseña" }).click();
     await expect(page).toHaveURL(/\/panel$/);
 
-    await page.getByRole("button", { name: "Cerrar sesión" }).click();
+    await signOutFromPanel(page);
     await logIn(page, account.email, changedPassword);
     await expect(page).toHaveURL(/\/panel$/);
   });
@@ -195,7 +202,7 @@ test.describe("ended sessions", () => {
     await otherPage.goto("/panel");
     await expect(otherPage).toHaveURL(/\/panel$/);
 
-    await page.getByRole("button", { name: "Cerrar sesión" }).click();
+    await signOutFromPanel(page);
     await expect(page).toHaveURL(/\/login/);
 
     for (const path of ["/panel", "/panel/ajustes/cuenta"]) {

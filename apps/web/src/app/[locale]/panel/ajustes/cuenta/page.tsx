@@ -18,19 +18,13 @@ export default async function AccountPage() {
   return (
     <div className="grid gap-8">
       <h1 className="text-3xl">{t("title")}</h1>
-      <section
-        aria-labelledby="mfa-title"
-        className="grid gap-3 rounded-2xl border border-border bg-surface p-6"
-      >
+      <section aria-labelledby="mfa-title" className="grid gap-3 surface-card p-6">
         <h2 id="mfa-title" className="text-xl">
           {t("mfa.title")}
         </h2>
         <MfaSettings factorId={factors[0]?.id ?? null} sessionIsAal2={claims.aal === "aal2"} />
       </section>
-      <section
-        aria-labelledby="password-title"
-        className="grid gap-3 rounded-2xl border border-border bg-surface p-6"
-      >
+      <section aria-labelledby="password-title" className="grid gap-3 surface-card p-6">
         <h2 id="password-title" className="text-xl">
           {t("password.title")}
         </h2>

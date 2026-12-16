@@ -14,13 +14,16 @@ export function EmptyState({
   readonly action?: ReactNode;
 }) {
   return (
-    <div className="flex flex-col items-center gap-4 rounded-2xl border border-dashed border-border bg-surface px-6 py-12 text-center">
-      <span className="flex size-14 items-center justify-center rounded-full bg-accent-soft text-accent-soft-foreground">
-        <Icon aria-hidden="true" className="size-7" />
+    <div className="flex flex-col items-center gap-3 rounded-3xl border-2 border-dashed border-border/80 bg-surface/60 px-6 py-14 text-center">
+      <span className="relative mb-2 flex size-16 items-center justify-center">
+        <span aria-hidden="true" className="absolute inset-0 rotate-6 rounded-2xl bg-accent" />
+        <span className="relative flex size-16 items-center justify-center rounded-2xl bg-primary text-primary-foreground shadow-raised">
+          <Icon aria-hidden="true" className="size-7" />
+        </span>
       </span>
       <h2 className="text-xl">{title}</h2>
-      <p className="max-w-md text-muted-foreground">{children}</p>
-      {action}
+      <p className="max-w-md text-pretty text-muted-foreground">{children}</p>
+      {action ? <div className="mt-2">{action}</div> : null}
     </div>
   );
 }

@@ -2,6 +2,7 @@ import type { LucideIcon } from "lucide-react";
 import { getTranslations } from "next-intl/server";
 import { requireOwner } from "@/server/auth/guards";
 import { EmptyState } from "./empty-state";
+import { PageHeader } from "./page-header";
 
 type SectionKey = "summary" | "customers" | "analytics" | "programs" | "scanner" | "campaigns";
 
@@ -18,7 +19,7 @@ export async function EmptySectionPage({
   const t = await getTranslations(`sections.${section}`);
   return (
     <div className="grid gap-6">
-      <h1 className="text-3xl">{t("title")}</h1>
+      <PageHeader title={t("title")} />
       <EmptyState icon={icon} title={t("emptyTitle")}>
         {t("emptyBody")}
       </EmptyState>
