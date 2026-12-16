@@ -3,9 +3,9 @@
 import { Button } from "@fidelly/ui/components/button";
 import { Label } from "@fidelly/ui/components/label";
 import { NativeSelect, NativeSelectOption } from "@fidelly/ui/components/native-select";
-import { Camera, CameraOff, Gift, Stamp } from "lucide-react";
+import { Cake, Camera, CameraOff, Gift, Stamp } from "lucide-react";
 import { useAction } from "next-safe-action/hooks";
-import { useTranslations } from "next-intl";
+import { useFormatter, useTranslations } from "next-intl";
 import { useEffect, useId, useRef, useState, useSyncExternalStore, type SubmitEvent } from "react";
 import { ConfirmDialog } from "@/components/confirm-dialog";
 import { Field, FormMessage, formValue, useActionErrors } from "@/components/form";
@@ -13,6 +13,7 @@ import { startCamera } from "@/components/scanner/camera";
 import {
   addStampAction,
   lookupCardAction,
+  redeemBirthdayAction,
   redeemRewardAction,
   type CardView,
   type ScanAnswer,
@@ -50,7 +51,7 @@ interface Current {
   readonly key: string;
   readonly card: CardView | null;
   readonly refusal: Refusal | null;
-  readonly done: "stamped" | "redeemed" | null;
+  readonly done: "stamped" | "redeemed" | "birthday" | null;
 }
 
 function next(current: Current | null, token: string, answer: ScanAnswer, key: string): Current {
@@ -112,12 +113,27 @@ export function Scanner({
       }));
     },
   });
+  const birthday = useAction(redeemBirthdayAction, {
+    onSuccess: ({ data, input }) => {
+      setCurrent((previous) => ({
+        ...next(
+          previous,
+          input.publicToken,
+          data,
+          data.ok ? crypto.randomUUID() : input.idempotencyKey,
+        ),
+        done: data.ok ? "birthday" : null,
+      }));
+    },
+  });
+  const format = useFormatter();
   const errors = [
     useActionErrors(lookup.result).formError,
     useActionErrors(stamp.result).formError,
     useActionErrors(redeem.result).formError,
+    useActionErrors(birthday.result).formError,
   ].filter((message): message is string => message !== null);
-  const pending = lookup.isPending || stamp.isPending || redeem.isPending;
+  const pending = lookup.isPending || stamp.isPending || redeem.isPending || birthday.isPending;
 
   const find = (token: string) => {
     const publicToken = token.trim();
@@ -259,6 +275,9 @@ export function Scanner({
         {current?.done === "redeemed" ? (
           <FormMessage tone="success">{t("redeemed")}</FormMessage>
         ) : null}
+        {current?.done === "birthday" ? (
+          <FormMessage tone="success">{t("birthdayRedeemed")}</FormMessage>
+        ) : null}
 
         {card ? (
           <article
@@ -277,6 +296,33 @@ export function Scanner({
                 <Gift aria-hidden="true" className="mr-2 inline size-5 align-text-bottom" />
                 {t("rewardReady", { reward: card.rewardDescription })}
               </p>
+            ) : null}
+            {card.birthdayBenefit ? (
+              <div className="grid gap-3 rounded-xl bg-accent-soft p-4 text-foreground">
+                <p className="font-semibold">
+                  <Cake aria-hidden="true" className="mr-2 inline size-5 align-text-bottom" />
+                  {t("birthdayReady", { benefit: card.birthdayBenefit.text })}
+                </p>
+                <p className="text-sm text-muted-foreground">
+                  {t("birthdayUntil", {
+                    date: format.dateTime(new Date(card.birthdayBenefit.expiresAt), {
+                      dateStyle: "medium",
+                    }),
+                  })}
+                </p>
+                <ConfirmDialog
+                  trigger={t("birthdayRedeem")}
+                  triggerVariant="outline"
+                  triggerClassName="h-12 text-base"
+                  title={t("birthdayTitle", { name })}
+                  description={card.birthdayBenefit.text}
+                  confirmLabel={t("redeemConfirm")}
+                  pending={pending}
+                  onConfirm={() => {
+                    operate(birthday.execute);
+                  }}
+                />
+              </div>
             ) : null}
             {card.status === "reward_available" ? (
               <ConfirmDialog

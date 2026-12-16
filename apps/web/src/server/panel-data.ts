@@ -9,6 +9,7 @@ import {
   insightSeries,
   insightSummary,
   listAuditLog,
+  listCampaigns,
   listCustomers,
   withRls,
   type AuditLogFilters,
@@ -71,6 +72,10 @@ export function loadAuditLog(owner: Owner, filters: AuditLogFilters) {
 /** One page of the customers table, filtered, sorted and paginated in the database. */
 export function loadCustomers(owner: Owner, filters: CustomerFilters) {
   return withRls(database(), owner.claims, (tx) => listCustomers(tx, filters));
+}
+
+export function loadCampaigns(owner: Owner) {
+  return withRls(database(), owner.claims, (tx) => listCampaigns(tx, owner.business.id));
 }
 
 export function loadTags(owner: Owner) {

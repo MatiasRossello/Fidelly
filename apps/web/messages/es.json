@@ -521,7 +521,8 @@
       "program": "Programas",
       "card": "Tarjetas",
       "customer": "Clientes",
-      "tag": "Etiquetas"
+      "tag": "Etiquetas",
+      "campaign": "Campañas"
     },
     "timezoneNote": "Las fechas están en hora de Argentina.",
     "emptyTitle": "No hay actividad",
@@ -559,7 +560,8 @@
         "stamp": "Sello sumado",
         "redeem": "Premio canjeado",
         "adjust": "Ajuste manual de sellos",
-        "reissue": "Pase reemitido"
+        "reissue": "Pase reemitido",
+        "birthday": "Beneficio de cumpleaños canjeado"
       },
       "customer": {
         "tag": "Etiqueta de un cliente",
@@ -572,6 +574,9 @@
       "tag": {
         "create": "Alta de etiqueta",
         "delete": "Etiqueta borrada"
+      },
+      "campaign": {
+        "send": "Campaña enviada"
       }
     }
   },
@@ -639,8 +644,14 @@
       "reward_pending": "Esta tarjeta ya tiene el premio disponible: canjealo antes de sumar sellos.",
       "too_soon": "Ya sumó un sello hace poco. Vas a poder sumar otro en {minutes, plural, one {# minuto} other {# minutos}}.",
       "no_reward": "Esta tarjeta todavía no tiene el premio disponible.",
-      "invalid_adjustment": "El ajuste no es válido."
-    }
+      "invalid_adjustment": "El ajuste no es válido.",
+      "no_birthday_benefit": "Esta tarjeta no tiene un beneficio de cumpleaños vigente."
+    },
+    "birthdayReady": "Beneficio de cumpleaños: {benefit}",
+    "birthdayUntil": "Vale hasta el {date}.",
+    "birthdayRedeem": "Canjear beneficio de cumpleaños",
+    "birthdayTitle": "¿Canjear el beneficio de cumpleaños de {name}?",
+    "birthdayRedeemed": "Beneficio de cumpleaños canjeado."
   },
   "customers": {
     "intro": "Las personas que se sumaron a tus programas, con su tarjeta.",
@@ -705,7 +716,8 @@
       "eraseTitle": "¿Borrar a {name}?",
       "eraseBody": "Se borran su nombre, email y fecha de nacimiento, y su pase deja de funcionar en el teléfono. Los sellos quedan en las estadísticas sin datos personales. No se puede deshacer.",
       "eraseConfirm": "Sí, borrar",
-      "erased": "El cliente fue borrado y su pase se está dando de baja."
+      "erased": "El cliente fue borrado y su pase se está dando de baja.",
+      "birthdayBenefit": "Beneficio de cumpleaños vigente: {benefit}. Vale hasta el {date}."
     },
     "adjust": {
       "delta": "Sellos a sumar o quitar",
@@ -1095,6 +1107,42 @@
       "signups": "Altas",
       "stamps": "Sellos",
       "redemptions": "Canjes"
+    }
+  },
+  "campaigns": {
+    "intro": "Mandá un mensaje a los clientes de una sucursal que aceptaron recibir novedades. Les llega en la tarjeta de su wallet.",
+    "composeTitle": "Nueva campaña",
+    "branch": "Sucursal",
+    "tag": "Etiqueta (opcional)",
+    "allCustomers": "Todos los clientes",
+    "message": "Mensaje",
+    "messageHint": "Hasta 150 caracteres.",
+    "counter": "{count} de 150",
+    "preview": "Vista previa",
+    "previewHeader": "Novedades",
+    "recipients": "{count, plural, =0 {Nadie la recibiría} one {La recibe # cliente} other {La reciben # clientes}}",
+    "recipientsHint": "Solo clientes con consentimiento de marketing y la tarjeta en su wallet.",
+    "count": "Contar destinatarios",
+    "send": "Enviar campaña",
+    "sendTitle": "¿Enviar la campaña?",
+    "sendBody": "{count, plural, one {La recibe # cliente} other {La reciben # clientes}}. Podés enviar una por sucursal por día.",
+    "sendConfirm": "Enviar",
+    "sent": "La campaña se está enviando.",
+    "limitHint": "Google muestra hasta 3 avisos por tarjeta por día: pasado ese límite, el mensaje llega a la tarjeta sin aviso.",
+    "historyTitle": "Historial",
+    "historyEmptyTitle": "Todavía no enviaste campañas",
+    "historyEmptyBody": "Las campañas que envíes aparecen acá con su fecha y su alcance.",
+    "statusSending": "Enviando",
+    "statusSent": "Enviada",
+    "delivered": "{delivered} de {recipients} entregadas",
+    "noBranchesTitle": "Primero creá una sucursal",
+    "noBranchesBody": "Las campañas se envían a los clientes de una sucursal.",
+    "noBranchesAction": "Crear sucursal",
+    "errors": {
+      "branch_not_found": "Elegí una de tus sucursales.",
+      "tag_not_found": "Esa etiqueta ya no existe.",
+      "daily_limit": "Esta sucursal ya envió una campaña hoy. Probá mañana.",
+      "no_recipients": "Nadie con consentimiento de marketing la recibiría."
     }
   }
 }
