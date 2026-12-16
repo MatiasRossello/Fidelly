@@ -43,7 +43,7 @@
 
 ### Pendiente para cuando se despliegue (no bloquea la fase)
 
-- **Supabase de la nube** (`fidelly`, sa-east-1): **apagar la Data API** (Settings → Data API; ADR 0002), aplicar la migración (`supabase db push`), cargar las plantillas de email (`packages/db/supabase/templates`), la Site URL `https://fidelly.com.ar` y las URLs de redirección (`https://fidelly.com.ar/**`), la política de contraseñas, MFA TOTP y el proveedor Google. Hoy todo eso está solo en `config.jsonc` (local).
+- **Supabase de la nube** (`fidelly`, ref `albourpzwhbvvuknijsj`, sa-east-1): migraciones aplicadas (`supabase db push --remote`), Data API apagada y Auth subida con `supabase config push` (bloque `remotes.production` de `config.jsonc`: Site URL, redirecciones, Google con nonce). **Pendiente:** las plantillas de email en español; el plan gratis las rechaza con el servidor de correo de Supabase, que además solo envía a miembros del equipo. Hace falta un SMTP propio (decisión pendiente). Mientras tanto, para entrar en producción, usar Google.
 - **Vercel:** el proyecto existe, con las variables cargadas y el dominio `fidelly.com.ar` (`www` redirige; DNS delegado a Vercel desde NIC.ar). `NEXT_PUBLIC_APP_URL` es `https://fidelly.com.ar` en producción. Falta sincronizar la app de Inngest (`https://fidelly.com.ar/api/inngest`) y sumar el dominio a los permitidos del widget de Turnstile.
 - **e2e en la vista previa** (§6.8): hoy corren contra un build local con Supabase local; se mueven cuando exista el proyecto de Vercel.
 - **Alertas de Sentry** (§6.10): picos de logins fallidos, captchas fallidos, rate limits y fallos de sincronización con las wallets. Se configuran cuando haya tráfico real.
