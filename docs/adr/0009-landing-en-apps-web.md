@@ -1,4 +1,4 @@
-# ADR 0001 — La landing pública vive dentro de `apps/web`
+# ADR 0009 — La landing pública vive dentro de `apps/web`
 
 - **Estado:** aceptada
 - **Fecha:** 2026-12-14

@@ -54,7 +54,7 @@
 - **Tres envoltorios de acciones** en lugar de uno: `publicAction` y `userAction` cubren lo que no puede tener comercio (ADR 0004).
 - **Rate limits** (ajustables en `apps/web/src/server/rate-limit.ts`): 30 requests públicos por IP cada 10 min, 5 intentos de login por email cada 15 min, 3 recuperaciones por email por hora, 60 acciones por usuario cada 10 min y 5 intentos de 2FA cada 5 min.
 - **Sentry:** 10 % de trazas en producción, sin Session Replay y sin usuario en los eventos (ADR 0005).
-- La landing pública (rama `matias`) ya está unida: vive en `apps/web/src/app/[locale]/(marketing)` y reemplaza la página de inicio provisoria. Sus botones tienen estilo propio (`landing-button.tsx`) para no tocar el botón del panel.
+- La landing pública (rama `matias`) ya está unida: vive en `apps/web/src/app/[locale]/(marketing)` y reemplaza la página de inicio provisoria (ADR 0009). Sus botones tienen estilo propio (`landing-button.tsx`) para no tocar el botón del panel.
 - El modo oscuro es el inverso (fondo violeta profundo, CLAUDE.md §7) y aplica también al panel.
 - Con la CSP estricta, la landing no usa atributos `style` en el HTML: las posiciones y tamaños que salen de datos se aplican por CSSOM (`_components/cssom.ts`). Quedan avisos en la consola por los valores iniciales que Motion escribe en el HTML; Motion los vuelve a aplicar al hidratar, así que no afectan lo que se ve.
 
