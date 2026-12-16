@@ -48,7 +48,11 @@ export const signUp = publicAction
       password: parsedInput.password,
       options: {
         emailRedirectTo: await absoluteUrl(withLocale(parsedInput.locale, paths.panel)),
-        data: { business_name: parsedInput.businessName, locale: parsedInput.locale },
+        data: {
+          business_name: parsedInput.businessName,
+          business_category: parsedInput.category,
+          locale: parsedInput.locale,
+        },
       },
     });
     if (error?.code === "weak_password") throw new ActionError("weak_password");
@@ -222,6 +226,7 @@ export const completeOnboarding = userAction
       ctx.claims,
       {
         businessName: parsedInput.businessName,
+        category: parsedInput.category,
         locale: parsedInput.locale,
         emailVerified: await isEmailVerified(ctx.supabase),
       },

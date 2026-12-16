@@ -73,7 +73,7 @@ declare
 begin
   perform tests.authenticate_as(p_user_id);
   perform public.register_business(
-    v_business_id, p_name, 'es', gen_random_uuid(),
+    v_business_id, p_name, 'es', 'cafe', gen_random_uuid(),
     jsonb_build_object('ownerId', p_user_id), now(), '127.0.0.1'::inet, 'pgtap'
   );
   perform tests.as_postgres();

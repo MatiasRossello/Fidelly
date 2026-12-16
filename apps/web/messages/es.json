@@ -36,7 +36,8 @@
       "haveAccount": "¿Ya tenés cuenta?",
       "login": "Ingresá",
       "doneTitle": "Revisá tu email",
-      "doneBody": "Si el email es válido, te enviamos un enlace para confirmar la cuenta. Abrilo para crear tu comercio."
+      "doneBody": "Te mandamos un enlace a {email}. Tenés que abrirlo para confirmar tu cuenta y crear tu comercio: sin confirmar, no vas a poder ingresar.",
+      "doneSpam": "¿No llegó? Revisá la carpeta de spam o promociones."
     },
     "login": {
       "title": "Ingresá a Fidelly",
@@ -89,7 +90,8 @@
         "firstName": "Escribí tu nombre (hasta 60 caracteres).",
         "lastName": "Escribí tu apellido (hasta 60 caracteres).",
         "birthDate": "Ingresá una fecha de nacimiento válida.",
-        "privacyAccepted": "Para sumarte tenés que aceptar la política de privacidad."
+        "privacyAccepted": "Para sumarte tenés que aceptar la política de privacidad.",
+        "category": "Elegí el rubro de tu comercio."
       },
       "mfa_required": "Ingresá tu código de verificación para continuar.",
       "forbidden": "No tenés permiso para hacer esto.",
@@ -137,7 +139,30 @@
     },
     "orEmail": "o con tu email",
     "showPassword": "Ver",
-    "hidePassword": "Ocultar"
+    "hidePassword": "Ocultar",
+    "category": "Rubro",
+    "categoryHint": "Lo usamos para adaptar Fidelly a tu tipo de comercio.",
+    "categoryPlaceholder": "Elegí un rubro",
+    "categories": {
+      "cafe": "Cafetería",
+      "restaurant": "Restaurante",
+      "bakery": "Panadería",
+      "ice_cream": "Heladería",
+      "hair_barber": "Peluquería o barbería",
+      "beauty": "Estética",
+      "clothing": "Indumentaria",
+      "grocery": "Almacén",
+      "other": "Otro"
+    },
+    "passwordRules": {
+      "title": "Tu contraseña necesita:",
+      "length": "Entre 12 y 72 caracteres",
+      "lower": "Una minúscula",
+      "upper": "Una mayúscula",
+      "digit": "Un número",
+      "met": "cumplido",
+      "unmet": "falta"
+    }
   },
   "account": {
     "title": "Cuenta",
@@ -290,15 +315,12 @@
       "name": "Nombre",
       "nameHint": "Por ejemplo: Palermo o Centro.",
       "phone": "Teléfono (opcional)",
-      "timezone": "Zona horaria",
       "addressTitle": "Dirección",
       "street": "Calle",
       "number": "Número",
       "city": "Ciudad o localidad",
-      "province": "Provincia",
       "postalCode": "Código postal",
       "postalCodeHint": "4 números (1425) o el formato nuevo (C1425ABC).",
-      "addressChangeHint": "Si cambiás la dirección, vas a tener que volver a confirmar la ubicación en el mapa.",
       "create": "Crear sucursal",
       "save": "Guardar cambios",
       "saved": "Los cambios se guardaron.",
@@ -352,35 +374,32 @@
       "opens": "Abre",
       "closes": "Cierra",
       "rangeLabel": "{day}, rango {number}",
-      "addRange": "Agregar rango al {day}",
+      "addRange": "Agregar rango",
       "removeRange": "Quitar el rango {number} del {day}",
       "overlap": "Los rangos de este día se superponen.",
       "invalidRange": "La hora de cierre tiene que ser posterior a la de apertura.",
-      "openOn": "{day}: abierto"
+      "openOn": "{day}: abierto",
+      "addRangeLabel": "Agregar rango al {day}"
     },
     "map": {
-      "title": "Ubicación",
-      "intro": "Las tarjetas avisan al cliente cuando pasa cerca de la sucursal. Para eso necesitamos la ubicación exacta, confirmada por vos.",
+      "title": "Ubicación en el mapa",
+      "intro": "Las tarjetas avisan al cliente cuando pasa cerca de la sucursal. La ubicación se calcula sola con la dirección; revisá el pin y confirmalo.",
       "confirmed": "Ubicación confirmada",
       "unconfirmed": "Ubicación sin confirmar",
-      "search": "Buscar la dirección en el mapa",
-      "found": "Encontramos la dirección. Revisá que el pin esté bien puesto y confirmalo.",
-      "notFound": "No encontramos la dirección exacta. Ubicá el pin tocando el mapa o escribí las coordenadas.",
-      "mapFailed": "No se pudo cargar el mapa. Podés escribir las coordenadas a mano.",
-      "hint": "Tocá el mapa para poner el pin y arrastralo para ajustarlo. Con teclado, usá los campos de coordenadas.",
-      "coordinatesTitle": "Coordenadas",
-      "latitude": "Latitud",
-      "longitude": "Longitud",
-      "outOfRange": "Las coordenadas tienen que estar dentro de Argentina (latitud entre -56 y -21, longitud entre -74 y -53).",
-      "showOnMap": "Ver en el mapa",
+      "found": "Encontramos la dirección. Si el pin no quedó justo en tu local, movelo y después confirmalo.",
+      "notFound": "No encontramos esa dirección. Tocá el punto exacto de tu local en el mapa y confirmalo.",
+      "mapFailed": "No se pudo cargar el mapa. Revisá tu conexión y volvé a abrir la página.",
+      "hint": "Podés arrastrar el pin o tocar el punto exacto del mapa.",
       "confirm": "Confirmar ubicación",
-      "confirmedMessage": "La ubicación quedó confirmada.",
       "mapTitle": "Mapa de la sucursal",
       "markerTitle": "Ubicación de la sucursal",
       "zoomIn": "Acercar",
       "zoomOut": "Alejar",
       "resetBearing": "Orientar al norte",
-      "attribution": "Mostrar créditos del mapa"
+      "attribution": "Mostrar créditos del mapa",
+      "waiting": "Escribí la calle, el número y la ciudad: el mapa se ubica solo.",
+      "searching": "Buscando la dirección…",
+      "lockedHint": "El pin quedó fijo. Si cambiás la dirección, se vuelve a ubicar y lo confirmás de nuevo."
     },
     "archive": {
       "title": "Archivar sucursal",
@@ -405,6 +424,11 @@
       "printHeading": "Sumá sellos",
       "printBody": "Escaneá el código con la cámara de tu celular y guardá la tarjeta en tu wallet.",
       "printNow": "Imprimir"
+    },
+    "overview": {
+      "title": "Tus sucursales en el mapa",
+      "missing": "Las sucursales sin ubicación confirmada no aparecen en el mapa.",
+      "failed": "No se pudo cargar el mapa."
     }
   },
   "programs": {
@@ -450,8 +474,6 @@
       }
     },
     "preview": {
-      "iphone": "Estilo iPhone",
-      "android": "Estilo Android",
       "stamps": "Sellos",
       "reward": "Premio",
       "program": "Programa",

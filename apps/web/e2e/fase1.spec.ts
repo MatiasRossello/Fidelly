@@ -106,14 +106,19 @@ test("branch: closed day, split hours and overlap rejected", async () => {
   await expect(page.getByRole("heading", { name: "Todavía no tenés sucursales" })).toBeVisible();
   await page.getByRole("link", { name: "Nueva sucursal" }).click();
 
+  // Neither province nor time zone are asked: new branches are in Mendoza (SERVICE_REGION).
+  await expect(page.getByLabel("Provincia")).toHaveCount(0);
+  await expect(page.getByLabel("Zona horaria")).toHaveCount(0);
   await page.getByLabel("Nombre", { exact: true }).fill("Palermo");
-  await page.getByLabel("Calle").fill("Av. Santa Fe");
-  await page.getByLabel("Número").fill("3253");
-  await page.getByLabel("Ciudad o localidad").fill("Buenos Aires");
-  await page.getByLabel("Código postal").fill("1425");
+  await page.getByLabel("Calle").fill("Av. San Martín");
+  await page.getByLabel("Número").fill("1200");
+  await page.getByLabel("Ciudad o localidad").fill("Mendoza");
+  await page.getByLabel("Código postal").fill("5500");
 
   // Monday: add a second range that overlaps the first one.
-  await page.getByRole("button", { name: "Agregar rango al Lunes" }).click();
+  const addMonday = page.getByRole("button", { name: "Agregar rango al Lunes" });
+  await expect(addMonday).toHaveText("Agregar rango");
+  await addMonday.click();
   const mondaySecond = page.getByRole("group", { name: "Lunes, rango 2" });
   await mondaySecond.getByLabel("Abre").fill("17:00");
   await page.getByRole("button", { name: "Crear sucursal" }).click();
@@ -128,9 +133,12 @@ test("branch: closed day, split hours and overlap rejected", async () => {
   await expect(page.getByRole("switch", { name: "Domingo: abierto" })).not.toBeChecked();
   await page.getByRole("button", { name: "Crear sucursal" }).click();
 
-  await expect(status("La sucursal se creó")).toBeVisible();
+  await expect(status("La sucursal se creó")).toBeVisible({ timeout: 15_000 });
   await expect(page.getByRole("heading", { level: 1, name: "Palermo" })).toBeVisible();
   await expect(page.getByText("Ubicación sin confirmar")).toBeVisible();
+  const [created] = await sql<{ province: string; timezone: string }[]>`
+    select province, timezone from public.branches where business_id = ${businessId}`;
+  expect(created).toEqual({ province: "mendoza", timezone: "America/Argentina/Mendoza" });
 
   const hours = await sql<{ weekday: number; opens_minute: number; closes_minute: number }[]>`
     select h.weekday, h.opens_minute, h.closes_minute from public.branch_hours h
@@ -145,22 +153,35 @@ test("branch: closed day, split hours and overlap rejected", async () => {
   expect(hours.some((range) => range.weekday === 7)).toBe(false);
 });
 
-test("map: the pin is confirmed with the keyboard, without CSP violations", async () => {
+test("map: the owner places the pin, confirms it and it stays fixed; no CSP violations", async () => {
   await trackCspViolations();
   await page.reload();
-  await expect(page.locator(".maplibregl-canvas")).toBeVisible({ timeout: 20_000 });
+  const canvas = page.locator(".maplibregl-canvas");
+  await expect(canvas).toBeVisible({ timeout: 20_000 });
+  await expect(page.getByLabel("Latitud")).toHaveCount(0);
 
-  await page.getByLabel("Latitud").fill("-34.5889");
-  await page.getByLabel("Longitud").fill("-58.4306");
+  // A click puts the pin (the alternative to dragging); it wins over the address lookup.
+  await canvas.click();
   await page.getByRole("button", { name: "Confirmar ubicación" }).focus();
   await page.keyboard.press("Enter");
-  await expect(status("La ubicación quedó confirmada")).toBeVisible();
   await expect(page.getByText("Ubicación confirmada", { exact: true })).toBeVisible();
+  await expect(page.getByText("El pin quedó fijo.", { exact: false })).toBeVisible();
+  await page.getByRole("button", { name: "Guardar cambios" }).click();
+  await expect(status("Los cambios se guardaron.")).toBeVisible();
   expect(await cspViolations()).toEqual([]);
 
   const [branch] = await sql<{ latitude: number; longitude: number }[]>`
     select latitude, longitude from public.branches where business_id = ${businessId}`;
-  expect(branch).toEqual({ latitude: -34.5889, longitude: -58.4306 });
+  // Around Mendoza city, where the map opens.
+  expect(branch?.latitude).toBeGreaterThan(-33.5);
+  expect(branch?.latitude).toBeLessThan(-32.3);
+  expect(branch?.longitude).toBeGreaterThan(-69.5);
+  expect(branch?.longitude).toBeLessThan(-68.2);
+
+  // The branch list shows it on the overview map.
+  await page.goto("/panel/ajustes/sucursales");
+  await expect(page.getByRole("heading", { name: "Tus sucursales en el mapa" })).toBeVisible();
+  await expect(page.locator(".maplibregl-marker")).toHaveCount(1, { timeout: 20_000 });
 });
 
 test("program: live preview, contrast warning, activate, duplicate, archive", async () => {
@@ -172,7 +193,9 @@ test("program: live preview, contrast warning, activate, duplicate, archive", as
   const iphone = page.getByTestId("preview-iphone");
   await expect(iphone).toContainText("Café de la casa");
   await expect(iphone).toContainText("Un café gratis");
-  await expect(page.getByTestId("preview-android")).toContainText("3/10");
+  // One preview only, iPhone style, without a caption naming the style.
+  await expect(page.getByTestId("preview-android")).toHaveCount(0);
+  await expect(page.getByText("Estilo iPhone")).toHaveCount(0);
 
   await page.getByLabel("Color del texto").fill("#FFE08A");
   await page.getByLabel("Color de fondo").fill("#FFFFFF");
@@ -238,17 +261,16 @@ test("activity log: every change with before and after, filtered by entity", asy
     "Programa duplicado",
     "Programa activado",
     "Alta de programa",
-    "Confirmación de ubicación de una sucursal",
+    "Cambio en una sucursal",
     "Alta de sucursal",
     "Cambio del logo del comercio",
     "Cambio en los datos del comercio",
   ]) {
     await expect(log.getByText(action, { exact: true }).first()).toBeVisible();
   }
-  const location = log.getByRole("listitem").filter({ hasText: "Confirmación de ubicación" });
+  const location = log.getByRole("listitem").filter({ hasText: "Cambio en una sucursal" });
   await location.getByText(/Ver \d+ cambios?/).click();
   await expect(location.getByRole("rowheader", { name: "location.latitude" })).toBeVisible();
-  await expect(location.getByRole("cell", { name: "-34.5889" })).toBeVisible();
   await expectNoAxeViolations();
 
   await page.getByLabel("Qué cambió").selectOption("program");

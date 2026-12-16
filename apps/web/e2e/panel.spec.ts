@@ -91,8 +91,9 @@ test.describe("panel navigation", () => {
       "aria-current",
       "page",
     );
-    // From the business name, Tab walks the menu in order; Enter opens the section.
-    await page.getByRole("complementary").getByRole("link").first().focus();
+    // From the business name (after the Fidelly mark), Tab walks the menu in order; Enter opens
+    // the section.
+    await page.getByRole("complementary").getByRole("link").nth(1).focus();
     await page.keyboard.press("Tab");
     await expect(nav.getByRole("link", { name: "Resumen" })).toBeFocused();
     await page.keyboard.press("Tab");

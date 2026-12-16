@@ -42,6 +42,22 @@ function barrier(request: NextRequest, claims: { aal?: unknown } | null): URL | 
 }
 
 /**
+ * Supabase sends the OAuth return to the Site URL (the home page) when the redirect it was asked
+ * for is not on its allow list. The code would then sit unused on the home page and the owner
+ * would have to pick their Google account twice. A code on the home page goes to the callback.
+ */
+function strayOAuthCode(request: NextRequest): URL | null {
+  if (request.method !== "GET") return null;
+  const code = request.nextUrl.searchParams.get("code");
+  const { locale, path } = splitLocale(request.nextUrl.pathname);
+  if (!code || path !== "/") return null;
+  const callback = new URL("/auth/callback", request.url);
+  callback.searchParams.set("code", code);
+  callback.searchParams.set("next", withLocale(locale, paths.panel));
+  return callback;
+}
+
+/**
  * Runs before every page request:
  * 1. a fresh nonce and the Content-Security-Policy (CLAUDE.md §6.6);
  * 2. Supabase session refresh and access barriers;
@@ -64,7 +80,7 @@ export async function proxy(request: NextRequest) {
   request.headers.set("Content-Security-Policy", csp);
 
   const session = await refreshSession(request);
-  const redirectTo = barrier(request, session.claims);
+  const redirectTo = strayOAuthCode(request) ?? barrier(request, session.claims);
 
   let response: NextResponse;
   if (redirectTo) {

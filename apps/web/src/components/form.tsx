@@ -3,7 +3,8 @@
 import { Input } from "@fidelly/ui/components/input";
 import { Label } from "@fidelly/ui/components/label";
 import { useTranslations } from "next-intl";
-import { useId, useState, type ComponentProps, type ReactNode } from "react";
+import { CircleAlert, CircleCheck, X } from "lucide-react";
+import { useEffect, useId, useRef, useState, type ComponentProps, type ReactNode } from "react";
 
 interface ActionResultLike {
   readonly serverError?: string;
@@ -84,15 +85,19 @@ export function Field({ label, hint, error, className, type, ...input }: FieldPr
   );
 }
 
-const toneClasses = {
-  error:
-    "rounded-xl border border-destructive/40 bg-surface px-3.5 py-2.5 text-sm font-medium text-destructive",
-  success:
-    "rounded-xl border border-border bg-primary-soft px-3.5 py-2.5 text-sm font-medium text-primary-soft-foreground",
-  info: "rounded-xl border border-border bg-surface-elevated px-3.5 py-2.5 text-sm text-foreground",
-} as const;
+const SUCCESS_VISIBLE_MS = 6000;
 
-/** Form-level message announced by screen readers. */
+/** Scrolls without animation when the visitor asked for reduced motion (CLAUDE.md §7). */
+function scrollBehavior(): ScrollBehavior {
+  return window.matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth";
+}
+
+/**
+ * Form-level message announced by screen readers, made to be noticed (CLAUDE.md §7):
+ * - success floats at the bottom of the screen for a few seconds, wherever the form was saved;
+ * - an error is a strong banner that scrolls into view and takes the focus;
+ * - info stays a quiet inline note.
+ */
 export function FormMessage({
   tone,
   children,
@@ -100,11 +105,96 @@ export function FormMessage({
   readonly tone: "error" | "success" | "info";
   readonly children: ReactNode;
 }) {
+  const t = useTranslations("common");
+  const errorRef = useRef<HTMLDivElement>(null);
+  const [visible, setVisible] = useState(true);
+
+  useEffect(() => {
+    if (tone === "success") {
+      const timer = window.setTimeout(() => {
+        setVisible(false);
+      }, SUCCESS_VISIBLE_MS);
+      return () => {
+        window.clearTimeout(timer);
+      };
+    }
+    if (tone === "error" && errorRef.current) {
+      errorRef.current.scrollIntoView({ block: "center", behavior: scrollBehavior() });
+      errorRef.current.focus({ preventScroll: true });
+    }
+    return undefined;
+  }, [tone]);
+
+  if (tone === "info") {
+    return (
+      <p
+        role="status"
+        className="rounded-lg border border-border bg-surface-elevated px-3 py-2 text-sm text-foreground"
+      >
+        {children}
+      </p>
+    );
+  }
+
+  if (tone === "error") {
+    return (
+      <div
+        ref={errorRef}
+        role="alert"
+        tabIndex={-1}
+        className="flex items-start gap-3 rounded-xl border-2 border-destructive bg-destructive/10 px-4 py-3 text-base font-semibold text-destructive outline-none focus-visible:ring-3 focus-visible:ring-ring/50"
+      >
+        <CircleAlert aria-hidden className="mt-0.5 size-5 shrink-0" />
+        <p>{children}</p>
+      </div>
+    );
+  }
+
   return (
-    <p role={tone === "error" ? "alert" : "status"} className={toneClasses[tone]}>
-      {children}
-    </p>
+    <div
+      role="status"
+      className={
+        visible
+          ? "fixed inset-x-4 bottom-4 z-50 flex items-center gap-3 rounded-xl bg-primary px-4 py-3 text-base font-semibold text-primary-foreground shadow-lg motion-safe:animate-in motion-safe:fade-in motion-safe:slide-in-from-bottom-4 sm:inset-x-auto sm:right-6 sm:bottom-6 sm:max-w-md"
+          : "sr-only"
+      }
+    >
+      <CircleCheck aria-hidden className="size-5 shrink-0" />
+      <p className="grow">{children}</p>
+      {visible ? (
+        <button
+          type="button"
+          onClick={() => {
+            setVisible(false);
+          }}
+          className="rounded-md p-1 hover:bg-primary-foreground/15 focus-visible:ring-3 focus-visible:ring-ring/50 focus-visible:outline-none"
+        >
+          <X aria-hidden className="size-4" />
+          <span className="sr-only">{t("close")}</span>
+        </button>
+      ) : null}
+    </div>
   );
+}
+
+/**
+ * After a failed submit, takes the owner to the first field with a problem: scrolls it to the
+ * middle of the screen and focuses it. Call it with the form after the issues are rendered.
+ */
+export function focusFirstInvalid(form: HTMLFormElement | null): void {
+  const field = form?.querySelector<HTMLElement>('[aria-invalid="true"]');
+  if (!field) return;
+  field.scrollIntoView({ block: "center", behavior: scrollBehavior() });
+  field.focus({ preventScroll: true });
+}
+
+/** Runs focusFirstInvalid once the issues of a submit are on screen. */
+export function useFocusFirstInvalid(issues: ReadonlyMap<string, string>) {
+  const formRef = useRef<HTMLFormElement>(null);
+  useEffect(() => {
+    if (issues.size > 0) focusFirstInvalid(formRef.current);
+  }, [issues]);
+  return formRef;
 }
 
 export function formValue(form: FormData, name: string): string {

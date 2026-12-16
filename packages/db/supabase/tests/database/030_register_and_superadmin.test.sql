@@ -1,6 +1,6 @@
 -- Self-service sign-up rules and the superadmin's MFA requirement.
 begin;
-select plan(10);
+select plan(12);
 
 select tests.create_user('unverified@fidelly.test', false) as unverified \gset user_
 select tests.create_user('owner@fidelly.test') as owner \gset user_
@@ -9,7 +9,7 @@ select tests.create_user('admin@fidelly.test') as admin \gset user_
 -- Sign-up requires a verified email.
 select tests.authenticate_as(:'user_unverified');
 select throws_ok(
-  $$select public.register_business(gen_random_uuid(), 'Sin verificar', 'es', gen_random_uuid(), '{}', now(), null, null)$$,
+  $$select public.register_business(gen_random_uuid(), 'Sin verificar', 'es', null, gen_random_uuid(), '{}', now(), null, null)$$,
   'FL001',
   'email not verified',
   'register_business rejects an unverified email'
@@ -37,11 +37,22 @@ select results_eq(
   $$values ('business.register')$$,
   'the sign-up is audited'
 );
+select results_eq(
+  format('select category from public.businesses where id = %L', :'business_owner'),
+  $$values ('cafe')$$,
+  'the category chosen at sign-up is saved'
+);
+select throws_ok(
+  format($$update public.businesses set category = 'casino' where id = %L$$, :'business_owner'),
+  '23514',
+  null,
+  'a category outside the list is refused'
+);
 
 -- A second sign-up for the same user is rejected and leaves nothing behind.
 select tests.authenticate_as(:'user_owner');
 select throws_ok(
-  $$select public.register_business(gen_random_uuid(), 'Otro', 'es', gen_random_uuid(), '{}', now(), null, null)$$,
+  $$select public.register_business(gen_random_uuid(), 'Otro', 'es', null, gen_random_uuid(), '{}', now(), null, null)$$,
   '23505',
   null,
   'a user cannot register a second business'

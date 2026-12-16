@@ -8,13 +8,17 @@ import {
   type Locale,
 } from "@fidelly/domain";
 import { Button } from "@fidelly/ui/components/button";
-import { Label } from "@fidelly/ui/components/label";
-import { NativeSelect, NativeSelectOption } from "@fidelly/ui/components/native-select";
 import { useAction } from "next-safe-action/hooks";
 import { useTranslations } from "next-intl";
 import { useRouter } from "next/navigation";
-import { useId, useState, type SubmitEvent } from "react";
-import { Field, FormMessage, formValue, useActionErrors } from "@/components/form";
+import { useState, type SubmitEvent } from "react";
+import {
+  Field,
+  FormMessage,
+  formValue,
+  useActionErrors,
+  useFocusFirstInvalid,
+} from "@/components/form";
 import { ColorField } from "@/components/settings/color-field";
 import { issuesByPath, hasIssueUnder } from "@/lib/issues";
 import { updateBusinessSettingsAction } from "@/server/actions/business";
@@ -39,8 +43,8 @@ function readForm(form: FormData) {
 export function BusinessForm({ settings }: { readonly settings: BusinessSettings }) {
   const t = useTranslations("settings.business");
   const router = useRouter();
-  const localeId = useId();
   const [issues, setIssues] = useState(new Map<string, string>());
+  const formRef = useFocusFirstInvalid(issues);
   const [primary, setPrimary] = useState<string>(settings.brandPrimary);
   const { execute, result, isPending, hasSucceeded } = useAction(updateBusinessSettingsAction, {
     onSuccess: () => {
@@ -56,6 +60,7 @@ export function BusinessForm({ settings }: { readonly settings: BusinessSettings
 
   return (
     <form
+      ref={formRef}
       noValidate
       className="grid gap-6"
       onSubmit={(event: SubmitEvent<HTMLFormElement>) => {
@@ -81,18 +86,8 @@ export function BusinessForm({ settings }: { readonly settings: BusinessSettings
           maxLength={80}
           error={fieldError("name", "name")}
         />
-        <div className="grid gap-1.5">
-          <Label htmlFor={localeId}>{t("locale")}</Label>
-          <NativeSelect
-            id={localeId}
-            name="defaultLocale"
-            defaultValue={settings.defaultLocale}
-            className="w-full [&_select]:h-11 [&_select]:text-base"
-          >
-            <NativeSelectOption value="es">{t("locales.es")}</NativeSelectOption>
-            <NativeSelectOption value="en">{t("locales.en")}</NativeSelectOption>
-          </NativeSelect>
-        </div>
+        {/* The panel language is not offered for now: the app opens in Spanish. */}
+        <input type="hidden" name="defaultLocale" value={settings.defaultLocale} />
       </fieldset>
 
       <fieldset className="grid gap-4">

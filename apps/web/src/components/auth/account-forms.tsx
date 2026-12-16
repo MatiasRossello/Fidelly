@@ -5,6 +5,7 @@ import { useAction } from "next-safe-action/hooks";
 import { useTranslations } from "next-intl";
 import { useRouter } from "next/navigation";
 import type { SubmitEvent } from "react";
+import { PasswordField } from "@/components/auth/password-field";
 import { Field, FormMessage, formValue, useActionErrors } from "@/components/form";
 import {
   changePassword,
@@ -187,16 +188,7 @@ export function ChangePasswordForm() {
         required
         error={fieldError("currentPassword")}
       />
-      <Field
-        name="password"
-        type="password"
-        label={auth("newPassword")}
-        autoComplete="new-password"
-        required
-        minLength={12}
-        hint={auth("passwordHint")}
-        error={fieldError("password")}
-      />
+      <PasswordField label={auth("newPassword")} error={fieldError("password")} />
       <Button type="submit" className="w-fit" disabled={isPending}>
         {t("submit")}
       </Button>

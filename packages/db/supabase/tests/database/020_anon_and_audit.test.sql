@@ -14,7 +14,7 @@ select throws_ok('select * from public.audit_log', '42501', null, 'anon cannot r
 select throws_ok('select * from public.outbox_events', '42501', null, 'anon cannot read the outbox');
 select throws_ok('select * from public.job_failures', '42501', null, 'anon cannot read job failures');
 select throws_ok(
-  $$select public.register_business(gen_random_uuid(), 'X', 'es', gen_random_uuid(), '{}', now(), null, null)$$,
+  $$select public.register_business(gen_random_uuid(), 'X', 'es', null, gen_random_uuid(), '{}', now(), null, null)$$,
   '42501',
   null,
   'anon cannot call register_business'

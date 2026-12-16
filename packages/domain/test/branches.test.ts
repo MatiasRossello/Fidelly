@@ -1,7 +1,7 @@
 import { beforeEach, describe, expect, it } from "vitest";
 import {
   archiveBranch,
-  confirmBranchLocation,
+  locateBranchPin,
   createBranch,
   dayHoursSchema,
   err,
@@ -130,7 +130,7 @@ describe("branch use cases", () => {
     const branch = aBranch(business.id, { location: confirmedLocation });
     branches.add(branch);
     const result = await updateBranch(
-      { branches },
+      { branches, clock },
       { businessId: business.id, branchId: branch.id, details: branchInput({ name: "Palermo 2" }) },
     );
     expect(result.ok && result.value.after.location).toEqual(confirmedLocation);
@@ -141,7 +141,7 @@ describe("branch use cases", () => {
     branches.add(branch);
     const moved = branchInput({ address: { ...branchInput().address, number: "3300" } });
     const result = await updateBranch(
-      { branches },
+      { branches, clock },
       { businessId: business.id, branchId: branch.id, details: moved },
     );
     expect(result.ok && result.value.after.location).toBeNull();
@@ -151,33 +151,65 @@ describe("branch use cases", () => {
     const foreign = aBranch(aBusiness().id);
     branches.add(foreign);
     const result = await updateBranch(
-      { branches },
+      { branches, clock },
       { businessId: business.id, branchId: foreign.id, details: branchInput() },
     );
     expect(result).toEqual({ ok: false, error: { code: "branch_not_found" } });
   });
 
-  it("confirms a location inside Argentina only", async () => {
+  it("creates a branch with the pin confirmed on the form", async () => {
+    const pin = { latitude: -32.8895, longitude: -68.8458 };
+    const result = await createBranch(
+      { branches, clock, ids: sequentialIds() },
+      { businessId: business.id, details: branchInput(), location: pin },
+    );
+    expect(result.ok && result.value.location).toEqual({ ...pin, confirmedAt: clock.now() });
+  });
+
+  it("refuses a pin outside Argentina", async () => {
+    const outside = { latitude: 40.4168, longitude: -3.7038 };
+    const created = await createBranch(
+      { branches, clock, ids: sequentialIds() },
+      { businessId: business.id, details: branchInput(), location: outside },
+    );
+    expect(created).toEqual({ ok: false, error: { code: "invalid_coordinates" } });
     const branch = aBranch(business.id);
     branches.add(branch);
-    const deps = { branches, clock };
-    const outside = await confirmBranchLocation(deps, {
-      businessId: business.id,
-      branchId: branch.id,
-      coordinates: { latitude: 40.4168, longitude: -3.7038 },
-    });
-    expect(outside).toEqual({ ok: false, error: { code: "invalid_coordinates" } });
+    const updated = await updateBranch(
+      { branches, clock },
+      { businessId: business.id, branchId: branch.id, details: branchInput(), location: outside },
+    );
+    expect(updated).toEqual({ ok: false, error: { code: "invalid_coordinates" } });
+  });
 
-    const inside = await confirmBranchLocation(deps, {
+  it("saves the pin sent with an edit; the same point keeps its confirmation date", async () => {
+    const branch = aBranch(business.id, { location: confirmedLocation });
+    branches.add(branch);
+    const deps = { branches, clock };
+    const same = await updateBranch(deps, {
       businessId: business.id,
       branchId: branch.id,
-      coordinates: { latitude: -34.5885, longitude: -58.4108 },
+      details: branchInput(),
+      location: { latitude: confirmedLocation.latitude, longitude: confirmedLocation.longitude },
     });
-    expect(inside.ok && inside.value.after.location).toEqual({
-      latitude: -34.5885,
-      longitude: -58.4108,
-      confirmedAt: clock.now(),
+    expect(same.ok && same.value.after.location).toEqual(confirmedLocation);
+
+    const moved = { latitude: -32.89, longitude: -68.85 };
+    const other = await updateBranch(deps, {
+      businessId: business.id,
+      branchId: branch.id,
+      details: branchInput(),
+      location: moved,
     });
+    expect(other.ok && other.value.after.location).toEqual({ ...moved, confirmedAt: clock.now() });
+
+    const cleared = await updateBranch(deps, {
+      businessId: business.id,
+      branchId: branch.id,
+      details: branchInput(),
+      location: null,
+    });
+    expect(cleared.ok && cleared.value.after.location).toBeNull();
   });
 
   it("does not archive a branch with an active program", async () => {
@@ -229,9 +261,11 @@ describe("branch use cases", () => {
   it("suggests a location through the geocoder and passes its failures through", async () => {
     const found: Geocoder = {
       geocode: () => Promise.resolve(ok({ latitude: -34.6, longitude: -58.4 })),
+      locate: () => Promise.resolve(ok("Godoy Cruz")),
     };
     const down: Geocoder = {
       geocode: () => Promise.resolve(err({ code: "geocoder_unavailable" as const })),
+      locate: () => Promise.resolve(err({ code: "geocoder_unavailable" as const })),
     };
     const address = branchInput().address;
     expect(await suggestBranchLocation({ geocoder: found }, { address })).toEqual(
@@ -243,5 +277,22 @@ describe("branch use cases", () => {
     expect(await suggestBranchLocation({ geocoder: found }, { address: { street: "" } })).toEqual(
       err({ code: "invalid_branch" }),
     );
+    // While typing: no postal code yet and no number is enough to look the town up.
+    const typing = { street: "San Martín", number: "", city: "Godoy Cruz", province: "mendoza" };
+    expect(await suggestBranchLocation({ geocoder: found }, { address: typing })).toEqual(
+      ok({ latitude: -34.6, longitude: -58.4 }),
+    );
+  });
+
+  it("names the town of a pin, refusing points outside Argentina", async () => {
+    const geocoder: Geocoder = {
+      geocode: () => Promise.resolve(ok(null)),
+      locate: () => Promise.resolve(ok("Godoy Cruz")),
+    };
+    const pin = { latitude: -32.92, longitude: -68.84 };
+    expect(await locateBranchPin({ geocoder }, { coordinates: pin })).toEqual(ok("Godoy Cruz"));
+    expect(
+      await locateBranchPin({ geocoder }, { coordinates: { latitude: 40, longitude: -3 } }),
+    ).toEqual(err({ code: "invalid_coordinates" }));
   });
 });

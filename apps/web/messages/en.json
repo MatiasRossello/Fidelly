@@ -36,7 +36,8 @@
       "haveAccount": "Already have an account?",
       "login": "Log in",
       "doneTitle": "Check your email",
-      "doneBody": "If the email is valid, we sent you a link to confirm the account. Open it to create your business."
+      "doneBody": "We sent a link to {email}. Open it to confirm your account and create your business: until you do, you cannot sign in.",
+      "doneSpam": "Nothing yet? Check your spam or promotions folder."
     },
     "login": {
       "title": "Log in to Fidelly",
@@ -89,7 +90,8 @@
         "firstName": "Enter your first name (up to 60 characters).",
         "lastName": "Enter your last name (up to 60 characters).",
         "birthDate": "Enter a valid date of birth.",
-        "privacyAccepted": "You need to accept the privacy policy to join."
+        "privacyAccepted": "You need to accept the privacy policy to join.",
+        "category": "Choose your business type."
       },
       "mfa_required": "Enter your verification code to continue.",
       "forbidden": "You don't have permission to do this.",
@@ -137,7 +139,30 @@
     },
     "orEmail": "or with your email",
     "showPassword": "Show",
-    "hidePassword": "Hide"
+    "hidePassword": "Hide",
+    "category": "Business type",
+    "categoryHint": "We use it to tailor Fidelly to your kind of business.",
+    "categoryPlaceholder": "Choose a type",
+    "categories": {
+      "cafe": "Café",
+      "restaurant": "Restaurant",
+      "bakery": "Bakery",
+      "ice_cream": "Ice cream shop",
+      "hair_barber": "Hair salon or barber",
+      "beauty": "Beauty",
+      "clothing": "Clothing",
+      "grocery": "Grocery store",
+      "other": "Other"
+    },
+    "passwordRules": {
+      "title": "Your password needs:",
+      "length": "12 to 72 characters",
+      "lower": "A lower-case letter",
+      "upper": "An upper-case letter",
+      "digit": "A number",
+      "met": "done",
+      "unmet": "missing"
+    }
   },
   "account": {
     "title": "Account",
@@ -290,15 +315,12 @@
       "name": "Name",
       "nameHint": "For example: Palermo or Downtown.",
       "phone": "Phone (optional)",
-      "timezone": "Time zone",
       "addressTitle": "Address",
       "street": "Street",
       "number": "Number",
       "city": "City or town",
-      "province": "Province",
       "postalCode": "Postal code",
       "postalCodeHint": "4 digits (1425) or the new format (C1425ABC).",
-      "addressChangeHint": "If you change the address you'll need to confirm the map location again.",
       "create": "Create branch",
       "save": "Save changes",
       "saved": "Your changes were saved.",
@@ -352,35 +374,32 @@
       "opens": "Opens",
       "closes": "Closes",
       "rangeLabel": "{day}, range {number}",
-      "addRange": "Add a range on {day}",
+      "addRange": "Add a time range",
       "removeRange": "Remove range {number} on {day}",
       "overlap": "The ranges of this day overlap.",
       "invalidRange": "The closing time must be after the opening time.",
-      "openOn": "{day}: open"
+      "openOn": "{day}: open",
+      "addRangeLabel": "Add a time range on {day}"
     },
     "map": {
-      "title": "Location",
-      "intro": "Cards tell customers when they walk near the branch. For that we need the exact location, confirmed by you.",
+      "title": "Location on the map",
+      "intro": "Cards notify customers when they pass near the branch. The location is worked out from the address; check the pin and confirm it.",
       "confirmed": "Location confirmed",
       "unconfirmed": "Location not confirmed",
-      "search": "Find the address on the map",
-      "found": "We found the address. Check that the pin is in the right place and confirm it.",
-      "notFound": "We couldn't find the exact address. Place the pin by tapping the map or type the coordinates.",
-      "mapFailed": "The map couldn't load. You can type the coordinates by hand.",
-      "hint": "Tap the map to drop the pin and drag it to adjust. With a keyboard, use the coordinate fields.",
-      "coordinatesTitle": "Coordinates",
-      "latitude": "Latitude",
-      "longitude": "Longitude",
-      "outOfRange": "The coordinates must be inside Argentina (latitude between -56 and -21, longitude between -74 and -53).",
-      "showOnMap": "Show on map",
+      "found": "We found the address. If the pin is not right on your shop, move it and then confirm it.",
+      "notFound": "We could not find that address. Tap the exact spot of your shop on the map and confirm it.",
+      "mapFailed": "The map could not load. Check your connection and open the page again.",
+      "hint": "Drag the pin or tap the exact spot on the map.",
       "confirm": "Confirm location",
-      "confirmedMessage": "The location is confirmed.",
       "mapTitle": "Branch map",
       "markerTitle": "Branch location",
       "zoomIn": "Zoom in",
       "zoomOut": "Zoom out",
       "resetBearing": "Reset to north",
-      "attribution": "Show map credits"
+      "attribution": "Show map credits",
+      "waiting": "Type the street, number and city: the map finds the place by itself.",
+      "searching": "Looking the address up…",
+      "lockedHint": "The pin is fixed. If you change the address, it is placed again and you confirm it once more."
     },
     "archive": {
       "title": "Archive branch",
@@ -405,6 +424,11 @@
       "printHeading": "Collect stamps",
       "printBody": "Scan the code with your phone camera and save the card in your wallet.",
       "printNow": "Print"
+    },
+    "overview": {
+      "title": "Your branches on the map",
+      "missing": "Branches without a confirmed location are not on the map.",
+      "failed": "The map could not load."
     }
   },
   "programs": {
@@ -450,8 +474,6 @@
       }
     },
     "preview": {
-      "iphone": "iPhone style",
-      "android": "Android style",
       "stamps": "Stamps",
       "reward": "Reward",
       "program": "Program",

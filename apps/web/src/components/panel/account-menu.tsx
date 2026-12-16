@@ -6,6 +6,7 @@ import {
   DropdownMenu,
   DropdownMenuContent,
   DropdownMenuItem,
+  DropdownMenuLabel,
   DropdownMenuSeparator,
   DropdownMenuTrigger,
 } from "@fidelly/ui/components/dropdown-menu";
@@ -15,16 +16,22 @@ import { useLocale, useTranslations } from "next-intl";
 import { PreferenceItems } from "@/components/preferences-menu";
 import { signOut } from "@/server/actions/auth";
 
+/** Who is signed in to the panel. */
+export interface Account {
+  readonly name: string;
+  readonly email: string;
+}
+
 /**
- * The owner's menu: language, theme and sign-out in one place (radio items, so the keyboard and
- * screen readers get the choices and the current one). `compact` is the avatar-only trigger of
+ * The owner's menu: who is signed in, then language, theme and sign-out in one place (radio
+ * items, so the keyboard and screen readers get the choices and the current one). `compact` is the avatar-only trigger of
  * the phone header.
  */
 export function AccountMenu({
-  businessName,
+  account,
   compact = false,
 }: {
-  readonly businessName: string;
+  readonly account: Account;
   readonly compact?: boolean;
 }) {
   const t = useTranslations("nav");
@@ -44,7 +51,7 @@ export function AccountMenu({
         {/* The accessible name keeps the visible text (WCAG 2.5.3): "Tu cuenta" plus it. */}
         <span className="sr-only">{t("account")}</span>
         <Avatar
-          name={businessName}
+          name={account.name}
           size={compact ? "sm" : "default"}
           tone="primary"
           decorative={!compact}
@@ -52,14 +59,23 @@ export function AccountMenu({
         {compact ? null : (
           <>
             <span className="grid min-w-0 flex-1">
-              <span className="truncate text-sm font-semibold">{businessName}</span>
-              <span className="text-xs text-muted-foreground">{t("preferences")}</span>
+              <span className="truncate text-sm font-semibold">{account.name}</span>
+              <span className="truncate text-xs text-muted-foreground">{account.email}</span>
             </span>
             <ChevronsUpDown aria-hidden="true" className="size-4 text-muted-foreground" />
           </>
         )}
       </DropdownMenuTrigger>
       <DropdownMenuContent align={compact ? "end" : "start"} side={compact ? "bottom" : "top"}>
+        {compact ? (
+          <>
+            <DropdownMenuLabel className="grid font-normal">
+              <span className="truncate font-semibold">{account.name}</span>
+              <span className="truncate text-xs text-muted-foreground">{account.email}</span>
+            </DropdownMenuLabel>
+            <DropdownMenuSeparator />
+          </>
+        ) : null}
         <PreferenceItems />
         <DropdownMenuSeparator />
         <DropdownMenuItem

@@ -1,5 +1,6 @@
 "use client";
 
+import { Avatar } from "@fidelly/ui/components/avatar";
 import { Button } from "@fidelly/ui/components/button";
 import {
   Sheet,
@@ -15,7 +16,7 @@ import { useState } from "react";
 import { Isotype } from "@/components/brand/isotype";
 import { Link, usePathname } from "@/i18n/navigation";
 import { paths } from "@/lib/paths";
-import { AccountMenu } from "./account-menu";
+import { AccountMenu, type Account } from "./account-menu";
 import { isActive, navItems, type NavItem } from "./nav-items";
 
 function NavLink({
@@ -78,26 +79,48 @@ export function BrandLink() {
   );
 }
 
+/** Ajustes sits at the foot of the sidebar, next to the account, not among the sections. */
+const settingsItem = navItems.find((item) => item.key === "settings");
+
 /** Desktop and tablet (lg and up): fixed sidebar with every section. */
-export function Sidebar({ businessName }: { readonly businessName: string }) {
+export function Sidebar({
+  businessName,
+  account,
+}: {
+  readonly businessName: string;
+  readonly account: Account;
+}) {
   const t = useTranslations("nav");
   const pathname = usePathname();
   return (
-    <aside className="sticky top-0 hidden h-dvh w-64 shrink-0 flex-col gap-8 border-r border-border/70 bg-surface px-4 py-5 lg:flex">
-      <div className="px-2">
-        <BrandLink />
+    <aside className="sticky top-0 hidden h-dvh w-64 shrink-0 flex-col gap-6 border-r border-border/70 bg-surface px-4 py-5 lg:flex">
+      <div className="grid gap-4">
+        <div className="px-2">
+          <BrandLink />
+        </div>
+        {/* The business this panel belongs to; its settings are one click away. */}
+        <Link
+          href={paths.businessSettings}
+          className="flex min-w-0 items-center gap-3 rounded-2xl bg-primary-soft/60 p-2.5 transition-colors hover:bg-primary-soft"
+        >
+          <Avatar name={businessName} size="sm" tone="reward" />
+          <span className="truncate text-sm font-semibold">{businessName}</span>
+        </Link>
       </div>
       <nav aria-label={t("label")} className="flex-1 overflow-y-auto">
         <ul className="grid gap-1">
-          {navItems.map((item) => (
-            <li key={item.key}>
-              <NavLink item={item} pathname={pathname} compact={false} />
-            </li>
-          ))}
+          {navItems
+            .filter((item) => item.key !== "settings")
+            .map((item) => (
+              <li key={item.key}>
+                <NavLink item={item} pathname={pathname} compact={false} />
+              </li>
+            ))}
         </ul>
       </nav>
-      <div className="border-t border-border/70 pt-3">
-        <AccountMenu businessName={businessName} />
+      <div className="grid gap-1 border-t border-border/70 pt-3">
+        {settingsItem ? <NavLink item={settingsItem} pathname={pathname} compact={false} /> : null}
+        <AccountMenu account={account} />
       </div>
     </aside>
   );
@@ -109,7 +132,12 @@ export function BottomNav() {
   const pathname = usePathname();
   const [open, setOpen] = useState(false);
   const secondary = navItems.filter((item) => !item.primaryOnMobile);
-  const secondaryActive = secondary.some((item) => isActive(pathname, item.href));
+  const close = () => {
+    setOpen(false);
+  };
+  const secondaryActive = navItems.some(
+    (item) => !item.primaryOnMobile && isActive(pathname, item.href),
+  );
   return (
     <nav
       aria-label={t("label")}
@@ -150,14 +178,7 @@ export function BottomNav() {
               <ul className="grid gap-1">
                 {secondary.map((item) => (
                   <li key={item.key}>
-                    <NavLink
-                      item={item}
-                      pathname={pathname}
-                      compact={false}
-                      onNavigate={() => {
-                        setOpen(false);
-                      }}
-                    />
+                    <NavLink item={item} pathname={pathname} compact={false} onNavigate={close} />
                   </li>
                 ))}
               </ul>
