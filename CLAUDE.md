@@ -338,7 +338,7 @@ Paleta "Violet & Butter". Usá estos valores como tokens de Tailwind/CSS (no hex
 
 ## 11. Decisiones abiertas
 
-- Nombre de la marca: **Fidelly** (definido). [PENDIENTE] Dominio: usar `[DOMINIO]` como marcador.
+- Nombre de la marca: **Fidelly** (definido). Dominio: **fidelly.com.ar** (definido; `www` redirige al dominio sin `www`).
 - [PENDIENTE] Logo final (hay propuestas en revisión; usar un marcador hasta tener los SVG).
 - [PENDIENTE] Planes, precios y proveedor de cobro.
 - [PENDIENTE] Antifraude avanzado.

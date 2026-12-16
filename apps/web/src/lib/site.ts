@@ -2,7 +2,7 @@ import { paths } from "@/lib/paths";
 
 /**
  * Public site constants.
- * [PENDIENTE] Domain: NEXT_PUBLIC_APP_URL points at [DOMINIO] once it is defined.
+ * Production: NEXT_PUBLIC_APP_URL is https://fidelly.com.ar.
  */
 export const siteUrl = process.env.NEXT_PUBLIC_APP_URL ?? "http://localhost:3000";
 
