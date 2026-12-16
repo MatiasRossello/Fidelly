@@ -113,7 +113,11 @@
       "no_active_program": "Esta sucursal todavía no tiene una tarjeta disponible.",
       "invalid_customer": "Revisá los datos marcados.",
       "card_not_active": "Esta tarjeta está dada de baja.",
-      "wallet_not_configured": "Esa wallet todavía no está disponible."
+      "wallet_not_configured": "Esa wallet todavía no está disponible.",
+      "tag_exists": "Ya tenés una etiqueta con ese nombre.",
+      "too_many_tags": "Llegaste al máximo de 100 etiquetas. Borrá alguna que no uses.",
+      "invalid_tag": "El nombre de la etiqueta tiene que tener entre 1 y 30 caracteres.",
+      "already_erased": "Este cliente ya fue borrado."
     },
     "mfaSetup": {
       "title": "Verificación en dos pasos",
@@ -241,14 +245,18 @@
       "branchesTitle": "Sucursales",
       "branchesDescription": "Direcciones, ubicación en el mapa y horarios.",
       "activityTitle": "Registro de actividad",
-      "activityDescription": "Todos los cambios hechos en el panel."
+      "activityDescription": "Todos los cambios hechos en el panel.",
+      "tagsDescription": "Grupos de clientes para filtrar la lista y, más adelante, las campañas."
     }
   },
   "state": {
     "loading": "Cargando…",
     "errorTitle": "No pudimos cargar esta sección",
     "errorBody": "Probá de nuevo. Si sigue fallando, volvé en unos minutos.",
-    "retry": "Reintentar"
+    "retry": "Reintentar",
+    "notFoundTitle": "No encontramos lo que buscás",
+    "notFoundBody": "Puede que el enlace esté mal o que ya no exista.",
+    "notFoundAction": "Volver al resumen"
   },
   "branches": {
     "title": "Sucursales",
@@ -511,7 +519,9 @@
       "business": "Comercio",
       "branch": "Sucursales",
       "program": "Programas",
-      "card": "Tarjetas"
+      "card": "Tarjetas",
+      "customer": "Clientes",
+      "tag": "Etiquetas"
     },
     "timezoneNote": "Las fechas están en hora de Argentina.",
     "emptyTitle": "No hay actividad",
@@ -550,6 +560,18 @@
         "redeem": "Premio canjeado",
         "adjust": "Ajuste manual de sellos",
         "reissue": "Pase reemitido"
+      },
+      "customer": {
+        "tag": "Etiqueta de un cliente",
+        "erase": "Cliente borrado a pedido",
+        "export": "Exportación de los datos de un cliente"
+      },
+      "customers": {
+        "export": "Exportación de clientes (CSV)"
+      },
+      "tag": {
+        "create": "Alta de etiqueta",
+        "delete": "Etiqueta borrada"
       }
     }
   },
@@ -667,7 +689,23 @@
         "scan": "Sello sumado",
         "manual": "Ajuste manual: {delta, plural, =1 {+1 sello} =-1 {−1 sello} other {{delta} sellos}}",
         "redeem": "Premio canjeado"
-      }
+      },
+      "tags": "Etiquetas",
+      "tagsHint": "Marcá las que correspondan. Los cambios se guardan al instante.",
+      "noTags": "Todavía no creaste etiquetas.",
+      "createTags": "Crear etiquetas",
+      "tagSaved": "Etiquetas actualizadas.",
+      "privacy": "Política de privacidad",
+      "privacyAccepted": "Aceptada el {date} (versión {version})",
+      "dataTitle": "Datos personales",
+      "dataBody": "El cliente puede pedirte una copia de sus datos o que los borres (Ley 25.326).",
+      "exportData": "Descargar sus datos (JSON)",
+      "exportDone": "Se descargaron los datos del cliente.",
+      "erase": "Borrar cliente",
+      "eraseTitle": "¿Borrar a {name}?",
+      "eraseBody": "Se borran su nombre, email y fecha de nacimiento, y su pase deja de funcionar en el teléfono. Los sellos quedan en las estadísticas sin datos personales. No se puede deshacer.",
+      "eraseConfirm": "Sí, borrar",
+      "erased": "El cliente fue borrado y su pase se está dando de baja."
     },
     "adjust": {
       "delta": "Sellos a sumar o quitar",
@@ -683,7 +721,60 @@
       "qrAlt": "QR para agregar el pase a la wallet",
       "qrCaption": "Que el cliente lo escanee con la cámara de su teléfono. Vence en {minutes} minutos.",
       "openLink": "Link del pase (para copiar)"
-    }
+    },
+    "filters": {
+      "title": "Filtros",
+      "branch": "Sucursal",
+      "tag": "Etiqueta",
+      "card": "Tarjeta",
+      "consent": "Mensajes de marketing",
+      "sort": "Ordenar por",
+      "all": "Todas",
+      "any": "Todos",
+      "apply": "Aplicar",
+      "clear": "Limpiar filtros",
+      "cards": {
+        "any": "Todas",
+        "in_progress": "En curso",
+        "reward_available": "Premio disponible",
+        "none": "Sin tarjeta"
+      },
+      "consents": {
+        "any": "Todos",
+        "yes": "Aceptaron",
+        "no": "No aceptaron"
+      },
+      "sorts": {
+        "newest": "Más nuevos",
+        "oldest": "Más antiguos",
+        "name": "Apellido",
+        "stamps": "Más sellos"
+      }
+    },
+    "table": {
+      "caption": "Clientes ({total, plural, =1 {1 resultado} other {# resultados}})",
+      "name": "Nombre",
+      "email": "Email",
+      "branch": "Sucursal",
+      "joined": "Alta",
+      "tags": "Etiquetas",
+      "card": "Tarjeta",
+      "open": "Ver ficha de {name}",
+      "noCard": "Sin tarjeta"
+    },
+    "pagination": {
+      "label": "Páginas",
+      "previous": "Anterior",
+      "next": "Siguiente",
+      "page": "Página {page} de {pages}"
+    },
+    "export": {
+      "button": "Exportar CSV",
+      "busy": "Exportando…",
+      "done": "Se descargó un CSV con {count, plural, =1 {1 cliente} other {# clientes}}.",
+      "hint": "Incluye los filtros aplicados. Hasta 10.000 clientes."
+    },
+    "manageTags": "Administrar etiquetas"
   },
   "passLink": {
     "expiredTitle": "Este link ya no funciona",
@@ -907,6 +998,103 @@
     "terms": {
       "title": "Términos y condiciones",
       "body": "Los sellos valen solo en la sucursal donde te sumaste y no vencen. Cada comercio define su premio y sus condiciones."
+    }
+  },
+  "tags": {
+    "title": "Etiquetas",
+    "intro": "Agrupá a tus clientes (por ejemplo, «Vecinos» o «VIP») para filtrarlos y, más adelante, mandarles campañas.",
+    "name": "Nombre de la etiqueta",
+    "nameHint": "Hasta 30 caracteres.",
+    "create": "Crear etiqueta",
+    "created": "Etiqueta creada.",
+    "listLabel": "Tus etiquetas",
+    "delete": "Borrar {name}",
+    "deleteTitle": "¿Borrar la etiqueta «{name}»?",
+    "deleteBody": "Se quita de todos los clientes que la tienen. Los clientes no se borran.",
+    "deleteConfirm": "Sí, borrar",
+    "deleted": "Etiqueta borrada.",
+    "emptyTitle": "Todavía no hay etiquetas",
+    "emptyBody": "Creá la primera con el formulario de arriba."
+  },
+  "insights": {
+    "filters": {
+      "label": "Período y sucursal",
+      "period": "Período",
+      "branch": "Sucursal",
+      "allBranches": "Todas las sucursales",
+      "apply": "Ver",
+      "periods": {
+        "7d": "Últimos 7 días",
+        "30d": "Últimos 30 días",
+        "90d": "Últimos 90 días",
+        "12m": "Últimos 12 meses"
+      }
+    },
+    "range": "Del {from} al {to}",
+    "timezone": "Horarios en la zona de {zone}.",
+    "cards": {
+      "customersTotal": "Clientes totales",
+      "customersNew": "Clientes nuevos",
+      "installed": "Tarjetas instaladas",
+      "installedDetail": "{apple} iPhone · {google} Android",
+      "stampsGiven": "Sellos dados",
+      "stampsDetail": "{manual, plural, =0 {Sin ajustes manuales} =1 {Más 1 ajuste manual} other {Más # ajustes manuales}}",
+      "rewardsRedeemed": "Premios canjeados",
+      "active": "Clientes activos",
+      "activeDetail": "Con al menos un sello en los últimos 30 días",
+      "returnRate": "Tasa de regreso",
+      "returnRateDetail": "De quienes sumaron un sello en el período, cuántos volvieron otra vez",
+      "noData": "Sin datos"
+    },
+    "analyticsLink": "Ver analíticas",
+    "emptyTitle": "Todavía no hay actividad",
+    "emptyBody": "Cuando tus clientes se sumen y empiecen a juntar sellos, vas a ver acá las métricas de tu comercio.",
+    "emptyAction": "Ir al escáner",
+    "series": {
+      "title": "Evolución",
+      "day": "Por día",
+      "week": "Por semana (desde el lunes)",
+      "signups": "Altas",
+      "stamps": "Sellos",
+      "redemptions": "Canjes",
+      "chartLabel": "{metric}: {total, plural, =1 {1 en el período} other {# en el período}}",
+      "table": "Ver los datos en una tabla",
+      "date": "Fecha",
+      "weekOf": "Semana del {date}"
+    },
+    "heatmap": {
+      "title": "Sellos por día y hora",
+      "caption": "Cantidad de sellos según el día de la semana y la hora. Más oscuro, más sellos.",
+      "hour": "Hora",
+      "day": "Día",
+      "cell": "{day} a las {hour} h: {count, plural, =0 {sin sellos} =1 {1 sello} other {# sellos}}",
+      "busiest": "El momento con más sellos: {day} a las {hour} h.",
+      "empty": "Todavía no hay sellos en este período.",
+      "weekdays": {
+        "1": "Lunes",
+        "2": "Martes",
+        "3": "Miércoles",
+        "4": "Jueves",
+        "5": "Viernes",
+        "6": "Sábado",
+        "7": "Domingo"
+      },
+      "weekdaysShort": {
+        "1": "Lun",
+        "2": "Mar",
+        "3": "Mié",
+        "4": "Jue",
+        "5": "Vie",
+        "6": "Sáb",
+        "7": "Dom"
+      }
+    },
+    "branches": {
+      "title": "Comparación entre sucursales",
+      "branch": "Sucursal",
+      "signups": "Altas",
+      "stamps": "Sellos",
+      "redemptions": "Canjes"
     }
   }
 }

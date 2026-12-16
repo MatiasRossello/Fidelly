@@ -13,7 +13,7 @@ import { PANEL_TIMEZONE, startOfNextZonedDay, startOfZonedDay } from "@/lib/zone
 import { requireOwner } from "@/server/auth/guards";
 import { loadAuditLog } from "@/server/panel-data";
 
-const entities = ["business", "branch", "program", "card"] as const;
+const entities = ["business", "branch", "program", "card", "customer", "tag"] as const;
 const day = z
   .string()
   .regex(/^\d{4}-\d{2}-\d{2}$/)

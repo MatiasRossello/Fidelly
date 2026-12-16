@@ -2,13 +2,28 @@ import "server-only";
 import {
   customerProfile,
   DrizzleBranchRepository,
-  listCustomers,
   DrizzleProgramRepository,
+  DrizzleTagRepository,
+  insightBranches,
+  insightHeatmap,
+  insightSeries,
+  insightSummary,
   listAuditLog,
+  listCustomers,
   withRls,
   type AuditLogFilters,
 } from "@fidelly/db";
-import { branchIdSchema, customerIdSchema, programIdSchema, type Business } from "@fidelly/domain";
+import {
+  branchIdSchema,
+  customerIdSchema,
+  periodRange,
+  programIdSchema,
+  type Business,
+  type CustomerFilters,
+  type InsightPeriod,
+} from "@fidelly/domain";
+import { PANEL_TIMEZONE } from "@/lib/zoned-time";
+import { clock } from "@/server/runtime";
 import type { SessionClaims } from "@/server/auth/session";
 import { database } from "@/server/db";
 
@@ -53,12 +68,14 @@ export function loadAuditLog(owner: Owner, filters: AuditLogFilters) {
   return withRls(database(), owner.claims, (tx) => listAuditLog(tx, owner.business.id, filters));
 }
 
-const CUSTOMER_PAGE = 50;
+/** One page of the customers table, filtered, sorted and paginated in the database. */
+export function loadCustomers(owner: Owner, filters: CustomerFilters) {
+  return withRls(database(), owner.claims, (tx) => listCustomers(tx, filters));
+}
 
-/** The newest customers, or those matching a name or email (CLAUDE.md §7, Clientes). */
-export function loadCustomers(owner: Owner, search: string) {
+export function loadTags(owner: Owner) {
   return withRls(database(), owner.claims, (tx) =>
-    listCustomers(tx, { search: search.slice(0, 100), limit: CUSTOMER_PAGE }),
+    new DrizzleTagRepository(tx).list(owner.business.id),
   );
 }
 
@@ -68,4 +85,32 @@ export async function loadCustomer(owner: Owner, rawId: string) {
   if (!id.success) return null;
   const profile = await withRls(database(), owner.claims, (tx) => customerProfile(tx, id.data));
   return profile?.businessId === owner.business.id ? profile : null;
+}
+
+/**
+ * Resumen and Analíticas for a period, for one branch or all of them. Days and hours are counted
+ * in the branch's time zone (or the panel's, for every branch).
+ */
+export async function loadInsights(
+  owner: Owner,
+  scope: { readonly period: InsightPeriod; readonly branchId: string | null },
+) {
+  const branches = await loadBranches(owner);
+  const branch = branches.find((candidate) => candidate.id === scope.branchId) ?? null;
+  const range = periodRange(scope.period, clock.now());
+  const query = {
+    range,
+    branchId: branch?.id ?? null,
+    timeZone: branch?.timezone ?? PANEL_TIMEZONE,
+  };
+  return withRls(database(), owner.claims, async (tx) => ({
+    branches,
+    branch,
+    range,
+    timeZone: query.timeZone,
+    summary: await insightSummary(tx, query),
+    series: await insightSeries(tx, query),
+    heatmap: await insightHeatmap(tx, query),
+    comparison: branches.length > 1 ? await insightBranches(tx, range) : [],
+  }));
 }

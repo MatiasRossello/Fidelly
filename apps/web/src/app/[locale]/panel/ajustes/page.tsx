@@ -15,6 +15,7 @@ export default async function SettingsPage() {
   const t = await getTranslations("sections.settings");
   const business = await getTranslations("settings.business");
   const account = await getTranslations("account");
+  const tags = await getTranslations("tags");
   const entries = [
     {
       href: paths.businessSettings,
@@ -22,6 +23,7 @@ export default async function SettingsPage() {
       description: t("businessDescription"),
     },
     { href: paths.branches, title: t("branchesTitle"), description: t("branchesDescription") },
+    { href: paths.tags, title: tags("title"), description: t("tagsDescription") },
     { href: paths.activity, title: t("activityTitle"), description: t("activityDescription") },
     { href: paths.account, title: account("title"), description: t("accountDescription") },
   ];
