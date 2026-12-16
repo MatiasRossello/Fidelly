@@ -10,6 +10,7 @@ import { assetUrl } from "@/lib/assets";
 import { joinPath, withLocale } from "@/lib/paths";
 import { platformOf } from "@/lib/platform";
 import { appleWalletAvailable } from "@/server/apple-wallet";
+import { TURNSTILE_SCRIPT_ID, TURNSTILE_SCRIPT_URL } from "@/lib/turnstile";
 import { database } from "@/server/db";
 
 interface PageProps {
@@ -88,7 +89,8 @@ export default async function JoinPage({ params }: PageProps) {
                   </p>
                 </noscript>
                 <script
-                  src="https://challenges.cloudflare.com/turnstile/v0/api.js"
+                  id={TURNSTILE_SCRIPT_ID}
+                  src={TURNSTILE_SCRIPT_URL}
                   async
                   defer
                   nonce={nonce}
