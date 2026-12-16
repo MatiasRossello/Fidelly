@@ -765,11 +765,11 @@
     "back": "Back to home",
     "privacy": {
       "title": "Privacy policy",
-      "body": "This text will be completed before launch, together with a lawyer, in accordance with Argentina's Personal Data Protection Law 25.326."
+      "body": "We use your name, email and date of birth only for your loyalty card at this business and, if you agreed, to send you news. We never ask for or store your location. You can ask the business to erase your data at any time."
     },
     "terms": {
       "title": "Terms and conditions",
-      "body": "This text will be completed before launch, together with a lawyer."
+      "body": "Stamps are valid only at the branch where you joined and do not expire. Each business sets its own reward and conditions."
     }
   },
   "join": {
@@ -794,16 +794,5 @@
     "desktop": "Scan this code with your phone camera to join and save the card in your wallet.",
     "desktopQrAlt": "QR code with the link to this page",
     "noScript": "You need JavaScript turned on to join: we use it to check that you are a person."
-  },
-  "legal": {
-    "draft": "Provisional text: the final version is under legal review.",
-    "privacy": {
-      "title": "Privacy policy",
-      "body": "We use your name, email and date of birth only for your loyalty card at this business and, if you agreed, to send you news. We never ask for or store your location. You can ask the business to erase your data at any time."
-    },
-    "terms": {
-      "title": "Terms and conditions",
-      "body": "Stamps are valid only at the branch where you joined and do not expire. Each business sets its own reward and conditions."
-    }
   }
 }

@@ -765,11 +765,11 @@
     "back": "Volver al inicio",
     "privacy": {
       "title": "Política de privacidad",
-      "body": "Este texto se completará antes del lanzamiento, junto con un abogado, de acuerdo con la Ley 25.326 de Protección de Datos Personales."
+      "body": "Usamos tu nombre, email y fecha de nacimiento solo para tu tarjeta de fidelización en este comercio y, si lo aceptaste, para enviarte novedades. No pedimos ni guardamos tu ubicación. Podés pedir que borremos tus datos en cualquier momento al comercio."
     },
     "terms": {
       "title": "Términos y condiciones",
-      "body": "Este texto se completará antes del lanzamiento, junto con un abogado."
+      "body": "Los sellos valen solo en la sucursal donde te sumaste y no vencen. Cada comercio define su premio y sus condiciones."
     }
   },
   "join": {
@@ -794,16 +794,5 @@
     "desktop": "Escaneá este código con la cámara de tu celular para sumarte y guardar la tarjeta en tu wallet.",
     "desktopQrAlt": "Código QR con el link de esta página",
     "noScript": "Para sumarte necesitás tener JavaScript activado: lo usamos para verificar que seas una persona."
-  },
-  "legal": {
-    "draft": "Texto provisorio: la versión definitiva está en revisión legal.",
-    "privacy": {
-      "title": "Política de privacidad",
-      "body": "Usamos tu nombre, email y fecha de nacimiento solo para tu tarjeta de fidelización en este comercio y, si lo aceptaste, para enviarte novedades. No pedimos ni guardamos tu ubicación. Podés pedir que borremos tus datos en cualquier momento al comercio."
-    },
-    "terms": {
-      "title": "Términos y condiciones",
-      "body": "Los sellos valen solo en la sucursal donde te sumaste y no vencen. Cada comercio define su premio y sus condiciones."
-    }
   }
 }
