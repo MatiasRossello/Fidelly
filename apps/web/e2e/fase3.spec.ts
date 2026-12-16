@@ -284,6 +284,8 @@ for (const [locale, colorScheme] of [
     await trackCsp(page);
     const prefix = locale === "es" ? "" : "/en";
     await page.goto(`${prefix}/panel/escaner`);
+    // Wait for hydration: until React owns the form, the field can briefly exist twice.
+    await page.waitForLoadState("networkidle");
     await page.getByLabel(locale === "es" ? "Código de la tarjeta" : "Card code").fill(publicToken);
     await page.keyboard.press("Enter");
     await expect(
