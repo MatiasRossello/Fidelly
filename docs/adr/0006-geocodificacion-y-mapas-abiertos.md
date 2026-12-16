@@ -31,9 +31,19 @@ Los términos de Mapbox solo permiten guardar los resultados con la geocodificac
 - No hay que crear cuentas ni guardar secretos de mapas. Las variables de Mapbox salen de `.env.example` y de la rotación de secretos.
 - Ninguno de los dos servicios tiene SLA:
   - si Georef no responde, el dueño ubica el pin a mano;
-  - si el mapa no carga, puede escribir las coordenadas.
+  - si el mapa no carga, la sucursal se guarda sin ubicación confirmada y se confirma después.
 
   El mapa solo se usa al configurar sucursales, nunca en el flujo del cliente.
 
 - Precisión: Georef no siempre trae la altura exacta. Para eso está la confirmación del dueño.
 - Volver a Mapbox (u otro proveedor) es escribir otro adaptador de `Geocoder` y cambiar la URL del estilo. No toca el dominio ni la base.
+
+## Actualización (2026-12-16)
+
+- **Leaflet + Nominatim:** se evaluaron para el selector de ubicación y se descartaron. Nominatim prohíbe usarlo para autocompletar y limita a un pedido por segundo; además, Leaflet sumaba otra librería de mapas.
+- **Mismo comportamiento con lo que ya estaba:**
+  - la búsqueda de la dirección mientras se escribe es `suggestBranchLocation`, con una espera de 1,2 s;
+  - el pin se mueve arrastrándolo o haciendo clic;
+  - el punto → localidad es `Geocoder.locate`, con Georef `/ubicacion`;
+  - el pin queda fijo al confirmarlo.
+- **Sin coordenadas a mano:** se sacaron los campos de latitud y longitud. El clic en el mapa es la alternativa al arrastre (WCAG 2.5.7), y la dirección escrita es la forma de ubicar el pin sin puntero.

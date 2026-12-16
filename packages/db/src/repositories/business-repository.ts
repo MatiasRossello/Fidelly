@@ -1,5 +1,6 @@
 import "server-only";
 import {
+  businessCategorySchema,
   businessIdSchema,
   businessNameSchema,
   domainError,
@@ -25,6 +26,7 @@ const businessColumns = {
   id: businesses.id,
   name: businesses.name,
   defaultLocale: businesses.defaultLocale,
+  category: businesses.category,
   status: businesses.status,
   logoPath: businesses.logoPath,
   brandPrimary: businesses.brandPrimary,
@@ -44,6 +46,7 @@ function toBusiness(row: BusinessRow): Business {
     name: businessNameSchema.parse(row.name),
     defaultLocale: localeSchema.parse(row.defaultLocale),
     status: row.status,
+    category: businessCategorySchema.nullable().parse(row.category),
     logoPath: row.logoPath,
     brandPrimary: hexColorSchema.parse(row.brandPrimary),
     brandSecondary: hexColorSchema.parse(row.brandSecondary),
@@ -125,6 +128,7 @@ export class DrizzleBusinessRepository implements BusinessRepository {
           ${business.id}::uuid,
           ${business.name},
           ${business.defaultLocale},
+          ${business.category},
           ${event.id}::uuid,
           ${JSON.stringify(event.payload)}::jsonb,
           ${event.occurredAt.toISOString()}::timestamptz,

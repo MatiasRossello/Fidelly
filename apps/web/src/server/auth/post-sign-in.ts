@@ -37,6 +37,7 @@ export async function resolvePostSignInPath(
     claims,
     {
       businessName,
+      category: metadata.business_category,
       locale: preferred.success ? preferred.data : locale,
       emailVerified: await isEmailVerified(supabase),
     },

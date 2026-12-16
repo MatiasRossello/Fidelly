@@ -1,6 +1,6 @@
 "use client";
 
-import { contrastRatio, type StampIcon } from "@fidelly/domain";
+import type { StampIcon } from "@fidelly/domain";
 import { Skeleton } from "@fidelly/ui/components/skeleton";
 import { QrCode } from "lucide-react";
 import { useTranslations } from "next-intl";
@@ -30,13 +30,6 @@ function safeColor(value: string, fallback: string) {
   return VALID_HEX.test(value) ? value : fallback;
 }
 
-/** Google picks the text colour of a loyalty card from its background; we approximate it. */
-function autoTextColor(background: string) {
-  return contrastRatio("#FFFFFF", background) >= contrastRatio("#1F1F1F", background)
-    ? "#FFFFFF"
-    : "#1F1F1F";
-}
-
 function StampGrid({ data, color }: { readonly data: PreviewData; readonly color: string }) {
   const Icon = stampIconComponents[data.design.stampIcon];
   const total = Math.min(Math.max(data.stampsRequired, 0), 30);
@@ -62,7 +55,8 @@ function Logo({ url, label }: { readonly url: string | null; readonly label: str
 }
 
 /**
- * Live preview of the pass, iPhone (storeCard) and Android (Google loyalty) style. Purely
+ * Live preview of the pass in the iPhone (storeCard) style, the one that shows the most of the
+ * design; Android draws the same colours and texts. Purely
  * visual: the real passes are built in Fase 2. Colours go in inline styles, so it renders
  * after hydration only (strict CSP blocks server-rendered style attributes).
  */
@@ -71,8 +65,7 @@ export function CardPreview({ data }: { readonly data: PreviewData }) {
   const hydrated = useHydrated();
   if (!hydrated) {
     return (
-      <div className="grid gap-6 sm:grid-cols-2">
-        <Skeleton className="h-96 rounded-2xl" />
+      <div className="mx-auto w-full max-w-sm">
         <Skeleton className="h-96 rounded-2xl" />
       </div>
     );
@@ -80,86 +73,49 @@ export function CardPreview({ data }: { readonly data: PreviewData }) {
   const background = safeColor(data.design.backgroundColor, "#603BC2");
   const foreground = safeColor(data.design.foregroundColor, "#FFFFFF");
   const label = safeColor(data.design.labelColor, "#FFE08A");
-  const androidText = autoTextColor(background);
   const progress = `${SAMPLE_STAMPS}/${data.stampsRequired}`;
   const logoAlt = t("logoAlt", { name: data.businessName });
 
   return (
-    <div className="grid gap-6 sm:grid-cols-2">
-      <figure className="grid gap-2">
-        <figcaption className="text-sm font-medium text-muted-foreground">{t("iphone")}</figcaption>
-        <div
-          className="grid gap-4 rounded-2xl p-4 shadow-sm"
-          style={{ backgroundColor: background, color: foreground }}
-          data-testid="preview-iphone"
-        >
-          <div className="flex items-center justify-between gap-2">
-            <span className="flex items-center gap-2">
-              <Logo url={data.logoUrl} label={logoAlt} />
-              <span className="text-sm font-semibold">{data.businessName}</span>
-            </span>
-            <span className="text-right">
-              <span
-                className="block text-[0.65rem] font-semibold uppercase"
-                style={{ color: label }}
-              >
-                {t("stamps")}
-              </span>
-              <span className="text-lg font-semibold">{progress}</span>
-            </span>
-          </div>
-          {data.coverUrl ? (
-            // eslint-disable-next-line @next/next/no-img-element
-            <img src={data.coverUrl} alt="" className="h-20 w-full rounded-lg object-cover" />
-          ) : null}
-          <StampGrid data={data} color={foreground} />
-          <div className="grid gap-0.5">
-            <span className="text-[0.65rem] font-semibold uppercase" style={{ color: label }}>
-              {t("reward")}
-            </span>
-            <span className="text-sm">{data.rewardDescription || t("rewardPlaceholder")}</span>
-          </div>
-          <div className="grid gap-0.5">
-            <span className="text-[0.65rem] font-semibold uppercase" style={{ color: label }}>
-              {t("program")}
-            </span>
-            <span className="text-sm font-semibold">
-              {data.programName || t("namePlaceholder")}
-            </span>
-          </div>
-          <div className="mx-auto flex size-28 items-center justify-center rounded-lg bg-white text-black">
-            <QrCode aria-hidden="true" className="size-20" />
-          </div>
-        </div>
-      </figure>
-
-      <figure className="grid gap-2">
-        <figcaption className="text-sm font-medium text-muted-foreground">
-          {t("android")}
-        </figcaption>
-        <div
-          className="grid gap-4 overflow-hidden rounded-3xl pb-4 shadow-sm"
-          style={{ backgroundColor: background, color: androidText }}
-          data-testid="preview-android"
-        >
-          <div className="flex items-center gap-2 px-4 pt-4">
+    <div className="mx-auto w-full max-w-sm">
+      <div
+        className="grid gap-4 rounded-2xl p-4 shadow-sm"
+        style={{ backgroundColor: background, color: foreground }}
+        data-testid="preview-iphone"
+      >
+        <div className="flex items-center justify-between gap-2">
+          <span className="flex items-center gap-2">
             <Logo url={data.logoUrl} label={logoAlt} />
-            <span className="text-sm">{data.businessName}</span>
-          </div>
-          <p className="px-4 text-xl font-semibold">{data.programName || t("namePlaceholder")}</p>
-          <div className="grid gap-0.5 px-4">
-            <span className="text-xs">{t("stamps")}</span>
+            <span className="text-sm font-semibold">{data.businessName}</span>
+          </span>
+          <span className="text-right">
+            <span className="block text-[0.65rem] font-semibold uppercase" style={{ color: label }}>
+              {t("stamps")}
+            </span>
             <span className="text-lg font-semibold">{progress}</span>
-          </div>
-          <div className="mx-auto flex size-28 items-center justify-center rounded-lg bg-white text-black">
-            <QrCode aria-hidden="true" className="size-20" />
-          </div>
-          {data.coverUrl ? (
-            // eslint-disable-next-line @next/next/no-img-element
-            <img src={data.coverUrl} alt="" className="h-24 w-full object-cover" />
-          ) : null}
+          </span>
         </div>
-      </figure>
+        {data.coverUrl ? (
+          // eslint-disable-next-line @next/next/no-img-element
+          <img src={data.coverUrl} alt="" className="h-20 w-full rounded-lg object-cover" />
+        ) : null}
+        <StampGrid data={data} color={foreground} />
+        <div className="grid gap-0.5">
+          <span className="text-[0.65rem] font-semibold uppercase" style={{ color: label }}>
+            {t("reward")}
+          </span>
+          <span className="text-sm">{data.rewardDescription || t("rewardPlaceholder")}</span>
+        </div>
+        <div className="grid gap-0.5">
+          <span className="text-[0.65rem] font-semibold uppercase" style={{ color: label }}>
+            {t("program")}
+          </span>
+          <span className="text-sm font-semibold">{data.programName || t("namePlaceholder")}</span>
+        </div>
+        <div className="mx-auto flex size-28 items-center justify-center rounded-lg bg-white text-black">
+          <QrCode aria-hidden="true" className="size-20" />
+        </div>
+      </div>
     </div>
   );
 }

@@ -1,5 +1,5 @@
 import { randomUUID } from "node:crypto";
-import { confirmBranchLocation, presenceChanges, updateBranch, type CardId } from "@fidelly/domain";
+import { presenceChanges, updateBranch, type CardId } from "@fidelly/domain";
 import { eq, sql } from "drizzle-orm";
 import { beforeAll, describe, expect, it } from "vitest";
 import { inject } from "vitest";
@@ -43,14 +43,10 @@ beforeAll(async () => {
       businessId,
       branchId: setup.branch.id,
       details: { ...branchDetails, hours },
+      // The pin confirmed on the form travels with the edit.
+      location: { latitude: -34.5889, longitude: -58.4101 },
     });
     if (!updated.ok) throw new Error(updated.error.code);
-    const located = await confirmBranchLocation(ownerDeps(tx), {
-      businessId,
-      branchId: setup.branch.id,
-      coordinates: { latitude: -34.5889, longitude: -58.4101 },
-    });
-    if (!located.ok) throw new Error(located.error.code);
   });
   await withServiceRole(database, (tx) =>
     tx

@@ -16,6 +16,19 @@ const claimsSchema = z
 export type SessionClaims = VerifiedClaims & z.infer<typeof claimsSchema>;
 
 /**
+ * Name to show for the signed-in user: the name Google shares, otherwise the part of the email
+ * before the "@". Only the user sees it (the panel's account block).
+ */
+export function displayNameOf(claims: SessionClaims): string {
+  const metadata = (claims.user_metadata ?? {}) as Record<string, unknown>;
+  for (const key of ["full_name", "name"]) {
+    const value = metadata[key];
+    if (typeof value === "string" && value.trim() !== "") return value.trim().slice(0, 80);
+  }
+  return claims.email?.split("@")[0] ?? "";
+}
+
+/**
  * Claims of the signed-in user, verified by Supabase Auth (`getClaims`, never `getSession`),
  * or null when there is no valid session.
  */

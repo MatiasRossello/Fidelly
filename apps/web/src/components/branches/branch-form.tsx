@@ -1,59 +1,24 @@
 "use client";
 
-import {
-  branchDetailsSchema,
-  branchTimezones,
-  provinces,
-  type BranchTimezone,
-  type Province,
-} from "@fidelly/domain";
+import { branchDetailsSchema } from "@fidelly/domain";
 import { Button } from "@fidelly/ui/components/button";
-import { Label } from "@fidelly/ui/components/label";
-import { NativeSelect, NativeSelectOption } from "@fidelly/ui/components/native-select";
 import { useAction } from "next-safe-action/hooks";
 import { useTranslations } from "next-intl";
-import { useId, useState, type ReactNode, type SubmitEvent } from "react";
-import { Field, FormMessage, useActionErrors } from "@/components/form";
+import { useState, type SubmitEvent } from "react";
+import { Field, FormMessage, useActionErrors, useFocusFirstInvalid } from "@/components/form";
 import { useRouter } from "@/i18n/navigation";
 import { hasIssueUnder, issuesByPath } from "@/lib/issues";
 import { branchPath } from "@/lib/paths";
 import { createBranchAction, updateBranchAction } from "@/server/actions/branches";
+import { BranchLocation, useBranchLocation } from "./branch-location";
 import type { BranchFormValues } from "./branch-values";
 import { HoursEditor } from "./hours-editor";
 
-function SelectField({
-  label,
-  name,
-  value,
-  onChange,
-  children,
-}: {
-  readonly label: string;
-  readonly name: string;
-  readonly value: string;
-  readonly onChange: (value: string) => void;
-  readonly children: ReactNode;
-}) {
-  const id = useId();
-  return (
-    <div className="grid gap-1.5">
-      <Label htmlFor={id}>{label}</Label>
-      <NativeSelect
-        id={id}
-        name={name}
-        value={value}
-        onChange={(event) => {
-          onChange(event.target.value);
-        }}
-        className="w-full [&_select]:h-11 [&_select]:text-base"
-      >
-        {children}
-      </NativeSelect>
-    </div>
-  );
-}
-
-/** Create or edit a branch: details, address and opening hours (CLAUDE.md §2.1). */
+/**
+ * Create or edit a branch: details, address with its pin on the map, and opening hours
+ * (CLAUDE.md §2.1, §2.6). Province and time zone are not asked (SERVICE_REGION): an existing
+ * branch keeps its own.
+ */
 export function BranchForm({
   branchId,
   initial,
@@ -64,7 +29,11 @@ export function BranchForm({
   const t = useTranslations("branches.form");
   const router = useRouter();
   const [values, setValues] = useState(initial);
+  const location = useBranchLocation(initial.location);
+  // Look the address up as the owner types; a branch without a pin is looked up right away.
+  const [addressEdited, setAddressEdited] = useState(initial.location === null);
   const [issues, setIssues] = useState(new Map<string, string>());
+  const formRef = useFocusFirstInvalid(issues);
   const create = useAction(createBranchAction, {
     onSuccess: ({ data }) => {
       router.push(`${branchPath(data.id)}?creada=1`);
@@ -82,6 +51,10 @@ export function BranchForm({
   type TextField = "street" | "number" | "city" | "postalCode";
   const setAddress = (field: TextField, value: string) => {
     setValues({ ...values, address: { ...values.address, [field]: value } });
+    if (field !== "postalCode") {
+      setAddressEdited(true);
+      location.release();
+    }
   };
   const text = (field: TextField) => ({
     value: values.address[field],
@@ -92,6 +65,7 @@ export function BranchForm({
 
   return (
     <form
+      ref={formRef}
       noValidate
       className="grid gap-6"
       onSubmit={(event: SubmitEvent<HTMLFormElement>) => {
@@ -100,8 +74,11 @@ export function BranchForm({
         setIssues(parsed.success ? new Map() : issuesByPath(parsed.error));
         if (!parsed.success) return;
         // The server parses again (and transforms); send what the owner typed.
-        if (branchId) update.execute({ branchId, details: values });
-        else create.execute(values);
+        const { name, address, timezone, phone, hours } = values;
+        const details = { name, address, timezone, phone, hours };
+        const pin = location.confirmedPin;
+        if (branchId) update.execute({ branchId, details, location: pin });
+        else create.execute({ details, location: pin });
       }}
     >
       {update.hasSucceeded ? <FormMessage tone="success">{t("saved")}</FormMessage> : null}
@@ -121,33 +98,17 @@ export function BranchForm({
           required
           error={error("name", "name")}
         />
-        <div className="grid gap-4 sm:grid-cols-2">
-          <Field
-            name="phone"
-            type="tel"
-            label={t("phone")}
-            autoComplete="tel"
-            value={values.phone}
-            onChange={(event) => {
-              setValues({ ...values, phone: event.target.value });
-            }}
-            error={error("phone", "phone")}
-          />
-          <SelectField
-            label={t("timezone")}
-            name="timezone"
-            value={values.timezone}
-            onChange={(timezone) => {
-              setValues({ ...values, timezone: timezone as BranchTimezone });
-            }}
-          >
-            {branchTimezones.map((zone) => (
-              <NativeSelectOption key={zone} value={zone}>
-                {zone.replace("America/Argentina/", "").replaceAll("_", " ")}
-              </NativeSelectOption>
-            ))}
-          </SelectField>
-        </div>
+        <Field
+          name="phone"
+          type="tel"
+          label={t("phone")}
+          autoComplete="tel"
+          value={values.phone}
+          onChange={(event) => {
+            setValues({ ...values, phone: event.target.value });
+          }}
+          error={error("phone", "phone")}
+        />
       </fieldset>
 
       <fieldset className="grid gap-4">
@@ -171,7 +132,7 @@ export function BranchForm({
             error={error("address.number", "required")}
           />
         </div>
-        <div className="grid gap-4 sm:grid-cols-3">
+        <div className="grid gap-4 sm:grid-cols-2">
           <Field
             name="city"
             label={t("city")}
@@ -181,23 +142,6 @@ export function BranchForm({
             {...text("city")}
             error={error("address.city", "required")}
           />
-          <SelectField
-            label={t("province")}
-            name="province"
-            value={values.address.province}
-            onChange={(province) => {
-              setValues({
-                ...values,
-                address: { ...values.address, province: province as Province },
-              });
-            }}
-          >
-            {provinces.map((province) => (
-              <NativeSelectOption key={province} value={province}>
-                {t(`provinces.${province}`)}
-              </NativeSelectOption>
-            ))}
-          </SelectField>
           <Field
             name="postalCode"
             label={t("postalCode")}
@@ -209,9 +153,18 @@ export function BranchForm({
             error={error("address.postalCode", "postalCode")}
           />
         </div>
-        {branchId ? (
-          <p className="text-sm text-muted-foreground">{t("addressChangeHint")}</p>
-        ) : null}
+        <BranchLocation
+          query={values.address}
+          edited={addressEdited}
+          location={location}
+          onCityFound={(city) => {
+            setValues((current) =>
+              current.address.city.trim() === ""
+                ? { ...current, address: { ...current.address, city } }
+                : current,
+            );
+          }}
+        />
       </fieldset>
 
       <HoursEditor

@@ -297,7 +297,7 @@ Paleta "Violet & Butter". Usá estos valores como tokens de Tailwind/CSS (no hex
 1. **Resumen:** clientes totales y nuevos, tarjetas instaladas iOS vs Android, sellos dados, premios canjeados, clientes activos (30 días), tasa de regreso. Filtro por período y por sucursal.
 2. **Clientes:** tabla con búsqueda, filtros (sucursal, etiqueta, estado de tarjeta, consentimiento), orden, paginación, exportación CSV. Ficha con datos, tarjeta, historial de sellos y canjes, etiquetas, ajuste manual, reemisión, borrado.
 3. **Analíticas (básicas):** evolución de altas, sellos y canjes por período; distribución por día de la semana y por hora; comparación entre sucursales.
-4. **Programas:** crear, editar, activar, archivar y duplicar. Editor de diseño con **vista previa en vivo** estilo iPhone y estilo Android.
+4. **Programas:** crear, editar, activar, archivar y duplicar. Editor de diseño con **vista previa en vivo** (una sola, estilo iPhone, sin rótulo).
 5. **Escáner:** cámara, resultado claro (cliente, sellos, premio o cumpleaños disponible), botones grandes para "Sumar sello" y "Canjear".
 6. **Campañas:** redactar, elegir sucursal y etiqueta, ver cuántos clientes la recibirán, enviar e historial.
 7. **Ajustes:** datos del comercio, sucursales (dirección con pin en mapa, horarios, zona horaria), marca, idioma, cuenta (contraseña, 2FA), privacidad, registro de actividad (auditoría).

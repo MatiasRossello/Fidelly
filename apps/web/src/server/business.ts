@@ -18,7 +18,7 @@ export async function findBusinessOf(claims: SessionClaims): Promise<Business | 
 /** Runs the registerBusiness use case in one RLS transaction (CLAUDE.md §4.2). */
 export async function registerBusinessFor(
   claims: SessionClaims,
-  input: { businessName: string; locale: Locale; emailVerified: boolean },
+  input: { businessName: string; category: unknown; locale: Locale; emailVerified: boolean },
   request: RequestContext,
 ) {
   return withRls(database(), claims, (tx) =>

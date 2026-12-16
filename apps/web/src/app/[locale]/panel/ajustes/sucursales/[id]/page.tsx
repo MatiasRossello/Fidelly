@@ -4,7 +4,6 @@ import { notFound } from "next/navigation";
 import { ArchiveBranch } from "@/components/branches/archive-branch";
 import { BranchForm } from "@/components/branches/branch-form";
 import { valuesOf } from "@/components/branches/branch-values";
-import { LocationMap } from "@/components/branches/location-map";
 import { SignupLinkPanel } from "@/components/branches/signup-link";
 import { BackLink } from "@/components/panel/back-link";
 import { FormMessage } from "@/components/form";
@@ -53,25 +52,6 @@ export default async function BranchPage({ params, searchParams }: Props) {
           />
         </section>
       ) : null}
-      <section
-        aria-labelledby="location-title"
-        className="grid gap-3 rounded-2xl border border-border bg-surface p-6"
-      >
-        <h2 id="location-title" className="text-xl">
-          {t("map.title")}
-        </h2>
-        <p className="text-sm text-muted-foreground">{t("map.intro")}</p>
-        <LocationMap
-          key={branch.id}
-          branchId={branch.id}
-          address={branch.address}
-          confirmed={
-            branch.location
-              ? { latitude: branch.location.latitude, longitude: branch.location.longitude }
-              : null
-          }
-        />
-      </section>
       <section
         aria-labelledby="details-title"
         className="grid gap-3 rounded-2xl border border-border bg-surface p-6"

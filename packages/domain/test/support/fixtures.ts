@@ -26,6 +26,7 @@ export function aBusiness(overrides: Partial<Business> = {}): Business {
     contact: { email: null, phone: null, website: null, instagram: null },
     logoPath: null,
     status: "active",
+    category: "cafe",
     createdAt: new Date("2026-12-01T12:00:00.000Z"),
     ...overrides,
   };

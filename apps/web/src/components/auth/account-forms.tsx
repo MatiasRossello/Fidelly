@@ -2,10 +2,12 @@
 
 import { localeSchema } from "@fidelly/domain";
 import { Button } from "@fidelly/ui/components/button";
+import { LogOut } from "lucide-react";
 import { useAction } from "next-safe-action/hooks";
 import { useLocale, useTranslations } from "next-intl";
 import { useRouter } from "next/navigation";
 import type { SubmitEvent } from "react";
+import { PasswordField } from "@/components/auth/password-field";
 import { Field, FormMessage, formValue, useActionErrors } from "@/components/form";
 import {
   changePassword,
@@ -189,16 +191,7 @@ export function ChangePasswordForm() {
         required
         error={fieldError("currentPassword")}
       />
-      <Field
-        name="password"
-        type="password"
-        label={auth("newPassword")}
-        autoComplete="new-password"
-        required
-        minLength={12}
-        hint={auth("passwordHint")}
-        error={fieldError("password")}
-      />
+      <PasswordField label={auth("newPassword")} error={fieldError("password")} />
       <Button type="submit" className="w-fit" disabled={isPending}>
         {t("submit")}
       </Button>
@@ -213,12 +206,14 @@ export function SignOutButton() {
   return (
     <Button
       type="button"
-      variant="ghost"
+      variant="outline"
+      className="flex-1"
       disabled={isPending}
       onClick={() => {
         execute({ locale });
       }}
     >
+      <LogOut aria-hidden="true" />
       {t("signOut")}
     </Button>
   );

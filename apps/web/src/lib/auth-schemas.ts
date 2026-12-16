@@ -1,4 +1,4 @@
-import { businessNameSchema } from "@fidelly/domain";
+import { businessCategorySchema, businessNameSchema } from "@fidelly/domain";
 import { z } from "zod";
 
 /** Shared by forms (client) and server actions: the server always validates again. */
@@ -9,6 +9,15 @@ export const emailSchema = z.string().trim().toLowerCase().pipe(z.email().max(25
  * Minimum 12 characters with lower case, upper case and digits (CLAUDE.md §6.3), the same rule
  * Supabase Auth enforces. Max 72: bcrypt ignores anything longer.
  */
+/** The same rules, one by one, for the live checklist under the password field. */
+export const passwordRules = [
+  { key: "length", test: (value: string) => value.length >= 12 && value.length <= 72 },
+  { key: "lower", test: (value: string) => /[a-z]/.test(value) },
+  { key: "upper", test: (value: string) => /[A-Z]/.test(value) },
+  { key: "digit", test: (value: string) => /[0-9]/.test(value) },
+] as const;
+export type PasswordRuleKey = (typeof passwordRules)[number]["key"];
+
 export const passwordSchema = z
   .string()
   .min(12)
@@ -19,6 +28,7 @@ export const passwordSchema = z
 
 export const signUpSchema = z.object({
   businessName: businessNameSchema,
+  category: businessCategorySchema,
   email: emailSchema,
   password: passwordSchema,
 });
@@ -50,4 +60,7 @@ export const mfaEnrollConfirmSchema = z.object({ factorId: z.uuid(), code: totpC
 
 export const mfaUnenrollSchema = z.object({ factorId: z.uuid() });
 
-export const onboardingSchema = z.object({ businessName: businessNameSchema });
+export const onboardingSchema = z.object({
+  businessName: businessNameSchema,
+  category: businessCategorySchema,
+});

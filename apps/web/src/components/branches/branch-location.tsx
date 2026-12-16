@@ -1,0 +1,167 @@
+"use client";
+
+import { geocodeQuerySchema, type Coordinates, type GeocodeQuery } from "@fidelly/domain";
+import { Badge } from "@fidelly/ui/components/badge";
+import { Button } from "@fidelly/ui/components/button";
+import { Lock, MapPinCheck } from "lucide-react";
+import { useAction } from "next-safe-action/hooks";
+import { useTranslations } from "next-intl";
+import { useEffect, useRef, useState } from "react";
+import { FormMessage, useActionErrors } from "@/components/form";
+import { locateBranchPinAction, suggestBranchLocationAction } from "@/server/actions/branches";
+import { PinMap, type PlacedPin } from "./pin-map";
+
+/** Pause after the last keystroke before looking the address up. */
+const TYPING_PAUSE_MS = 1200;
+/**
+ * After the owner moves the pin, changes to the address (the town filled in from the pin) do not
+ * move the pin back for this long: without it the pin and the address would chase each other.
+ */
+const PIN_PRIORITY_MS = 2000;
+
+export interface BranchLocationState {
+  readonly pin: PlacedPin | null;
+  readonly confirmed: boolean;
+}
+
+/**
+ * Location of a branch inside its form (CLAUDE.md §2.6):
+ * - the pin is looked up from the address while the owner types (Georef, most precise first);
+ * - the owner can move it on the map, and an empty "Ciudad" is filled in from where it lands;
+ * - "Confirmar ubicación" fixes the pin; editing the address frees it again.
+ */
+export function useBranchLocation(initial: Coordinates | null) {
+  const [state, setState] = useState<BranchLocationState>({
+    pin: initial ? { coordinates: initial, source: "saved" } : null,
+    confirmed: initial !== null,
+  });
+  return {
+    state,
+    setPin: (pin: PlacedPin) => {
+      setState({ pin, confirmed: false });
+    },
+    confirm: () => {
+      setState((current) => ({ ...current, confirmed: current.pin !== null }));
+    },
+    /** The address changed: a confirmed pin no longer applies to it. */
+    release: () => {
+      setState((current) => (current.confirmed ? { ...current, confirmed: false } : current));
+    },
+    /** What the form saves: the pin only once the owner confirmed it. */
+    confirmedPin: state.confirmed && state.pin ? state.pin.coordinates : null,
+  };
+}
+
+export function BranchLocation({
+  query,
+  edited,
+  location,
+  onCityFound,
+}: {
+  /** The address as typed so far. */
+  readonly query: GeocodeQuery;
+  /** Whether to look the address up: true once the owner typed in it (or there is no pin). */
+  readonly edited: boolean;
+  readonly location: ReturnType<typeof useBranchLocation>;
+  readonly onCityFound: (city: string) => void;
+}) {
+  const t = useTranslations("branches.map");
+  const [notice, setNotice] = useState<"searching" | "found" | "notFound" | null>(null);
+  const pinMovedAt = useRef(0);
+  const lookupStartedAt = useRef(0);
+  const { state } = location;
+
+  const suggest = useAction(suggestBranchLocationAction, {
+    onSuccess: ({ data }) => {
+      // The owner placed the pin by hand while the lookup ran: their pin wins.
+      if (pinMovedAt.current > lookupStartedAt.current) return;
+      if (data.coordinates) {
+        location.setPin({ coordinates: data.coordinates, source: "address" });
+        setNotice("found");
+      } else {
+        setNotice("notFound");
+      }
+    },
+    onError: () => {
+      setNotice(null);
+    },
+  });
+  const locate = useAction(locateBranchPinAction, {
+    onSuccess: ({ data }) => {
+      if (!data.city) return;
+      pinMovedAt.current = Date.now();
+      onCityFound(data.city);
+    },
+  });
+  const { formError: suggestError } = useActionErrors(suggest.result);
+
+  const { street, number, city, province } = query;
+  useEffect(() => {
+    if (!edited) return;
+    if (Date.now() - pinMovedAt.current < PIN_PRIORITY_MS) return;
+    const parsed = geocodeQuerySchema.safeParse({ street, number, city, province });
+    if (!parsed.success) return;
+    const timer = window.setTimeout(() => {
+      lookupStartedAt.current = Date.now();
+      setNotice("searching");
+      suggest.execute({ address: parsed.data });
+    }, TYPING_PAUSE_MS);
+    return () => {
+      window.clearTimeout(timer);
+    };
+    // Only the address triggers a lookup; `suggest` is stable enough for this purpose.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [edited, street, number, city, province]);
+
+  return (
+    <div className="grid gap-3">
+      <div className="flex flex-wrap items-center justify-between gap-3">
+        <p className="font-medium">{t("title")}</p>
+        <Badge variant={state.confirmed ? "default" : "secondary"}>
+          {state.confirmed ? <Lock aria-hidden="true" /> : null}
+          {state.confirmed ? t("confirmed") : t("unconfirmed")}
+        </Badge>
+      </div>
+      <p className="text-sm text-muted-foreground">{t("intro")}</p>
+      <div aria-live="polite" className="grid gap-2">
+        {state.pin === null && notice === null ? (
+          <p className="text-sm text-muted-foreground">{t("waiting")}</p>
+        ) : null}
+        {notice === "searching" ? (
+          <p className="text-sm text-muted-foreground">{t("searching")}</p>
+        ) : null}
+        {notice === "found" && !state.confirmed ? (
+          <FormMessage tone="info">{t("found")}</FormMessage>
+        ) : null}
+        {notice === "notFound" ? <FormMessage tone="info">{t("notFound")}</FormMessage> : null}
+        {suggestError ? <FormMessage tone="info">{suggestError}</FormMessage> : null}
+      </div>
+      <PinMap
+        pin={state.pin}
+        locked={state.confirmed}
+        onPick={(coordinates) => {
+          pinMovedAt.current = Date.now();
+          location.setPin({ coordinates, source: "owner" });
+          if (city.trim() === "") locate.execute({ coordinates });
+        }}
+      />
+      {state.confirmed ? (
+        <p className="text-sm text-muted-foreground">{t("lockedHint")}</p>
+      ) : (
+        <>
+          <p className="text-sm text-muted-foreground">{t("hint")}</p>
+          <Button
+            type="button"
+            variant="secondary"
+            className="w-fit"
+            disabled={state.pin === null}
+            onClick={location.confirm}
+          >
+            <MapPinCheck aria-hidden="true" />
+            {t("confirm")}
+          </Button>
+        </>
+      )}
+    </div>
+  );
+}

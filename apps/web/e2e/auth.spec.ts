@@ -74,6 +74,7 @@ test.describe("authentication", () => {
 
     await page.goto("/registro");
     await page.getByLabel("Nombre del comercio").fill("Otro comercio");
+    await page.getByLabel("Rubro").selectOption({ label: "Panadería" });
     await page.getByLabel("Email").fill(account.email);
     await page.getByLabel("Contraseña").fill(account.password);
     await page.getByRole("button", { name: "Crear cuenta" }).click();
@@ -121,8 +122,15 @@ test.describe("authentication", () => {
 
   test("weak passwords are rejected before reaching Supabase", async ({ page }) => {
     await page.goto("/registro");
+    await page.waitForLoadState("networkidle");
     await page.getByLabel("Nombre del comercio").fill("Comercio");
+    await page.getByLabel("Rubro").selectOption({ label: "Cafetería" });
     await page.getByLabel("Email").fill(newAccount().email);
+    // The checklist follows each keystroke: the length is missing, a number is there.
+    await page.getByLabel("Contraseña").fill("corta1");
+    const rules = page.getByRole("listitem");
+    await expect(rules.filter({ hasText: "Entre 12 y 72 caracteres" })).toContainText("(falta)");
+    await expect(rules.filter({ hasText: "Un número" })).toContainText("(cumplido)");
     await page.getByLabel("Contraseña").fill("corta");
     await page.getByRole("button", { name: "Crear cuenta" }).click();
     await expect(page.getByText("Mínimo 12 caracteres").last()).toBeVisible();
@@ -221,4 +229,24 @@ test.describe("auth screens accessibility (axe, WCAG 2.2 AA)", () => {
       });
     }
   }
+});
+
+test.describe("language and Google return", () => {
+  test("the site opens in Spanish even when the browser prefers English", async ({ browser }) => {
+    const context = await browser.newContext({ locale: "en-US" });
+    const page = await context.newPage();
+    await page.goto("/login");
+    await expect(page).toHaveURL(/\/login$/);
+    await expect(page.locator("html")).toHaveAttribute("lang", "es");
+    await context.close();
+  });
+
+  test("a Google code that lands on the home page goes to the callback", async ({ request }) => {
+    const response = await request.get("/?code=stray-code", { maxRedirects: 0 });
+    expect(response.status()).toBe(307);
+    const location = new URL(response.headers().location ?? "", "http://localhost");
+    expect(location.pathname).toBe("/auth/callback");
+    expect(location.searchParams.get("code")).toBe("stray-code");
+    expect(location.searchParams.get("next")).toBe("/panel");
+  });
 });

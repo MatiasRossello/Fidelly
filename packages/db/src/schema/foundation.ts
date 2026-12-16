@@ -32,6 +32,7 @@ export const businesses = pgTable(
     id: uuid("id").primaryKey(),
     name: text("name").notNull(),
     defaultLocale: text("default_locale").notNull().default("es"),
+    category: text("category"),
     status: businessStatus("status").notNull().default("active"),
     logoPath: text("logo_path"),
     brandPrimary: text("brand_primary").notNull().default("#603BC2"),
