@@ -254,7 +254,7 @@ Además: axe en el escáner y la ficha en es/en, claro/oscuro, celular y computa
 - **Aviso de Google:** lo decide Google y puede no aparecer aunque se mande. La actualización del pase sí llega.
 - **APNs** se probó contra un servidor HTTP/2 local con certificado de cliente. El envío real espera la cuenta de Apple Developer.
 - La portada del programa y el ícono de sello todavía no se usan en la strip, que dibuja círculos.
-- La tabla completa de clientes (filtros, orden, paginación, CSV, etiquetas, borrado) queda para la Fase 4.
+- ~~La tabla completa de clientes~~: hecha en la Fase 4.
 
 ### Supuestos tomados
 
@@ -263,6 +263,62 @@ Además: axe en el escáner y la ficha en es/en, claro/oscuro, celular y computa
 - **Con el premio disponible** no se suman más sellos hasta canjearlo (`reward_pending`).
 - **Reemisión con link guardado en Upstash** en vez de un token firmado con un secreto nuevo (`PASS_LINK_SECRET`, como decía el plan): el JWT de Google no entra en un QR legible y así no hace falta otro secreto. El link dura 10 minutos.
 - **El ajuste manual y la reemisión** se hacen desde la ficha; el escáner solo suma y canjea.
+
+## Fase 4 — Panel: resumen, clientes y analíticas
+
+### Hecho
+
+- **Base de datos** (migración `20261217120000_tags_erasure_insights`):
+  - `tags` y `customer_tags`, con RLS. Los nombres son únicos por comercio sin importar mayúsculas, y una etiqueta solo se puede poner a clientes de su propio comercio.
+  - **Borrado a pedido:** es el único cambio que el dueño puede hacerle a un cliente. Se borran todos los datos personales juntos (permisos por columna y un trigger), la base pone la fecha y el borrado no se puede deshacer.
+  - **Agregaciones en Postgres:** `insights_summary`, `insights_series`, `insights_heatmap` e `insights_branches`. Son funciones `security invoker`, así que el RLS limita cada comercio a sus filas. Los días y las horas se cuentan en la zona horaria de la sucursal.
+- **Dominio:** crear y borrar etiquetas y asignarlas; `eraseCustomer` anula todas las tarjetas y emite `CustomerErased`. Además: CSV que neutraliza fórmulas, filtros de la tabla leídos de la URL y períodos de los indicadores.
+- **Tareas:** `CustomerErased` da de baja cada pase en la wallet (Apple `voided`, Google `INACTIVE`) sin notificar.
+- **Resumen** (`/panel`):
+  - clientes totales y nuevos, tarjetas instaladas (iPhone y Android), sellos dados (y aparte los ajustes manuales), premios canjeados, clientes activos en 30 días y tasa de regreso;
+  - filtro por período (7 días, 30 días, 90 días o 12 meses) y por sucursal.
+- **Clientes:**
+  - tabla con búsqueda, filtros (sucursal, etiqueta, estado de la tarjeta, consentimiento), orden y paginación de a 25, todo resuelto en la base;
+  - exportación CSV con los filtros aplicados (hasta 10.000 filas), con auditoría.
+  - **Ficha:** se suman la aceptación de la política de privacidad, las etiquetas, la descarga de los datos del cliente (JSON, Ley 25.326) y el borrado con confirmación.
+  - **Ajustes → Etiquetas:** crear y borrar etiquetas.
+- **Analíticas** (`/panel/analiticas`):
+  - evolución de altas, sellos y canjes, por día o por semana, con un gráfico por medida y una tabla equivalente;
+  - sellos por día de la semana y hora, como tabla con el número en cada celda;
+  - comparación entre sucursales (si hay más de una).
+- **Gráficos:** sin dependencias nuevas. Barras finas en el color `primary` (un solo tono, sin leyenda) con tooltip, y el mapa de calor en una escala de un solo tono. Ninguno depende solo del color, y funcionan en claro y oscuro.
+- **Auditoría sin datos personales:** las entradas de `customer.erase`, `customer.export`, `customers.export` y `customer.tag` guardan qué pasó, no quién. Así sobreviven al borrado sin conservar datos de la persona. Por eso, de la búsqueda del CSV solo queda registrado si había una.
+- **Arreglos de la CSP:**
+  - el panel tiene su propia página 404, porque la de Next usa estilos inline;
+  - los diálogos reciben el nonce, porque el bloqueo de scroll de Radix inyecta un `<style>`;
+  - los gráficos no usan `<title>` dentro del SVG: React los transmite en un contenedor con `style`.
+- **e2e:** un test de la Fase 2 agota a propósito el límite de altas por IP y en el CI bloqueaba las altas de la Fase 3. Ahora ese test usa su propia IP de documentación (`x-forwarded-for`).
+
+### Criterios de aceptación
+
+| Criterio                                                               | Estado | Evidencia                                                                                                                                                                                                                      |
+| ---------------------------------------------------------------------- | ------ | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| 1. Los indicadores coinciden con un set de datos semilla               | ✅     | Integración "counts a seeded business exactly" (valores exactos, filtro por sucursal, otro comercio ve 0) y e2e "Resumen shows the seeded numbers"                                                                             |
+| 2. El CSV trae solo clientes propios, escapa fórmulas y queda auditado | ✅     | Unitarios (`=`, `+`, `-`, `@`, tab y CR), integración (otro comercio exporta 0) y e2e (archivo descargado con `'=HYPERLINK…` y la entrada en Actividad)                                                                        |
+| 3. El borrado anonimiza, invalida el pase y mantiene los totales       | ✅     | Integración y e2e: nombre, email y fecha en null, tarjeta `voided`, evento `CustomerErased`, clientes totales sin cambios y auditoría sin el email; pgTAP: otro comercio no puede borrar, el dueño no puede editar ni deshacer |
+| 4. Funciona en celular, tablet y computadora                           | ✅     | e2e con axe en 390, 820 y 1280 px, en claro y oscuro, es y en, sin desborde horizontal ni violaciones de la CSP                                                                                                                |
+
+### Pendiente
+
+- **Supabase de la nube:** aplicar la migración `20261217120000_tags_erasure_insights`.
+- El envío de campañas por etiqueta llega en la Fase 5; las etiquetas ya están.
+
+### Supuestos tomados
+
+- **Definiciones de los indicadores**, todas en una sola función SQL para poder cambiarlas fácil:
+  - **clientes totales:** incluye a los borrados, así el borrado no mueve las estadísticas;
+  - **tarjetas instaladas:** tarjetas no anuladas, sin contar las borradas del iPhone;
+  - **sellos dados:** solo los escaneos; los ajustes manuales se muestran aparte;
+  - **clientes activos:** tarjetas con al menos un sello en los 30 días anteriores al fin del período;
+  - **tasa de regreso:** de las tarjetas con algún sello en el período, el porcentaje que tiene dos o más.
+- **Períodos:** ventanas móviles que terminan ahora. Para "todas las sucursales" se usa la zona horaria de Buenos Aires.
+- **Límites:** hasta 100 etiquetas por comercio, de hasta 30 caracteres; el CSV llega hasta 10.000 filas.
+- **Un cliente borrado** no aparece en la tabla y su ficha da 404. Su historial queda sin nombre.
 
 ## Cómo correr el proyecto en local
 

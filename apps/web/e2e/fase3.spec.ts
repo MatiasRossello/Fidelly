@@ -194,7 +194,7 @@ test("customer page: manual adjustment with a reason completes the card", async 
   await trackCsp(page);
   await page.goto("/panel/clientes");
   await page.getByLabel("Buscar por nombre o email").fill(email.toUpperCase());
-  await page.getByRole("button", { name: "Buscar" }).click();
+  await page.getByRole("button", { name: "Aplicar" }).click();
   await page.getByRole("link", { name: /Ana Pérez/ }).click();
   await expect(page).toHaveURL(new RegExp(`/panel/clientes/${customerId}$`));
   await expect(page.getByRole("heading", { level: 1, name: "Ana Pérez" })).toBeVisible();
