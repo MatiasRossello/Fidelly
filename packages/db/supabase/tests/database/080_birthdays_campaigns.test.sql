@@ -95,8 +95,9 @@ select throws_ok(
 select tests.authenticate_as(:'user_b');
 select is((select count(*)::int from public.campaigns), 0, 'another business sees no campaigns');
 select throws_ok(
-  'select * from public.branch_presence',
-  '42501', null, 'the panel cannot read branch presence');
+  format($$insert into public.branch_presence (branch_id, business_id, location_published)
+    values (%L, %L, true)$$, :'branch_a', :'business_a'),
+  '42501', null, 'the panel cannot write branch presence');
 
 select * from finish();
 rollback;

@@ -66,6 +66,8 @@ export {
   branchCardsInWallets,
   campaignToDeliver,
   finishCampaign,
+  listCampaigns,
+  type CampaignSummary,
   pendingCampaignCards,
   presenceCandidates,
   recordCampaignDelivery,

@@ -143,8 +143,8 @@ alter table public.campaigns enable row level security;
 alter table public.campaign_deliveries enable row level security;
 alter table public.branch_presence enable row level security;
 
-grant select on public.birthday_benefits, public.campaigns, public.campaign_deliveries
-  to authenticated;
+grant select on public.birthday_benefits, public.campaigns, public.campaign_deliveries,
+  public.branch_presence to authenticated;
 grant update (redeem_key) on public.birthday_benefits to authenticated;
 -- Every column, because Drizzle writes DEFAULT for the ones it leaves out; the trigger above
 -- overwrites the dates and the status whatever the insert says.
@@ -165,4 +165,7 @@ create policy campaigns_insert on public.campaigns
 
 create policy campaign_deliveries_select on public.campaign_deliveries
   for select to authenticated using ((select private.is_member(business_id)));
--- branch_presence: no policy, only the jobs (service_role) use it.
+-- branch_presence: the panel reads it (a reissued pass shows the current location) and never
+-- writes it; only the jobs (service_role) do.
+create policy branch_presence_select on public.branch_presence
+  for select to authenticated using ((select private.is_member(business_id)));

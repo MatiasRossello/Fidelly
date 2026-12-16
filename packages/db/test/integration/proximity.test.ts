@@ -81,6 +81,21 @@ describe("nearby notice only during opening hours (CLAUDE.md §2.6)", () => {
     expect((await runProximity(at("18:00")))?.branch.location).toBeNull();
   });
 
+  it("takes the location off when the business is suspended while open", async () => {
+    expect((await runProximity(at("10:00")))?.branch.location).not.toBeNull();
+    await withServiceRole(database, (tx) =>
+      tx.execute(
+        sql`update public.businesses set status = 'suspended' where id = ${setup.owner.business.id}`,
+      ),
+    );
+    expect((await runProximity(at("10:05")))?.branch.location).toBeNull();
+    await withServiceRole(database, (tx) =>
+      tx.execute(
+        sql`update public.businesses set status = 'active' where id = ${setup.owner.business.id}`,
+      ),
+    );
+  });
+
   it("leaves one BranchPresenceChanged event per opening and closing", async () => {
     const events = await withServiceRole(database, (tx) =>
       tx
@@ -91,8 +106,11 @@ describe("nearby notice only during opening hours (CLAUDE.md §2.6)", () => {
         )
         .orderBy(outboxEvents.occurredAt),
     );
+    // By simulated time: opens 09:00, closes 18:00; reopens 10:00, suspended 10:05.
     expect(events.map((event) => event.payload)).toEqual([
       { branchId: setup.branch.id, published: true },
+      { branchId: setup.branch.id, published: true },
+      { branchId: setup.branch.id, published: false },
       { branchId: setup.branch.id, published: false },
     ]);
   });
