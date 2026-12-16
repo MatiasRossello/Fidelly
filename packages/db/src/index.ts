@@ -61,3 +61,13 @@ export {
 } from "./queries/insights";
 export { DrizzleTagRepository } from "./repositories/tag-repository";
 export { DrizzleCustomerErasureRepository } from "./repositories/customer-erasure-repository";
+export {
+  applyPresenceChanges,
+  branchCardsInWallets,
+  campaignToDeliver,
+  finishCampaign,
+  pendingCampaignCards,
+  presenceCandidates,
+  recordCampaignDelivery,
+  type CampaignToDeliver,
+} from "./queries/engagement-jobs";

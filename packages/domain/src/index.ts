@@ -11,6 +11,7 @@ export * from "./business/register-business";
 export * from "./business/update-business-settings";
 export * from "./business/change-business-logo";
 export * from "./branch/hours";
+export * from "./branch/presence";
 export * from "./branch/branch";
 export * from "./branch/branch-use-cases";
 export * from "./program/program";

@@ -20,3 +20,8 @@ export const walletSyncCardSchema = z.object({
 
 /** Bring one card's wallet pass up to date. */
 export const walletSyncCard = eventType("wallet/sync-card", { schema: walletSyncCardSchema });
+
+export const campaignDeliverSchema = z.object({ campaignId: z.uuid(), businessId: z.uuid() });
+
+/** Deliver a campaign to its recipients in batches (CLAUDE.md §2.5). */
+export const campaignDeliver = eventType("campaign/deliver", { schema: campaignDeliverSchema });
