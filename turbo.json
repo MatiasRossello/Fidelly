@@ -4,6 +4,34 @@
     "build": {
       "dependsOn": ["^build"],
       "inputs": ["$TURBO_DEFAULT$", ".env*"],
+      "env": [
+        "NEXT_PUBLIC_*",
+        "VERCEL_ENV",
+        "RATE_LIMIT_NAMESPACE",
+        "SENTRY_ORG",
+        "SENTRY_PROJECT",
+        "INNGEST_DEV",
+        "GOOGLE_WALLET_ISSUER_ID",
+        "APPLE_PASS_TYPE_IDENTIFIER",
+        "APPLE_TEAM_IDENTIFIER",
+        "APPLE_WWDR_CERT_BASE64"
+      ],
+      "passThroughEnv": [
+        "DATABASE_URL",
+        "SUPABASE_SECRET_KEY",
+        "UPSTASH_REDIS_REST_URL",
+        "UPSTASH_REDIS_REST_TOKEN",
+        "TURNSTILE_SECRET_KEY",
+        "SENTRY_AUTH_TOKEN",
+        "INNGEST_EVENT_KEY",
+        "INNGEST_SIGNING_KEY",
+        "INNGEST_SIGNING_KEY_FALLBACK",
+        "GOOGLE_WALLET_SERVICE_ACCOUNT_KEY",
+        "APPLE_PASS_AUTH_SECRET",
+        "APPLE_SIGNER_CERT_BASE64",
+        "APPLE_SIGNER_KEY_BASE64",
+        "APPLE_SIGNER_KEY_PASSPHRASE"
+      ],
       "outputs": [".next/**", "!.next/cache/**", "dist/**"]
     },
     "dev": {
