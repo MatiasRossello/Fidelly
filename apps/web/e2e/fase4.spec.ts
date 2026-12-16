@@ -130,6 +130,12 @@ test.afterAll(async () => {
   await sql.end();
 });
 
+/** Navigates and waits for hydration: client forms answer only once React owns them. */
+async function open(page: Page, path: string) {
+  await page.goto(path);
+  await page.waitForLoadState("networkidle");
+}
+
 function stat(page: Page, label: string) {
   return page
     .locator("dl > div")
@@ -175,7 +181,7 @@ test("Analíticas: evolution, weekday and hour, with the data as tables", async 
 test("tags: create one, tag a customer, filter the table by tag and consent", async () => {
   const page = await owner.newPage();
   await trackCsp(page);
-  await page.goto("/panel/ajustes/etiquetas");
+  await open(page, "/panel/ajustes/etiquetas");
   await page.getByLabel("Nombre de la etiqueta").fill("VIP");
   await page.getByRole("button", { name: "Crear etiqueta" }).click();
   await expect(page.getByText("Etiqueta creada.")).toBeVisible();
@@ -183,7 +189,7 @@ test("tags: create one, tag a customer, filter the table by tag and consent", as
   await page.getByRole("button", { name: "Crear etiqueta" }).click();
   await expect(page.getByText("Ya tenés una etiqueta con ese nombre.")).toBeVisible();
 
-  await page.goto(`/panel/clientes/${customers[0]?.id ?? ""}`);
+  await open(page, `/panel/clientes/${customers[0]?.id ?? ""}`);
   await page.getByRole("checkbox", { name: "VIP" }).check();
   await expect(page.getByText("Etiquetas actualizadas.")).toBeVisible();
 
@@ -203,7 +209,7 @@ test("tags: create one, tag a customer, filter the table by tag and consent", as
 test("CSV export: own customers only, formulas neutralized, audited", async () => {
   const page = await owner.newPage();
   await trackCsp(page);
-  await page.goto("/panel/clientes");
+  await open(page, "/panel/clientes");
   const [download] = await Promise.all([
     page.waitForEvent("download"),
     page.getByRole("button", { name: "Exportar CSV" }).click(),
@@ -231,7 +237,7 @@ test("a customer's data export and erasure: data gone, pass voided, totals kept"
   if (!target) throw new Error("seed failed");
   const page = await owner.newPage();
   await trackCsp(page);
-  await page.goto(`/panel/clientes/${target.id}`);
+  await open(page, `/panel/clientes/${target.id}`);
   const [download] = await Promise.all([
     page.waitForEvent("download"),
     page.getByRole("button", { name: "Descargar sus datos (JSON)" }).click(),
