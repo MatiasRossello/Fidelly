@@ -61,6 +61,8 @@ function content(stamps: number, backgroundColor = "#603BC2"): PassContent {
       },
       location: null,
     },
+    birthdayBenefit: null,
+    message: null,
   };
 }
 

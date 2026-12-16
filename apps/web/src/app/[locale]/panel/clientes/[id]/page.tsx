@@ -1,6 +1,6 @@
 import { Badge } from "@fidelly/ui/components/badge";
 import { Button } from "@fidelly/ui/components/button";
-import { History } from "lucide-react";
+import { Cake, History } from "lucide-react";
 import { notFound } from "next/navigation";
 import { getFormatter, getTranslations } from "next-intl/server";
 import { AdjustStampsForm } from "@/components/customers/adjust-stamps-form";
@@ -130,6 +130,18 @@ export default async function CustomerPage({
                 <Badge variant="outline">{t("cycle", { cycle: card.cycle })}</Badge>
                 <Badge variant="outline">{t(`platform.${card.platform ?? "none"}`)}</Badge>
               </div>
+              {card.birthdayBenefit !== null ? (
+                <p className="rounded-xl bg-accent-soft px-4 py-3 text-sm text-foreground">
+                  <Cake aria-hidden="true" className="mr-2 inline size-4 align-text-bottom" />
+                  {t("birthdayBenefit", {
+                    benefit: card.birthdayBenefit.text,
+                    date: format.dateTime(card.birthdayBenefit.expiresAt, {
+                      dateStyle: "medium",
+                      timeZone,
+                    }),
+                  })}
+                </p>
+              ) : null}
               {card.walletRemovedAt !== null ? (
                 <p className="text-sm text-muted-foreground">
                   {t("removed", {

@@ -1,4 +1,5 @@
 import { z } from "zod";
+import { localTimeIn } from "../shared/local-time";
 
 /** ISO weekdays, Monday first. Index 0 of `WeeklyHours` is Monday. */
 export const WEEKDAYS = 7;
@@ -40,3 +41,15 @@ export const weeklyHoursSchema = z.array(dayHoursSchema).length(WEEKDAYS);
 export type WeeklyHours = z.infer<typeof weeklyHoursSchema>;
 
 export const ALWAYS_CLOSED: WeeklyHours = Array.from({ length: WEEKDAYS }, () => []);
+
+/**
+ * Whether the branch is open at `instant` on its own clock (CLAUDE.md §2.6: the nearby notice
+ * only during opening hours). Opening time is inside the range, closing time is not.
+ */
+export function isOpenAt(hours: WeeklyHours, timeZone: string, instant: Date): boolean {
+  const local = localTimeIn(timeZone, instant);
+  const ranges = hours[local.weekday] ?? [];
+  return ranges.some(
+    (range) => minutesOf(range.opens) <= local.minutes && local.minutes < minutesOf(range.closes),
+  );
+}

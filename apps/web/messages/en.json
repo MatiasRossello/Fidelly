@@ -521,7 +521,8 @@
       "program": "Programs",
       "card": "Cards",
       "customer": "Customers",
-      "tag": "Tags"
+      "tag": "Tags",
+      "campaign": "Campaigns"
     },
     "timezoneNote": "Times are shown in Argentina time.",
     "emptyTitle": "No activity",
@@ -559,7 +560,8 @@
         "stamp": "Stamp added",
         "redeem": "Reward redeemed",
         "adjust": "Manual stamp adjustment",
-        "reissue": "Pass reissued"
+        "reissue": "Pass reissued",
+        "birthday": "Birthday benefit redeemed"
       },
       "customer": {
         "tag": "Customer tag",
@@ -572,6 +574,9 @@
       "tag": {
         "create": "New tag",
         "delete": "Tag deleted"
+      },
+      "campaign": {
+        "send": "Campaign sent"
       }
     }
   },
@@ -639,8 +644,14 @@
       "reward_pending": "This card already has its reward available: redeem it before adding stamps.",
       "too_soon": "It got a stamp a moment ago. You can add another in {minutes, plural, one {# minute} other {# minutes}}.",
       "no_reward": "This card doesn't have its reward available yet.",
-      "invalid_adjustment": "The adjustment isn't valid."
-    }
+      "invalid_adjustment": "The adjustment isn't valid.",
+      "no_birthday_benefit": "This card has no birthday benefit available."
+    },
+    "birthdayReady": "Birthday benefit: {benefit}",
+    "birthdayUntil": "Valid until {date}.",
+    "birthdayRedeem": "Redeem birthday benefit",
+    "birthdayTitle": "Redeem {name}'s birthday benefit?",
+    "birthdayRedeemed": "Birthday benefit redeemed."
   },
   "customers": {
     "intro": "People who joined your programs, with their card.",
@@ -705,7 +716,8 @@
       "eraseTitle": "Erase {name}?",
       "eraseBody": "Their name, email and birth date are erased, and their pass stops working on the phone. Stamps stay in the statistics without personal data. This cannot be undone.",
       "eraseConfirm": "Yes, erase",
-      "erased": "The customer was erased and their pass is being voided."
+      "erased": "The customer was erased and their pass is being voided.",
+      "birthdayBenefit": "Birthday benefit available: {benefit}. Valid until {date}."
     },
     "adjust": {
       "delta": "Stamps to add or remove",
@@ -1095,6 +1107,42 @@
       "signups": "Sign-ups",
       "stamps": "Stamps",
       "redemptions": "Redemptions"
+    }
+  },
+  "campaigns": {
+    "intro": "Send a message to the customers of a branch who agreed to receive news. It arrives on the card in their wallet.",
+    "composeTitle": "New campaign",
+    "branch": "Branch",
+    "tag": "Tag (optional)",
+    "allCustomers": "All customers",
+    "message": "Message",
+    "messageHint": "Up to 150 characters.",
+    "counter": "{count} of 150",
+    "preview": "Preview",
+    "previewHeader": "News",
+    "recipients": "{count, plural, =0 {Nobody would receive it} one {# customer receives it} other {# customers receive it}}",
+    "recipientsHint": "Only customers with marketing consent and the card in their wallet.",
+    "count": "Count recipients",
+    "send": "Send campaign",
+    "sendTitle": "Send the campaign?",
+    "sendBody": "{count, plural, one {# customer receives it} other {# customers receive it}}. You can send one per branch per day.",
+    "sendConfirm": "Send",
+    "sent": "The campaign is being sent.",
+    "limitHint": "Google shows up to 3 alerts per card per day: past that limit, the message reaches the card without an alert.",
+    "historyTitle": "History",
+    "historyEmptyTitle": "You haven't sent any campaigns yet",
+    "historyEmptyBody": "Campaigns you send show up here with their date and reach.",
+    "statusSending": "Sending",
+    "statusSent": "Sent",
+    "delivered": "{delivered} of {recipients} delivered",
+    "noBranchesTitle": "Create a branch first",
+    "noBranchesBody": "Campaigns are sent to the customers of a branch.",
+    "noBranchesAction": "Create branch",
+    "errors": {
+      "branch_not_found": "Choose one of your branches.",
+      "tag_not_found": "That tag no longer exists.",
+      "daily_limit": "This branch already sent a campaign today. Try tomorrow.",
+      "no_recipients": "Nobody with marketing consent would receive it."
     }
   }
 }

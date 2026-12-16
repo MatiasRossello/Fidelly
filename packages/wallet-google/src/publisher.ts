@@ -3,6 +3,7 @@ import {
   domainError,
   err,
   ok,
+  type PassMessage,
   type PassView,
   type PublishOptions,
   type Result,
@@ -11,7 +12,7 @@ import {
 } from "@fidelly/domain";
 import { JWT } from "google-auth-library";
 import type { GoogleWalletConfig } from "./config";
-import { loyaltyClassOf, loyaltyObjectOf } from "./payloads";
+import { loyaltyClassOf, loyaltyObjectOf, messageOf, objectIdOf } from "./payloads";
 
 const API = "https://walletobjects.googleapis.com/walletobjects/v1";
 const SCOPE = "https://www.googleapis.com/auth/wallet_object.issuer";
@@ -105,6 +106,38 @@ export class GoogleWalletPublisher implements WalletPublisher {
       "loyaltyObject",
       loyaltyObjectOf(this.config.issuerId, view, options.notify),
     );
+  }
+
+  /**
+   * A campaign message (CLAUDE.md §2.5). Without a notification the object is simply replaced
+   * with the message on it. With one, the object is saved without it and the message goes through
+   * addMessage with TEXT_AND_NOTIFY, the call Google documents for alerting the customer; a 409
+   * means it is already there.
+   */
+  async publishMessage(
+    view: PassView,
+    message: PassMessage,
+    options: PublishOptions,
+  ): Promise<Result<void, WalletPublishError>> {
+    const saved = await upsert(
+      this.http,
+      "loyaltyClass",
+      loyaltyClassOf(this.config.issuerId, view),
+    );
+    if (!saved.ok) return saved;
+    const object = loyaltyObjectOf(this.config.issuerId, view, false, !options.notify);
+    const stored = await upsert(this.http, "loyaltyObject", object);
+    if (!stored.ok || !options.notify) return stored;
+    try {
+      await this.http.request({
+        url: `${API}/loyaltyObject/${encodeURIComponent(objectIdOf(this.config.issuerId, view.card.id))}/addMessage`,
+        method: "POST",
+        data: { message: messageOf(message, true) },
+      });
+      return ok(undefined);
+    } catch (error) {
+      return statusOf(error) === 409 ? ok(undefined) : err(failureOf(error));
+    }
   }
 
   /** Reads a resource back (integration tests and diagnostics). */

@@ -8,6 +8,7 @@ import {
   cardIdSchema,
   idempotencyKeySchema,
   lookupCard,
+  redeemBirthdayBenefit,
   redeemReward,
   reissuePass,
   walletPlatforms,
@@ -32,7 +33,13 @@ export type ScanAnswer =
       readonly code: StampError["code"];
       readonly retryAfterSeconds: number | null;
     };
-export type CardView = Omit<CardSnapshot, "changedFrom">;
+export type CardView = Omit<
+  CardSnapshot,
+  "changedFrom" | "redeemedBirthdayBenefitId" | "birthdayBenefit"
+> & {
+  /** ISO date: the view crosses the server/client boundary as JSON. */
+  readonly birthdayBenefit: { readonly text: string; readonly expiresAt: string } | null;
+};
 
 const scanInput = z.object({
   branchId: branchIdSchema,
@@ -56,6 +63,13 @@ function viewOf(snapshot: CardSnapshot): CardView {
     cycle: snapshot.cycle,
     status: snapshot.status,
     minMinutesBetweenStamps: snapshot.minMinutesBetweenStamps,
+    birthdayBenefit:
+      snapshot.birthdayBenefit === null
+        ? null
+        : {
+            text: snapshot.birthdayBenefit.text,
+            expiresAt: snapshot.birthdayBenefit.expiresAt.toISOString(),
+          },
   };
 }
 
@@ -107,6 +121,26 @@ export const redeemRewardAction = authedAction
       ...parsedInput,
     });
     recordCardChange(ctx, result);
+    return answerOf(result);
+  });
+
+/** Redeems the birthday benefit once, after the owner confirms (CLAUDE.md §2.4). */
+export const redeemBirthdayAction = authedAction
+  .metadata({ action: "card.birthday", audit: { entity: "card" }, limit: "counter" })
+  .inputSchema(operationInput)
+  .action(async ({ parsedInput, ctx }) => {
+    const result = await redeemBirthdayBenefit(stampDeps(ctx), {
+      businessId: ctx.business.id,
+      ...parsedInput,
+    });
+    if (result.ok && result.value.redeemedBirthdayBenefitId !== null) {
+      ctx.recordChange({
+        entityId: result.value.cardId,
+        before: { birthdayBenefit: result.value.redeemedBirthdayBenefitId },
+        after: { birthdayBenefit: "redeemed" },
+      });
+      nudgeOutbox("card");
+    }
     return answerOf(result);
   });
 

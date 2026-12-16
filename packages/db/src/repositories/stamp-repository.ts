@@ -6,6 +6,7 @@ import {
   customerIdSchema,
   programIdSchema,
   publicTokenSchema,
+  type BirthdayRedemption,
   type BusinessId,
   type Card,
   type CardId,
@@ -15,9 +16,17 @@ import {
   type StampRepository,
   type StampTarget,
 } from "@fidelly/domain";
-import { and, eq, type SQL } from "drizzle-orm";
+import { and, desc, eq, gt, isNull, sql, type SQL } from "drizzle-orm";
 import type { Transaction } from "../client";
-import { cards, customers, outboxEvents, programs, redemptions, stampEvents } from "../schema";
+import {
+  birthdayBenefits,
+  cards,
+  customers,
+  outboxEvents,
+  programs,
+  redemptions,
+  stampEvents,
+} from "../schema";
 
 type CardRow = typeof cards.$inferSelect;
 
@@ -63,7 +72,48 @@ export class DrizzleStampRepository implements StampRepository {
       .where(
         and(eq(stampEvents.businessId, businessId), eq(stampEvents.idempotencyKey, idempotencyKey)),
       );
-    return row === undefined ? null : { kind: row.kind, cardId: cardIdSchema.parse(row.cardId) };
+    if (row !== undefined) return { kind: row.kind, cardId: cardIdSchema.parse(row.cardId) };
+    const [birthday] = await this.tx
+      .select({ cardId: birthdayBenefits.cardId })
+      .from(birthdayBenefits)
+      .where(
+        and(
+          eq(birthdayBenefits.businessId, businessId),
+          eq(birthdayBenefits.redeemKey, idempotencyKey),
+        ),
+      );
+    return birthday === undefined
+      ? null
+      : { kind: "birthday", cardId: cardIdSchema.parse(birthday.cardId) };
+  }
+
+  async redeemBirthday({
+    benefitId,
+    businessId,
+    idempotencyKey,
+    outbox,
+  }: BirthdayRedemption): Promise<boolean> {
+    // RLS lets the update through only while the benefit is unused; the date is the database's.
+    const updated = await this.tx
+      .update(birthdayBenefits)
+      .set({ redeemKey: idempotencyKey })
+      .where(
+        and(
+          eq(birthdayBenefits.id, benefitId),
+          eq(birthdayBenefits.businessId, businessId),
+          isNull(birthdayBenefits.redeemedAt),
+        ),
+      )
+      .returning({ id: birthdayBenefits.id });
+    if (updated.length !== 1) return false;
+    await this.tx.insert(outboxEvents).values({
+      id: outbox.id,
+      businessId: outbox.businessId,
+      type: outbox.type,
+      payload: outbox.payload,
+      occurredAt: outbox.occurredAt,
+    });
+    return true;
   }
 
   async save({ card, stampEvent, outbox }: StampChange): Promise<void> {
@@ -126,7 +176,24 @@ export class DrizzleStampRepository implements StampRepository {
       .where(where)
       .for("update", { of: cards });
     if (row === undefined) return null;
+    const [benefit] = await this.tx
+      .select({
+        id: birthdayBenefits.id,
+        text: birthdayBenefits.benefitText,
+        expiresAt: birthdayBenefits.expiresAt,
+      })
+      .from(birthdayBenefits)
+      .where(
+        and(
+          eq(birthdayBenefits.cardId, row.card.id),
+          isNull(birthdayBenefits.redeemedAt),
+          gt(birthdayBenefits.expiresAt, sql`now()`),
+        ),
+      )
+      .orderBy(desc(birthdayBenefits.grantedAt))
+      .limit(1);
     return {
+      birthdayBenefit: benefit ?? null,
       card: toCard(row.card),
       lastStampAt: row.card.lastStampAt,
       program: {

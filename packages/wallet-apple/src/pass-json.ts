@@ -79,6 +79,10 @@ export function buildPassJson(view: PassContent, identity: PassIdentity): PassJs
   const { address } = branch;
   const location = program.proximity.enabled ? branch.location : null;
   const back = [
+    // A campaign (CLAUDE.md §2.5): the changeMessage shows it on the lock screen when it changes.
+    ...(view.message === null
+      ? []
+      : [{ key: "message", label: "Novedades", value: view.message.body, changeMessage: "%@" }]),
     {
       key: "branch",
       label: "Sucursal",
@@ -117,7 +121,20 @@ export function buildPassJson(view: PassContent, identity: PassIdentity): PassJs
           changeMessage: "Ahora tenés %@ sellos",
         },
       ],
-      secondaryFields: [{ key: "reward", label: "Premio", value: program.rewardDescription }],
+      secondaryFields: [
+        { key: "reward", label: "Premio", value: program.rewardDescription },
+        // Birthday benefit (§2.4), announced when it appears.
+        ...(view.birthdayBenefit === null
+          ? []
+          : [
+              {
+                key: "birthday",
+                label: "¡Feliz cumpleaños!",
+                value: view.birthdayBenefit.text,
+                changeMessage: "%@",
+              },
+            ]),
+      ],
       auxiliaryFields:
         view.holderName === "" ? [] : [{ key: "holder", label: "Cliente", value: view.holderName }],
       backFields: back,

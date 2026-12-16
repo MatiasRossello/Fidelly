@@ -1,4 +1,5 @@
 import type {
+  BirthdayRedemption,
   BusinessId,
   Card,
   CardId,
@@ -13,6 +14,7 @@ import type {
 export class InMemoryStampRepository implements StampRepository {
   readonly targets = new Map<CardId, StampTarget>();
   readonly saved: StampChange[] = [];
+  readonly birthdayRedemptions: BirthdayRedemption[] = [];
 
   add(target: StampTarget): void {
     this.targets.set(target.card.id, target);
@@ -42,9 +44,26 @@ export class InMemoryStampRepository implements StampRepository {
         change.stampEvent.businessId === businessId &&
         change.stampEvent.idempotencyKey === idempotencyKey,
     );
-    return Promise.resolve(
-      found === undefined ? null : { kind: found.stampEvent.kind, cardId: found.card.id },
+    if (found !== undefined) {
+      return Promise.resolve({ kind: found.stampEvent.kind, cardId: found.card.id });
+    }
+    const birthday = this.birthdayRedemptions.find(
+      (redemption) =>
+        redemption.businessId === businessId && redemption.idempotencyKey === idempotencyKey,
     );
+    return Promise.resolve(
+      birthday === undefined ? null : { kind: "birthday", cardId: birthday.outbox.payload.cardId },
+    );
+  }
+
+  redeemBirthday(redemption: BirthdayRedemption): Promise<boolean> {
+    if (this.birthdayRedemptions.some((done) => done.benefitId === redemption.benefitId)) {
+      return Promise.resolve(false);
+    }
+    this.birthdayRedemptions.push(redemption);
+    const cardId = redemption.outbox.payload.cardId;
+    this.targets.set(cardId, { ...this.current(cardId), birthdayBenefit: null });
+    return Promise.resolve(true);
   }
 
   readonly platformChanges: Card[] = [];

@@ -59,6 +59,7 @@ export type StampError =
       | "reward_pending"
       | "no_reward"
       | "invalid_adjustment"
+      | "no_birthday_benefit"
     >
   /** Before the program's minimum time between stamps; the scanner says when it can be tried again. */
   | (DomainError<"too_soon"> & { readonly retryAfterSeconds: number });
@@ -74,6 +75,10 @@ export interface CardSnapshot {
   readonly cycle: number;
   readonly status: Card["status"];
   readonly minMinutesBetweenStamps: number;
+  /** Unused, unexpired birthday benefit the counter can redeem (CLAUDE.md §2.4). */
+  readonly birthdayBenefit: { readonly text: string; readonly expiresAt: Date } | null;
+  /** The benefit this operation redeemed, for the audit log; null otherwise. */
+  readonly redeemedBirthdayBenefitId: string | null;
   /** The card before this operation, for the audit log; null when nothing changed (lookup, replay). */
   readonly changedFrom: CardProgress | null;
 }
@@ -92,9 +97,16 @@ interface ScanInput {
   readonly publicToken: string;
 }
 
-function snapshotOf(target: StampTarget, card: Card = target.card): CardSnapshot {
+function snapshotOf(
+  target: StampTarget,
+  card: Card = target.card,
+  redeemedBirthdayBenefitId: string | null = null,
+): CardSnapshot {
   const before = target.card;
+  const benefit = redeemedBirthdayBenefitId === null ? target.birthdayBenefit : null;
   return {
+    birthdayBenefit: benefit === null ? null : { text: benefit.text, expiresAt: benefit.expiresAt },
+    redeemedBirthdayBenefitId,
     changedFrom:
       card === before
         ? null
@@ -251,6 +263,43 @@ export async function redeemReward(
     },
   });
   return ok(snapshotOf(target, next));
+}
+
+/**
+ * Redeems the card's birthday benefit, once (CLAUDE.md §2.4), after an explicit confirmation in
+ * the scanner. The stamps do not change.
+ */
+export async function redeemBirthdayBenefit(
+  deps: StampDeps,
+  input: ScanInput & { readonly idempotencyKey: string },
+): Promise<Result<CardSnapshot, StampError>> {
+  const found = await scannedCard(deps, input);
+  if (!found.ok) return found;
+  const done = await deps.stamps.findOperation(input.businessId, input.idempotencyKey);
+  if (done !== null) return replay(deps, input.businessId, done);
+
+  const target = found.value;
+  const benefit = target.birthdayBenefit;
+  const now = deps.clock.now();
+  if (benefit === null || benefit.expiresAt.getTime() <= now.getTime()) {
+    return err(domainError("no_birthday_benefit"));
+  }
+  const { card } = target;
+  const redeemed = await deps.stamps.redeemBirthday({
+    benefitId: benefit.id,
+    businessId: card.businessId,
+    idempotencyKey: input.idempotencyKey,
+    redeemedAt: now,
+    outbox: {
+      id: eventIdSchema.parse(deps.ids.uuid()),
+      type: "BirthdayBenefitRedeemed",
+      businessId: card.businessId,
+      occurredAt: now,
+      payload: { cardId: card.id, platform: card.platform },
+    },
+  });
+  if (!redeemed) return err(domainError("no_birthday_benefit"));
+  return ok(snapshotOf(target, card, benefit.id));
 }
 
 /** Manual adjustment from the customer page, with a mandatory reason (CLAUDE.md §2.3). */

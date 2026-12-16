@@ -24,6 +24,9 @@ function contentOf(card: Card, customer: Customer, signup: SignupBranch): PassCo
     program: signup.program,
     // The sync job adds the confirmed pin to the class; the save link does not need it.
     branch: { name: signup.branch.name, address: signup.branch.address, location: null },
+    // A new card has no birthday benefit or campaign message yet.
+    birthdayBenefit: null,
+    message: null,
   };
 }
 

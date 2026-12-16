@@ -63,6 +63,8 @@ export function aView(overrides: Partial<PassView> = {}): PassView {
       },
       location: { latitude: -34.6037, longitude: -58.3816, confirmedAt: new Date() },
     },
+    birthdayBenefit: null,
+    message: null,
     images: {
       logoUrl: "https://assets.fidelly.test/logo.png",
       progressUrl: "https://x.test/s.png",

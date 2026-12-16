@@ -3,6 +3,7 @@ import {
   DrizzleNotificationLedger,
   DrizzlePassContentSource,
   appleDevicesOf,
+  branchCardsInWallets,
   cardsInWallets,
   forgetAppleDevice,
   claimPendingEvents,
@@ -31,7 +32,12 @@ import { GoogleWalletPublisher, type GoogleWalletConfig } from "@fidelly/wallet-
 import { NonRetriableError } from "inngest";
 import { z } from "zod";
 import { inngest } from "../client";
-import { outboxPending, walletSyncCard, walletSyncCardSchema } from "../events";
+import {
+  campaignDeliverSchema,
+  outboxPending,
+  walletSyncCard,
+  walletSyncCardSchema,
+} from "../events";
 import { SupabasePassImageStore, type StorageConfig } from "../pass-images";
 
 export interface WalletJobDeps {
@@ -53,8 +59,17 @@ const CARD_EVENTS = {
   StampAdded: true,
   RewardRedeemed: true,
   StampsAdjusted: false,
+  // Fase 5: the birthday benefit arrives with an alert (§2.4); its redemption updates silently.
+  BirthdayBenefitGranted: true,
+  BirthdayBenefitRedeemed: false,
 } as const satisfies Record<string, boolean>;
-const DISPATCHED = [...Object.keys(CARD_EVENTS), "ProgramDesignChanged", "CustomerErased"];
+const DISPATCHED = [
+  ...Object.keys(CARD_EVENTS),
+  "ProgramDesignChanged",
+  "CustomerErased",
+  "BranchPresenceChanged",
+  "CampaignSent",
+];
 
 function isCardEvent(type: string): type is keyof typeof CARD_EVENTS {
   return Object.hasOwn(CARD_EVENTS, type);
@@ -65,6 +80,8 @@ const cardEventPayload = z.object({
   platform: z.enum(["apple", "google"]).nullable(),
 });
 const designChangedPayload = z.object({ programId: z.uuid() });
+const presenceChangedPayload = z.object({ branchId: z.uuid() });
+const campaignSentPayload = z.object({ campaignId: z.uuid() });
 const customerErasedPayload = z.object({ cards: z.array(cardEventPayload) });
 
 /** Programs whose design changed in these events (their cards need new passes). */
@@ -96,6 +113,35 @@ function syncOf(
   };
 }
 
+/** Branches whose location went on or off in these events (their cards need new passes). */
+export function changedBranches(events: readonly OutboxEvent[]): string[] {
+  const ids = events.flatMap((event) => {
+    if (event.type !== "BranchPresenceChanged") return [];
+    const payload = presenceChangedPayload.safeParse(event.payload);
+    return payload.success ? [payload.data.branchId] : [];
+  });
+  return [...new Set(ids)];
+}
+
+/** One delivery job per sent campaign; the event id keeps it from being sent twice. */
+export function campaignDeliveriesFor(events: readonly OutboxEvent[]) {
+  return events.flatMap((event) => {
+    if (event.type !== "CampaignSent") return [];
+    const payload = campaignSentPayload.safeParse(event.payload);
+    if (!payload.success) return [];
+    return [
+      {
+        id: `campaign-deliver-${event.id}`,
+        name: "campaign/deliver" as const,
+        data: campaignDeliverSchema.parse({
+          campaignId: payload.data.campaignId,
+          businessId: event.businessId,
+        }),
+      },
+    ];
+  });
+}
+
 /**
  * The syncs for a batch of events; ids are idempotency keys (event id, plus the card for a
  * design change). Card events: that card, alerting on stamps and redemptions.
@@ -105,8 +151,17 @@ function syncOf(
 export function syncEventsFor(
   events: readonly OutboxEvent[],
   cardsByProgram: ReadonlyMap<string, readonly CardToSync[]> = new Map(),
+  cardsByBranch: ReadonlyMap<string, readonly CardToSync[]> = new Map(),
 ) {
   return events.flatMap((event) => {
+    // The branch opened or closed: every pass of the branch, silently (CLAUDE.md §2.6).
+    if (event.type === "BranchPresenceChanged") {
+      const payload = presenceChangedPayload.safeParse(event.payload);
+      if (!payload.success) return [];
+      return (cardsByBranch.get(payload.data.branchId) ?? []).map((card) =>
+        syncOf(event, card, `sync-card-${event.id}-${card.id}`, false),
+      );
+    }
     if (event.type === "ProgramDesignChanged") {
       const payload = designChangedPayload.safeParse(event.payload);
       if (!payload.success) return [];
@@ -165,7 +220,20 @@ function dispatchOutbox(deps: WalletJobDeps) {
               now,
             );
           }
-          const syncs = syncEventsFor(events, cardsByProgram);
+          const cardsByBranch = new Map<string, CardToSync[]>();
+          for (const branchId of changedBranches(events)) {
+            const branchCards = await branchCardsInWallets(tx, branchId);
+            cardsByBranch.set(branchId, branchCards);
+            await touchApplePasses(
+              tx,
+              branchCards.filter((card) => card.platform === "apple").map((card) => card.id),
+              now,
+            );
+          }
+          const syncs = [
+            ...syncEventsFor(events, cardsByProgram, cardsByBranch),
+            ...campaignDeliveriesFor(events),
+          ];
           if (syncs.length > 0) await inngest.send(syncs);
           await markEventsProcessed(
             tx,
@@ -186,8 +254,8 @@ function applePublisher(database: Database, config: ApnsConfig): ApplePushPublis
   });
 }
 
-/** One card's pass, with retries and exponential backoff; final failures go to job_failures. */
-function syncCard(deps: WalletJobDeps) {
+/** What publishing a pass needs, shared by the card sync and the campaign delivery. */
+export function passDeps(deps: WalletJobDeps) {
   const publishers: WalletPublisher[] = [
     ...(deps.google ? [new GoogleWalletPublisher(deps.google)] : []),
     ...(deps.apple ? [applePublisher(deps.database, deps.apple)] : []),
@@ -206,7 +274,12 @@ function syncCard(deps: WalletJobDeps) {
     load: (cardId: Parameters<DrizzlePassContentSource["load"]>[0]) =>
       withServiceRole(deps.database, (tx) => new DrizzlePassContentSource(tx).load(cardId)),
   };
+  return { passes, images, publishers, notifications, clock: { now: () => new Date() } };
+}
 
+/** One card's pass, with retries and exponential backoff; final failures go to job_failures. */
+function syncCard(deps: WalletJobDeps) {
+  const sync = passDeps(deps);
   return inngest.createFunction(
     {
       id: "wallet-sync-card",
@@ -227,15 +300,12 @@ function syncCard(deps: WalletJobDeps) {
     },
     async ({ event, step }) =>
       step.run("publish", async () => {
-        const result = await syncCardPass(
-          { passes, images, publishers, notifications, clock: { now: () => new Date() } },
-          {
-            cardId: cardIdSchema.parse(event.data.cardId),
-            platform: event.data.platform,
-            eventId: event.data.eventId,
-            notify: event.data.notify,
-          },
-        );
+        const result = await syncCardPass(sync, {
+          cardId: cardIdSchema.parse(event.data.cardId),
+          platform: event.data.platform,
+          eventId: event.data.eventId,
+          notify: event.data.notify,
+        });
         if (result.ok) return result.value;
         throw failureFor(result.error.code);
       }),

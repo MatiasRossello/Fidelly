@@ -211,6 +211,7 @@ describe("stamps against the real database (CLAUDE.md §2.3, §6.5)", () => {
         attempts.push(attempts.length + 1);
         return Promise.resolve(err(domainError("wallet_unavailable")));
       },
+      publishMessage: () => Promise.resolve(err(domainError("wallet_unavailable"))),
     };
     const sync = () =>
       withServiceRole(database, (tx) =>

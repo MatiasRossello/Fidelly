@@ -14,9 +14,16 @@ export interface PassContent {
   readonly branch: {
     readonly name: string;
     readonly address: Address;
-    /** Confirmed pin; the proximity notice uses it only when the program enables it. */
+    /**
+     * Confirmed pin, only while the branch is open (CLAUDE.md §2.6: the proximity job publishes
+     * it at opening and removes it at closing). The notice uses it only when the program enables it.
+     */
     readonly location: ConfirmedLocation | null;
   };
+  /** Unused, unexpired birthday benefit shown on the pass (§2.4). */
+  readonly birthdayBenefit: { readonly text: string; readonly expiresAt: Date } | null;
+  /** Latest campaign message delivered to this card (§2.5). */
+  readonly message: PassMessage | null;
   /** Storage path of the pass logo (passLogoPath), if any. */
   readonly logoPath: string | null;
 }
@@ -37,6 +44,12 @@ export interface PassView extends PassContent {
   };
 }
 
+/** A campaign message on a pass; the id is the campaign's, so re-sending it changes nothing. */
+export interface PassMessage {
+  readonly id: string;
+  readonly body: string;
+}
+
 export type WalletPublishError = DomainError<"wallet_unavailable" | "wallet_rejected">;
 
 export interface PublishOptions {
@@ -51,6 +64,15 @@ export interface PublishOptions {
 export interface WalletPublisher {
   readonly platform: WalletPlatform;
   publish(view: PassView, options: PublishOptions): Promise<Result<void, WalletPublishError>>;
+  /**
+   * Puts a campaign message on the pass (Google: addMessage, TEXT_AND_NOTIFY or TEXT; Apple: the
+   * pass already carries `view.message`, so this is a publish with the push). Idempotent per id.
+   */
+  publishMessage(
+    view: PassView,
+    message: PassMessage,
+    options: PublishOptions,
+  ): Promise<Result<void, WalletPublishError>>;
 }
 
 /** Google shows at most 3 notifications per pass every 24 hours (CLAUDE.md §2.5, §4.5). */

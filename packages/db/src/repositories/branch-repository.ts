@@ -23,7 +23,7 @@ function timeOf(minutes: number): string {
   return `${String(hours).padStart(2, "0")}:${String(minutes % 60).padStart(2, "0")}`;
 }
 
-function hoursOf(rows: readonly HoursRow[]): WeeklyHours {
+export function hoursOf(rows: readonly HoursRow[]): WeeklyHours {
   const week: { opens: string; closes: string }[][] = Array.from({ length: WEEKDAYS }, () => []);
   for (const row of [...rows].sort((a, b) => a.opensMinute - b.opensMinute)) {
     week[row.weekday - 1]?.push({

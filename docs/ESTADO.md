@@ -306,7 +306,7 @@ Además: axe en el escáner y la ficha en es/en, claro/oscuro, celular y computa
 ### Pendiente
 
 - **Supabase de la nube:** aplicar la migración `20261217120000_tags_erasure_insights`.
-- El envío de campañas por etiqueta llega en la Fase 5; las etiquetas ya están.
+- ~~El envío de campañas por etiqueta llega en la Fase 5~~: hecho en la Fase 5.
 
 ### Supuestos tomados
 
@@ -319,6 +319,54 @@ Además: axe en el escáner y la ficha en es/en, claro/oscuro, celular y computa
 - **Períodos:** ventanas móviles que terminan ahora. Para "todas las sucursales" se usa la zona horaria de Buenos Aires.
 - **Límites:** hasta 100 etiquetas por comercio, de hasta 30 caracteres; el CSV llega hasta 10.000 filas.
 - **Un cliente borrado** no aparece en la tabla y su ficha da 404. Su historial queda sin nombre.
+
+## Fase 5 — Geolocalización, cumpleaños y campañas
+
+### Hecho
+
+- **Base de datos** (migración `20261218120000_birthdays_campaigns_proximity`, ADR 0010): `birthday_benefits`, `campaigns`, `campaign_deliveries` y `branch_presence`, con RLS y tests pgTAP. El canje del beneficio vale una sola vez; la fecha de la campaña la pone la base con la zona horaria de la sucursal.
+- **Dominio:**
+  - `isOpenAt` (horario cortado, días cerrados, cambio de día) sobre la hora local de la sucursal, con `Intl` y sin dependencias;
+  - cumpleaños: otorgamiento a las 10:00 locales, 29/02 → 28/02 en años no bisiestos, vencimiento y canje desde el escáner;
+  - campañas: mensaje de 1 a 150 caracteres, audiencia solo con consentimiento de marketing (y etiqueta opcional), una por sucursal por día;
+  - cambios de presencia de cada sucursal (abrir o cerrar).
+- **Pases:**
+  - Google: `merchantLocations` en la clase solo con la sucursal abierta; mensajes con `addMessage` (`TEXT_AND_NOTIFY` o `TEXT` si no queda cupo); módulo de cumpleaños.
+  - Apple: `locations` con el mismo criterio; campos de cumpleaños y de novedades con `changeMessage`.
+- **Tareas (Inngest):** `proximity-hours` (cada 5 min), `birthday-benefits` (cada hora) y `campaign-deliver` (en lotes, idempotente); el outbox despacha los eventos nuevos.
+- **Panel:**
+  - **Campañas:** redacción con contador, vista previa, conteo de destinatarios, confirmación, envío e historial con alcance; estados vacío y de error.
+  - **Escáner:** muestra el beneficio de cumpleaños vigente y lo canjea con confirmación (`aria-live`).
+  - **Ficha del cliente:** el beneficio vigente con su vencimiento.
+  - **Actividad:** etiquetas para `campaign.send` y `card.birthday`, y filtro por campañas.
+- **Arreglo de la CSP:** el nonce de los estilos que inyecta Radix queda fijo en el del documento; antes, un `router.refresh()` lo cambiaba y el diálogo siguiente se bloqueaba.
+
+### Criterios de aceptación
+
+| Criterio                                                                              | Estado | Evidencia                                                                                                                                                                                                                                           |
+| ------------------------------------------------------------------------------------- | ------ | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| 1. Con la sucursal abierta, la clase de Google tiene la ubicación; al cerrar se quita | ✅     | Integración `proximity.test.ts` con reloj simulado (abierta 09:00, cerrada 18:00, comercio suspendido) y unitarios de `loyaltyClassOf` (abierta → `merchantLocations`, cerrada → vacío)                                                             |
+| 2. El beneficio llega a las 10:00 de la sucursal; el 29/02 se resuelve bien           | ✅     | Unitarios con reloj simulado (09:59 no, 10:00 sí; 28/02/2027 incluye a los nacidos el 29/02) e integración `engagement.test.ts` (otorga una vez y se canjea una sola vez)                                                                           |
+| 3. Una campaña no le llega a quien no dio consentimiento                              | ✅     | Integración (conteo y envío solo con consentimiento) y e2e (3 clientes, 1 sin consentimiento → "La reciben 2 clientes", 2 en la base)                                                                                                               |
+| 4. La cuarta notificación del día a un pase de Google se envía sin notificar          | ✅     | Unitario en `sync-card-pass.test.ts`: con el cupo agotado, el mensaje sale como `TEXT`                                                                                                                                                              |
+| 5. El sistema no pide ni guarda la ubicación del cliente                              | ✅     | Revisión de código (ninguna tabla ni endpoint recibe coordenadas del cliente) y e2e que baja los scripts de `/`, `/en`, el alta, privacidad y términos y verifica que no aparezcan `navigator.geolocation`, `getCurrentPosition` ni `watchPosition` |
+
+Además: e2e de Campañas, Escáner y ficha con axe en 390, 820 y 1280 px, en claro y oscuro y en es y en, sin desborde ni violaciones de la CSP.
+
+### Pendiente
+
+- **Supabase de la nube:** aplicar las migraciones `20261216150000_stamps_and_redemptions`, `20261217120000_tags_erasure_insights` y `20261218120000_birthdays_campaigns_proximity`.
+- **Inngest en producción:** sincronizar la app para que corran los crons nuevos.
+- **Google Wallet real:** probar mensajes y ubicación en un Android de prueba cuando estén las credenciales.
+- **Página de fallos de sincronización** para el superadmin: Fase 6.
+- **e2e intermitentes de fases anteriores:** a veces axe mide el contraste en plena transición de colores (valores que no son de la paleta) y el test de accesibilidad de `panel.spec.ts` puede pasarse de los 30 s en corridas largas. No vienen de esta fase; conviene desactivar las transiciones en los e2e.
+
+### Supuestos tomados
+
+- Un beneficio vigente sigue canjeable aunque se archive su programa, hasta que vence.
+- Una campaña sin destinatarios no se crea y no consume el cupo del día.
+- El cambio de horario en Google se resuelve sincronizando cada pase (que actualiza la clase), no con un patch aparte por clase (ADR 0010).
+- Los encabezados de los mensajes en el pase son fijos en español ("Novedades", "¡Feliz cumpleaños!"), porque el pase no sabe el idioma del cliente.
 
 ## Cómo correr el proyecto en local
 

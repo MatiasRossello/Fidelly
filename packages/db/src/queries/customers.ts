@@ -1,8 +1,17 @@
 import "server-only";
 import { CUSTOMERS_EXPORT_MAX, CUSTOMERS_PAGE_SIZE, type CustomerFilters } from "@fidelly/domain";
-import { and, asc, desc, eq, ilike, isNotNull, isNull, ne, or, sql } from "drizzle-orm";
+import { and, asc, desc, eq, gt, ilike, isNotNull, isNull, ne, or, sql } from "drizzle-orm";
 import type { Transaction } from "../client";
-import { branches, cards, customers, customerTags, programs, stampEvents, tags } from "../schema";
+import {
+  birthdayBenefits,
+  branches,
+  cards,
+  customers,
+  customerTags,
+  programs,
+  stampEvents,
+  tags,
+} from "../schema";
 
 /** Escapes LIKE wildcards so a search for "50%" means those characters. */
 function likePattern(search: string): string {
@@ -164,6 +173,8 @@ export interface CustomerProfile {
     readonly programName: string;
     readonly stampsRequired: number;
     readonly rewardDescription: string;
+    /** Unused, unexpired birthday benefit (CLAUDE.md §2.4). */
+    readonly birthdayBenefit: { readonly text: string; readonly expiresAt: Date } | null;
   } | null;
   readonly history: readonly {
     readonly id: string;
@@ -214,6 +225,22 @@ export async function customerProfile(
           .orderBy(desc(stampEvents.createdAt))
           .limit(HISTORY_LIMIT);
 
+  const [benefit] =
+    current === undefined
+      ? []
+      : await tx
+          .select({ text: birthdayBenefits.benefitText, expiresAt: birthdayBenefits.expiresAt })
+          .from(birthdayBenefits)
+          .where(
+            and(
+              eq(birthdayBenefits.cardId, current.card.id),
+              isNull(birthdayBenefits.redeemedAt),
+              gt(birthdayBenefits.expiresAt, sql`now()`),
+            ),
+          )
+          .orderBy(desc(birthdayBenefits.grantedAt))
+          .limit(1);
+
   const customerTagRows = await tx
     .select({ id: tags.id, name: tags.name })
     .from(customerTags)
@@ -249,6 +276,7 @@ export async function customerProfile(
             programName: current.program.name,
             stampsRequired: current.program.stampsRequired,
             rewardDescription: current.program.rewardDescription,
+            birthdayBenefit: benefit ?? null,
           },
     history,
   };

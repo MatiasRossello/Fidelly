@@ -33,6 +33,12 @@ export {
 } from "./queries/outbox";
 export { DrizzleStampRepository, toCard } from "./repositories/stamp-repository";
 export { DrizzleNotificationLedger } from "./repositories/notification-ledger";
+export { DrizzleBirthdayRepository } from "./repositories/birthday-repository";
+export {
+  DrizzleCampaignRepository,
+  campaignAudience,
+  type CampaignAudience,
+} from "./repositories/campaign-repository";
 export { appleDevicesOf, forgetAppleDevice, type AppleDevice } from "./queries/apple-devices";
 export {
   customerDataExport,
@@ -55,3 +61,15 @@ export {
 } from "./queries/insights";
 export { DrizzleTagRepository } from "./repositories/tag-repository";
 export { DrizzleCustomerErasureRepository } from "./repositories/customer-erasure-repository";
+export {
+  applyPresenceChanges,
+  branchCardsInWallets,
+  campaignToDeliver,
+  finishCampaign,
+  listCampaigns,
+  type CampaignSummary,
+  pendingCampaignCards,
+  presenceCandidates,
+  recordCampaignDelivery,
+  type CampaignToDeliver,
+} from "./queries/engagement-jobs";
