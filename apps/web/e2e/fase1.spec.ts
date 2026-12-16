@@ -2,6 +2,7 @@ import AxeBuilder from "@axe-core/playwright";
 import { expect, test, type BrowserContext, type Page } from "@playwright/test";
 import { alert, newAccount, signUpAndConfirm } from "./support/accounts";
 import { openDatabase } from "./support/database";
+import { chooseTheme } from "./support/theme";
 import { violetPng } from "./support/png";
 
 /**
@@ -273,7 +274,7 @@ test("accessibility of the new screens: light and dark, Spanish and English", as
   ];
   for (const locale of ["es", "en"] as const) {
     for (const theme of ["light", "dark"] as const) {
-      await page.emulateMedia({ colorScheme: theme });
+      await chooseTheme(page, theme);
       for (const path of paths) {
         await page.goto(locale === "es" ? path : `/en${path}`);
         await expect(page.locator("html")).toHaveClass(new RegExp(theme));

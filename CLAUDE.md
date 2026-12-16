@@ -266,7 +266,7 @@ Referencia general: **OWASP ASVS nivel 2**.
 ## 7. UI / UX (OBLIGATORIO)
 
 - **Responsive real:** computadora, tablet y celular. El escáner y las acciones del mostrador se piensan primero para celular.
-- **Modo claro y oscuro** (por defecto, el del sistema; se puede cambiar).
+- **Modo claro y oscuro** (por defecto, claro; se puede cambiar).
 - **Accesibilidad WCAG 2.2 AA:** todo se puede usar con teclado, foco visible, contraste suficiente, etiquetas en todos los campos, `aria-live` en los resultados del escáner y textos alternativos.
 - Diseño **simple y minimalista**. Animaciones cortas y sutiles con Motion, siempre respetando `prefers-reduced-motion`.
 - Textos de UI en archivos de next-intl (es y en). **Ningún texto hardcodeado en componentes.**
@@ -277,16 +277,17 @@ Paleta "Violet & Butter". Usá estos valores como tokens de Tailwind/CSS (no hex
 
 | Token | Claro | Oscuro | Uso |
 |---|---|---|---|
-| `primary` | Fidelly Violet `#603BC2` | Light Violet `#C6B6FF` | Marca, botones principales, enlaces, elementos activos |
+| `primary` | Fidelly Violet `#603BC2` | `#FFFFFF` (texto `#4A2AA3`) | Marca, botones principales, enlaces, elementos activos |
 | `accent` | Butter Yellow `#FFE08A` | `#FFE08A` | Recompensas, beneficios, destacados (nunca texto sobre fondo claro) |
 | `accent-soft` | Soft Butter `#FFF2C9` | — | Fondos de destacados, ilustraciones |
-| `primary-soft` | Soft Violet `#EAE2FF` | Dark Surface Elevated `#322644` | Tarjetas, seleccionados, fondos secundarios |
-| `background` | Warm White `#FFFDF6` | Dark Background `#1A1525` | Fondo principal |
-| `surface` | Pure White `#FFFFFF` | Dark Surface `#2A2238` | Tarjetas, paneles |
-| `surface-elevated` | `#FFFFFF` | `#322644` | Componentes secundarios, interactivos |
+| `primary-soft` | Soft Violet `#EAE2FF` | `#4A2BA6` | Tarjetas, seleccionados, fondos secundarios |
+| `background` | Warm White `#FFFDF6` | Deep Violet `#3D2192` | Fondo principal |
+| `surface` | Pure White `#FFFFFF` | `#4A2BA6` | Tarjetas, paneles |
+| `surface-elevated` | `#FFFFFF` | `#5735B8` | Componentes secundarios, interactivos |
 | `foreground` | Deep Plum `#241D32` | `#FFFFFF` | Texto principal (nunca negro puro) |
-| `muted-foreground` | `#62596F` | `#D8D0E6` | Texto secundario |
+| `muted-foreground` | `#62596F` | `#DDD3FF` | Texto secundario |
 
+- El modo oscuro es **inverso**: el fondo es un violeta profundo con capas de violeta más claras encima, el blanco toma el rol de `primary` y el amarillo resalta (frases destacadas y etiquetas de sección).
 - Proporción aproximada: 50 % fondos neutros, 30 % violeta, 15 % amarillo, 5 % Deep Plum.
 - Sin degradados excesivos, sin colores saturados adicionales, sin efectos innecesarios.
 - Tipografía: Plus Jakarta Sans (Google Fonts, vía `next/font`): 800 para títulos y marca, 400–500 para texto.

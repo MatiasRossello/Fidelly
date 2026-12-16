@@ -71,10 +71,26 @@ const pairs: [string, string, number][] = [
   ["input", "surface", NON_TEXT],
 ];
 
+/** Blends a colour over an opaque background, like `bg-destructive/10` over a surface. */
+function tint(colour: string, over: string, opacity: number): string {
+  const channel = (hex: string, offset: number) => parseInt(hex.slice(1 + offset, 3 + offset), 16);
+  const mixed = [0, 2, 4].map((offset) =>
+    Math.round(opacity * channel(colour, offset) + (1 - opacity) * channel(over, offset)),
+  );
+  return `#${mixed.map((value) => value.toString(16).padStart(2, "0")).join("")}`;
+}
+
+/**
+ * Destructive button and badge: `text-destructive` over a translucent destructive tint.
+ * Keep in step with the bg-destructive/* classes in button.tsx and badge.tsx (rest, hover).
+ */
+const destructiveTints = { light: [0.1, 0.2], dark: [0.08, 0.12] } as const;
+const tintBackgrounds = ["background", "surface", "surface-elevated"] as const;
+
 describe.each([
   ["light", light],
   ["dark", dark],
-] as const)("%s theme contrast (WCAG 2.2 AA)", (_name, theme) => {
+] as const)("%s theme contrast (WCAG 2.2 AA)", (name, theme) => {
   it.each(pairs)("%s on %s ≥ %s:1", (fg, bg, minimum) => {
     const foreground = theme.get(fg);
     const background = theme.get(bg);
@@ -82,4 +98,14 @@ describe.each([
     expect(background, `token --${bg}`).toBeDefined();
     expect(contrast(foreground ?? "", background ?? "")).toBeGreaterThanOrEqual(minimum);
   });
+
+  it.each(tintBackgrounds.flatMap((bg) => destructiveTints[name].map((opacity) => [bg, opacity])))(
+    "destructive on its tint over %s at %s ≥ 4.5:1",
+    (bg, opacity) => {
+      const destructive = theme.get("destructive") ?? "";
+      const background = theme.get(String(bg)) ?? "";
+      const tinted = tint(destructive, background, Number(opacity));
+      expect(contrast(destructive, tinted)).toBeGreaterThanOrEqual(TEXT);
+    },
+  );
 });
