@@ -55,11 +55,11 @@ export async function BrandPanel() {
     >
       <span className="pointer-events-none absolute -top-24 -right-24 size-96 rounded-full bg-pass-foreground/10 blur-3xl" />
       <span className="pointer-events-none absolute -bottom-32 -left-20 size-96 rounded-full bg-pass-label/20 blur-3xl" />
-      {/* The isotype, large and half outside the right edge. */}
+      {/* The isotype, very large, coming out of the bottom right corner at an angle. */}
       <Isotype
-        size={416}
+        size={864}
         large
-        className="pointer-events-none absolute top-[60%] -right-64 size-[38rem] -translate-y-1/2 -rotate-12 drop-shadow-2xl xl:-right-56 xl:size-[44rem]"
+        className="pointer-events-none absolute -right-56 -bottom-64 size-[48rem] -rotate-[28deg] drop-shadow-2xl xl:-right-48 xl:-bottom-60 xl:size-[54rem]"
       />
       <div className="relative grid max-w-md gap-4">
         <p className="font-heading text-6xl leading-[0.95] font-extrabold tracking-tight xl:text-7xl">
@@ -67,7 +67,7 @@ export async function BrandPanel() {
         </p>
         <p className="text-lg text-pass-muted">{t("body")}</p>
       </div>
-      <div className="relative mt-10 ml-8 self-start xl:ml-16">
+      <div className="relative mt-10 mb-6 ml-6 self-start xl:ml-10">
         <div className="absolute -top-12 -left-8 z-20 flex items-center gap-3 rounded-2xl bg-device p-3 pr-5 text-device-foreground shadow-raised">
           <span className="flex size-9 items-center justify-center rounded-xl bg-pass-label text-accent-foreground">
             <Stamp className="size-5" />
