@@ -115,6 +115,8 @@ describe("pass.json of a store card", () => {
 
   it("refuses a web service without HTTPS or a malformed identity", () => {
     expect(() => buildPassJson(aView(), { ...identity, webServiceURL: "http://x.test" })).toThrow();
+    const local = buildPassJson(aView(), { ...identity, webServiceURL: "http://localhost:3000" });
+    expect(local.webServiceURL).toBe("http://localhost:3000");
     expect(() => buildPassJson(aView(), { ...identity, teamIdentifier: "abc" })).toThrow();
     expect(() => buildPassJson(aView(), { ...identity, serialNumber: "short" })).toThrow();
   });

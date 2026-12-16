@@ -17,12 +17,12 @@ Nunca pongas un secreto en una variable `NEXT_PUBLIC_*`: esas se incrustan en el
 
 ## Supabase
 
-| Secreto                                                   | Dónde                                            | Cómo rotarlo                                                                                                                                                               |
-| --------------------------------------------------------- | ------------------------------------------------ | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| Clave publicable (`NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY`) | Vercel, `.env.local`                             | No es secreta (la protege RLS), pero se puede rotar: Dashboard → Project Settings → API Keys → crear una nueva publishable key, desplegar y borrar la vieja.               |
-| Clave secreta (`sb_secret_…`, saltea RLS)                 | Solo tareas en segundo plano (todavía no se usa) | API Keys → crear una secret key nueva, desplegar, borrar la anterior. Revisar los logs de la API por accesos con la clave vieja.                                           |
-| Contraseña de la base (`DATABASE_URL`)                    | Vercel, secretos de CI si apuntan a la nube      | Project Settings → Database → Reset database password. **Corta las conexiones existentes**: hacelo en un horario de poco uso y actualizá `DATABASE_URL` enseguida.         |
-| Firma de JWT                                              | Supabase                                         | Project Settings → JWT Keys → rotar a una clave nueva (asimétrica). Las sesiones activas siguen valiendo hasta que vencen; para cerrarlas todas, revocá la clave anterior. |
+| Secreto                                                   | Dónde                                                                                                                  | Cómo rotarlo                                                                                                                                                               |
+| --------------------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Clave publicable (`NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY`) | Vercel, `.env.local`                                                                                                   | No es secreta (la protege RLS), pero se puede rotar: Dashboard → Project Settings → API Keys → crear una nueva publishable key, desplegar y borrar la vieja.               |
+| Clave secreta (`sb_secret_…`, saltea RLS)                 | Vercel (`SUPABASE_SECRET_KEY`), `.env.local`; la usan las tareas en segundo plano para subir las imágenes de los pases | API Keys → crear una secret key nueva, desplegar, borrar la anterior. Revisar los logs de la API por accesos con la clave vieja.                                           |
+| Contraseña de la base (`DATABASE_URL`)                    | Vercel, secretos de CI si apuntan a la nube                                                                            | Project Settings → Database → Reset database password. **Corta las conexiones existentes**: hacelo en un horario de poco uso y actualizá `DATABASE_URL` enseguida.         |
+| Firma de JWT                                              | Supabase                                                                                                               | Project Settings → JWT Keys → rotar a una clave nueva (asimétrica). Las sesiones activas siguen valiendo hasta que vencen; para cerrarlas todas, revocá la clave anterior. |
 
 Verificación: iniciar sesión en el panel y renombrar el comercio (usa RLS y escribe en la auditoría).
 
@@ -70,13 +70,44 @@ En local no hay claves: se usa el Dev Server con `INNGEST_DEV=1` (`pnpm dev:jobs
 
 Verificación: el endpoint `/api/inngest` aparece sincronizado en Inngest y la tarea `system/ping` termina en `Completed`.
 
-## Próximas fases (todavía no configurados)
+## Cloudflare Turnstile (captcha del alta de clientes)
 
-| Secreto                                                     | Cómo se rotará                                                                                                                                                                           |
-| ----------------------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| Cloudflare Turnstile (clave secreta)                        | Dashboard → Turnstile → el sitio → Rotate secret key (hay un período de gracia con las dos).                                                                                             |
-| Certificado de Apple Wallet (`.p12` en base64 + contraseña) | Crear un Pass Type ID certificate nuevo en Apple Developer antes de que venza (dura un año), cargarlo en Vercel, desplegar y revocar el viejo. Los pases ya emitidos siguen funcionando. |
-| Cuenta de servicio de Google Wallet (clave JSON)            | IAM → Service Accounts → Keys → Add key, desplegar, borrar la clave anterior.                                                                                                            |
+| Secreto                          | Dónde                          |
+| -------------------------------- | ------------------------------ |
+| `TURNSTILE_SECRET_KEY`           | Vercel, `.env.local`           |
+| `NEXT_PUBLIC_TURNSTILE_SITE_KEY` | Vercel, `.env.local` (pública) |
+
+Dashboard de Cloudflare → Turnstile → el widget → **Rotate secret key**. Durante el período de gracia valen las dos: cargá la nueva, desplegá y dejá vencer la anterior. La site key es pública y no se rota.
+
+En CI y en los e2e se usan las [claves de prueba oficiales](https://developers.cloudflare.com/turnstile/troubleshooting/testing/) (no son secretas).
+
+Verificación: un alta real desde la página `/unirse/…` termina en "Revisá tu wallet".
+
+## Google Wallet (cuenta de servicio)
+
+| Secreto                                                           | Dónde                                    |
+| ----------------------------------------------------------------- | ---------------------------------------- |
+| `GOOGLE_WALLET_SERVICE_ACCOUNT_KEY` (JSON de la clave, en base64) | Vercel, `.env.local`, secretos de GitHub |
+| `GOOGLE_WALLET_ISSUER_ID` (no es secreto)                         | Vercel, `.env.local`, secretos de GitHub |
+
+Google Cloud → IAM → Service Accounts → la cuenta de Wallet → Keys → **Add key** (JSON). Convertila con `base64 -w0 clave.json`, cargala en los tres lugares, desplegá, y recién después borrá la clave anterior en Google Cloud. Borrá también el archivo JSON de tu computadora.
+
+Verificación: el test de integración de `packages/wallet-google` (corre en CI con los secretos de GitHub) crea y lee una clase y un objeto reales.
+
+## Apple Wallet (certificado del Pass Type ID)
+
+| Secreto                                                                            | Dónde                |
+| ---------------------------------------------------------------------------------- | -------------------- |
+| `APPLE_SIGNER_CERT_BASE64` (PEM en base64)                                         | Vercel, `.env.local` |
+| `APPLE_SIGNER_KEY_BASE64` (PEM cifrado, en base64) + `APPLE_SIGNER_KEY_PASSPHRASE` | Vercel, `.env.local` |
+| `APPLE_WWDR_CERT_BASE64` (certificado intermedio de Apple, no secreto)             | Vercel, `.env.local` |
+| `APPLE_PASS_AUTH_SECRET` (deriva el token de cada pase)                            | Vercel, `.env.local` |
+
+- **Certificado** (vence al año): en Apple Developer, crear un certificado nuevo para el mismo Pass Type ID. Apple entrega un `.p12`; se guarda como PEM:
+  `openssl pkcs12 -in pase.p12 -clcerts -nokeys -out cert.pem` y `openssl pkcs12 -in pase.p12 -nocerts -out key.pem` (pide una contraseña nueva para la clave). Después `base64 -w0` de cada archivo. Cargar, desplegar, revocar el anterior y borrar los archivos locales. Los pases ya emitidos siguen funcionando.
+- **`APPLE_PASS_AUTH_SECRET`:** **no se rota** salvo filtración: cada pase lleva un token derivado de este valor y cambiarlo deja a todos los iPhone sin poder actualizar sus pases (habría que volver a emitirlos). Si se filtró, rotarlo y reemitir.
+
+Verificación: el e2e de alta en iPhone descarga el pase (200) y el web service responde 200 y 304.
 
 ## Registro de rotaciones
 

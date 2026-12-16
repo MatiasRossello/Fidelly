@@ -19,7 +19,11 @@ export const passJsonSchema = z.strictObject({
   teamIdentifier: z.string().regex(/^[A-Z0-9]{10}$/),
   serialNumber: z.string().regex(/^[A-Za-z0-9_-]{16,64}$/),
   authenticationToken: z.string().min(16),
-  webServiceURL: z.url({ protocol: /^https$/ }),
+  // HTTPS, as Apple requires; plain HTTP only on this machine (development, CLAUDE.md §4.4).
+  webServiceURL: z.url({ protocol: /^https?$/ }).refine((url) => {
+    const { protocol, hostname } = new URL(url);
+    return protocol === "https:" || hostname === "localhost" || hostname === "127.0.0.1";
+  }, "webServiceURL must use HTTPS"),
   organizationName: z.string().min(1),
   description: z.string().min(1),
   logoText: z.string().min(1),
