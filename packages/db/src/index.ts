@@ -32,3 +32,5 @@ export {
   type OutboxEvent,
 } from "./queries/outbox";
 export { DrizzleStampRepository, toCard } from "./repositories/stamp-repository";
+export { DrizzleNotificationLedger } from "./repositories/notification-ledger";
+export { appleDevicesOf, forgetAppleDevice, type AppleDevice } from "./queries/apple-devices";

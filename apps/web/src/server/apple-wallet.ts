@@ -1,6 +1,7 @@
 import "server-only";
 import {
   appleCertificatesSchema,
+  type ApnsConfig,
   type AppleCertificates,
   type AppleWalletConfig,
 } from "@fidelly/wallet-apple";
@@ -38,4 +39,11 @@ export function appleWalletConfig(): AppleWalletConfig | null {
 /** "Agregar a Apple Wallet" or "Apple Wallet disponible pronto" (CLAUDE.md §2.7). */
 export function appleWalletAvailable(): boolean {
   return appleWalletConfig()?.certificates != null;
+}
+
+/** APNs settings for the jobs: only with the certificate (pass update pushes, §4.4). */
+export function apnsConfig(): ApnsConfig | null {
+  const config = appleWalletConfig();
+  if (config?.certificates == null) return null;
+  return { certificates: config.certificates, passTypeIdentifier: config.passTypeIdentifier };
 }

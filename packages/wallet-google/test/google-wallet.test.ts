@@ -228,6 +228,22 @@ describe("GoogleWalletPublisher: insert, or replace when it exists", () => {
     expect(calls).toEqual(["POST loyaltyClass"]);
   });
 
+  it("asks Google to notify only when the sync says so", async () => {
+    const bodies: unknown[] = [];
+    const http: WalletHttp = {
+      request(options) {
+        bodies.push(options.data);
+        return Promise.resolve({ status: 200, data: {} });
+      },
+    };
+    const publisher = new GoogleWalletPublisher(config, http);
+    await publisher.publish(aView(), { notify: true });
+    await publisher.publish(aView(), { notify: false });
+    expect(bodies[1]).toMatchObject({ notifyPreference: "NOTIFY_ON_UPDATE" });
+    expect(bodies[0]).not.toHaveProperty("notifyPreference");
+    expect(bodies[3]).not.toHaveProperty("notifyPreference");
+  });
+
   it("treats a network failure (no HTTP answer) as worth retrying", async () => {
     const http: WalletHttp = { request: () => Promise.reject(new Error("ECONNRESET")) };
     const result = await new GoogleWalletPublisher(config, http).publish(aView());

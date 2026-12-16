@@ -2,16 +2,30 @@ import { randomUUID } from "node:crypto";
 import {
   addStamp,
   adjustStamps,
+  domainError,
+  err,
   redeemReward,
+  syncCardPass,
   type Branch,
   type Card,
   type StampDeps,
+  type WalletPublisher,
 } from "@fidelly/domain";
 import { eq, sql } from "drizzle-orm";
 import { beforeAll, describe, expect, inject, it } from "vitest";
+import { withServiceRole } from "../../src/admin";
 import { getDatabase, type Transaction } from "../../src/client";
+import { DrizzlePassContentSource } from "../../src/queries/pass-content";
+import { recordJobFailure } from "../../src/queries/outbox";
 import { DrizzleStampRepository } from "../../src/repositories/stamp-repository";
-import { applePasses, cards, outboxEvents, redemptions, stampEvents } from "../../src/schema";
+import {
+  applePasses,
+  cards,
+  jobFailures,
+  outboxEvents,
+  redemptions,
+  stampEvents,
+} from "../../src/schema";
 import {
   asOwner as asOwnerIn,
   businessWithActiveProgram,
@@ -182,5 +196,62 @@ describe("stamps against the real database (CLAUDE.md §2.3, §6.5)", () => {
     const [stored] = await database.select().from(cards).where(eq(cards.id, card.id));
     // A manual adjustment does not start the minimum time.
     expect(stored?.lastStampAt).toBeNull();
+  });
+
+  it("Google not answering never loses the stamp: the sync fails retriably and is recorded", async () => {
+    const card = await newCard();
+    const stamped = await asOwner(owner, (tx) => addStamp(deps(tx), scan(owner, card)));
+    expect(stamped).toMatchObject({ ok: true, value: { stamps: 1 } });
+
+    // The simulated adapter of FASES.md: Google times out on every attempt.
+    const attempts: number[] = [];
+    const unresponsive: WalletPublisher = {
+      platform: "google",
+      publish: () => {
+        attempts.push(attempts.length + 1);
+        return Promise.resolve(err(domainError("wallet_unavailable")));
+      },
+    };
+    const sync = () =>
+      withServiceRole(database, (tx) =>
+        syncCardPass(
+          {
+            passes: new DrizzlePassContentSource(tx),
+            images: {
+              urlsFor: () =>
+                Promise.resolve({
+                  logoUrl: "https://x.test/l.png",
+                  progressUrl: "https://x.test/s.png",
+                }),
+            },
+            publishers: [unresponsive],
+            notifications: { claim: () => Promise.resolve(true) },
+            clock,
+          },
+          { cardId: card.id, platform: "google", eventId: randomUUID(), notify: true },
+        ),
+      );
+    for (let attempt = 0; attempt < 3; attempt += 1) {
+      expect(await sync()).toEqual(err(domainError("wallet_unavailable")));
+    }
+    expect(attempts).toEqual([1, 2, 3]);
+
+    // When the job gives up, the failure is visible to the superadmin; the stamp stays.
+    await withServiceRole(database, (tx) =>
+      recordJobFailure(tx, {
+        businessId: card.businessId,
+        job: "wallet/sync-card",
+        payload: { cardId: card.id },
+        error: "wallet_unavailable",
+        attempts: 6,
+      }),
+    );
+    const failures = await database
+      .select()
+      .from(jobFailures)
+      .where(sql`${jobFailures.payload}->>'cardId' = ${card.id}`);
+    expect(failures).toHaveLength(1);
+    const [stored] = await database.select().from(cards).where(eq(cards.id, card.id));
+    expect(stored?.stamps).toBe(1);
   });
 });
