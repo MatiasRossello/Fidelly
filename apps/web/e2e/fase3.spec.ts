@@ -9,6 +9,7 @@ import {
 } from "@playwright/test";
 import { randomUUID } from "node:crypto";
 import { newAccount, signUpAndConfirm } from "./support/accounts";
+import { ownClientIp } from "./support/client-ip";
 import { openDatabase } from "./support/database";
 
 /**
@@ -57,7 +58,11 @@ async function createBranch(page: Page, name: string) {
 }
 
 async function joinFromAndroid(browser: Browser, joinPath: string) {
-  const context = await browser.newContext({ ...android, locale: "es-AR" });
+  const context = await browser.newContext({
+    ...android,
+    locale: "es-AR",
+    extraHTTPHeaders: ownClientIp(),
+  });
   const page = await context.newPage();
   await page.goto(joinPath);
   await page.getByLabel("Nombre", { exact: true }).fill("Ana");
