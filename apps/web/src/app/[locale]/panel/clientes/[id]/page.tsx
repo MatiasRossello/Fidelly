@@ -1,14 +1,18 @@
 import { Badge } from "@fidelly/ui/components/badge";
+import { Button } from "@fidelly/ui/components/button";
 import { History } from "lucide-react";
 import { notFound } from "next/navigation";
 import { getFormatter, getTranslations } from "next-intl/server";
 import { AdjustStampsForm } from "@/components/customers/adjust-stamps-form";
+import { CustomerPrivacy } from "@/components/customers/customer-privacy";
+import { CustomerTags } from "@/components/customers/customer-tags";
 import { ReissuePass } from "@/components/customers/reissue-pass";
 import { BackLink } from "@/components/panel/back-link";
 import { EmptyState } from "@/components/panel/empty-state";
+import { Link } from "@/i18n/navigation";
 import { paths } from "@/lib/paths";
 import { requireOwner } from "@/server/auth/guards";
-import { loadCustomer } from "@/server/panel-data";
+import { loadCustomer, loadTags } from "@/server/panel-data";
 
 export async function generateMetadata() {
   const t = await getTranslations("customers.profile");
@@ -37,7 +41,10 @@ function Section({
   );
 }
 
-/** Customer page, first version (FASES.md, Fase 3): data, card, history, adjustment, reissue. */
+/**
+ * Customer page (CLAUDE.md §7.2): data and consents, card, tags, manual adjustment, reissue,
+ * history, and the requests of Ley 25.326 (copy of the data, erasure).
+ */
 export default async function CustomerPage({
   params,
 }: {
@@ -45,7 +52,7 @@ export default async function CustomerPage({
 }) {
   const owner = await requireOwner();
   const { id } = await params;
-  const customer = await loadCustomer(owner, id);
+  const [customer, tags] = await Promise.all([loadCustomer(owner, id), loadTags(owner)]);
   if (customer === null) notFound();
   const t = await getTranslations("customers.profile");
   const format = await getFormatter();
@@ -78,6 +85,16 @@ export default async function CustomerPage({
             </dd>
             <dt className="text-sm text-muted-foreground">{t("joined")}</dt>
             <dd>{format.dateTime(customer.createdAt, { dateStyle: "long", timeZone })}</dd>
+            <dt className="text-sm text-muted-foreground">{t("privacy")}</dt>
+            <dd>
+              {t("privacyAccepted", {
+                date: format.dateTime(customer.privacyAcceptedAt, {
+                  dateStyle: "medium",
+                  timeZone,
+                }),
+                version: customer.privacyTextVersion,
+              })}
+            </dd>
             <dt className="text-sm text-muted-foreground">{t("marketing")}</dt>
             <dd>
               {customer.marketingConsentAt === null
@@ -125,6 +142,23 @@ export default async function CustomerPage({
         </Section>
       </div>
 
+      <Section id="customer-tags" title={t("tags")}>
+        {tags.length === 0 ? (
+          <div className="flex flex-wrap items-center gap-3">
+            <p className="text-muted-foreground">{t("noTags")}</p>
+            <Button asChild variant="outline">
+              <Link href={paths.tags}>{t("createTags")}</Link>
+            </Button>
+          </div>
+        ) : (
+          <CustomerTags
+            customerId={customer.id}
+            tags={tags.map((tag) => ({ id: tag.id, name: tag.name }))}
+            selected={customer.tags.map((tag) => tag.id)}
+          />
+        )}
+      </Section>
+
       {card !== null && card.status !== "voided" ? (
         <div className="grid gap-6 lg:grid-cols-2">
           <Section id="customer-adjust" title={t("adjustTitle")}>
@@ -171,6 +205,12 @@ export default async function CustomerPage({
             ))}
           </ol>
         )}
+      </Section>
+      <Section id="customer-privacy" title={t("dataTitle")}>
+        <CustomerPrivacy
+          customerId={customer.id}
+          name={`${customer.firstName} ${customer.lastName}`}
+        />
       </Section>
     </div>
   );

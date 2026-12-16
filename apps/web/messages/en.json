@@ -113,7 +113,11 @@
       "no_active_program": "This branch does not have a card available yet.",
       "invalid_customer": "Check the highlighted fields.",
       "card_not_active": "This card is voided.",
-      "wallet_not_configured": "That wallet isn't available yet."
+      "wallet_not_configured": "That wallet isn't available yet.",
+      "tag_exists": "You already have a tag with that name.",
+      "too_many_tags": "You reached the limit of 100 tags. Delete one you don't use.",
+      "invalid_tag": "A tag name needs 1 to 30 characters.",
+      "already_erased": "This customer was already erased."
     },
     "mfaSetup": {
       "title": "Two-step verification",
@@ -241,14 +245,18 @@
       "branchesTitle": "Branches",
       "branchesDescription": "Addresses, map location and opening hours.",
       "activityTitle": "Activity log",
-      "activityDescription": "Every change made in the panel."
+      "activityDescription": "Every change made in the panel.",
+      "tagsDescription": "Customer groups to filter the list and, later on, campaigns."
     }
   },
   "state": {
     "loading": "Loading…",
     "errorTitle": "We couldn't load this section",
     "errorBody": "Please try again. If it keeps failing, come back in a few minutes.",
-    "retry": "Try again"
+    "retry": "Try again",
+    "notFoundTitle": "We couldn't find that",
+    "notFoundBody": "The link may be wrong, or it no longer exists.",
+    "notFoundAction": "Back to the summary"
   },
   "branches": {
     "title": "Branches",
@@ -511,7 +519,9 @@
       "business": "Business",
       "branch": "Branches",
       "program": "Programs",
-      "card": "Cards"
+      "card": "Cards",
+      "customer": "Customers",
+      "tag": "Tags"
     },
     "timezoneNote": "Times are shown in Argentina time.",
     "emptyTitle": "No activity",
@@ -550,6 +560,18 @@
         "redeem": "Reward redeemed",
         "adjust": "Manual stamp adjustment",
         "reissue": "Pass reissued"
+      },
+      "customer": {
+        "tag": "Customer tag",
+        "erase": "Customer erased on request",
+        "export": "Customer data export"
+      },
+      "customers": {
+        "export": "Customers export (CSV)"
+      },
+      "tag": {
+        "create": "New tag",
+        "delete": "Tag deleted"
       }
     }
   },
@@ -621,7 +643,7 @@
     }
   },
   "customers": {
-    "intro": "The people who joined your programs, with their card.",
+    "intro": "People who joined your programs, with their card.",
     "searchLabel": "Search by name or email",
     "search": "Search",
     "listLabel": "Customers",
@@ -667,7 +689,23 @@
         "scan": "Stamp added",
         "manual": "Manual adjustment: {delta, plural, =1 {+1 stamp} =-1 {−1 stamp} other {{delta} stamps}}",
         "redeem": "Reward redeemed"
-      }
+      },
+      "tags": "Tags",
+      "tagsHint": "Tick the ones that apply. Changes are saved right away.",
+      "noTags": "You haven't created any tags yet.",
+      "createTags": "Create tags",
+      "tagSaved": "Tags updated.",
+      "privacy": "Privacy policy",
+      "privacyAccepted": "Accepted on {date} (version {version})",
+      "dataTitle": "Personal data",
+      "dataBody": "The customer may ask you for a copy of their data or to erase it (Argentine Law 25.326).",
+      "exportData": "Download their data (JSON)",
+      "exportDone": "The customer's data was downloaded.",
+      "erase": "Erase customer",
+      "eraseTitle": "Erase {name}?",
+      "eraseBody": "Their name, email and birth date are erased, and their pass stops working on the phone. Stamps stay in the statistics without personal data. This cannot be undone.",
+      "eraseConfirm": "Yes, erase",
+      "erased": "The customer was erased and their pass is being voided."
     },
     "adjust": {
       "delta": "Stamps to add or remove",
@@ -683,7 +721,60 @@
       "qrAlt": "QR to add the pass to the wallet",
       "qrCaption": "Have the customer scan it with their phone camera. It expires in {minutes} minutes.",
       "openLink": "Pass link (to copy)"
-    }
+    },
+    "filters": {
+      "title": "Filters",
+      "branch": "Branch",
+      "tag": "Tag",
+      "card": "Card",
+      "consent": "Marketing messages",
+      "sort": "Sort by",
+      "all": "All",
+      "any": "All",
+      "apply": "Apply",
+      "clear": "Clear filters",
+      "cards": {
+        "any": "All",
+        "in_progress": "In progress",
+        "reward_available": "Reward available",
+        "none": "No card"
+      },
+      "consents": {
+        "any": "All",
+        "yes": "Accepted",
+        "no": "Did not accept"
+      },
+      "sorts": {
+        "newest": "Newest",
+        "oldest": "Oldest",
+        "name": "Last name",
+        "stamps": "Most stamps"
+      }
+    },
+    "table": {
+      "caption": "Customers ({total, plural, =1 {1 result} other {# results}})",
+      "name": "Name",
+      "email": "Email",
+      "branch": "Branch",
+      "joined": "Joined",
+      "tags": "Tags",
+      "card": "Card",
+      "open": "Open {name}'s page",
+      "noCard": "No card"
+    },
+    "pagination": {
+      "label": "Pages",
+      "previous": "Previous",
+      "next": "Next",
+      "page": "Page {page} of {pages}"
+    },
+    "export": {
+      "button": "Export CSV",
+      "busy": "Exporting…",
+      "done": "Downloaded a CSV with {count, plural, =1 {1 customer} other {# customers}}.",
+      "hint": "Uses the filters applied. Up to 10,000 customers."
+    },
+    "manageTags": "Manage tags"
   },
   "passLink": {
     "expiredTitle": "This link no longer works",
@@ -907,6 +998,103 @@
     "terms": {
       "title": "Terms and conditions",
       "body": "Stamps are valid only at the branch where you joined and do not expire. Each business sets its own reward and conditions."
+    }
+  },
+  "tags": {
+    "title": "Tags",
+    "intro": "Group your customers (for example \"Neighbours\" or \"VIP\") to filter them and, later on, to send them campaigns.",
+    "name": "Tag name",
+    "nameHint": "Up to 30 characters.",
+    "create": "Create tag",
+    "created": "Tag created.",
+    "listLabel": "Your tags",
+    "delete": "Delete {name}",
+    "deleteTitle": "Delete the tag \"{name}\"?",
+    "deleteBody": "It is removed from every customer that has it. The customers are not deleted.",
+    "deleteConfirm": "Yes, delete",
+    "deleted": "Tag deleted.",
+    "emptyTitle": "No tags yet",
+    "emptyBody": "Create the first one with the form above."
+  },
+  "insights": {
+    "filters": {
+      "label": "Period and branch",
+      "period": "Period",
+      "branch": "Branch",
+      "allBranches": "All branches",
+      "apply": "Show",
+      "periods": {
+        "7d": "Last 7 days",
+        "30d": "Last 30 days",
+        "90d": "Last 90 days",
+        "12m": "Last 12 months"
+      }
+    },
+    "range": "From {from} to {to}",
+    "timezone": "Times in the {zone} time zone.",
+    "cards": {
+      "customersTotal": "Total customers",
+      "customersNew": "New customers",
+      "installed": "Installed cards",
+      "installedDetail": "{apple} iPhone · {google} Android",
+      "stampsGiven": "Stamps given",
+      "stampsDetail": "{manual, plural, =0 {No manual adjustments} =1 {Plus 1 manual adjustment} other {Plus # manual adjustments}}",
+      "rewardsRedeemed": "Rewards redeemed",
+      "active": "Active customers",
+      "activeDetail": "At least one stamp in the last 30 days",
+      "returnRate": "Return rate",
+      "returnRateDetail": "Of those stamped in the period, how many came back again",
+      "noData": "No data"
+    },
+    "analyticsLink": "See analytics",
+    "emptyTitle": "No activity yet",
+    "emptyBody": "Once your customers join and start collecting stamps, your business metrics show up here.",
+    "emptyAction": "Go to the scanner",
+    "series": {
+      "title": "Over time",
+      "day": "Per day",
+      "week": "Per week (from Monday)",
+      "signups": "Sign-ups",
+      "stamps": "Stamps",
+      "redemptions": "Redemptions",
+      "chartLabel": "{metric}: {total, plural, =1 {1 in the period} other {# in the period}}",
+      "table": "See the data as a table",
+      "date": "Date",
+      "weekOf": "Week of {date}"
+    },
+    "heatmap": {
+      "title": "Stamps by day and hour",
+      "caption": "Number of stamps by weekday and hour. Darker means more stamps.",
+      "hour": "Hour",
+      "day": "Day",
+      "cell": "{day} at {hour}:00: {count, plural, =0 {no stamps} =1 {1 stamp} other {# stamps}}",
+      "busiest": "Busiest time: {day} at {hour}:00.",
+      "empty": "No stamps in this period yet.",
+      "weekdays": {
+        "1": "Monday",
+        "2": "Tuesday",
+        "3": "Wednesday",
+        "4": "Thursday",
+        "5": "Friday",
+        "6": "Saturday",
+        "7": "Sunday"
+      },
+      "weekdaysShort": {
+        "1": "Mon",
+        "2": "Tue",
+        "3": "Wed",
+        "4": "Thu",
+        "5": "Fri",
+        "6": "Sat",
+        "7": "Sun"
+      }
+    },
+    "branches": {
+      "title": "Branch comparison",
+      "branch": "Branch",
+      "signups": "Sign-ups",
+      "stamps": "Stamps",
+      "redemptions": "Redemptions"
     }
   }
 }

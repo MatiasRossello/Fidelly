@@ -54,6 +54,11 @@ export const actionErrorCodes = [
   // Cards (scanner and customer page).
   "card_not_active",
   "wallet_not_configured",
+  // Customers and tags.
+  "tag_exists",
+  "too_many_tags",
+  "invalid_tag",
+  "already_erased",
 ] as const;
 export type ActionErrorCode = (typeof actionErrorCodes)[number];
 

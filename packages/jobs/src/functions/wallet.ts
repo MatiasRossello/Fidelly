@@ -54,7 +54,7 @@ const CARD_EVENTS = {
   RewardRedeemed: true,
   StampsAdjusted: false,
 } as const satisfies Record<string, boolean>;
-const DISPATCHED = [...Object.keys(CARD_EVENTS), "ProgramDesignChanged"];
+const DISPATCHED = [...Object.keys(CARD_EVENTS), "ProgramDesignChanged", "CustomerErased"];
 
 function isCardEvent(type: string): type is keyof typeof CARD_EVENTS {
   return Object.hasOwn(CARD_EVENTS, type);
@@ -65,6 +65,7 @@ const cardEventPayload = z.object({
   platform: z.enum(["apple", "google"]).nullable(),
 });
 const designChangedPayload = z.object({ programId: z.uuid() });
+const customerErasedPayload = z.object({ cards: z.array(cardEventPayload) });
 
 /** Programs whose design changed in these events (their cards need new passes). */
 export function changedPrograms(events: readonly OutboxEvent[]): string[] {
@@ -99,6 +100,7 @@ function syncOf(
  * The syncs for a batch of events; ids are idempotency keys (event id, plus the card for a
  * design change). Card events: that card, alerting on stamps and redemptions.
  * ProgramDesignChanged: every card of the program in a wallet, silently.
+ * CustomerErased: each of the customer's cards in a wallet, now voided, silently (CLAUDE.md §2.7).
  */
 export function syncEventsFor(
   events: readonly OutboxEvent[],
@@ -110,6 +112,15 @@ export function syncEventsFor(
       if (!payload.success) return [];
       return (cardsByProgram.get(payload.data.programId) ?? []).map((card) =>
         syncOf(event, card, `sync-card-${event.id}-${card.id}`, false),
+      );
+    }
+    if (event.type === "CustomerErased") {
+      const payload = customerErasedPayload.safeParse(event.payload);
+      if (!payload.success) return [];
+      return payload.data.cards.flatMap(({ cardId, platform }) =>
+        platform === null
+          ? []
+          : [syncOf(event, { id: cardId, platform }, `sync-card-${event.id}-${cardId}`, false)],
       );
     }
     if (!isCardEvent(event.type)) return [];

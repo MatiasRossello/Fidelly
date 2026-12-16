@@ -23,6 +23,7 @@ export const paths = {
   branches: "/panel/ajustes/sucursales",
   newBranch: "/panel/ajustes/sucursales/nueva",
   activity: "/panel/ajustes/actividad",
+  tags: "/panel/ajustes/etiquetas",
   admin: "/admin",
   privacy: "/privacidad",
   terms: "/terminos",

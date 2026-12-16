@@ -5,6 +5,7 @@ import { getLocale, getTranslations } from "next-intl/server";
 import { Plus_Jakarta_Sans } from "next/font/google";
 import { headers } from "next/headers";
 import type { ReactNode } from "react";
+import { StyleNonce } from "@/components/style-nonce";
 import { ThemeProvider } from "@/components/theme-provider";
 
 const jakarta = Plus_Jakarta_Sans({
@@ -28,6 +29,7 @@ export default async function LocaleLayout({ children }: { children: ReactNode }
   return (
     <html lang={locale} className={jakarta.variable} suppressHydrationWarning>
       <body>
+        <StyleNonce nonce={nonce} />
         <ThemeProvider nonce={nonce}>
           <NextIntlClientProvider>{children}</NextIntlClientProvider>
         </ThemeProvider>

@@ -20,3 +20,6 @@ export type CustomerId = z.infer<typeof customerIdSchema>;
 
 export const cardIdSchema = z.uuid().brand<"CardId">();
 export type CardId = z.infer<typeof cardIdSchema>;
+
+export const tagIdSchema = z.uuid().brand<"TagId">();
+export type TagId = z.infer<typeof tagIdSchema>;

@@ -1,7 +1,8 @@
 import "server-only";
-import { and, desc, eq, ilike, isNull, ne, or, sql } from "drizzle-orm";
+import { CUSTOMERS_EXPORT_MAX, CUSTOMERS_PAGE_SIZE, type CustomerFilters } from "@fidelly/domain";
+import { and, asc, desc, eq, ilike, isNotNull, isNull, ne, or, sql } from "drizzle-orm";
 import type { Transaction } from "../client";
-import { branches, cards, customers, programs, stampEvents } from "../schema";
+import { branches, cards, customers, customerTags, programs, stampEvents, tags } from "../schema";
 
 /** Escapes LIKE wildcards so a search for "50%" means those characters. */
 function likePattern(search: string): string {
@@ -15,6 +16,8 @@ export interface CustomerListItem {
   readonly email: string;
   readonly branchName: string;
   readonly createdAt: Date;
+  readonly marketingConsent: boolean;
+  readonly tags: readonly string[];
   readonly card: {
     readonly stamps: number;
     readonly stampsRequired: number;
@@ -23,42 +26,71 @@ export interface CustomerListItem {
   } | null;
 }
 
-/**
- * The newest customers of the owner's business (RLS), optionally matching a name or email.
- * Erased customers are left out: they have no data to show (CLAUDE.md §2.7).
- */
-export async function listCustomers(
+export interface CustomerPage {
+  readonly rows: CustomerListItem[];
+  readonly total: number;
+}
+
+/** Erased customers are left out: they have no data to show (CLAUDE.md §2.7). */
+function customerConditions(filters: CustomerFilters) {
+  const pattern = likePattern(filters.q);
+  return and(
+    isNull(customers.erasedAt),
+    filters.q === ""
+      ? undefined
+      : or(
+          ilike(customers.firstName, pattern),
+          ilike(customers.lastName, pattern),
+          ilike(customers.email, pattern),
+          ilike(sql`${customers.firstName} || ' ' || ${customers.lastName}`, pattern),
+        ),
+    filters.branch === undefined ? undefined : eq(customers.branchId, filters.branch),
+    filters.tag === undefined
+      ? undefined
+      : sql`exists (select 1 from ${customerTags} where ${customerTags.customerId} = ${customers.id} and ${customerTags.tagId} = ${filters.tag})`,
+    filters.card === "any"
+      ? undefined
+      : filters.card === "none"
+        ? isNull(cards.id)
+        : eq(cards.status, filters.card),
+    filters.consent === "any"
+      ? undefined
+      : filters.consent === "yes"
+        ? isNotNull(customers.marketingConsentAt)
+        : isNull(customers.marketingConsentAt),
+  );
+}
+
+const ORDER = {
+  newest: [desc(customers.createdAt), asc(customers.id)],
+  oldest: [asc(customers.createdAt), asc(customers.id)],
+  name: [asc(customers.lastName), asc(customers.firstName), asc(customers.id)],
+  stamps: [sql`${cards.stamps} desc nulls last`, desc(customers.createdAt), asc(customers.id)],
+} as const;
+
+async function customerRows(
   tx: Transaction,
-  options: { readonly search: string; readonly limit: number },
+  filters: CustomerFilters,
+  window: { readonly limit: number; readonly offset: number },
 ): Promise<CustomerListItem[]> {
-  const search = options.search.trim();
-  const pattern = likePattern(search);
   const rows = await tx
     .select({
       customer: customers,
       branchName: branches.name,
       card: cards,
       stampsRequired: programs.stampsRequired,
+      tags: sql<
+        string[]
+      >`coalesce((select array_agg(${tags.name} order by ${tags.name}) from ${customerTags} join ${tags} on ${tags.id} = ${customerTags.tagId} where ${customerTags.customerId} = ${customers.id}), '{}')`,
     })
     .from(customers)
     .innerJoin(branches, eq(branches.id, customers.branchId))
     .leftJoin(cards, and(eq(cards.customerId, customers.id), ne(cards.status, "voided")))
     .leftJoin(programs, eq(programs.id, cards.programId))
-    .where(
-      and(
-        isNull(customers.erasedAt),
-        search === ""
-          ? undefined
-          : or(
-              ilike(customers.firstName, pattern),
-              ilike(customers.lastName, pattern),
-              ilike(customers.email, pattern),
-              ilike(sql`${customers.firstName} || ' ' || ${customers.lastName}`, pattern),
-            ),
-      ),
-    )
-    .orderBy(desc(customers.createdAt))
-    .limit(options.limit);
+    .where(customerConditions(filters))
+    .orderBy(...ORDER[filters.sort])
+    .limit(window.limit)
+    .offset(window.offset);
   return rows.map((row) => ({
     id: row.customer.id,
     firstName: row.customer.firstName ?? "",
@@ -66,6 +98,8 @@ export async function listCustomers(
     email: row.customer.email ?? "",
     branchName: row.branchName,
     createdAt: row.customer.createdAt,
+    marketingConsent: row.customer.marketingConsentAt !== null,
+    tags: row.tags,
     card:
       row.card === null
         ? null
@@ -78,6 +112,34 @@ export async function listCustomers(
   }));
 }
 
+/**
+ * One page of the owner's customers (RLS) with the filters, order and pagination of the table
+ * (CLAUDE.md §7, Clientes), done in the database.
+ */
+export async function listCustomers(
+  tx: Transaction,
+  filters: CustomerFilters,
+): Promise<CustomerPage> {
+  const [count] = await tx
+    .select({ total: sql<number>`count(*)::int` })
+    .from(customers)
+    .leftJoin(cards, and(eq(cards.customerId, customers.id), ne(cards.status, "voided")))
+    .where(customerConditions(filters));
+  const rows = await customerRows(tx, filters, {
+    limit: CUSTOMERS_PAGE_SIZE,
+    offset: (filters.page - 1) * CUSTOMERS_PAGE_SIZE,
+  });
+  return { rows, total: count?.total ?? 0 };
+}
+
+/** Every row matching the filters, for the CSV export (capped at CUSTOMERS_EXPORT_MAX). */
+export function exportCustomers(
+  tx: Transaction,
+  filters: CustomerFilters,
+): Promise<CustomerListItem[]> {
+  return customerRows(tx, filters, { limit: CUSTOMERS_EXPORT_MAX, offset: 0 });
+}
+
 export interface CustomerProfile {
   readonly id: string;
   readonly businessId: string;
@@ -86,7 +148,11 @@ export interface CustomerProfile {
   readonly email: string;
   readonly birthDate: string | null;
   readonly marketingConsentAt: Date | null;
+  readonly marketingTextVersion: string | null;
+  readonly privacyAcceptedAt: Date;
+  readonly privacyTextVersion: string;
   readonly createdAt: Date;
+  readonly tags: readonly { readonly id: string; readonly name: string }[];
   readonly branch: { readonly id: string; readonly name: string; readonly timezone: string };
   readonly card: {
     readonly id: string;
@@ -148,6 +214,13 @@ export async function customerProfile(
           .orderBy(desc(stampEvents.createdAt))
           .limit(HISTORY_LIMIT);
 
+  const customerTagRows = await tx
+    .select({ id: tags.id, name: tags.name })
+    .from(customerTags)
+    .innerJoin(tags, eq(tags.id, customerTags.tagId))
+    .where(eq(customerTags.customerId, customerId))
+    .orderBy(asc(tags.name));
+
   const { customer, branch } = row;
   return {
     id: customer.id,
@@ -157,7 +230,11 @@ export async function customerProfile(
     email: customer.email ?? "",
     birthDate: customer.birthDate,
     marketingConsentAt: customer.marketingConsentAt,
+    marketingTextVersion: customer.marketingTextVersion,
+    privacyAcceptedAt: customer.privacyAcceptedAt,
+    privacyTextVersion: customer.privacyTextVersion,
     createdAt: customer.createdAt,
+    tags: customerTagRows,
     branch: { id: branch.id, name: branch.name, timezone: branch.timezone },
     card:
       current === undefined
@@ -176,3 +253,64 @@ export async function customerProfile(
     history,
   };
 }
+
+/**
+ * Everything kept about one customer, for a request under Ley 25.326 (CLAUDE.md §6.9): personal
+ * data, consents, tags, every card and its full history. Null for an unknown or erased customer.
+ */
+export async function customerDataExport(tx: Transaction, customerId: string) {
+  const profile = await customerProfile(tx, customerId);
+  if (profile === null) return null;
+  const cardRows = await tx
+    .select({ card: cards, programName: programs.name })
+    .from(cards)
+    .innerJoin(programs, eq(programs.id, cards.programId))
+    .where(eq(cards.customerId, customerId))
+    .orderBy(asc(cards.createdAt));
+  const events = await tx
+    .select({
+      cardId: stampEvents.cardId,
+      kind: stampEvents.kind,
+      delta: stampEvents.delta,
+      cycle: stampEvents.cycle,
+      reason: stampEvents.reason,
+      createdAt: stampEvents.createdAt,
+    })
+    .from(stampEvents)
+    .innerJoin(cards, eq(cards.id, stampEvents.cardId))
+    .where(eq(cards.customerId, customerId))
+    .orderBy(asc(stampEvents.createdAt));
+  return {
+    customer: {
+      firstName: profile.firstName,
+      lastName: profile.lastName,
+      email: profile.email,
+      birthDate: profile.birthDate,
+      createdAt: profile.createdAt.toISOString(),
+      branch: profile.branch.name,
+      privacyAcceptedAt: profile.privacyAcceptedAt.toISOString(),
+      privacyTextVersion: profile.privacyTextVersion,
+      marketingConsentAt: profile.marketingConsentAt?.toISOString() ?? null,
+      marketingTextVersion: profile.marketingTextVersion,
+      tags: profile.tags.map((tag) => tag.name),
+    },
+    cards: cardRows.map(({ card, programName }) => ({
+      program: programName,
+      stamps: card.stamps,
+      cycle: card.cycle,
+      status: card.status,
+      wallet: card.platform,
+      createdAt: card.createdAt.toISOString(),
+      history: events
+        .filter((event) => event.cardId === card.id)
+        .map((event) => ({
+          kind: event.kind,
+          delta: event.delta,
+          cycle: event.cycle,
+          reason: event.reason,
+          at: event.createdAt.toISOString(),
+        })),
+    })),
+  };
+}
+export type CustomerDataExport = NonNullable<Awaited<ReturnType<typeof customerDataExport>>>;
