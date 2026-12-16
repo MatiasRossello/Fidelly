@@ -4,13 +4,15 @@ import { BottomNav, Sidebar } from "@/components/panel/panel-nav";
 import { Link } from "@/i18n/navigation";
 import { paths } from "@/lib/paths";
 import { requireOwner } from "@/server/auth/guards";
+import { displayNameOf } from "@/server/auth/session";
 
 /**
  * Panel shell (CLAUDE.md §7): sidebar from lg up, bottom bar on phones, skip link first in the
  * tab order, and one <main> landmark that receives focus from the skip link.
  */
 export default async function PanelLayout({ children }: { children: ReactNode }) {
-  const { business } = await requireOwner();
+  const { business, claims } = await requireOwner();
+  const account = { name: displayNameOf(claims), email: claims.email ?? "" };
   const common = await getTranslations("common");
   return (
     <div className="flex min-h-dvh">
@@ -22,7 +24,7 @@ export default async function PanelLayout({ children }: { children: ReactNode })
       </a>
       {/* The printable QR page prints only its own content. */}
       <div className="contents print:hidden">
-        <Sidebar businessName={business.name} />
+        <Sidebar businessName={business.name} account={account} />
       </div>
       <div className="flex min-w-0 flex-1 flex-col">
         <header className="flex items-center border-b border-border bg-surface px-4 py-3 lg:hidden print:hidden">
@@ -39,7 +41,7 @@ export default async function PanelLayout({ children }: { children: ReactNode })
         </main>
       </div>
       <div className="contents print:hidden">
-        <BottomNav />
+        <BottomNav account={account} />
       </div>
     </div>
   );

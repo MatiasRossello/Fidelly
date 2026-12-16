@@ -17,7 +17,7 @@ import { Textarea } from "@fidelly/ui/components/textarea";
 import { useAction } from "next-safe-action/hooks";
 import { useTranslations } from "next-intl";
 import { useId, useState, type ReactNode, type SubmitEvent } from "react";
-import { Field, FormMessage, useActionErrors } from "@/components/form";
+import { Field, FormMessage, useActionErrors, useFocusFirstInvalid } from "@/components/form";
 import { ColorField } from "@/components/settings/color-field";
 import { useRouter } from "@/i18n/navigation";
 import { hasIssueUnder, issuesByPath } from "@/lib/issues";
@@ -149,6 +149,7 @@ export function ProgramEditor({
   const [values, setValues] = useState(initial);
   const [branchId, setBranchId] = useState(initialBranchId);
   const [issues, setIssues] = useState(new Map<string, string>());
+  const formRef = useFocusFirstInvalid(issues);
   const create = useAction(createProgramAction, {
     onSuccess: ({ data }) => {
       router.push(`${programPath(data.id)}?creado=1`);
@@ -195,6 +196,7 @@ export function ProgramEditor({
   return (
     <div className="grid gap-8 lg:grid-cols-[minmax(0,1fr)_minmax(0,26rem)]">
       <form
+        ref={formRef}
         noValidate
         className="grid gap-8"
         onSubmit={(event: SubmitEvent<HTMLFormElement>) => {

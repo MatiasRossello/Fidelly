@@ -9,13 +9,14 @@ import {
   SheetTitle,
   SheetTrigger,
 } from "@fidelly/ui/components/sheet";
-import { Ellipsis } from "lucide-react";
+import { CircleUser, Ellipsis, Settings } from "lucide-react";
 import { useTranslations } from "next-intl";
 import { useState } from "react";
 import { SignOutButton } from "@/components/auth/account-forms";
 import { LocaleSelect } from "@/components/locale-select";
 import { ThemeSelect } from "@/components/theme-select";
 import { Link, usePathname } from "@/i18n/navigation";
+import { paths } from "@/lib/paths";
 import { isActive, navItems, type NavItem } from "./nav-items";
 
 function NavLink({
@@ -55,6 +56,11 @@ function NavLink({
   );
 }
 
+export interface Account {
+  readonly name: string;
+  readonly email: string;
+}
+
 function Preferences() {
   const t = useTranslations("nav");
   return (
@@ -62,13 +68,57 @@ function Preferences() {
       <p className="text-sm font-medium text-muted-foreground">{t("preferences")}</p>
       <LocaleSelect />
       <ThemeSelect />
-      <SignOutButton />
+    </div>
+  );
+}
+
+/** Who is using the panel, with Ajustes and Cerrar sesión, at the foot of the menu. */
+function AccountBlock({
+  account,
+  pathname,
+  onNavigate,
+}: {
+  readonly account: Account;
+  readonly pathname: string;
+  readonly onNavigate?: () => void;
+}) {
+  const t = useTranslations("nav");
+  const settingsActive = isActive(pathname, paths.settings);
+  return (
+    <div className="grid gap-2 border-t border-border pt-4">
+      <div className="flex min-w-0 items-center gap-3 px-1">
+        <CircleUser aria-hidden="true" className="size-9 shrink-0 text-primary" />
+        <div className="min-w-0">
+          <p className="sr-only">{t("account")}</p>
+          <p className="truncate text-sm font-semibold">{account.name}</p>
+          <p className="truncate text-xs text-muted-foreground">{account.email}</p>
+        </div>
+      </div>
+      <div className="flex flex-wrap gap-2">
+        <Button asChild variant={settingsActive ? "secondary" : "outline"} className="flex-1">
+          <Link
+            href={paths.settings}
+            aria-current={settingsActive ? "page" : undefined}
+            onClick={onNavigate}
+          >
+            <Settings aria-hidden="true" />
+            {t("settings")}
+          </Link>
+        </Button>
+        <SignOutButton />
+      </div>
     </div>
   );
 }
 
 /** Desktop and tablet (lg and up): fixed sidebar with every section. */
-export function Sidebar({ businessName }: { readonly businessName: string }) {
+export function Sidebar({
+  businessName,
+  account,
+}: {
+  readonly businessName: string;
+  readonly account: Account;
+}) {
   const t = useTranslations("nav");
   const pathname = usePathname();
   return (
@@ -78,25 +128,33 @@ export function Sidebar({ businessName }: { readonly businessName: string }) {
       </Link>
       <nav aria-label={t("label")} className="flex-1">
         <ul className="grid gap-1">
-          {navItems.map((item) => (
-            <li key={item.key}>
-              <NavLink item={item} pathname={pathname} compact={false} />
-            </li>
-          ))}
+          {navItems
+            .filter((item) => item.key !== "settings")
+            .map((item) => (
+              <li key={item.key}>
+                <NavLink item={item} pathname={pathname} compact={false} />
+              </li>
+            ))}
         </ul>
       </nav>
       <Preferences />
+      <AccountBlock account={account} pathname={pathname} />
     </aside>
   );
 }
 
 /** Phones: bottom bar with the counter sections and a "More" sheet for the rest. */
-export function BottomNav() {
+export function BottomNav({ account }: { readonly account: Account }) {
   const t = useTranslations("nav");
   const pathname = usePathname();
   const [open, setOpen] = useState(false);
-  const secondary = navItems.filter((item) => !item.primaryOnMobile);
-  const secondaryActive = secondary.some((item) => isActive(pathname, item.href));
+  const secondary = navItems.filter((item) => !item.primaryOnMobile && item.key !== "settings");
+  const close = () => {
+    setOpen(false);
+  };
+  const secondaryActive = navItems.some(
+    (item) => !item.primaryOnMobile && isActive(pathname, item.href),
+  );
   return (
     <nav
       aria-label={t("label")}
@@ -131,18 +189,12 @@ export function BottomNav() {
               <ul className="grid gap-1">
                 {secondary.map((item) => (
                   <li key={item.key}>
-                    <NavLink
-                      item={item}
-                      pathname={pathname}
-                      compact={false}
-                      onNavigate={() => {
-                        setOpen(false);
-                      }}
-                    />
+                    <NavLink item={item} pathname={pathname} compact={false} onNavigate={close} />
                   </li>
                 ))}
               </ul>
               <Preferences />
+              <AccountBlock account={account} pathname={pathname} onNavigate={close} />
             </SheetContent>
           </Sheet>
         </li>

@@ -1,10 +1,14 @@
 "use client";
 
-import { localeSchema } from "@fidelly/domain";
+import { localeSchema, type BusinessCategory } from "@fidelly/domain";
 import { Button } from "@fidelly/ui/components/button";
+import { MailCheck } from "lucide-react";
 import { useAction } from "next-safe-action/hooks";
 import { useLocale, useTranslations } from "next-intl";
+import Image from "next/image";
 import type { SubmitEvent } from "react";
+import { CategoryField } from "@/components/auth/category-field";
+import { PasswordField } from "@/components/auth/password-field";
 import { Field, FormMessage, formValue, useActionErrors } from "@/components/form";
 import {
   completeOnboarding,
@@ -30,14 +34,20 @@ function submitWith(handler: (form: FormData) => void) {
 export function SignUpForm() {
   const t = useTranslations("auth");
   const locale = useAppLocale();
-  const { execute, result, isPending, hasSucceeded } = useAction(signUp);
+  const { execute, result, isPending, hasSucceeded, input } = useAction(signUp);
   const { formError, fieldError } = useActionErrors(result);
 
+  // The account only works once the email is confirmed (CLAUDE.md §6.3): say so loudly.
   if (hasSucceeded) {
     return (
-      <div className="grid gap-2" role="status">
-        <h2 className="text-xl">{t("signUp.doneTitle")}</h2>
-        <p className="text-muted-foreground">{t("signUp.doneBody")}</p>
+      <div
+        role="status"
+        className="grid justify-items-center gap-3 rounded-2xl border-2 border-primary bg-primary-soft p-6 text-center text-primary-soft-foreground"
+      >
+        <MailCheck aria-hidden="true" className="size-12" />
+        <h2 className="text-2xl">{t("signUp.doneTitle")}</h2>
+        <p>{t("signUp.doneBody", { email: input.email })}</p>
+        <p className="text-sm">{t("signUp.doneSpam")}</p>
       </div>
     );
   }
@@ -49,6 +59,7 @@ export function SignUpForm() {
       onSubmit={submitWith((form) => {
         execute({
           businessName: formValue(form, "businessName"),
+          category: formValue(form, "category") as BusinessCategory,
           email: formValue(form, "email"),
           password: formValue(form, "password"),
           locale,
@@ -64,6 +75,7 @@ export function SignUpForm() {
         maxLength={80}
         error={fieldError("businessName")}
       />
+      <CategoryField error={fieldError("category")} />
       <Field
         name="email"
         type="email"
@@ -72,16 +84,7 @@ export function SignUpForm() {
         required
         error={fieldError("email")}
       />
-      <Field
-        name="password"
-        type="password"
-        label={t("password")}
-        autoComplete="new-password"
-        required
-        minLength={12}
-        hint={t("passwordHint")}
-        error={fieldError("password")}
-      />
+      <PasswordField label={t("password")} error={fieldError("password")} />
       <Button type="submit" size="lg" disabled={isPending}>
         {t("signUp.submit")}
       </Button>
@@ -149,6 +152,7 @@ export function GoogleButton({ next }: { readonly next?: string }) {
           execute({ locale, next });
         }}
       >
+        <Image src="/brand/google.webp" alt="" width={20} height={20} className="size-5" />
         {t("google")}
       </Button>
     </div>
@@ -208,16 +212,7 @@ export function ResetPasswordForm() {
       })}
     >
       {formError ? <FormMessage tone="error">{formError}</FormMessage> : null}
-      <Field
-        name="password"
-        type="password"
-        label={t("newPassword")}
-        autoComplete="new-password"
-        required
-        minLength={12}
-        hint={t("passwordHint")}
-        error={fieldError("password")}
-      />
+      <PasswordField label={t("newPassword")} error={fieldError("password")} />
       <Button type="submit" size="lg" disabled={isPending}>
         {t("reset.submit")}
       </Button>
@@ -266,7 +261,11 @@ export function OnboardingForm({ defaultName }: { readonly defaultName: string }
       noValidate
       className="grid gap-4"
       onSubmit={submitWith((form) => {
-        execute({ businessName: formValue(form, "businessName"), locale });
+        execute({
+          businessName: formValue(form, "businessName"),
+          category: formValue(form, "category") as BusinessCategory,
+          locale,
+        });
       })}
     >
       {formError ? <FormMessage tone="error">{formError}</FormMessage> : null}
@@ -279,6 +278,7 @@ export function OnboardingForm({ defaultName }: { readonly defaultName: string }
         maxLength={80}
         error={fieldError("businessName")}
       />
+      <CategoryField error={fieldError("category")} />
       <Button type="submit" size="lg" disabled={isPending}>
         {t("onboarding.submit")}
       </Button>
