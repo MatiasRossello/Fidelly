@@ -71,7 +71,7 @@
   - cambiar la dirección borra la confirmación (ADR 0006).
 - **Programas:**
   - lista por sucursal y alta como borrador;
-  - editor con vista previa en vivo estilo iPhone y estilo Android y aviso de contraste AA;
+  - editor con vista previa en vivo (una sola, estilo iPhone, desde la primera tanda de mejoras) y aviso de contraste AA;
   - imágenes del programa (logo y portada);
   - activar y archivar (con confirmación) y duplicar.
   - Cambiar el diseño de un programa activo encola `ProgramDesignChanged` en el outbox, en la misma transacción. Se procesa desde la Fase 2.
@@ -393,6 +393,7 @@ Además: e2e de Campañas, Escáner y ficha con axe en 390, 820 y 1280 px, en cl
   - si falta un campo, el formulario lleva al primero con problemas y le pone el foco.
 - **Contraseña:** cada requisito se marca en vivo con ✓ o ✗ en el alta, la recuperación y el cambio de contraseña.
 - **Rubro:** se elige al crear la cuenta, con email o con Google (onboarding). Va en la columna `businesses.category` (migración `20261218130000_business_category`, con check de valores y pgTAP).
+- **Vista previa del programa:** una sola, con el estilo del iPhone y sin rótulo que lo aclare.
 - **Barra lateral:** abajo aparecen el usuario (el nombre de Google o el email), Ajustes y Cerrar sesión.
 - **Google:**
   - el botón lleva el logo;

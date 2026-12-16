@@ -193,7 +193,9 @@ test("program: live preview, contrast warning, activate, duplicate, archive", as
   const iphone = page.getByTestId("preview-iphone");
   await expect(iphone).toContainText("Café de la casa");
   await expect(iphone).toContainText("Un café gratis");
-  await expect(page.getByTestId("preview-android")).toContainText("3/10");
+  // One preview only, iPhone style, without a caption naming the style.
+  await expect(page.getByTestId("preview-android")).toHaveCount(0);
+  await expect(page.getByText("Estilo iPhone")).toHaveCount(0);
 
   await page.getByLabel("Color del texto").fill("#FFE08A");
   await page.getByLabel("Color de fondo").fill("#FFFFFF");
