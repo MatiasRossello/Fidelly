@@ -1,11 +1,11 @@
 "use client";
 
-import { motion } from "motion/react";
 import type { ReactNode } from "react";
 
 import { cn } from "@fidelly/ui/lib/utils";
 
 import { cssom } from "./cssom";
+import { motion } from "./csp-motion";
 
 /* Decorative 3D scenes behind each feature of the showcase. Pure SVG/CSS, no data. */
 

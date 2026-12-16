@@ -4,6 +4,7 @@ import type * as React from "react";
 import { Accordion as AccordionPrimitive } from "radix-ui";
 import { ChevronDown } from "lucide-react";
 
+import { useHydrated } from "../hooks/use-hydrated";
 import { cn } from "../lib/utils";
 
 function Accordion(props: React.ComponentProps<typeof AccordionPrimitive.Root>) {
@@ -48,6 +49,16 @@ function AccordionTrigger({
   );
 }
 
+/**
+ * Radix puts its size variables (used by the open/close animation) in a `style` attribute,
+ * which the strict CSP blocks in server HTML. The panel is closed and hidden there, so the
+ * variables are only handed over after hydration (see useHydrated).
+ */
+function ContentShell(props: React.ComponentProps<"div">) {
+  const hydrated = useHydrated();
+  return <div {...props} style={hydrated ? props.style : undefined} />;
+}
+
 function AccordionContent({
   className,
   children,
@@ -55,11 +66,14 @@ function AccordionContent({
 }: React.ComponentProps<typeof AccordionPrimitive.Content>) {
   return (
     <AccordionPrimitive.Content
+      asChild
       data-slot="accordion-content"
       className="overflow-hidden text-muted-foreground data-[state=closed]:animate-accordion-up data-[state=open]:animate-accordion-down motion-reduce:animate-none"
       {...props}
     >
-      <div className={cn("pb-5 leading-7", className)}>{children}</div>
+      <ContentShell>
+        <div className={cn("pb-5 leading-7", className)}>{children}</div>
+      </ContentShell>
     </AccordionPrimitive.Content>
   );
 }

@@ -1,10 +1,9 @@
 "use client";
 
-import { motion } from "motion/react";
-
 import { cn } from "@fidelly/ui/lib/utils";
 
 import { cssom } from "./cssom";
+import { motion } from "./csp-motion";
 
 const BREATHE = { duration: 7, repeat: Infinity, ease: "easeInOut" } as const;
 /** Every card of the isotype leans the same way. */

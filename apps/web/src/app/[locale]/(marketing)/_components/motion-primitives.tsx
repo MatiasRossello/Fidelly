@@ -2,7 +2,6 @@
 
 import {
   MotionConfig,
-  motion,
   stagger,
   useMotionTemplate,
   useMotionValue,
@@ -14,6 +13,7 @@ import {
 import { useRef, type PointerEvent, type ReactNode } from "react";
 
 import { cn } from "@fidelly/ui/lib/utils";
+import { motion } from "./csp-motion";
 
 const EASE_OUT = [0.22, 1, 0.36, 1] as const;
 const VIEWPORT = { once: true, amount: 0.25 } as const;

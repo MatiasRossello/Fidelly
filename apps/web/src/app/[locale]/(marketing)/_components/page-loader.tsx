@@ -1,11 +1,12 @@
 "use client";
 
-import { AnimatePresence, MotionConfig, motion } from "motion/react";
-import Image from "next/image";
+import { AnimatePresence, MotionConfig } from "motion/react";
 import { useTranslations } from "next-intl";
 import { useEffect } from "react";
 
 import { useIntro } from "./intro-context";
+import { motion } from "./csp-motion";
+import { Isotype } from "./isotype";
 
 // Measured from navigation start, so fast loads still show the brand briefly.
 const MIN_VISIBLE_MS = 1000;
@@ -65,14 +66,7 @@ export function PageLoader() {
                 animate={{ y: [0, -8, 0], rotate: [0, -4, 0] }}
                 transition={{ duration: 1.6, repeat: Infinity, ease: "easeInOut" }}
               >
-                <Image
-                  src="/brand/isotipo.png"
-                  alt=""
-                  width={80}
-                  height={80}
-                  preload
-                  className="size-20 drop-shadow-xl"
-                />
+                <Isotype size={80} priority className="size-20 drop-shadow-xl" />
               </motion.div>
               <p className="mt-4 text-2xl font-extrabold tracking-tight">{t("brand")}</p>
               <div className="mt-5 flex gap-2.5">

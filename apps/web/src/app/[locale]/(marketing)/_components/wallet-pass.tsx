@@ -1,7 +1,6 @@
 "use client";
 
 import { Coffee } from "lucide-react";
-import { motion } from "motion/react";
 import { useTranslations } from "next-intl";
 
 import { cn } from "@fidelly/ui/lib/utils";
@@ -9,6 +8,7 @@ import { cn } from "@fidelly/ui/lib/utils";
 import { QrArt } from "./qr-art";
 import { StampGrid } from "./stamp-grid";
 import { hiddenDuringStamp, shownDuringStamp, stampLoopTransition } from "./stamp-loop";
+import { motion } from "./csp-motion";
 
 const EARNED = 7;
 const TOTAL = 10;

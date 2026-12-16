@@ -1,11 +1,11 @@
 "use client";
 
 import { Coffee } from "lucide-react";
-import { motion } from "motion/react";
 
 import { cn } from "@fidelly/ui/lib/utils";
 
 import { stampLoopTransition } from "./stamp-loop";
+import { motion } from "./csp-motion";
 
 type StampGridProps = {
   earned: number;

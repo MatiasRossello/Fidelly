@@ -14,14 +14,7 @@ import {
   Users,
   type LucideIcon,
 } from "lucide-react";
-import {
-  AnimatePresence,
-  motion,
-  useMotionValueEvent,
-  useScroll,
-  useTransform,
-} from "motion/react";
-import Image from "next/image";
+import { AnimatePresence, useMotionValueEvent, useScroll, useTransform } from "motion/react";
 import { useTranslations } from "next-intl";
 import { useEffect, useRef, useState, type KeyboardEvent, type ReactNode } from "react";
 
@@ -33,6 +26,8 @@ import { cssom } from "./cssom";
 import { FeatureBackdrop } from "./feature-backdrops";
 import { QrArt } from "./qr-art";
 import { SectionHeading } from "./section-heading";
+import { motion } from "./csp-motion";
+import { Isotype } from "./isotype";
 
 const EASE_OUT = [0.22, 1, 0.36, 1] as const;
 const VIEWPORT = { once: true, amount: 0.25 } as const;
@@ -174,13 +169,7 @@ function NearbyVisual() {
         }}
       >
         <div className="flex items-center gap-1.5 text-[0.6rem] font-medium tracking-wide text-muted-foreground uppercase">
-          <Image
-            src="/brand/isotipo.png"
-            alt=""
-            width={16}
-            height={16}
-            className="size-4 rounded"
-          />
+          <Isotype size={16} className="size-4 rounded" />
           {w("nearbyApp")}
           <span className="ml-auto normal-case">{w("nearbyTime")}</span>
         </div>

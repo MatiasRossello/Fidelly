@@ -1,4 +1,5 @@
 "use client";
+import { motion } from "./csp-motion";
 
 /*
  * Adapted from "Animated 3D Perspective Hero with Floating Glass Layers" by themeocean on 21st.dev
@@ -10,7 +11,6 @@
 import { ArrowDown, ArrowRight, Check, WalletCards } from "lucide-react";
 import {
   MotionConfig,
-  motion,
   useMotionTemplate,
   useMotionValue,
   useReducedMotion,

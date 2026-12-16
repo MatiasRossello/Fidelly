@@ -1,7 +1,6 @@
 "use client";
 
 import { Coffee, Plus, WalletCards } from "lucide-react";
-import { motion } from "motion/react";
 import { useTranslations } from "next-intl";
 import type { ReactNode } from "react";
 
@@ -13,6 +12,7 @@ import { QrArt } from "./qr-art";
 import { SectionHeading } from "./section-heading";
 import { StampGrid } from "./stamp-grid";
 import { shownDuringStamp, stampLoopTransition } from "./stamp-loop";
+import { motion } from "./csp-motion";
 
 const EASE_OUT = [0.22, 1, 0.36, 1] as const;
 const VIEWPORT = { once: true, amount: 0.3 } as const;

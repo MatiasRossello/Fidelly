@@ -1,11 +1,11 @@
 "use client";
 
 import { Coffee, Sparkles } from "lucide-react";
-import Image from "next/image";
-import { motion } from "motion/react";
 import { useTranslations } from "next-intl";
 
 import { shownDuringStamp, stampLoopTransition } from "./stamp-loop";
+import { motion } from "./csp-motion";
+import { Isotype } from "./isotype";
 
 /** iPhone lock-screen style notification: the wallet's nearby alert. */
 export function NearbyNotification() {
@@ -13,13 +13,7 @@ export function NearbyNotification() {
   return (
     <div className="w-72 rounded-3xl border border-border bg-surface-elevated p-3.5 shadow-2xl shadow-primary/20 dark:shadow-black/60">
       <div className="flex items-center gap-2 text-[0.7rem] font-medium tracking-wide text-muted-foreground uppercase">
-        <Image
-          src="/brand/isotipo.png"
-          alt=""
-          width={20}
-          height={20}
-          className="size-5 rounded-md"
-        />
+        <Isotype size={20} className="size-5 rounded-md" />
         {t("nearbyApp")}
         <span className="ml-auto normal-case">{t("nearbyTime")}</span>
       </div>

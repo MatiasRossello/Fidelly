@@ -1,5 +1,4 @@
 import { ArrowRight, Coffee } from "lucide-react";
-import Image from "next/image";
 import { useTranslations } from "next-intl";
 
 import { Button } from "./landing-button";
@@ -8,6 +7,7 @@ import { Link } from "@/i18n/navigation";
 import { appRoutes } from "@/lib/site";
 
 import { Float, Reveal } from "./motion-primitives";
+import { Isotype } from "./isotype";
 
 // Decorative stamps floating around the call to action.
 const FLOATING_STAMPS = [
@@ -43,11 +43,8 @@ export function FinalCta() {
               </span>
             </Float>
           ))}
-          <Image
-            src="/brand/isotipo.png"
-            alt=""
-            width={88}
-            height={88}
+          <Isotype
+            size={88}
             className="mx-auto size-20 drop-shadow-xl motion-safe:animate-[bounce_3s_ease-in-out_infinite]"
           />
           <h2
