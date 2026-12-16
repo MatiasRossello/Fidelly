@@ -42,35 +42,63 @@
   --border: #ddd5ea;
   --input: #8a809a;
   --ring: #603bc2;
+  /* Landing: sample wallet pass (a shop's own design), same in both themes. */
+  --pass: #603bc2;
+  --pass-foreground: #ffffff;
+  --pass-label: #ffe08a;
+  --pass-muted: #ddd3ff;
+  /* Landing: isotype colours (the logo's own palette), to draw it live in the mobile hero. */
+  --iso-violet-deep: #5a2be0;
+  --iso-violet: #8b3cf2;
+  --iso-violet-back: #6a2ee6;
+  --iso-pink: #f39ae0;
+  --iso-yellow: #ffcf5c;
+  --iso-orange: #ffa62b;
+  /* Landing: phone mockups. */
+  --device: #120e1a;
+  --device-frame: #241d32;
+  --device-foreground: #ffffff;
+  --device-metal: #a7a1b2;
+  --device-matte: #2e2a36;
+  --device-bezel: #050407;
+  --device-porcelain: #ece7dd;
+  --device-porcelain-edge: #d6cebf;
+  --device-light: #f8f6fb;
+  --device-light-foreground: #1f1b24;
   --radius: 0.75rem;
 }
 
 .dark {
-  --background: #1a1525;
+  /*
+   * Inverse theme (CLAUDE.md §7): a deep Fidelly Violet canvas, lighter violet layers on top,
+   * white for the primary role and Butter Yellow for highlights.
+   */
+  --background: #3d2192;
   --foreground: #ffffff;
-  --surface: #2a2238;
-  --surface-elevated: #322644;
+  --surface: #4a2ba6;
+  --surface-elevated: #5735b8;
   --card: var(--surface);
   --card-foreground: var(--foreground);
   --popover: var(--surface-elevated);
   --popover-foreground: var(--foreground);
-  --primary: #c6b6ff;
-  --primary-foreground: #1a1525;
-  --primary-soft: #322644;
-  --primary-soft-foreground: #ffffff;
+  --primary: #ffffff;
+  --primary-foreground: #4a2aa3;
+  --primary-soft: #4a2ba6;
+  --primary-soft-foreground: #eae2ff;
   --secondary: var(--primary-soft);
   --secondary-foreground: var(--primary-soft-foreground);
   --muted: var(--primary-soft);
-  --muted-foreground: #d8d0e6;
+  --muted-foreground: #ddd3ff;
   --accent: #ffe08a;
   --accent-foreground: #241d32;
-  --accent-soft: #4a3f2a;
+  --accent-soft: #583c91;
   --accent-soft-foreground: #ffffff;
-  --destructive: #ffb4ab;
-  --destructive-foreground: #1a1525;
-  --border: #463a5a;
-  --input: #8f84a3;
-  --ring: #c6b6ff;
+  --destructive: #ffd6d1;
+  --destructive-foreground: #3d2192;
+  --border: #6447c4;
+  --input: #9a85e6;
+  --ring: #ffe08a;
+  --device-frame: #0b0811;
 }
 
 @theme inline {
@@ -101,6 +129,26 @@
   --color-border: var(--border);
   --color-input: var(--input);
   --color-ring: var(--ring);
+  --color-pass: var(--pass);
+  --color-pass-foreground: var(--pass-foreground);
+  --color-pass-label: var(--pass-label);
+  --color-pass-muted: var(--pass-muted);
+  --color-iso-violet-deep: var(--iso-violet-deep);
+  --color-iso-violet: var(--iso-violet);
+  --color-iso-violet-back: var(--iso-violet-back);
+  --color-iso-pink: var(--iso-pink);
+  --color-iso-yellow: var(--iso-yellow);
+  --color-iso-orange: var(--iso-orange);
+  --color-device: var(--device);
+  --color-device-frame: var(--device-frame);
+  --color-device-foreground: var(--device-foreground);
+  --color-device-metal: var(--device-metal);
+  --color-device-matte: var(--device-matte);
+  --color-device-bezel: var(--device-bezel);
+  --color-device-porcelain: var(--device-porcelain);
+  --color-device-porcelain-edge: var(--device-porcelain-edge);
+  --color-device-light: var(--device-light);
+  --color-device-light-foreground: var(--device-light-foreground);
   --radius-sm: calc(var(--radius) * 0.6);
   --radius-md: calc(var(--radius) * 0.8);
   --radius-lg: var(--radius);
@@ -111,6 +159,21 @@
 @layer base {
   * {
     @apply border-border;
+  }
+  html {
+    color-scheme: light;
+    -webkit-text-size-adjust: 100%;
+  }
+  html.dark {
+    color-scheme: dark;
+  }
+  @media (prefers-reduced-motion: no-preference) {
+    html {
+      scroll-behavior: smooth;
+    }
+  }
+  [id] {
+    scroll-margin-top: 6rem;
   }
   body {
     @apply bg-background text-foreground font-sans antialiased;
@@ -135,4 +198,20 @@
     transition-duration: 0.01ms !important;
     scroll-behavior: auto !important;
   }
+}
+
+/* Landing: fallback for the page loader when JavaScript never runs. */
+@keyframes page-loader-out {
+  to {
+    opacity: 0;
+    visibility: hidden;
+  }
+}
+
+/* Landing: pointer glow on feature cards. */
+:root {
+  --spotlight: color-mix(in srgb, var(--primary) 14%, transparent);
+}
+.dark {
+  --spotlight: color-mix(in srgb, var(--primary) 20%, transparent);
 }

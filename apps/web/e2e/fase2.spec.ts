@@ -11,6 +11,7 @@ import { createHmac, randomUUID } from "node:crypto";
 import { alert, newAccount, signUpAndConfirm } from "./support/accounts";
 import { TEST_PASS_TYPE } from "./support/apple";
 import { openDatabase } from "./support/database";
+import { chooseTheme } from "./support/theme";
 
 /**
  * Fase 2 end to end (FASES.md): the owner shares the branch's link and QR, a customer joins from
@@ -218,9 +219,11 @@ test("without JavaScript the page says why it is needed", async ({ browser }) =>
 });
 
 test("English page, dark theme: no accessibility violations", async ({ browser }) => {
-  const context = await browser.newContext({ ...android, colorScheme: "dark" });
+  const context = await browser.newContext({ ...android });
+  await chooseTheme(context, "dark");
   const page = await context.newPage();
   await page.goto(`/en${joinPath}`);
+  await expect(page.locator("html")).toHaveClass(/dark/);
   await expect(page.getByRole("button", { name: "Get my card" })).toBeVisible();
   await expectNoAxeViolations(page);
   await context.close();

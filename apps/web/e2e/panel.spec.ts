@@ -4,6 +4,7 @@ import { mkdtempSync, rmSync } from "node:fs";
 import { tmpdir } from "node:os";
 import path from "node:path";
 import { newAccount, signUpAndConfirm } from "./support/accounts";
+import { chooseTheme } from "./support/theme";
 
 /**
  * Empty, accessible panel (FASES.md Fase 0, criterion 8): every section passes axe in light and
@@ -59,7 +60,7 @@ test.describe("panel sections accessibility (axe, WCAG 2.2 AA)", () => {
   for (const locale of ["es", "en"] as const) {
     for (const theme of ["light", "dark"] as const) {
       test(`${locale} · ${theme}`, async ({ page }) => {
-        await page.emulateMedia({ colorScheme: theme });
+        await chooseTheme(page, theme);
         for (const section of sections) {
           const url = locale === "es" ? section.path : `/en${section.path}`;
           await page.goto(url);
