@@ -1,5 +1,6 @@
 "use client";
 
+import { Avatar } from "@fidelly/ui/components/avatar";
 import { Button } from "@fidelly/ui/components/button";
 import {
   Sheet,
@@ -9,14 +10,13 @@ import {
   SheetTitle,
   SheetTrigger,
 } from "@fidelly/ui/components/sheet";
-import { CircleUser, Ellipsis, Settings } from "lucide-react";
+import { Ellipsis } from "lucide-react";
 import { useTranslations } from "next-intl";
 import { useState } from "react";
-import { SignOutButton } from "@/components/auth/account-forms";
-import { LocaleSelect } from "@/components/locale-select";
-import { ThemeSelect } from "@/components/theme-select";
+import { Isotype } from "@/components/brand/isotype";
 import { Link, usePathname } from "@/i18n/navigation";
 import { paths } from "@/lib/paths";
+import { AccountMenu, type Account } from "./account-menu";
 import { isActive, navItems, type NavItem } from "./nav-items";
 
 function NavLink({
@@ -40,76 +40,47 @@ function NavLink({
       onClick={onNavigate}
       className={
         compact
-          ? `flex min-h-14 flex-1 flex-col items-center justify-center gap-1 rounded-lg px-1 text-xs font-medium transition-colors ${
+          ? `group flex min-h-14 flex-1 flex-col items-center justify-center gap-1 rounded-xl px-1 text-xs font-semibold transition-colors ${
               active ? "text-primary" : "text-muted-foreground hover:text-foreground"
             }`
-          : `flex min-h-11 items-center gap-3 rounded-lg px-3 text-sm font-medium transition-colors ${
+          : `flex min-h-11 items-center gap-3 rounded-xl px-3 text-sm font-semibold transition-colors ${
               active
-                ? "bg-primary-soft text-primary-soft-foreground"
-                : "text-muted-foreground hover:bg-primary-soft/60 hover:text-foreground"
+                ? "bg-primary text-primary-foreground shadow-card"
+                : "text-muted-foreground hover:bg-primary-soft/70 hover:text-foreground"
             }`
       }
     >
-      <Icon aria-hidden="true" className={compact ? "size-6" : "size-5"} />
+      {compact ? (
+        <span
+          className={`flex h-8 w-12 items-center justify-center rounded-full transition-colors ${
+            active ? "bg-primary-soft" : ""
+          }`}
+        >
+          <Icon aria-hidden="true" className="size-5" />
+        </span>
+      ) : (
+        <Icon aria-hidden="true" className="size-5" />
+      )}
       <span>{t(item.key)}</span>
     </Link>
   );
 }
 
-export interface Account {
-  readonly name: string;
-  readonly email: string;
-}
-
-function Preferences() {
-  const t = useTranslations("nav");
+/** The Fidelly mark, linking to the panel's home. */
+export function BrandLink() {
   return (
-    <div className="grid gap-3">
-      <p className="text-sm font-medium text-muted-foreground">{t("preferences")}</p>
-      <LocaleSelect />
-      <ThemeSelect />
-    </div>
+    <Link
+      href={paths.panel}
+      className="flex items-center gap-2.5 rounded-xl font-heading text-xl font-extrabold text-primary"
+    >
+      <Isotype size={32} priority />
+      Fidelly
+    </Link>
   );
 }
 
-/** Who is using the panel, with Ajustes and Cerrar sesión, at the foot of the menu. */
-function AccountBlock({
-  account,
-  pathname,
-  onNavigate,
-}: {
-  readonly account: Account;
-  readonly pathname: string;
-  readonly onNavigate?: () => void;
-}) {
-  const t = useTranslations("nav");
-  const settingsActive = isActive(pathname, paths.settings);
-  return (
-    <div className="grid gap-2 border-t border-border pt-4">
-      <div className="flex min-w-0 items-center gap-3 px-1">
-        <CircleUser aria-hidden="true" className="size-9 shrink-0 text-primary" />
-        <div className="min-w-0">
-          <p className="sr-only">{t("account")}</p>
-          <p className="truncate text-sm font-semibold">{account.name}</p>
-          <p className="truncate text-xs text-muted-foreground">{account.email}</p>
-        </div>
-      </div>
-      <div className="flex flex-wrap gap-2">
-        <Button asChild variant={settingsActive ? "secondary" : "outline"} className="flex-1">
-          <Link
-            href={paths.settings}
-            aria-current={settingsActive ? "page" : undefined}
-            onClick={onNavigate}
-          >
-            <Settings aria-hidden="true" />
-            {t("settings")}
-          </Link>
-        </Button>
-        <SignOutButton />
-      </div>
-    </div>
-  );
-}
+/** Ajustes sits at the foot of the sidebar, next to the account, not among the sections. */
+const settingsItem = navItems.find((item) => item.key === "settings");
 
 /** Desktop and tablet (lg and up): fixed sidebar with every section. */
 export function Sidebar({
@@ -122,11 +93,21 @@ export function Sidebar({
   const t = useTranslations("nav");
   const pathname = usePathname();
   return (
-    <aside className="sticky top-0 hidden h-dvh w-64 shrink-0 flex-col gap-6 border-r border-border bg-surface p-4 lg:flex">
-      <Link href="/panel" className="px-3 font-heading text-xl font-extrabold text-primary">
-        {businessName}
-      </Link>
-      <nav aria-label={t("label")} className="flex-1">
+    <aside className="sticky top-0 hidden h-dvh w-64 shrink-0 flex-col gap-6 border-r border-border/70 bg-surface px-4 py-5 lg:flex">
+      <div className="grid gap-4">
+        <div className="px-2">
+          <BrandLink />
+        </div>
+        {/* The business this panel belongs to; its settings are one click away. */}
+        <Link
+          href={paths.businessSettings}
+          className="flex min-w-0 items-center gap-3 rounded-2xl bg-primary-soft/60 p-2.5 transition-colors hover:bg-primary-soft"
+        >
+          <Avatar name={businessName} size="sm" tone="reward" />
+          <span className="truncate text-sm font-semibold">{businessName}</span>
+        </Link>
+      </div>
+      <nav aria-label={t("label")} className="flex-1 overflow-y-auto">
         <ul className="grid gap-1">
           {navItems
             .filter((item) => item.key !== "settings")
@@ -137,18 +118,20 @@ export function Sidebar({
             ))}
         </ul>
       </nav>
-      <Preferences />
-      <AccountBlock account={account} pathname={pathname} />
+      <div className="grid gap-1 border-t border-border/70 pt-3">
+        {settingsItem ? <NavLink item={settingsItem} pathname={pathname} compact={false} /> : null}
+        <AccountMenu account={account} />
+      </div>
     </aside>
   );
 }
 
 /** Phones: bottom bar with the counter sections and a "More" sheet for the rest. */
-export function BottomNav({ account }: { readonly account: Account }) {
+export function BottomNav() {
   const t = useTranslations("nav");
   const pathname = usePathname();
   const [open, setOpen] = useState(false);
-  const secondary = navItems.filter((item) => !item.primaryOnMobile && item.key !== "settings");
+  const secondary = navItems.filter((item) => !item.primaryOnMobile);
   const close = () => {
     setOpen(false);
   };
@@ -158,7 +141,7 @@ export function BottomNav({ account }: { readonly account: Account }) {
   return (
     <nav
       aria-label={t("label")}
-      className="fixed inset-x-0 bottom-0 z-40 border-t border-border bg-surface pb-[env(safe-area-inset-bottom)] lg:hidden"
+      className="fixed inset-x-0 bottom-0 z-40 border-t border-border/70 bg-surface/95 pb-[env(safe-area-inset-bottom)] shadow-raised backdrop-blur lg:hidden"
     >
       <ul className="flex items-stretch gap-1 px-2 py-1">
         {navItems
@@ -173,11 +156,17 @@ export function BottomNav({ account }: { readonly account: Account }) {
             <SheetTrigger asChild>
               <Button
                 variant="ghost"
-                className={`h-auto min-h-14 flex-1 flex-col gap-1 px-1 text-xs font-medium ${
+                className={`h-auto min-h-14 flex-1 flex-col gap-1 rounded-xl px-1 text-xs font-semibold shadow-none ${
                   secondaryActive ? "text-primary" : "text-muted-foreground"
                 }`}
               >
-                <Ellipsis aria-hidden="true" className="size-6" />
+                <span
+                  className={`flex h-8 w-12 items-center justify-center rounded-full ${
+                    secondaryActive ? "bg-primary-soft" : ""
+                  }`}
+                >
+                  <Ellipsis aria-hidden="true" className="size-5" />
+                </span>
                 {t("more")}
               </Button>
             </SheetTrigger>
@@ -193,8 +182,6 @@ export function BottomNav({ account }: { readonly account: Account }) {
                   </li>
                 ))}
               </ul>
-              <Preferences />
-              <AccountBlock account={account} pathname={pathname} onNavigate={close} />
             </SheetContent>
           </Sheet>
         </li>

@@ -22,7 +22,7 @@ export default async function ResetPasswordPage() {
   const t = await getTranslations("auth.reset");
   return (
     <>
-      <h1 className="text-2xl">{t("title")}</h1>
+      <h1 className="text-4xl">{t("title")}</h1>
       <ResetPasswordForm />
     </>
   );

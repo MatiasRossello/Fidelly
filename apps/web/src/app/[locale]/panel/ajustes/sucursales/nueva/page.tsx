@@ -18,7 +18,7 @@ export default async function NewBranchPage() {
       <BackLink href={paths.branches}>{t("title")}</BackLink>
       <h1 className="text-3xl">{t("new")}</h1>
       <p className="text-muted-foreground">{t("newHint")}</p>
-      <section className="rounded-2xl border border-border bg-surface p-6">
+      <section className="surface-card p-6">
         <BranchForm branchId={null} initial={emptyBranch} />
       </section>
     </div>

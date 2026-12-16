@@ -33,22 +33,44 @@ type FieldProps = Omit<ComponentProps<typeof Input>, "id"> & {
   readonly error?: string | null;
 };
 
-/** Labelled input with hint and error wired to aria-describedby (WCAG 2.2 AA). */
-export function Field({ label, hint, error, className, ...input }: FieldProps) {
+/**
+ * Labelled input with hint and error wired to aria-describedby (WCAG 2.2 AA). A password field
+ * gets a "Show" toggle (aria-pressed), so the owner can check what they typed.
+ */
+export function Field({ label, hint, error, className, type, ...input }: FieldProps) {
+  const t = useTranslations("auth");
   const id = useId();
+  const [revealed, setRevealed] = useState(false);
+  const password = type === "password";
   const hintId = hint ? `${id}-hint` : undefined;
   const errorId = error ? `${id}-error` : undefined;
   const describedBy = [hintId, errorId].filter(Boolean).join(" ") || undefined;
   return (
     <div className="grid gap-1.5">
       <Label htmlFor={id}>{label}</Label>
-      <Input
-        id={id}
-        aria-invalid={error ? true : undefined}
-        aria-describedby={describedBy}
-        className={`h-11 text-base ${className ?? ""}`}
-        {...input}
-      />
+      <div className="relative">
+        <Input
+          id={id}
+          type={password && revealed ? "text" : type}
+          aria-invalid={error ? true : undefined}
+          aria-describedby={describedBy}
+          className={`h-11 text-base ${password ? "pr-20" : ""} ${className ?? ""}`}
+          {...input}
+        />
+        {password ? (
+          <button
+            type="button"
+            aria-controls={id}
+            aria-pressed={revealed}
+            onClick={() => {
+              setRevealed((value) => !value);
+            }}
+            className="absolute top-1/2 right-1.5 h-8 -translate-y-1/2 rounded-lg px-3 text-sm font-semibold text-primary hover:bg-primary-soft/70"
+          >
+            {revealed ? t("hidePassword") : t("showPassword")}
+          </button>
+        ) : null}
+      </div>
       {hint ? (
         <p id={hintId} className="text-sm text-muted-foreground">
           {hint}

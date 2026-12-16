@@ -32,7 +32,7 @@ export default async function MfaPage({ searchParams }: PageProps<"/[locale]/log
   return (
     <>
       <div className="grid gap-1">
-        <h1 className="text-2xl">{t("title")}</h1>
+        <h1 className="text-4xl">{t("title")}</h1>
         <p className="text-muted-foreground">{t("subtitle")}</p>
       </div>
       <MfaChallengeForm next={next} />

@@ -41,10 +41,7 @@ export async function SeriesSection({
         {METRICS.map((metric) => {
           const total = series.reduce((sum, point) => sum + point[metric], 0);
           return (
-            <div
-              key={metric}
-              className="grid gap-3 rounded-2xl border border-border bg-surface p-4"
-            >
+            <div key={metric} className="grid gap-3 surface-card p-4">
               <h3 className="flex items-baseline justify-between gap-2 text-base">
                 {t(metric)}
                 <span className="text-2xl font-extrabold tabular-nums">{format.number(total)}</span>
@@ -62,7 +59,7 @@ export async function SeriesSection({
           );
         })}
       </div>
-      <details className="rounded-2xl border border-border bg-surface p-4">
+      <details className="surface-card p-4">
         <summary className="cursor-pointer font-medium">{t("table")}</summary>
         <div className="mt-3 max-h-96 overflow-auto">
           <table className="w-full text-sm">
