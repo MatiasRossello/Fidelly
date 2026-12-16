@@ -1,6 +1,6 @@
 # Estado del proyecto
 
-Última actualización: 2026-12-16 · Rama de trabajo: `ezequiel`
+Última actualización: 2026-12-16 · Rama de trabajo: `ezequiel` (mejoras en `mejoras-1`)
 
 ## Fase 0 — Fundaciones y seguridad base
 
@@ -367,6 +367,53 @@ Además: e2e de Campañas, Escáner y ficha con axe en 390, 820 y 1280 px, en cl
 - Una campaña sin destinatarios no se crea y no consume el cupo del día.
 - El cambio de horario en Google se resuelve sincronizando cada pase (que actualiza la clase), no con un patch aparte por clase (ADR 0010).
 - Los encabezados de los mensajes en el pase son fijos en español ("Novedades", "¡Feliz cumpleaños!"), porque el pase no sabe el idioma del cliente.
+
+## Mejoras — primera tanda (pedidas después de la Fase 4)
+
+### Hecho
+
+- **Nueva sucursal:**
+  - **Datos que ya no se piden:** la zona horaria y la provincia. Las sucursales nuevas quedan en Mendoza con `America/Argentina/Mendoza`. Las dos salen de `SERVICE_REGION` (dominio), junto con el centro del mapa.
+  - **Ubicación automática:** el mapa está dentro del formulario y la ubicación se calcula sola mientras se escribe la dirección (1,2 s después de la última tecla).
+    - Se busca con Georef, de lo más preciso a lo más general: calle y número, después el centro de la localidad.
+    - Ya no hay campos de latitud y longitud.
+  - **Ajustar el pin:**
+    - se arrastra, o se hace clic en el punto exacto (WCAG 2.5.7);
+    - si la ciudad está vacía, se completa con la localidad del punto (Georef `/ubicacion`);
+    - durante 2 s, el cambio de dirección que eso provoca no vuelve a mover el pin;
+    - si el dueño movió el pin mientras se buscaba la dirección, gana su pin.
+  - **"Confirmar ubicación":** fija el pin, que ya no se puede mover. Editar la dirección lo libera.
+  - El pin se guarda junto con el alta o la edición; ya no hay un paso aparte.
+  - El botón de horarios dice "Agregar rango" (para lectores de pantalla sigue nombrando el día).
+- **Mapa de sucursales:** el listado muestra todas las sucursales con ubicación confirmada en un mapa, con nombre y dirección en un popup, y un zoom que las abarca a todas.
+- **Idioma:** el sitio abre siempre en español (`localeDetection: false`). "Datos del comercio" ya no ofrece elegir idioma.
+- **Avisos visibles:**
+  - el de "guardado" flota abajo de la pantalla durante 6 s;
+  - un error de formulario es un recuadro marcado, se centra en pantalla y toma el foco;
+  - si falta un campo, el formulario lleva al primero con problemas y le pone el foco.
+- **Contraseña:** cada requisito se marca en vivo con ✓ o ✗ en el alta, la recuperación y el cambio de contraseña.
+- **Rubro:** se elige al crear la cuenta, con email o con Google (onboarding). Va en la columna `businesses.category` (migración `20261218120000_business_category`, con check de valores y pgTAP).
+- **Barra lateral:** abajo aparecen el usuario (el nombre de Google o el email), Ajustes y Cerrar sesión.
+- **Google:**
+  - el botón lleva el logo;
+  - si Supabase devuelve el código al inicio del sitio (pasa cuando la URL de vuelta no está en su lista permitida), el inicio lo manda a `/auth/callback`. Antes había que elegir la cuenta dos veces.
+- **Confirmación del mail:** era obligatoria y lo sigue siendo (`enable_confirmations` en local; `register_business` exige el email confirmado). La pantalla de "Revisá tu email" ahora se destaca y muestra a qué dirección se mandó.
+
+### Pendiente
+
+- **Supabase de la nube:**
+  - aplicar la migración `20261218120000_business_category`;
+  - en Authentication → Sign In / Providers → Email, tener activado **Confirm email**;
+  - en Authentication → URL Configuration, que la lista de URLs permitidas incluya `https://fidelly-fidelly.vercel.app/**` (y el dominio propio cuando funcione).
+- **Mails en producción:** el envío que trae Supabase de fábrica manda muy pocos mails por hora. Hace falta un SMTP propio antes de abrir el registro al público.
+
+### Supuestos tomados
+
+- **Leaflet y Nominatim:** se usaron MapLibre, OpenFreeMap y Georef (stack del ADR 0006), con el mismo comportamiento que se pidió.
+- **Mapa general:** sin consultas periódicas, porque las sucursales casi no cambian.
+- **Al mover el pin solo se completa la ciudad:** Georef no devuelve la calle de un punto, solo la localidad. Por eso la regla de "conservar el número si la calle es la misma" no aplica.
+- **Rubros:** cafetería, restaurante, panadería, heladería, peluquería o barbería, estética, indumentaria, almacén y otro. Los comercios creados antes quedan sin rubro.
+- **Sucursales que ya existían:** conservan su provincia y su zona horaria.
 
 ## Cómo correr el proyecto en local
 
