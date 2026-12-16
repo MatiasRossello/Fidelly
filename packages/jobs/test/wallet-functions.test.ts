@@ -39,6 +39,28 @@ describe("outbox dispatch", () => {
     expect(syncEventsFor([event({ cardId, platform: "google" }, "SomethingElse")])).toEqual([]);
   });
 
+  it("voids every wallet card of an erased customer, silently (CLAUDE.md §2.7)", () => {
+    const [google, apple] = [randomUUID(), randomUUID()];
+    const erased = event(
+      {
+        customerId: randomUUID(),
+        cards: [
+          { cardId: google, platform: "google" },
+          { cardId: apple, platform: "apple" },
+          { cardId: randomUUID(), platform: null },
+        ],
+      },
+      "CustomerErased",
+    );
+    expect(
+      syncEventsFor([erased]).map((sync) => [sync.id, sync.data.platform, sync.data.notify]),
+    ).toEqual([
+      [`sync-card-${erased.id}-${google}`, "google", false],
+      [`sync-card-${erased.id}-${apple}`, "apple", false],
+    ]);
+    expect(syncEventsFor([event({ cards: "nope" }, "CustomerErased")])).toEqual([]);
+  });
+
   it("skips cards without a platform and malformed payloads", () => {
     expect(
       syncEventsFor([event({ cardId: randomUUID(), platform: null }), event({ nope: true })]),

@@ -35,8 +35,23 @@ export { DrizzleStampRepository, toCard } from "./repositories/stamp-repository"
 export { DrizzleNotificationLedger } from "./repositories/notification-ledger";
 export { appleDevicesOf, forgetAppleDevice, type AppleDevice } from "./queries/apple-devices";
 export {
+  customerDataExport,
   customerProfile,
+  exportCustomers,
   listCustomers,
+  type CustomerDataExport,
   type CustomerListItem,
+  type CustomerPage,
   type CustomerProfile,
 } from "./queries/customers";
+export {
+  insightBranches,
+  insightHeatmap,
+  insightSeries,
+  insightSummary,
+  type BranchComparison,
+  type HeatCell,
+  type SeriesPoint,
+} from "./queries/insights";
+export { DrizzleTagRepository } from "./repositories/tag-repository";
+export { DrizzleCustomerErasureRepository } from "./repositories/customer-erasure-repository";

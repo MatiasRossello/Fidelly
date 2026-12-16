@@ -26,6 +26,7 @@ describe("Drizzle schema mirrors the SQL migrations (ADR 0002)", () => {
       "business_members",
       "businesses",
       "cards",
+      "customer_tags",
       "customers",
       "google_classes",
       "google_objects",
@@ -36,6 +37,7 @@ describe("Drizzle schema mirrors the SQL migrations (ADR 0002)", () => {
       "programs",
       "redemptions",
       "stamp_events",
+      "tags",
     ]);
   });
 
