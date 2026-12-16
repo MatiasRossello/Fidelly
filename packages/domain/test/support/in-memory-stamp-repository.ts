@@ -1,5 +1,6 @@
 import type {
   BusinessId,
+  Card,
   CardId,
   PublicToken,
   RecordedOperation,
@@ -44,6 +45,15 @@ export class InMemoryStampRepository implements StampRepository {
     return Promise.resolve(
       found === undefined ? null : { kind: found.stampEvent.kind, cardId: found.card.id },
     );
+  }
+
+  readonly platformChanges: Card[] = [];
+
+  changePlatform(card: Card): Promise<void> {
+    this.platformChanges.push(card);
+    const before = this.current(card.id);
+    this.targets.set(card.id, { ...before, card });
+    return Promise.resolve();
   }
 
   save(change: StampChange): Promise<void> {

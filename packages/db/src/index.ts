@@ -34,3 +34,9 @@ export {
 export { DrizzleStampRepository, toCard } from "./repositories/stamp-repository";
 export { DrizzleNotificationLedger } from "./repositories/notification-ledger";
 export { appleDevicesOf, forgetAppleDevice, type AppleDevice } from "./queries/apple-devices";
+export {
+  customerProfile,
+  listCustomers,
+  type CustomerListItem,
+  type CustomerProfile,
+} from "./queries/customers";

@@ -1,18 +1,26 @@
 "use server";
 
-import { DrizzleStampRepository } from "@fidelly/db";
+import { DrizzlePassContentSource, DrizzleStampRepository } from "@fidelly/db";
 import {
   addStamp,
+  adjustStamps,
   branchIdSchema,
+  cardIdSchema,
   idempotencyKeySchema,
   lookupCard,
   redeemReward,
+  reissuePass,
+  walletPlatforms,
   type CardSnapshot,
   type Result,
   type StampError,
 } from "@fidelly/domain";
+import QRCode from "qrcode";
 import { z } from "zod";
-import { authedAction, type AuthedContext } from "@/server/safe-action";
+import { env } from "@/env";
+import { PASS_LINK_TTL_SECONDS, storePassLink } from "@/server/pass-links";
+import { authedAction, failWith, type AuthedContext } from "@/server/safe-action";
+import { appleDownloadPath, googleSaveLink } from "@/server/wallet-links";
 import { nudgeOutbox } from "@/server/outbox";
 import { clock, ids } from "@/server/runtime";
 
@@ -100,4 +108,69 @@ export const redeemRewardAction = authedAction
     });
     recordCardChange(ctx, result);
     return answerOf(result);
+  });
+
+/** Manual adjustment from the customer page, with a mandatory reason (CLAUDE.md §2.3). */
+export const adjustStampsAction = authedAction
+  .metadata({ action: "card.adjust", audit: { entity: "card" } })
+  .inputSchema(
+    z.object({
+      cardId: cardIdSchema,
+      idempotencyKey: idempotencyKeySchema,
+      delta: z.coerce.number().int(),
+      reason: z.string().max(500),
+    }),
+  )
+  .action(async ({ parsedInput: { cardId, idempotencyKey, delta, reason }, ctx }) => {
+    const result = await adjustStamps(stampDeps(ctx), {
+      businessId: ctx.business.id,
+      cardId,
+      idempotencyKey,
+      adjustment: { delta, reason },
+    });
+    if (result.ok && result.value.changedFrom !== null) {
+      const { stamps, cycle, status, changedFrom } = result.value;
+      ctx.recordChange({
+        entityId: cardId,
+        before: changedFrom,
+        after: { stamps, cycle, status, reason: reason.trim() },
+      });
+      nudgeOutbox("card");
+    }
+    return answerOf(result);
+  });
+
+/**
+ * Reissues a lost pass (CLAUDE.md §2.7) for the wallet the customer has now. The link is built
+ * here, with the owner's session, and kept ten minutes behind a short id; the QR on screen
+ * points to /api/wallet/pass/<id>, which only redirects.
+ */
+export const reissuePassAction = authedAction
+  .metadata({ action: "card.reissue", audit: { entity: "card" } })
+  .inputSchema(z.object({ cardId: cardIdSchema, platform: z.enum(walletPlatforms) }))
+  .action(async ({ parsedInput, ctx }) => {
+    const result = await reissuePass(
+      { stamps: new DrizzleStampRepository(ctx.tx) },
+      { businessId: ctx.business.id, ...parsedInput },
+    );
+    if (!result.ok) failWith(result.error);
+    const now = clock.now();
+    const content = await new DrizzlePassContentSource(ctx.tx).load(parsedInput.cardId);
+    if (content === null) failWith({ code: "not_found" });
+    const target =
+      parsedInput.platform === "google"
+        ? googleSaveLink(content, now)
+        : appleDownloadPath(result.value.after, now);
+    if (target === null) failWith({ code: "wallet_not_configured" });
+
+    const appUrl = new URL(env.NEXT_PUBLIC_APP_URL);
+    const id = await storePassLink(new URL(target, appUrl).toString());
+    const url = new URL(`/api/wallet/pass/${id}`, appUrl).toString();
+    const qr = await QRCode.toDataURL(url, { margin: 2, errorCorrectionLevel: "M", width: 512 });
+    ctx.recordChange({
+      entityId: parsedInput.cardId,
+      before: { platform: result.value.before.platform },
+      after: { platform: result.value.after.platform },
+    });
+    return { qr, expiresInMinutes: PASS_LINK_TTL_SECONDS / 60 };
   });

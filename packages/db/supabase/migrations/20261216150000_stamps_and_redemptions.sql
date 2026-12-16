@@ -133,8 +133,9 @@ alter table public.stamp_events enable row level security;
 alter table public.redemptions enable row level security;
 alter table public.pass_notifications enable row level security;
 
--- Cards: only the progress columns. Token, links and dates stay out of reach.
-grant update (stamps, cycle, status) on public.cards to authenticated;
+-- Cards: progress, and the wallet when a pass is reissued on another phone (§2.7).
+-- Token, links and dates stay out of reach.
+grant update (stamps, cycle, status, platform) on public.cards to authenticated;
 create policy cards_update on public.cards
   for update to authenticated
   using ((select private.is_member(business_id)))

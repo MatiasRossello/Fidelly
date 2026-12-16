@@ -38,4 +38,6 @@ export interface StampRepository {
   lockById(businessId: BusinessId, cardId: CardId): Promise<StampTarget | null>;
   findOperation(businessId: BusinessId, idempotencyKey: string): Promise<RecordedOperation | null>;
   save(change: StampChange): Promise<void>;
+  /** The wallet the card now lives in (reissued on another phone). */
+  changePlatform(card: Card): Promise<void>;
 }

@@ -51,6 +51,9 @@ export const actionErrorCodes = [
   "unsupported_device",
   "no_active_program",
   "invalid_customer",
+  // Cards (scanner and customer page).
+  "card_not_active",
+  "wallet_not_configured",
 ] as const;
 export type ActionErrorCode = (typeof actionErrorCodes)[number];
 

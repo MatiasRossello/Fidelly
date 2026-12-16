@@ -9,6 +9,7 @@ import {
   lookupCard,
   publicTokenSchema,
   redeemReward,
+  reissuePass,
   restartAfterRedeem,
   type Card,
   type StampDeps,
@@ -273,5 +274,35 @@ describe("lookupCard", () => {
       value: { stamps: 0, programName: program.name, minMinutesBetweenStamps: 10 },
     });
     expect(repository.saved).toHaveLength(0);
+  });
+});
+
+describe("reissuePass", () => {
+  const reissue = (platform: "apple" | "google", businessId = business.id) =>
+    reissuePass({ stamps: repository }, { businessId, cardId: card.id, platform });
+
+  it("keeps the same card and its stamps, moving it to the other wallet", async () => {
+    seed({ stamps: 2, platform: "apple" });
+    const result = await reissue("google");
+    expect(result).toMatchObject({
+      ok: true,
+      value: { before: { platform: "apple" }, after: { platform: "google", stamps: 2 } },
+    });
+    expect(repository.platformChanges).toHaveLength(1);
+  });
+
+  it("changes nothing when the wallet is the same", async () => {
+    seed({ platform: "google" });
+    expect(await reissue("google")).toMatchObject({ ok: true });
+    expect(repository.platformChanges).toEqual([]);
+  });
+
+  it("refuses a voided card or a card of another business", async () => {
+    seed({ status: "voided" });
+    expect(await reissue("google")).toEqual({ ok: false, error: { code: "card_not_active" } });
+    expect(await reissue("google", aBusiness().id)).toEqual({
+      ok: false,
+      error: { code: "card_not_found" },
+    });
   });
 });

@@ -101,6 +101,15 @@ export class DrizzleStampRepository implements StampRepository {
     });
   }
 
+  async changePlatform(card: Card): Promise<void> {
+    const updated = await this.tx
+      .update(cards)
+      .set({ platform: card.platform })
+      .where(and(eq(cards.id, card.id), eq(cards.businessId, card.businessId)))
+      .returning({ id: cards.id });
+    if (updated.length !== 1) throw new Error("card not visible to the current user");
+  }
+
   private async lock(where: SQL | undefined): Promise<StampTarget | null> {
     const [row] = await this.tx
       .select({

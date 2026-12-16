@@ -117,7 +117,9 @@
       "captcha_failed": "No pudimos verificar que seas una persona. Probá de nuevo.",
       "unsupported_device": "Abrí esta página desde tu celular para guardar la tarjeta.",
       "no_active_program": "Esta sucursal todavía no tiene una tarjeta disponible.",
-      "invalid_customer": "Revisá los datos marcados."
+      "invalid_customer": "Revisá los datos marcados.",
+      "card_not_active": "Esta tarjeta está dada de baja.",
+      "wallet_not_configured": "Esa wallet todavía no está disponible."
     },
     "mfaSetup": {
       "title": "Verificación en dos pasos",
@@ -634,5 +636,73 @@
       "no_reward": "Esta tarjeta todavía no tiene el premio disponible.",
       "invalid_adjustment": "El ajuste no es válido."
     }
+  },
+  "customers": {
+    "intro": "Las personas que se sumaron a tus programas, con su tarjeta.",
+    "searchLabel": "Buscar por nombre o email",
+    "search": "Buscar",
+    "listLabel": "Clientes",
+    "progress": "{stamps}/{required}",
+    "reward": "Premio",
+    "emptyTitle": "Todavía no hay clientes",
+    "emptyBody": "Compartí el link o el QR de alta de tu sucursal para que se sumen.",
+    "emptyAction": "Ver sucursales",
+    "noResultsTitle": "Sin resultados",
+    "noResultsBody": "Nadie coincide con «{search}».",
+    "profile": {
+      "title": "Ficha del cliente",
+      "back": "Clientes",
+      "data": "Datos",
+      "email": "Email",
+      "birthDate": "Fecha de nacimiento",
+      "joined": "Se sumó",
+      "marketing": "Mensajes de marketing",
+      "marketingYes": "Aceptó el {date}",
+      "marketingNo": "No aceptó",
+      "card": "Tarjeta",
+      "noCard": "No tiene tarjeta.",
+      "progress": "{stamps} de {required} sellos",
+      "cycle": "Vuelta {cycle}",
+      "status": {
+        "in_progress": "En curso",
+        "reward_available": "Premio disponible",
+        "voided": "Dada de baja"
+      },
+      "platform": {
+        "google": "Android",
+        "apple": "iPhone",
+        "none": "Sin wallet"
+      },
+      "removed": "La borró de su iPhone el {date}.",
+      "adjustTitle": "Ajuste manual",
+      "reissueTitle": "Reemitir el pase",
+      "reissueBody": "Si perdió el pase o cambió de teléfono, elegí su teléfono y que escanee el QR acá mismo. Conserva sus sellos.",
+      "history": "Historial",
+      "historyEmptyTitle": "Sin movimientos",
+      "historyEmptyBody": "Acá vas a ver los sellos, ajustes y canjes de la tarjeta.",
+      "kinds": {
+        "scan": "Sello sumado",
+        "manual": "Ajuste manual: {delta, plural, =1 {+1 sello} =-1 {−1 sello} other {{delta} sellos}}",
+        "redeem": "Premio canjeado"
+      }
+    },
+    "adjust": {
+      "delta": "Sellos a sumar o quitar",
+      "deltaHint": "Usá un número negativo para quitar (por ejemplo, −1).",
+      "reason": "Motivo",
+      "reasonHint": "Obligatorio. Queda en el registro de actividad.",
+      "submit": "Guardar ajuste",
+      "saved": "Ajuste guardado: {stamps} de {required} sellos."
+    },
+    "reissue": {
+      "google": "Para Android",
+      "apple": "Para iPhone",
+      "qrAlt": "QR para agregar el pase a la wallet",
+      "qrCaption": "Que el cliente lo escanee con la cámara de su teléfono. Vence en {minutes} minutos."
+    }
+  },
+  "passLink": {
+    "expiredTitle": "Este link ya no funciona",
+    "expiredBody": "Los links para agregar el pase duran 10 minutos. Pedile al comercio que te muestre uno nuevo."
   }
 }

@@ -1,7 +1,7 @@
 -- Fase 3: stamps, redemptions and notification counters isolated per business; the database
 -- keeps one key per operation, one redemption per cycle and its own timestamps (FASES.md, Fase 3).
 begin;
-select plan(20);
+select plan(21);
 
 select tests.create_user('owner-a-f3@fidelly.test') as a \gset user_
 select tests.create_user('owner-b-f3@fidelly.test') as b \gset user_
@@ -35,6 +35,9 @@ select tests.authenticate_as(:'user_a');
 select lives_ok(
   format($$update public.cards set stamps = 1 where id = %L$$, :'card_a'),
   'the owner updates the progress of their card');
+select lives_ok(
+  format($$update public.cards set platform = 'apple' where id = %L$$, :'card_a'),
+  'the owner moves a reissued card to another wallet');
 select lives_ok(
   format($$insert into public.stamp_events (id, business_id, card_id, cycle, delta, kind, idempotency_key)
     values (gen_random_uuid(), %L, %L, 1, 1, 'scan', %L)$$, :'business_a', :'card_a', :'op_key'),
