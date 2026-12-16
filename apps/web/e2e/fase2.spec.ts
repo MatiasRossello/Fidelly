@@ -138,7 +138,10 @@ test("Android: the customer joins and gets the Google Wallet button", async ({ b
 
   const email = `ana-${randomUUID()}@example.com`;
   await fillAndSend(page, email);
-  await expect(page.getByRole("status").filter({ hasText: "Revisá tu wallet." })).toBeVisible();
+  // The sign-up verifies the captcha with Cloudflare: slower than 5 s on a cold CI runner.
+  await expect(page.getByRole("status").filter({ hasText: "Revisá tu wallet." })).toBeVisible({
+    timeout: 15_000,
+  });
 
   const google = page.getByRole("link", { name: "Agregar a Google Wallet" });
   if (process.env.GOOGLE_WALLET_ISSUER_ID) {
@@ -158,7 +161,10 @@ test("Android: the customer joins and gets the Google Wallet button", async ({ b
   // Same email again: the same message, no second card, no wallet button.
   await page.goto(joinPath);
   await fillAndSend(page, email);
-  await expect(page.getByRole("status").filter({ hasText: "Revisá tu wallet." })).toBeVisible();
+  // The sign-up verifies the captcha with Cloudflare: slower than 5 s on a cold CI runner.
+  await expect(page.getByRole("status").filter({ hasText: "Revisá tu wallet." })).toBeVisible({
+    timeout: 15_000,
+  });
   await expect(google).toHaveCount(0);
   expect(await cardsOf(email)).toHaveLength(1);
   await context.close();

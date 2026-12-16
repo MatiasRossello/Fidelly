@@ -69,7 +69,10 @@ async function joinFromAndroid(browser: Browser, joinPath: string) {
     timeout: 20_000,
   });
   await page.getByRole("button", { name: "Obtener mi tarjeta" }).click();
-  await expect(page.getByRole("status").filter({ hasText: "Revisá tu wallet." })).toBeVisible();
+  // The sign-up verifies the captcha with Cloudflare: slower than 5 s on a cold CI runner.
+  await expect(page.getByRole("status").filter({ hasText: "Revisá tu wallet." })).toBeVisible({
+    timeout: 15_000,
+  });
   await context.close();
 }
 
