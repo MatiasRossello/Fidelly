@@ -172,5 +172,5 @@ export const reissuePassAction = authedAction
       before: { platform: result.value.before.platform },
       after: { platform: result.value.after.platform },
     });
-    return { qr, expiresInMinutes: PASS_LINK_TTL_SECONDS / 60 };
+    return { qr, url, expiresInMinutes: PASS_LINK_TTL_SECONDS / 60 };
   });

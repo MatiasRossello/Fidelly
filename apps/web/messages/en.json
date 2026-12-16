@@ -698,7 +698,8 @@
       "google": "For Android",
       "apple": "For iPhone",
       "qrAlt": "QR to add the pass to the wallet",
-      "qrCaption": "Have the customer scan it with their phone camera. It expires in {minutes} minutes."
+      "qrCaption": "Have the customer scan it with their phone camera. It expires in {minutes} minutes.",
+      "openLink": "Pass link (to copy)"
     }
   },
   "passLink": {

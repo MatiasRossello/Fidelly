@@ -698,7 +698,8 @@
       "google": "Para Android",
       "apple": "Para iPhone",
       "qrAlt": "QR para agregar el pase a la wallet",
-      "qrCaption": "Que el cliente lo escanee con la cámara de su teléfono. Vence en {minutes} minutos."
+      "qrCaption": "Que el cliente lo escanee con la cámara de su teléfono. Vence en {minutes} minutos.",
+      "openLink": "Link del pase (para copiar)"
     }
   },
   "passLink": {

@@ -50,6 +50,12 @@ export function ReissuePass({ cardId }: { readonly cardId: string }) {
             <figcaption className="max-w-64 text-sm text-muted-foreground">
               {t("qrCaption", { minutes: shown.expiresInMinutes })}
             </figcaption>
+            <a
+              href={shown.url}
+              className="w-fit text-sm font-medium text-primary underline-offset-4 hover:underline"
+            >
+              {t("openLink")}
+            </a>
           </figure>
         ) : null}
       </div>

@@ -1,6 +1,6 @@
 # Estado del proyecto
 
-Última actualización: 2026-12-14 · Rama de trabajo: `ezequiel`
+Última actualización: 2026-12-16 · Rama de trabajo: `ezequiel`
 
 ## Fase 0 — Fundaciones y seguridad base
 
@@ -187,6 +187,80 @@ Suite e2e completa: 85 tests en verde.
 - **Apple en local:** `webServiceURL` acepta `http` solo para `localhost`; en cualquier otro dominio exige HTTPS.
 - **Certificado de Apple:** se guarda como certificado y clave PEM en base64 (no `.p12`). La conversión está en la guía de rotación.
 - **Privacidad y términos:** páginas con texto provisorio hasta tener el texto legal ([PENDIENTE], abogado).
+
+## Fase 3 — Escáner, sellos y canjes
+
+### Hecho
+
+- **Dominio:**
+  - casos de uso `lookupCard`, `addStamp`, `redeemReward`, `adjustStamps` y `reissuePass`, con `Result` y errores tipados (`card_not_found`, `wrong_branch`, `card_not_active`, `reward_pending`, `too_soon` con los segundos que faltan, `no_reward`, `invalid_adjustment`);
+  - eventos `StampAdded`, `RewardRedeemed` y `StampsAdjusted`;
+  - el reinicio después del canje está aislado en `restartAfterRedeem` ([SUPUESTO] §2.3).
+- **Datos** (migración `20261216150000_stamps_and_redemptions`):
+  - tablas `stamp_events` (clave de idempotencia `UNIQUE` por comercio), `redemptions` (un canje por tarjeta y ciclo) y `pass_notifications` (solo `service_role`), y la columna `cards.last_stamp_at`;
+  - el dueño solo puede cambiar `stamps`, `cycle`, `status` y `platform` de sus tarjetas (permiso por columna); `public_token` y `business_id` quedan fuera de su alcance;
+  - triggers: `created_at` lo pone la base, `last_stamp_at` se actualiza al escanear y `apple_passes.updated_at` al cambiar el progreso;
+  - la tarjeta se bloquea con `FOR UPDATE`, así que dos sellos simultáneos con claves distintas suman uno solo.
+- **Sincronización:**
+  - `StampAdded` y `RewardRedeemed` actualizan el pase con aviso; `StampsAdjusted` lo actualiza sin aviso;
+  - Google: `notifyPreference: NOTIFY_ON_UPDATE` solo si el pase tuvo menos de 3 avisos en 24 h (contador con lock por tarjeta). Si se pasa del límite, actualiza sin avisar;
+  - Apple: push vacío por APNs (HTTP/2 con el certificado del pase, detrás del flag). 410 o `BadDeviceToken` dan de baja el dispositivo; 429 y 5xx se reintentan;
+  - un cambio de diseño ahora también avisa a los iPhone.
+- **Escáner** (`/panel/escaner`), pensado para celular:
+  - cámara con `BarcodeDetector` y fallback a `@zxing/browser`;
+  - campo "Código de la tarjeta", para lectores USB, uso con teclado y los e2e;
+  - selector de sucursal que se recuerda en el navegador;
+  - resultado en `aria-live`, botones grandes "Sumar sello" y "Canjear premio" (este con confirmación) y mensajes claros para cada rechazo;
+  - rate limit propio del mostrador (600 cada 10 min).
+- **Clientes** (`/panel/clientes`): los 50 más recientes, con búsqueda por nombre o email y estados vacío y sin resultados.
+- **Ficha del cliente** (`/panel/clientes/{id}`):
+  - datos y consentimiento de marketing;
+  - tarjeta: sellos, vuelta, estado, wallet y "la borró de su iPhone";
+  - historial en la zona horaria de la sucursal;
+  - ajuste manual con motivo obligatorio;
+  - reemisión del pase.
+- **Reemisión:**
+  - el dueño elige Android o iPhone. La tarjeta y sus sellos se conservan; solo cambia la wallet;
+  - el link (Google o la descarga firmada de Apple) se arma con la sesión del dueño y se guarda 10 minutos en Upstash detrás de un id aleatorio de 32 bytes;
+  - el QR apunta a `/api/wallet/pass/{id}`, que solo redirige. Esa ruta pública no usa `service_role`. Si el link venció, va a `/pase/vencido`.
+- **Auditoría:** `card.stamp`, `card.redeem`, `card.adjust` y `card.reissue`, con los valores de antes y después. "Tarjetas" se suma al filtro del registro de actividad.
+- **Cada acción del mostrador** encola el procesamiento de la outbox después de responder (`after()`). Si Inngest no responde, lo levanta el cron de cada minuto.
+- **Arreglo en el alta (Fase 2):**
+  - Turnstile pasa a renderizado explícito;
+  - con el implícito, si el script cargaba antes de la hidratación, React descartaba el widget y el formulario quedaba sin captcha;
+  - se veía con carga alta (tests en paralelo o un celular lento).
+
+### Criterios de aceptación
+
+| #   | Criterio                                                                                     | Estado | Cómo se verifica                                                                                                                                                                                                                                                                      |
+| --- | -------------------------------------------------------------------------------------------- | ------ | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| 1   | Escaneo → "Sumar sello" → en segundos se actualiza la tarjeta en mi Android                  | ⏳     | Se verifica el sello hasta la outbox: e2e del escáner, más `wallet-functions.test.ts` (evento → sincronización con aviso) y `google-wallet.test.ts` (`notifyPreference`). **Falta la prueba en tu teléfono**, que necesita las credenciales de Google Wallet y el Inngest Dev Server. |
+| 2   | Doble toque rápido = un solo sello                                                           | ✅     | e2e `fase3.spec.ts` (doble clic → 1 evento en la base), dominio (misma clave = respuesta repetida) e integración (claves distintas en paralelo → 1 sello)                                                                                                                             |
+| 3   | Un sello antes del tiempo mínimo se rechaza con un mensaje claro                             | ✅     | e2e ("Ya sumó un sello hace poco. Vas a poder sumar otro en 10 minutos.") y dominio (`too_soon` con los segundos que faltan)                                                                                                                                                          |
+| 4   | Una tarjeta de otra sucursal o de otro comercio se rechaza                                   | ✅     | e2e (otra sucursal → mensaje; otro comercio → "No encontramos esa tarjeta"), pgTAP `060` (otro comercio no lee ni sella) e integración                                                                                                                                                |
+| 5   | Al completar → "premio disponible" → canje con confirmación → tarjeta en 0 y ciclo siguiente | ✅     | e2e (ajuste hasta 2/2, canje con diálogo, base: 0 sellos, ciclo 2, 1 canje) y dominio                                                                                                                                                                                                 |
+| 6   | Si Google no responde, el sello queda guardado y la sincronización se reintenta              | ✅     | Integración `stamps.test.ts`: publicador que no responde → `wallet_unavailable`, se reintenta, al final queda en `job_failures` y el sello sigue guardado                                                                                                                             |
+| 7   | Toda operación queda en la auditoría                                                         | ✅     | e2e (Actividad muestra sello, ajuste, canje y reemisión) y tests de `authedAction`                                                                                                                                                                                                    |
+
+Además: axe en el escáner y la ficha en es/en, claro/oscuro, celular y computadora, sin violaciones de CSP. Suite e2e completa: 95 tests en verde (dos corridas seguidas).
+
+### Pendiente
+
+- **Credenciales** (siguen pendientes de la Fase 2): Google Wallet y las claves reales de Turnstile.
+- **Supabase de la nube:** aplicar la migración `20261216150000_stamps_and_redemptions`, además de las de la Fase 2 si todavía no están.
+- **Cámara en el iPhone:** Safari no tiene `BarcodeDetector`, así que usa zxing. Probalo en tu teléfono.
+- **Aviso de Google:** lo decide Google y puede no aparecer aunque se mande. La actualización del pase sí llega.
+- **APNs** se probó contra un servidor HTTP/2 local con certificado de cliente. El envío real espera la cuenta de Apple Developer.
+- La portada del programa y el ícono de sello todavía no se usan en la strip, que dibuja círculos.
+- La tabla completa de clientes (filtros, orden, paginación, CSV, etiquetas, borrado) queda para la Fase 4.
+
+### Supuestos tomados
+
+- **Idempotencia:** la clave la genera el navegador por lectura; "Sumar" y "Canjear" la reutilizan hasta que salen bien. Una clave repetida devuelve la tarjeta tal como está, sin error.
+- **Ajuste manual:** de −30 a +30 sellos, con motivo de 3 a 200 caracteres. El resultado queda entre 0 y la meta; no respeta el tiempo mínimo ni avisa al cliente. Si llega a la meta, pasa a "premio disponible".
+- **Con el premio disponible** no se suman más sellos hasta canjearlo (`reward_pending`).
+- **Reemisión con link guardado en Upstash** en vez de un token firmado con un secreto nuevo (`PASS_LINK_SECRET`, como decía el plan): el JWT de Google no entra en un QR legible y así no hace falta otro secreto. El link dura 10 minutos.
+- **El ajuste manual y la reemisión** se hacen desde la ficha; el escáner solo suma y canjea.
 
 ## Cómo correr el proyecto en local
 
