@@ -23,6 +23,7 @@ export {
 export { DrizzleEnrollmentRepository } from "./repositories/enrollment-repository";
 export { DrizzleApplePassRegistry } from "./repositories/apple-pass-registry";
 export { DrizzlePassContentSource } from "./queries/pass-content";
+export { branchJoinCode } from "./queries/join-code";
 export {
   claimPendingEvents,
   markEventsProcessed,

@@ -27,7 +27,7 @@ function programDeps(ctx: AuthedContext) {
   return {
     programs: new DrizzleProgramRepository(ctx.tx),
     branches: new DrizzleBranchRepository(ctx.tx),
-    usage: new DrizzleProgramUsage(),
+    usage: new DrizzleProgramUsage(ctx.tx),
     clock,
     ids,
   };

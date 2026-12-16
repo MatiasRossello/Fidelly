@@ -367,6 +367,22 @@
       "confirmTitle": "¿Archivar {name}?",
       "confirmBody": "No se puede deshacer desde el panel.",
       "confirm": "Sí, archivar"
+    },
+    "signup": {
+      "title": "Alta de clientes",
+      "intro": "Compartí este link o poné el QR en el mostrador: tus clientes se suman y guardan la tarjeta en su wallet.",
+      "qrAlt": "Código QR para sumarse a la tarjeta de esta sucursal",
+      "linkLabel": "Link de alta",
+      "copy": "Copiar link",
+      "copied": "Link copiado.",
+      "downloadPng": "Descargar PNG",
+      "downloadSvg": "Descargar SVG",
+      "print": "Versión para imprimir",
+      "fileName": "qr-alta-{branch}",
+      "printTitle": "QR para imprimir",
+      "printHeading": "Sumá sellos",
+      "printBody": "Escaneá el código con la cámara de tu celular y guardá la tarjeta en tu wallet.",
+      "printNow": "Imprimir"
     }
   },
   "programs": {

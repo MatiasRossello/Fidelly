@@ -70,7 +70,7 @@ export const asOwner = <T>(database: Database, who: Owner, work: (tx: Transactio
 export const ownerDeps = (tx: Transaction) => ({
   branches: new DrizzleBranchRepository(tx),
   programs: new DrizzleProgramRepository(tx),
-  usage: new DrizzleProgramUsage(),
+  usage: new DrizzleProgramUsage(tx),
   clock,
   ids,
 });

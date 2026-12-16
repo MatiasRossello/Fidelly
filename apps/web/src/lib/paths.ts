@@ -31,6 +31,8 @@ export const paths = {
 
 /** Detail pages: `/panel/ajustes/sucursales/<id>`, `/panel/programas/<id>`. */
 export const branchPath = (id: string) => `${paths.branches}/${id}`;
+/** Printable sign-up QR of a branch. */
+export const branchPrintPath = (id: string) => `${paths.branches}/${id}/imprimir`;
 export const programPath = (id: string) => `${paths.programs}/${id}`;
 /** Public sign-up page of a branch (its QR points here). */
 export const joinPath = (joinCode: string) => `${paths.join}/${joinCode}`;

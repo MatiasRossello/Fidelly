@@ -17,10 +17,10 @@ import {
   type Result,
   type SaveProgramError,
 } from "@fidelly/domain";
-import { and, desc, eq } from "drizzle-orm";
+import { and, desc, eq, ne } from "drizzle-orm";
 import type { Transaction } from "../client";
 import { postgresErrorCode, UNIQUE_VIOLATION } from "../postgres-errors";
-import { outboxEvents, programs } from "../schema";
+import { cards, outboxEvents, programs } from "../schema";
 
 type ProgramRow = typeof programs.$inferSelect;
 
@@ -152,9 +152,16 @@ export class DrizzleProgramRepository implements ProgramRepository {
   }
 }
 
-/** No cards exist before Fase 2, so no program has cards in progress yet. */
+/** Cards of the program still in their cycle (not voided): they lock the stamp count (§2.2). */
 export class DrizzleProgramUsage implements ProgramUsage {
-  hasCardsInProgress(): Promise<boolean> {
-    return Promise.resolve(false);
+  constructor(private readonly tx: Transaction) {}
+
+  async hasCardsInProgress(programId: ProgramId): Promise<boolean> {
+    const [row] = await this.tx
+      .select({ id: cards.id })
+      .from(cards)
+      .where(and(eq(cards.programId, programId), ne(cards.status, "voided")))
+      .limit(1);
+    return row !== undefined;
   }
 }

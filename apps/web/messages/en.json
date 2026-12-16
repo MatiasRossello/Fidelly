@@ -367,6 +367,22 @@
       "confirmTitle": "Archive {name}?",
       "confirmBody": "This can't be undone from the panel.",
       "confirm": "Yes, archive"
+    },
+    "signup": {
+      "title": "Customer sign-up",
+      "intro": "Share this link or put the QR on the counter: your customers join and save the card in their wallet.",
+      "qrAlt": "QR code to join this branch's card",
+      "linkLabel": "Sign-up link",
+      "copy": "Copy link",
+      "copied": "Link copied.",
+      "downloadPng": "Download PNG",
+      "downloadSvg": "Download SVG",
+      "print": "Printable version",
+      "fileName": "signup-qr-{branch}",
+      "printTitle": "Printable QR",
+      "printHeading": "Collect stamps",
+      "printBody": "Scan the code with your phone camera and save the card in your wallet.",
+      "printNow": "Print"
     }
   },
   "programs": {
