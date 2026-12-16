@@ -218,3 +218,41 @@ describe("placeholder logo", () => {
     expect(await sharp(logo).metadata()).toMatchObject({ format: "png", width: 660, height: 660 });
   });
 });
+
+describe("pass.json: birthday benefit and campaign message (Fase 5)", () => {
+  const identity = {
+    passTypeIdentifier: "pass.ar.fidelly.test",
+    teamIdentifier: "ABCDE12345",
+    serialNumber: "a".repeat(32),
+    authenticationToken: "t".repeat(43),
+    webServiceURL: "https://fidelly.test/api/apple",
+  };
+
+  it("announces the birthday benefit and the latest message on the lock screen", () => {
+    const pass = buildPassJson(
+      aView({
+        birthdayBenefit: { text: "Un café de regalo", expiresAt: new Date() },
+        message: { id: "c1", body: "2x1 el viernes" },
+      }),
+      identity,
+    );
+    expect(pass.storeCard.secondaryFields).toContainEqual({
+      key: "birthday",
+      label: "¡Feliz cumpleaños!",
+      value: "Un café de regalo",
+      changeMessage: "%@",
+    });
+    expect(pass.storeCard.backFields[0]).toEqual({
+      key: "message",
+      label: "Novedades",
+      value: "2x1 el viernes",
+      changeMessage: "%@",
+    });
+  });
+
+  it("has neither without a benefit or a message", () => {
+    const pass = buildPassJson(aView(), identity);
+    expect(pass.storeCard.secondaryFields.map((field) => field.key)).toEqual(["reward"]);
+    expect(pass.storeCard.backFields.map((field) => field.key)).not.toContain("message");
+  });
+});

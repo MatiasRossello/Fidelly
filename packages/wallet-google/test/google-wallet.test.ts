@@ -83,6 +83,8 @@ function aView(overrides: Partial<PassView> = {}): PassView {
       },
       location: { latitude: -34.6037, longitude: -58.3816, confirmedAt: new Date() },
     },
+    birthdayBenefit: null,
+    message: null,
     images: {
       logoUrl: "https://assets.fidelly.test/logo.png",
       progressUrl: "https://assets.fidelly.test/strip-7.png",
@@ -248,6 +250,80 @@ describe("GoogleWalletPublisher: insert, or replace when it exists", () => {
     const http: WalletHttp = { request: () => Promise.reject(new Error("ECONNRESET")) };
     const result = await new GoogleWalletPublisher(config, http).publish(aView());
     expect(result).toEqual({ ok: false, error: { code: "wallet_unavailable" } });
+  });
+});
+
+describe("Fase 5: opening hours, birthday and campaign messages", () => {
+  it("leaves the class without locations while the branch is closed (CLAUDE.md §2.6)", () => {
+    const open = aView();
+    const closed = aView({ branch: { ...open.branch, location: null } });
+    expect(loyaltyClassOf(ISSUER, open).merchantLocations).toEqual([
+      { latitude: -34.6037, longitude: -58.3816 },
+    ]);
+    expect(loyaltyClassOf(ISSUER, closed).merchantLocations).toEqual([]);
+  });
+
+  it("shows the birthday benefit and keeps the latest message on the object", () => {
+    const object = loyaltyObjectOf(
+      ISSUER,
+      aView({
+        birthdayBenefit: { text: "Un café de regalo", expiresAt: new Date() },
+        message: { id: "c1", body: "2x1 el viernes" },
+      }),
+    );
+    expect(object.textModulesData).toContainEqual({
+      id: "birthday",
+      header: "¡Feliz cumpleaños!",
+      body: "Un café de regalo",
+    });
+    expect(object.messages).toEqual([
+      { id: "campaign-c1", header: "Novedades", body: "2x1 el viernes", messageType: "TEXT" },
+    ]);
+  });
+
+  function capture() {
+    const calls: { method: string; url: string; data: unknown }[] = [];
+    const http: WalletHttp = {
+      request(options) {
+        calls.push({ method: options.method, url: options.url, data: options.data });
+        return Promise.resolve({ status: 200, data: {} });
+      },
+    };
+    return { http, calls };
+  }
+  const message = { id: "c1", body: "2x1 el viernes" };
+
+  it("notifies a campaign through addMessage with TEXT_AND_NOTIFY", async () => {
+    const { http, calls } = capture();
+    const view = aView({ message });
+    const result = await new GoogleWalletPublisher(config, http).publishMessage(view, message, {
+      notify: true,
+    });
+    expect(result.ok).toBe(true);
+    expect(calls.map((call) => call.method)).toEqual(["POST", "POST", "POST"]);
+    expect(calls[1]?.data).not.toHaveProperty("messages");
+    expect(calls[2]?.url).toMatch(/\/loyaltyObject\/.+\/addMessage$/);
+    expect(calls[2]?.data).toEqual({
+      message: {
+        id: "campaign-c1",
+        header: "Novedades",
+        body: "2x1 el viernes",
+        messageType: "TEXT_AND_NOTIFY",
+      },
+    });
+  });
+
+  it("past the limit the message is added as TEXT, without addMessage's notification", async () => {
+    const { http, calls } = capture();
+    const result = await new GoogleWalletPublisher(config, http).publishMessage(
+      aView({ message }),
+      message,
+      { notify: false },
+    );
+    expect(result.ok).toBe(true);
+    expect(calls).toHaveLength(2);
+    expect(calls[1]?.data).toMatchObject({ messages: [{ messageType: "TEXT" }] });
+    expect(JSON.stringify(calls)).not.toContain("TEXT_AND_NOTIFY");
   });
 });
 

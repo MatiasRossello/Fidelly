@@ -33,6 +33,12 @@ export {
 } from "./queries/outbox";
 export { DrizzleStampRepository, toCard } from "./repositories/stamp-repository";
 export { DrizzleNotificationLedger } from "./repositories/notification-ledger";
+export { DrizzleBirthdayRepository } from "./repositories/birthday-repository";
+export {
+  DrizzleCampaignRepository,
+  campaignAudience,
+  type CampaignAudience,
+} from "./repositories/campaign-repository";
 export { appleDevicesOf, forgetAppleDevice, type AppleDevice } from "./queries/apple-devices";
 export {
   customerDataExport,

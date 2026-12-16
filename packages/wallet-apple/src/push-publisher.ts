@@ -49,4 +49,12 @@ export class ApplePushPublisher implements WalletPublisher {
     if (results.includes("rejected")) return err(domainError("wallet_rejected"));
     return ok(undefined);
   }
+
+  /**
+   * The served pass already carries the latest campaign message (its field has a changeMessage),
+   * so delivering one is the same push. Apple has no notification limit.
+   */
+  publishMessage(view: PassView): Promise<Result<void, WalletPublishError>> {
+    return this.publish(view);
+  }
 }

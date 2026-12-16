@@ -74,6 +74,33 @@ create table public.campaigns (
 );
 create index campaigns_business_created_idx on public.campaigns (business_id, created_at desc);
 
+-- The day a campaign counts for is the database's clock on the branch's time zone, whatever the
+-- insert says: the daily limit cannot be dodged by choosing another date. `recipients` is only
+-- informative; the delivery job selects the audience again (consent included) when it sends.
+create function private.campaigns_server_dates()
+returns trigger
+language plpgsql
+set search_path = ''
+as $$
+declare
+  v_timezone text;
+begin
+  select b.timezone into v_timezone
+  from public.branches b
+  where b.id = new.branch_id and b.business_id = new.business_id;
+  new.created_at := now();
+  new.local_date := (now() at time zone coalesce(v_timezone, 'America/Argentina/Buenos_Aires'))::date;
+  new.status := 'sending';
+  new.sent_at := null;
+  return new;
+end;
+$$;
+revoke all on function private.campaigns_server_dates() from public;
+
+create trigger campaigns_server_dates
+  before insert on public.campaigns
+  for each row execute function private.campaigns_server_dates();
+
 -- Which cards a campaign already reached: a retried batch skips them. notified = false when
 -- the pass already had its 3 notifications of the last 24 hours (Google, §2.5).
 create table public.campaign_deliveries (
@@ -119,8 +146,9 @@ alter table public.branch_presence enable row level security;
 grant select on public.birthday_benefits, public.campaigns, public.campaign_deliveries
   to authenticated;
 grant update (redeem_key) on public.birthday_benefits to authenticated;
-grant insert (id, business_id, branch_id, tag_id, message, local_date, recipients)
-  on public.campaigns to authenticated;
+-- Every column, because Drizzle writes DEFAULT for the ones it leaves out; the trigger above
+-- overwrites the dates and the status whatever the insert says.
+grant insert on public.campaigns to authenticated;
 
 create policy birthday_benefits_select on public.birthday_benefits
   for select to authenticated using ((select private.is_member(business_id)));

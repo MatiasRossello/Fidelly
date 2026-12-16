@@ -4,6 +4,7 @@ import {
   NOTIFICATIONS_PER_PASS,
   type NotificationLedger,
   type PassContentSource,
+  type PassMessage,
   type PassImageStore,
   type WalletPublisher,
   type WalletPublishError,
@@ -48,6 +49,32 @@ export async function syncCardPass(
   const notify = input.notify && (await withinNotificationLimit(deps, input));
   const published = await publisher.publish({ ...content, images }, { notify });
   return published.ok ? ok("published") : published;
+}
+
+/**
+ * Puts a campaign message on one card's pass (CLAUDE.md §2.5). It notifies only while the pass has
+ * had fewer than 3 notifications in 24 hours (Google); past that the message is added silently.
+ * Idempotent: the same claim id and the same message id give the same result on a retry.
+ */
+export async function deliverCampaignMessage(
+  deps: SyncCardPassDeps,
+  input: {
+    readonly cardId: CardId;
+    readonly platform: WalletPlatform;
+    /** One per campaign and card: the notification claim of this delivery. */
+    readonly claimId: string;
+    readonly message: PassMessage;
+  },
+): Promise<Result<{ readonly notified: boolean } | "skipped", SyncCardPassError>> {
+  const publisher = deps.publishers.find((candidate) => candidate.platform === input.platform);
+  if (publisher === undefined) return ok("skipped");
+  const content = await deps.passes.load(input.cardId);
+  if (content === null) return err(domainError("card_not_found"));
+  const images = await deps.images.urlsFor(content);
+  const notified = await withinNotificationLimit(deps, { ...input, eventId: input.claimId });
+  const view = { ...content, images, message: input.message };
+  const published = await publisher.publishMessage(view, input.message, { notify: notified });
+  return published.ok ? ok({ notified }) : published;
 }
 
 /**

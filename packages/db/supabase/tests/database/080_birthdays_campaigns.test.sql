@@ -1,7 +1,7 @@
 -- Fase 5: birthday benefits redeemable once, campaigns isolated per business and limited to one
 -- per branch per day, deliveries and branch presence out of the panel's reach (FASES.md, Fase 5).
 begin;
-select plan(14);
+select plan(15);
 
 select tests.create_user('owner-a-f5@fidelly.test') as a \gset user_
 select tests.create_user('owner-b-f5@fidelly.test') as b \gset user_
@@ -77,10 +77,13 @@ select lives_ok(
   format($$insert into public.campaigns (id, business_id, branch_id, message, local_date, recipients)
     values (%L, %L, %L, '2x1 el viernes', '2026-12-16', 1)$$, :'campaign_a', :'business_a', :'branch_a'),
   'the owner sends a campaign');
+select is((select local_date from public.campaigns where id = :'campaign_a'),
+  (now() at time zone 'America/Argentina/Buenos_Aires')::date,
+  'the campaign day is the database clock on the branch time zone, not the one sent');
 select throws_ok(
   format($$insert into public.campaigns (id, business_id, branch_id, message, local_date, recipients)
-    values (gen_random_uuid(), %L, %L, 'otra', '2026-12-16', 1)$$, :'business_a', :'branch_a'),
-  '23505', null, 'a second campaign the same day is refused');
+    values (gen_random_uuid(), %L, %L, 'otra', '2030-01-01', 1)$$, :'business_a', :'branch_a'),
+  '23505', null, 'a second campaign the same day is refused, even with another date');
 select throws_ok(
   format($$update public.campaigns set status = 'sent' where id = %L$$, :'campaign_a'),
   '42501', null, 'the owner cannot mark a campaign as sent');

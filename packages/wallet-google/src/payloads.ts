@@ -32,6 +32,28 @@ export interface LoyaltyObject {
     readonly header: string;
     readonly body: string;
   }[];
+  /** The latest campaign message, kept on every replace (PUT would drop it otherwise). */
+  readonly messages?: readonly GoogleMessage[];
+}
+
+/** A message on an object; TEXT_AND_NOTIFY also alerts the customer (3 per pass in 24 h). */
+export interface GoogleMessage {
+  readonly id: string;
+  readonly header: string;
+  readonly body: string;
+  readonly messageType: "TEXT" | "TEXT_AND_NOTIFY";
+}
+
+export function messageOf(
+  message: { readonly id: string; readonly body: string },
+  notify: boolean,
+): GoogleMessage {
+  return {
+    id: `campaign-${message.id}`,
+    header: "Novedades",
+    body: message.body,
+    messageType: notify ? "TEXT_AND_NOTIFY" : "TEXT",
+  };
 }
 
 interface GoogleImage {
@@ -74,12 +96,23 @@ export function loyaltyClassOf(issuerId: string, view: PassView): LoyaltyClass {
   };
 }
 
-/** One object per card: progress "7/10", the QR with the public token (CLAUDE.md §5.2). */
-export function loyaltyObjectOf(issuerId: string, view: PassView, notify = false): LoyaltyObject {
+/**
+ * One object per card: progress "7/10", the QR with the public token (CLAUDE.md §5.2), the
+ * birthday benefit (§2.4) and the latest campaign message (§2.5), unless `withMessage` is false.
+ */
+export function loyaltyObjectOf(
+  issuerId: string,
+  view: PassView,
+  notify = false,
+  withMessage = true,
+): LoyaltyObject {
   const { card, program } = view;
   const progress = progressText(card.stamps, program.stampsRequired);
   const modules = [
     { id: "reward", header: "Premio", body: program.rewardDescription },
+    ...(view.birthdayBenefit === null
+      ? []
+      : [{ id: "birthday", header: "¡Feliz cumpleaños!", body: view.birthdayBenefit.text }]),
     { id: "branch", header: "Sucursal", body: view.branch.name },
     ...(program.terms === "" ? [] : [{ id: "terms", header: "Condiciones", body: program.terms }]),
   ];
@@ -92,6 +125,7 @@ export function loyaltyObjectOf(issuerId: string, view: PassView, notify = false
     barcode: { type: "QR_CODE", value: card.publicToken, alternateText: "" },
     heroImage: image(view.images.progressUrl, `${progress} sellos`),
     textModulesData: modules,
+    ...(withMessage && view.message !== null ? { messages: [messageOf(view.message, false)] } : {}),
     // A change of loyaltyPoints.balance with this field alerts the customer (CLAUDE.md §4.5).
     ...(notify ? { notifyPreference: "NOTIFY_ON_UPDATE" as const } : {}),
   };

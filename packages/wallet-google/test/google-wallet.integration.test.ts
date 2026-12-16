@@ -92,6 +92,8 @@ describe.skipIf(!configured)("Google Wallet API (demo issuer)", () => {
       },
       location: null,
     },
+    birthdayBenefit: null,
+    message: null,
     images: { logoUrl: IMAGE, progressUrl: IMAGE },
   };
 
