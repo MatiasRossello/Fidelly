@@ -721,7 +721,8 @@
       "eraseBody": "Se borran su nombre, email y fecha de nacimiento, y su pase deja de funcionar en el teléfono. Los sellos quedan en las estadísticas sin datos personales. No se puede deshacer.",
       "eraseConfirm": "Sí, borrar",
       "erased": "El cliente fue borrado y su pase se está dando de baja.",
-      "birthdayBenefit": "Beneficio de cumpleaños vigente: {benefit}. Vale hasta el {date}."
+      "birthdayBenefit": "Beneficio de cumpleaños vigente: {benefit}. Vale hasta el {date}.",
+      "stampsLabel": "Sellos"
     },
     "adjust": {
       "delta": "Sellos a sumar o quitar",

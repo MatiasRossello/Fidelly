@@ -721,7 +721,8 @@
       "eraseBody": "Their name, email and birth date are erased, and their pass stops working on the phone. Stamps stay in the statistics without personal data. This cannot be undone.",
       "eraseConfirm": "Yes, erase",
       "erased": "The customer was erased and their pass is being voided.",
-      "birthdayBenefit": "Birthday benefit available: {benefit}. Valid until {date}."
+      "birthdayBenefit": "Birthday benefit available: {benefit}. Valid until {date}.",
+      "stampsLabel": "Stamps"
     },
     "adjust": {
       "delta": "Stamps to add or remove",

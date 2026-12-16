@@ -6,6 +6,7 @@ import {
   customerSorts,
   type CustomerFilters,
 } from "@fidelly/domain";
+import { Avatar } from "@fidelly/ui/components/avatar";
 import { Badge } from "@fidelly/ui/components/badge";
 import { Button } from "@fidelly/ui/components/button";
 import { Input } from "@fidelly/ui/components/input";
@@ -17,6 +18,8 @@ import type { ReactNode } from "react";
 import { ExportCustomers } from "@/components/customers/export-customers";
 import { FormMessage } from "@/components/form";
 import { EmptyState } from "@/components/panel/empty-state";
+import { PageHeader } from "@/components/panel/page-header";
+import { StampProgress } from "@/components/panel/stamp-progress";
 import { sectionMetadata } from "@/components/panel/section-page";
 import { Link } from "@/i18n/navigation";
 import { customerPath, paths } from "@/lib/paths";
@@ -61,12 +64,7 @@ function Select({
   return (
     <div className="grid gap-1.5">
       <Label htmlFor={id}>{label}</Label>
-      <NativeSelect
-        id={id}
-        name={name}
-        defaultValue={value}
-        className="w-full [&_select]:h-11 [&_select]:text-base"
-      >
+      <NativeSelect id={id} name={name} defaultValue={value} className="w-full">
         {children}
       </NativeSelect>
     </div>
@@ -99,18 +97,18 @@ export default async function CustomersPage({ searchParams }: Props) {
 
   return (
     <div className="grid gap-6">
-      <div className="flex flex-wrap items-end justify-between gap-4">
-        <div className="grid gap-1">
-          <h1 className="text-3xl">{section("title")}</h1>
-          <p className="text-muted-foreground">{t("intro")}</p>
-        </div>
-        <Button asChild variant="outline">
-          <Link href={paths.tags}>
-            <Tag aria-hidden="true" />
-            {t("manageTags")}
-          </Link>
-        </Button>
-      </div>
+      <PageHeader
+        title={section("title")}
+        description={t("intro")}
+        actions={
+          <Button asChild variant="outline">
+            <Link href={paths.tags}>
+              <Tag aria-hidden="true" />
+              {t("manageTags")}
+            </Link>
+          </Button>
+        }
+      />
 
       {params.borrado === "1" ? (
         <div aria-live="polite">
@@ -121,18 +119,24 @@ export default async function CustomersPage({ searchParams }: Props) {
       <form
         role="search"
         method="get"
-        className="grid gap-4 surface-card p-4 sm:grid-cols-2 lg:grid-cols-3"
+        className="grid gap-3 surface-card p-4 sm:grid-cols-2 lg:grid-cols-5"
       >
-        <div className="grid gap-1.5 sm:col-span-2 lg:col-span-3">
+        <div className="grid gap-1.5 sm:col-span-2 lg:col-span-5">
           <Label htmlFor="customer-search">{t("searchLabel")}</Label>
-          <Input
-            id="customer-search"
-            name="q"
-            type="search"
-            defaultValue={filters.q}
-            maxLength={100}
-            className="h-11 text-base"
-          />
+          <div className="relative">
+            <Search
+              aria-hidden="true"
+              className="pointer-events-none absolute top-1/2 left-3.5 size-4.5 -translate-y-1/2 text-muted-foreground"
+            />
+            <Input
+              id="customer-search"
+              name="q"
+              type="search"
+              defaultValue={filters.q}
+              maxLength={100}
+              className="pl-10"
+            />
+          </div>
         </div>
         <Select
           id="filter-branch"
@@ -181,7 +185,7 @@ export default async function CustomersPage({ searchParams }: Props) {
             </NativeSelectOption>
           ))}
         </Select>
-        <div className="flex flex-wrap items-end gap-2">
+        <div className="flex flex-wrap items-end gap-2 sm:col-span-2 lg:col-span-5">
           <Button type="submit" className="h-11">
             <Search aria-hidden="true" />
             {t("filters.apply")}
@@ -214,12 +218,17 @@ export default async function CustomersPage({ searchParams }: Props) {
         )
       ) : (
         <>
-          <ExportCustomers filters={{ ...filters, page: 1 }} />
+          <div className="flex flex-wrap items-start justify-between gap-3">
+            <p className="text-sm font-semibold text-muted-foreground">
+              {t("table.caption", { total: page.total })}
+            </p>
+            <ExportCustomers filters={{ ...filters, page: 1 }} />
+          </div>
           <div className="overflow-x-auto surface-card">
             <table className="w-full text-sm">
               <caption className="sr-only">{t("table.caption", { total: page.total })}</caption>
               <thead>
-                <tr className="text-left text-muted-foreground">
+                <tr className="bg-primary-soft/40 text-left text-xs tracking-wide text-muted-foreground uppercase">
                   <th scope="col" className="px-4 py-3 font-medium">
                     {t("table.name")}
                   </th>
@@ -246,21 +255,28 @@ export default async function CustomersPage({ searchParams }: Props) {
                   return (
                     <tr
                       key={customer.id}
-                      className="border-t border-border hover:bg-surface-elevated"
+                      className="border-t border-border/70 transition-colors hover:bg-primary-soft/40"
                     >
                       <th scope="row" className="px-4 py-3 text-left font-semibold">
-                        <Link
-                          href={customerPath(customer.id)}
-                          aria-label={t("table.open", { name })}
-                          className="underline-offset-4 hover:underline"
-                        >
-                          {name}
-                        </Link>
-                        <span className="block font-normal text-muted-foreground md:hidden">
-                          {customer.email}
+                        <span className="flex items-center gap-3">
+                          <Avatar name={name} size="sm" />
+                          <span className="grid min-w-0">
+                            <Link
+                              href={customerPath(customer.id)}
+                              aria-label={t("table.open", { name })}
+                              className="truncate underline-offset-4 hover:text-primary hover:underline"
+                            >
+                              {name}
+                            </Link>
+                            <span className="block max-w-52 truncate font-normal text-muted-foreground md:hidden">
+                              {customer.email}
+                            </span>
+                          </span>
                         </span>
                       </th>
-                      <td className="hidden px-4 py-3 md:table-cell">{customer.email}</td>
+                      <td className="hidden max-w-64 truncate px-4 py-3 text-muted-foreground md:table-cell">
+                        {customer.email}
+                      </td>
                       <td className="hidden px-4 py-3 lg:table-cell">{customer.branchName}</td>
                       <td className="hidden px-4 py-3 whitespace-nowrap sm:table-cell">
                         {format.dateTime(customer.createdAt, { dateStyle: "medium" })}
@@ -277,10 +293,17 @@ export default async function CustomersPage({ searchParams }: Props) {
                       <td className="px-4 py-3 whitespace-nowrap">
                         {customer.card ? (
                           <span className="flex items-center gap-2">
-                            {t("progress", {
-                              stamps: customer.card.stamps,
-                              required: customer.card.stampsRequired,
-                            })}
+                            <StampProgress
+                              stamps={customer.card.stamps}
+                              required={customer.card.stampsRequired}
+                              className="hidden w-16 sm:block"
+                            />
+                            <span className="font-semibold tabular-nums">
+                              {t("progress", {
+                                stamps: customer.card.stamps,
+                                required: customer.card.stampsRequired,
+                              })}
+                            </span>
                             {customer.card.status === "reward_available" ? (
                               <Badge className="bg-accent text-accent-foreground">
                                 {t("reward")}
