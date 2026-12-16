@@ -31,8 +31,11 @@ describe("Drizzle schema mirrors the SQL migrations (ADR 0002)", () => {
       "google_objects",
       "job_failures",
       "outbox_events",
+      "pass_notifications",
       "platform_admins",
       "programs",
+      "redemptions",
+      "stamp_events",
     ]);
   });
 

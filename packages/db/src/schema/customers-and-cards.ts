@@ -67,6 +67,7 @@ export const cards = pgTable(
     status: cardStatus("status").notNull().default("in_progress"),
     platform: walletPlatform("platform"),
     walletRemovedAt: timestamptz("wallet_removed_at"),
+    lastStampAt: timestamptz("last_stamp_at"),
     createdAt: timestamptz("created_at").notNull().defaultNow(),
     updatedAt: timestamptz("updated_at").notNull().defaultNow(),
   },

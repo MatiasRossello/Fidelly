@@ -31,3 +31,4 @@ export {
   recordJobFailure,
   type OutboxEvent,
 } from "./queries/outbox";
+export { DrizzleStampRepository, toCard } from "./repositories/stamp-repository";
