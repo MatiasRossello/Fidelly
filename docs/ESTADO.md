@@ -166,6 +166,7 @@ Suite e2e completa: 85 tests en verde.
 
 - **Credenciales que faltan (las cargás vos):**
   - **Google Wallet:** Issuer ID y clave de la cuenta de servicio, en `.env.local`, en Vercel y en los secretos de GitHub (`GOOGLE_WALLET_ISSUER_ID`, `GOOGLE_WALLET_SERVICE_ACCOUNT_KEY`).
+  - Hasta que estén los secretos de GitHub, CI saltea el test de integración real de Google con un aviso. Cuando los cargues, vuelve a correr solo.
   - **Turnstile:** las claves reales del widget. Hoy `.env.local` tiene las claves de prueba de Cloudflare.
 - **Supabase de la nube:** aplicar la migración `20261215180000_customers_and_cards` y cargar `SUPABASE_SECRET_KEY` en Vercel.
 - **APNs** (avisar a los iPhone que su pase cambió): llega en la Fase 3, junto con los sellos, que es cuando los pases cambian. La firma ya está detrás del flag.
