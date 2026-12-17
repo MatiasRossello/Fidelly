@@ -249,6 +249,26 @@
       },
       "logoDescription": "La imagen que identifica a tu comercio.",
       "nameDescription": "Nombre, idioma, colores de marca y contacto."
+    },
+    "app": {
+      "title": "Instalar app",
+      "intro": "Desde acá podés acceder al panel en una ventana dedicada en tu computadora, sin pestañas ni barra de direcciones.",
+      "cardTitle": "Fidelly en tu escritorio",
+      "cardDescription": "Se instala desde el navegador, sin descargas ni tiendas de apps.",
+      "benefitWindow": "Una ventana propia, separada del navegador y de tus otras pestañas.",
+      "benefitShortcut": "Un ícono en el escritorio, el menú de inicio o la barra de tareas.",
+      "benefitUpdates": "Siempre al día: se actualiza sola, igual que la página.",
+      "install": "Instalar Fidelly",
+      "installed": "¡Listo! Fidelly quedó instalada. La encontrás en el menú de inicio o en el escritorio.",
+      "standalone": "Ya estás usando Fidelly como app.",
+      "manualTitle": "Cómo instalarla",
+      "steps": {
+        "chromium": "En Chrome o Edge, hacé clic en el ícono de instalar que aparece a la derecha de la barra de direcciones. Si no lo ves, abrí el menú ⋮ y elegí «Transmitir, guardar y compartir» → «Instalar página como app».",
+        "safari": "En Safari, abrí el menú Archivo y elegí «Agregar al Dock».",
+        "ios": "En Safari, tocá Compartir y elegí «Agregar a inicio».",
+        "firefox": "Firefox no permite instalar páginas como app. Abrí el panel en Chrome o Edge para instalarlo.",
+        "other": "Abrí el panel en Chrome o Edge y buscá la opción «Instalar» en el menú del navegador."
+      }
     }
   },
   "nav": {
@@ -309,7 +329,9 @@
       "tagsDescription": "Grupos de clientes para filtrar la lista y, más adelante, las campañas.",
       "intro": "Todo lo de {name} en un solo lugar: datos, sucursales, seguridad y registro.",
       "groupBusiness": "Tu comercio",
-      "groupSecurity": "Seguridad y registro"
+      "groupSecurity": "Seguridad y registro",
+      "groupDevice": "En tu computadora",
+      "installAppDescription": "Abrí el panel en una ventana propia, como un programa más."
     }
   },
   "state": {

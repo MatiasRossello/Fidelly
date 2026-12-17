@@ -1,5 +1,7 @@
 "use client";
 
+// Listens for the browser's install offer from the first panel page (Ajustes → Instalar app).
+import "@/lib/install-prompt";
 import { Avatar } from "@fidelly/ui/components/avatar";
 import { Button } from "@fidelly/ui/components/button";
 import {

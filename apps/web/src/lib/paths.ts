@@ -24,6 +24,7 @@ export const paths = {
   newBranch: "/panel/ajustes/sucursales/nueva",
   activity: "/panel/ajustes/actividad",
   tags: "/panel/ajustes/etiquetas",
+  installApp: "/panel/ajustes/app",
   admin: "/admin",
   privacy: "/privacidad",
   terms: "/terminos",

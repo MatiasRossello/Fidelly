@@ -23,6 +23,7 @@ const sections = [
   { path: "/panel/ajustes/cuenta", heading: { es: "Cuenta", en: "Account" } },
   { path: "/panel/ajustes/sucursales", heading: { es: "Sucursales", en: "Branches" } },
   { path: "/panel/ajustes/sucursales/nueva", heading: { es: "Nueva sucursal", en: "New branch" } },
+  { path: "/panel/ajustes/app", heading: { es: "Instalar app", en: "Install app" } },
   {
     path: "/panel/ajustes/actividad",
     heading: { es: "Registro de actividad", en: "Activity log" },
@@ -73,6 +74,39 @@ test.describe("panel sections accessibility (axe, WCAG 2.2 AA)", () => {
       });
     }
   }
+});
+
+test.describe("install the panel as an app", () => {
+  test("manifest opens the panel in its own window; Ajustes explains how", async ({
+    page,
+    request,
+    isMobile,
+  }) => {
+    test.skip(isMobile, "installing in a window is a computer feature");
+    const response = await request.get("/manifest.webmanifest");
+    expect(response.ok()).toBe(true);
+    const manifest = (await response.json()) as {
+      display: string;
+      start_url: string;
+      icons: { sizes: string }[];
+    };
+    expect(manifest.display).toBe("standalone");
+    expect(manifest.start_url).toBe("/panel");
+    expect(manifest.icons.map((icon) => icon.sizes)).toEqual(["192x192", "512x512"]);
+    for (const icon of ["/brand/app-192.png", "/brand/app-512.png"]) {
+      expect((await request.get(icon)).ok()).toBe(true);
+    }
+
+    await page.goto("/panel/ajustes");
+    await expect(page.locator('link[rel="manifest"]')).toHaveAttribute(
+      "href",
+      /manifest\.webmanifest/,
+    );
+    await page.getByRole("link", { name: /Instalar app/ }).click();
+    await expect(page.getByRole("heading", { level: 1 })).toHaveText("Instalar app");
+    // Headless Chromium makes no install offer: the page shows the browser's own steps.
+    await expect(page.getByText("Cómo instalarla")).toBeVisible();
+  });
 });
 
 test.describe("panel navigation", () => {
