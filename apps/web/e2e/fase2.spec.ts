@@ -94,7 +94,9 @@ async function fillAndSend(page: Page, email: string) {
   await page.getByLabel("Nombre", { exact: true }).fill("Ana");
   await page.getByLabel("Apellido").fill("Pérez");
   await page.getByLabel("Email").fill(email);
-  await page.getByLabel("Fecha de nacimiento").fill("1990-05-20");
+  await page.getByLabel("Día", { exact: true }).selectOption("20");
+  await page.getByLabel("Mes", { exact: true }).selectOption("5");
+  await page.getByLabel("Año", { exact: true }).selectOption("1990");
   await page.getByLabel(/Acepto la política de privacidad/).check();
   // The Turnstile test key passes on its own; wait for its token before sending.
   await expect(page.locator('input[name="cf-turnstile-response"]')).not.toHaveValue("", {
@@ -250,7 +252,9 @@ test("no Turnstile token: the server refuses and writes nothing", async ({ brows
   await page.getByLabel("Nombre", { exact: true }).fill("Caro");
   await page.getByLabel("Apellido").fill("Gómez");
   await page.getByLabel("Email").fill(email);
-  await page.getByLabel("Fecha de nacimiento").fill("1985-01-02");
+  await page.getByLabel("Día", { exact: true }).selectOption("2");
+  await page.getByLabel("Mes", { exact: true }).selectOption("1");
+  await page.getByLabel("Año", { exact: true }).selectOption("1985");
   await page.getByLabel(/Acepto la política de privacidad/).check();
   await page.getByRole("button", { name: "Obtener mi tarjeta" }).click();
   await expect(alert(page, "No pudimos verificar que seas una persona")).toBeVisible();
@@ -265,7 +269,9 @@ test("20 sign-ups in a row from the same IP hit the rate limit", async ({ browse
   await page.goto(joinPath);
   await page.getByLabel("Nombre", { exact: true }).fill("Dani");
   await page.getByLabel("Apellido").fill("Ruiz");
-  await page.getByLabel("Fecha de nacimiento").fill("1980-03-04");
+  await page.getByLabel("Día", { exact: true }).selectOption("4");
+  await page.getByLabel("Mes", { exact: true }).selectOption("3");
+  await page.getByLabel("Año", { exact: true }).selectOption("1980");
   await page.getByLabel(/Acepto la política de privacidad/).check();
   const answers: string[] = [];
   for (let attempt = 0; attempt < 20 && !answers.includes("rate_limited"); attempt += 1) {

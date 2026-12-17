@@ -68,7 +68,9 @@ async function joinFromAndroid(browser: Browser, joinPath: string) {
   await page.getByLabel("Nombre", { exact: true }).fill("Ana");
   await page.getByLabel("Apellido").fill("Pérez");
   await page.getByLabel("Email").fill(email);
-  await page.getByLabel("Fecha de nacimiento").fill("1990-05-20");
+  await page.getByLabel("Día", { exact: true }).selectOption("20");
+  await page.getByLabel("Mes", { exact: true }).selectOption("5");
+  await page.getByLabel("Año", { exact: true }).selectOption("1990");
   await page.getByLabel(/Acepto la política de privacidad/).check();
   await expect(page.locator('input[name="cf-turnstile-response"]')).not.toHaveValue("", {
     timeout: 20_000,

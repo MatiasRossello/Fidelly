@@ -702,7 +702,7 @@
     "title": "Sumate a {business}",
     "notFound": "Página no encontrada",
     "noProgram": "Esta sucursal todavía no tiene una tarjeta de sellos. Volvé a intentarlo más adelante.",
-    "reward": "Juntá {stamps} sellos y ganá: {reward}",
+    "reward": "Juntá {stamps} sellos y ganá {reward}.",
     "firstName": "Nombre",
     "lastName": "Apellido",
     "email": "Email",
@@ -719,7 +719,14 @@
     "appleSoon": "Apple Wallet disponible pronto.",
     "desktop": "Escaneá este código con la cámara de tu celular para sumarte y guardar la tarjeta en tu wallet.",
     "desktopQrAlt": "Código QR con el link de esta página",
-    "noScript": "Para sumarte necesitás tener JavaScript activado: lo usamos para verificar que seas una persona."
+    "noScript": "Para sumarte necesitás tener JavaScript activado: lo usamos para verificar que seas una persona.",
+    "day": "Día",
+    "month": "Mes",
+    "year": "Año",
+    "birthDateHint": "Lo usamos para saludarte en tu cumpleaños.",
+    "formTitle": "Tus datos",
+    "formIntro": "Completalos una sola vez y la tarjeta queda en tu celular.",
+    "safe": "Nunca te pedimos contraseñas ni datos de pago."
   },
   "scanner": {
     "intro": "Escaneá el QR de la tarjeta del cliente para sumar un sello o canjear el premio.",
