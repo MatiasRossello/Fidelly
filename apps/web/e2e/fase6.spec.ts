@@ -235,14 +235,20 @@ test("the superadmin retries a failed job once", async () => {
   await expect(
     adminPage.getByText("Esta tarea no se puede reintentar desde acá.").first(),
   ).toBeVisible();
-  await adminPage
-    .getByRole("button", { name: `Reintentar Envío de una campaña ${owner.business}` })
-    .click();
-  await expect(adminPage.getByText("Tarea enviada de nuevo a la cola.")).toBeVisible();
+  const retry = adminPage.getByRole("button", {
+    name: `Reintentar Envío de una campaña ${owner.business}`,
+  });
+  await retry.click();
+  // Resolved: the page refreshes and the failure leaves the open list (with its button).
+  await expect(retry).toHaveCount(0);
 
-  const [row] = await sql<{ resolved_at: Date | null }[]>`
-    select resolved_at from public.job_failures where id = ${failure?.id ?? 0}`;
-  expect(row?.resolved_at).not.toBeNull();
+  await expect
+    .poll(async () => {
+      const [row] = await sql<{ resolved_at: Date | null }[]>`
+        select resolved_at from public.job_failures where id = ${failure?.id ?? 0}`;
+      return row?.resolved_at ?? null;
+    })
+    .not.toBeNull();
   if (inngestStub) expect(sentEvents.map((event) => event.name)).toContain("campaign/deliver");
 
   await adminPage.goto("/admin/fallos?resueltos=1");
