@@ -43,7 +43,7 @@ export default async function ProgramPage({ params, searchParams }: Props) {
     <div className="grid gap-6">
       <BackLink href={paths.programs}>{t("backToList")}</BackLink>
       <div className="flex flex-wrap items-center gap-3">
-        <h1 className="text-3xl">{program.name}</h1>
+        <h1 className="text-2xl sm:text-3xl">{program.name}</h1>
         <StatusBadge status={program.status} />
       </div>
       <p className="text-muted-foreground">

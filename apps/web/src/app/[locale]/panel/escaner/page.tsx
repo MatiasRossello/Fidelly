@@ -23,7 +23,7 @@ export default async function ScannerPage() {
   return (
     <div className="grid gap-6">
       <div className="grid gap-1">
-        <h1 className="text-3xl">{section("title")}</h1>
+        <h1 className="text-2xl sm:text-3xl">{section("title")}</h1>
         <p className="text-muted-foreground">{t("intro")}</p>
       </div>
       {branches.length === 0 ? (

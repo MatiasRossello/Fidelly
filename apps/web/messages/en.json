@@ -427,7 +427,10 @@
     "moreTitle": "More options",
     "close": "Close menu",
     "preferences": "Preferences",
-    "account": "Your account"
+    "account": "Your account",
+    "branches": "Branches",
+    "program": "Program",
+    "back": "Back to {section}"
   },
   "sections": {
     "summary": {
@@ -1037,7 +1040,8 @@
       "eraseConfirm": "Yes, erase",
       "erased": "The customer was erased and their pass is being voided.",
       "birthdayBenefit": "Birthday benefit available: {benefit}. Valid until {date}.",
-      "stampsLabel": "Stamps"
+      "stampsLabel": "Stamps",
+      "shortcuts": "Shortcuts"
     },
     "adjust": {
       "delta": "Stamps to add or remove",
@@ -1110,7 +1114,8 @@
     "manageTags": "Manage tags",
     "birthdayOn": "Birthdays: on",
     "birthdayOff": "Set up birthdays",
-    "searchPlaceholder": "Name or email"
+    "searchPlaceholder": "Name or email",
+    "moreActions": "More actions"
   },
   "passLink": {
     "expiredTitle": "This link no longer works",
@@ -1404,7 +1409,6 @@
       "period": "Period",
       "branch": "Branch",
       "allBranches": "All branches",
-      "apply": "Show",
       "periods": {
         "7d": "Last 7 days",
         "30d": "Last 30 days",

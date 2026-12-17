@@ -427,7 +427,10 @@
     "moreTitle": "Más opciones",
     "close": "Cerrar menú",
     "preferences": "Preferencias",
-    "account": "Tu cuenta"
+    "account": "Tu cuenta",
+    "branches": "Sucursales",
+    "program": "Programa",
+    "back": "Volver a {section}"
   },
   "sections": {
     "summary": {
@@ -1037,7 +1040,8 @@
       "eraseConfirm": "Sí, borrar",
       "erased": "El cliente fue borrado y su pase se está dando de baja.",
       "birthdayBenefit": "Beneficio de cumpleaños vigente: {benefit}. Vale hasta el {date}.",
-      "stampsLabel": "Sellos"
+      "stampsLabel": "Sellos",
+      "shortcuts": "Atajos"
     },
     "adjust": {
       "delta": "Sellos a sumar o quitar",
@@ -1110,7 +1114,8 @@
     "manageTags": "Administrar etiquetas",
     "birthdayOn": "Cumpleaños: activo",
     "birthdayOff": "Configurar cumpleaños",
-    "searchPlaceholder": "Nombre o email"
+    "searchPlaceholder": "Nombre o email",
+    "moreActions": "Más acciones"
   },
   "passLink": {
     "expiredTitle": "Este link ya no funciona",
@@ -1404,7 +1409,6 @@
       "period": "Período",
       "branch": "Sucursal",
       "allBranches": "Todas las sucursales",
-      "apply": "Ver",
       "periods": {
         "7d": "Últimos 7 días",
         "30d": "Últimos 30 días",

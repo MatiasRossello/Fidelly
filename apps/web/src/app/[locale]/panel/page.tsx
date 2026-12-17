@@ -1,7 +1,7 @@
 import { Button } from "@fidelly/ui/components/button";
 import { CalendarRange, ChartColumn, LayoutDashboard, Megaphone, ScanLine } from "lucide-react";
 import { getFormatter, getTranslations } from "next-intl/server";
-import { InsightFilters } from "@/components/insights/insight-filters";
+import { InsightFilterBar } from "@/components/insights/insight-filter-bar";
 import { MainChart } from "@/components/insights/main-chart";
 import { SummaryCards } from "@/components/insights/summary-cards";
 import { EmptyState } from "@/components/panel/empty-state";
@@ -49,7 +49,8 @@ export default async function SummaryPage({ searchParams }: Props) {
                 {panel("newCampaign")}
               </Link>
             </Button>
-            <Button asChild>
+            {/* On phones the scanner is the raised button of the bottom bar. */}
+            <Button asChild className="hidden sm:inline-flex">
               <Link href={paths.scanner}>
                 <ScanLine aria-hidden="true" />
                 {panel("openScanner")}
@@ -58,7 +59,7 @@ export default async function SummaryPage({ searchParams }: Props) {
           </>
         }
       />
-      <InsightFilters
+      <InsightFilterBar
         period={scope.period}
         branchId={insights.branch?.id ?? null}
         branches={insights.branches.map((branch) => ({ id: branch.id, name: branch.name }))}
