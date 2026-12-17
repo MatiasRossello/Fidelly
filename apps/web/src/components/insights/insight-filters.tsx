@@ -1,8 +1,8 @@
 import { insightPeriods, type InsightPeriod } from "@fidelly/domain";
 import { Button } from "@fidelly/ui/components/button";
 import { Label } from "@fidelly/ui/components/label";
-import { NativeSelect, NativeSelectOption } from "@fidelly/ui/components/native-select";
 import { getTranslations } from "next-intl/server";
+import { Choice } from "@/components/choice";
 
 /** Period and branch, one row above the numbers (a GET form: the URL keeps the view). */
 export async function InsightFilters({
@@ -23,29 +23,24 @@ export async function InsightFilters({
     >
       <div className="grid gap-1.5">
         <Label htmlFor="insights-period">{t("period")}</Label>
-        <NativeSelect id="insights-period" name="periodo" defaultValue={period} className="w-full">
-          {insightPeriods.map((value) => (
-            <NativeSelectOption key={value} value={value}>
-              {t(`periods.${value}`)}
-            </NativeSelectOption>
-          ))}
-        </NativeSelect>
+        <Choice
+          id="insights-period"
+          name="periodo"
+          defaultValue={period}
+          options={insightPeriods.map((value) => ({ value, label: t(`periods.${value}`) }))}
+        />
       </div>
       <div className="grid gap-1.5">
         <Label htmlFor="insights-branch">{t("branch")}</Label>
-        <NativeSelect
+        <Choice
           id="insights-branch"
           name="sucursal"
           defaultValue={branchId ?? ""}
-          className="w-full"
-        >
-          <NativeSelectOption value="">{t("allBranches")}</NativeSelectOption>
-          {branches.map((branch) => (
-            <NativeSelectOption key={branch.id} value={branch.id}>
-              {branch.name}
-            </NativeSelectOption>
-          ))}
-        </NativeSelect>
+          options={[
+            { value: "", label: t("allBranches") },
+            ...branches.map((branch) => ({ value: branch.id, label: branch.name })),
+          ]}
+        />
       </div>
       <Button type="submit" variant="secondary" className="h-11 px-6">
         {t("apply")}

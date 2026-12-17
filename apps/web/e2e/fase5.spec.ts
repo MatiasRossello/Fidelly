@@ -4,6 +4,7 @@ import { randomBytes, randomUUID } from "node:crypto";
 import { newAccount, signUpAndConfirm } from "./support/accounts";
 import { openDatabase } from "./support/database";
 import { chooseTheme } from "./support/theme";
+import { choose } from "./support/choose";
 
 /**
  * Fase 5 end to end (FASES.md): a campaign reaches only customers with marketing consent and
@@ -88,7 +89,7 @@ test.beforeAll(async ({ browser, isMobile }) => {
   await page.getByLabel("Nombre del programa").fill("Diez cafés");
   await page.getByLabel("Premio", { exact: true }).fill("Un café gratis");
   await page.getByLabel("Sellos para el premio").fill("10");
-  await page.getByLabel("Sucursal").selectOption({ label: "Centro" });
+  await choose(page, page.getByLabel("Sucursal"), "Centro");
   await page.getByRole("button", { name: "Crear programa" }).click();
   await page.getByRole("button", { name: "Activar" }).click();
   await page.getByRole("dialog").getByRole("button", { name: "Sí, activar" }).click();

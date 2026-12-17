@@ -1,6 +1,5 @@
 import {
   ChevronRight,
-  History,
   MapPin,
   MonitorDown,
   ShieldCheck,
@@ -61,6 +60,8 @@ export default async function SettingsPage() {
     },
     {
       id: "security",
+      // The activity log is hidden for now (owner's call, 2026-12-17); /panel/ajustes/actividad
+      // still works and every change is still audited (CLAUDE.md §2.8).
       title: t("groupSecurity"),
       entries: [
         {
@@ -68,12 +69,6 @@ export default async function SettingsPage() {
           icon: ShieldCheck,
           title: account("title"),
           description: t("accountDescription"),
-        },
-        {
-          href: paths.activity,
-          icon: History,
-          title: t("activityTitle"),
-          description: t("activityDescription"),
         },
       ],
     },

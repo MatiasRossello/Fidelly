@@ -5,6 +5,7 @@ import { readFile } from "node:fs/promises";
 import { newAccount, signUpAndConfirm } from "./support/accounts";
 import { openDatabase } from "./support/database";
 import { chooseTheme } from "./support/theme";
+import { choose } from "./support/choose";
 
 /**
  * Fase 4 end to end (FASES.md): Resumen with known numbers, Analíticas, the customers table
@@ -86,7 +87,7 @@ test.beforeAll(async ({ browser, isMobile }) => {
   await page.getByLabel("Nombre del programa").fill("Diez cafés");
   await page.getByLabel("Premio", { exact: true }).fill("Un café gratis");
   await page.getByLabel("Sellos para el premio").fill("10");
-  await page.getByLabel("Sucursal").selectOption({ label: "Centro" });
+  await choose(page, page.getByLabel("Sucursal"), "Centro");
   await page.getByRole("button", { name: "Crear programa" }).click();
   await page.getByRole("button", { name: "Activar" }).click();
   await page.getByRole("dialog").getByRole("button", { name: "Sí, activar" }).click();
@@ -159,8 +160,8 @@ test("Resumen shows the seeded numbers, by period and branch", async () => {
   await expect(stat(page, "Clientes activos")).toHaveText("1");
   await expect(stat(page, "Tasa de regreso")).toHaveText("0 %");
 
-  await page.getByLabel("Período", { exact: true }).selectOption({ label: "Últimos 7 días" });
-  await page.getByLabel("Sucursal", { exact: true }).selectOption({ label: "Centro" });
+  await choose(page, page.getByLabel("Período", { exact: true }), "Últimos 7 días");
+  await choose(page, page.getByLabel("Sucursal", { exact: true }), "Centro");
   await page.getByRole("button", { name: "Ver", exact: true }).click();
   await expect(page).toHaveURL(/periodo=7d/);
   await expect(stat(page, "Clientes totales")).toHaveText("3");
@@ -197,7 +198,7 @@ test("tags: create one, tag a customer, filter the table by tag and consent", as
   await expect(page.getByText("Etiquetas actualizadas.")).toBeVisible();
 
   await page.goto("/panel/clientes");
-  await page.getByLabel("Etiqueta", { exact: true }).selectOption({ label: "VIP" });
+  await choose(page, page.getByLabel("Etiqueta", { exact: true }), "VIP");
   await page.getByRole("button", { name: "Aplicar" }).click();
   const rows = page.locator("tbody tr");
   await expect(rows).toHaveCount(1);

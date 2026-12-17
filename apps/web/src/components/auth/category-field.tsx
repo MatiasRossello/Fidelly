@@ -2,9 +2,9 @@
 
 import { businessCategories } from "@fidelly/domain";
 import { Label } from "@fidelly/ui/components/label";
-import { NativeSelect, NativeSelectOption } from "@fidelly/ui/components/native-select";
 import { useTranslations } from "next-intl";
 import { useId } from "react";
+import { Choice } from "@/components/choice";
 
 /** Business category ("rubro") picker for sign-up and onboarding. */
 export function CategoryField({ error }: { readonly error?: string | null }) {
@@ -15,24 +15,17 @@ export function CategoryField({ error }: { readonly error?: string | null }) {
   return (
     <div className="grid gap-1.5">
       <Label htmlFor={id}>{t("category")}</Label>
-      <NativeSelect
+      <Choice
         id={id}
         name="category"
-        required
-        defaultValue=""
+        placeholder={t("categoryPlaceholder")}
         aria-invalid={error ? true : undefined}
         aria-describedby={[hintId, errorId].filter(Boolean).join(" ")}
-        className="w-full [&_select]:h-11 [&_select]:text-base"
-      >
-        <NativeSelectOption value="" disabled>
-          {t("categoryPlaceholder")}
-        </NativeSelectOption>
-        {businessCategories.map((category) => (
-          <NativeSelectOption key={category} value={category}>
-            {t(`categories.${category}`)}
-          </NativeSelectOption>
-        ))}
-      </NativeSelect>
+        options={businessCategories.map((category) => ({
+          value: category,
+          label: t(`categories.${category}`),
+        }))}
+      />
       <p id={hintId} className="text-sm text-muted-foreground">
         {t("categoryHint")}
       </p>

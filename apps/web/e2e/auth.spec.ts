@@ -11,6 +11,7 @@ import {
 import { countEmailsTo, waitForAuthLink } from "./support/mailpit";
 import { chooseTheme } from "./support/theme";
 import { totp } from "./support/totp";
+import { choose } from "./support/choose";
 
 /**
  * Real authentication flows against the local Supabase stack (Auth + Mailpit) and the real
@@ -81,7 +82,7 @@ test.describe("authentication", () => {
 
     await page.goto("/registro");
     await page.getByLabel("Nombre del comercio").fill("Otro comercio");
-    await page.getByLabel("Rubro").selectOption({ label: "Panadería" });
+    await choose(page, page.getByLabel("Rubro"), "Panadería");
     await page.getByLabel("Email").fill(account.email);
     await page.getByLabel("Contraseña").fill(account.password);
     await page.getByRole("button", { name: "Crear cuenta" }).click();
@@ -131,7 +132,7 @@ test.describe("authentication", () => {
     await page.goto("/registro");
     await page.waitForLoadState("networkidle");
     await page.getByLabel("Nombre del comercio").fill("Comercio");
-    await page.getByLabel("Rubro").selectOption({ label: "Cafetería" });
+    await choose(page, page.getByLabel("Rubro"), "Cafetería");
     await page.getByLabel("Email").fill(newAccount().email);
     // The checklist follows each keystroke: the length is missing, a number is there.
     await page.getByLabel("Contraseña").fill("corta1");

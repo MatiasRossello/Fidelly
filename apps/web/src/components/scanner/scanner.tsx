@@ -2,7 +2,6 @@
 
 import { Button } from "@fidelly/ui/components/button";
 import { Label } from "@fidelly/ui/components/label";
-import { NativeSelect, NativeSelectOption } from "@fidelly/ui/components/native-select";
 import {
   Cake,
   Camera,
@@ -19,6 +18,7 @@ import {
 import { useAction } from "next-safe-action/hooks";
 import { useFormatter, useTranslations } from "next-intl";
 import { useEffect, useId, useRef, useState, useSyncExternalStore, type SubmitEvent } from "react";
+import { Choice } from "@/components/choice";
 import { ConfirmDialog } from "@/components/confirm-dialog";
 import { Field, FormMessage, formValue, useActionErrors } from "@/components/form";
 import { startCamera } from "@/components/scanner/camera";
@@ -219,20 +219,17 @@ export function Scanner({
               <Label htmlFor={branchSelectId} className="text-sm text-muted-foreground">
                 {t("branch")}
               </Label>
-              <NativeSelect
-                id={branchSelectId}
-                value={branchId}
-                onChange={(event) => {
-                  remember(event.target.value);
-                  setCurrent(null);
-                }}
-              >
-                {branches.map((branch) => (
-                  <NativeSelectOption key={branch.id} value={branch.id}>
-                    {branch.name}
-                  </NativeSelectOption>
-                ))}
-              </NativeSelect>
+              <div className="min-w-40">
+                <Choice
+                  id={branchSelectId}
+                  value={branchId}
+                  onValueChange={(next) => {
+                    remember(next);
+                    setCurrent(null);
+                  }}
+                  options={branches.map((branch) => ({ value: branch.id, label: branch.name }))}
+                />
+              </div>
             </div>
           ) : null}
         </div>

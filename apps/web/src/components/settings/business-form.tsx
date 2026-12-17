@@ -1,12 +1,6 @@
 "use client";
 
-import {
-  businessSettingsSchema,
-  contrastRatio,
-  meetsAA,
-  type BusinessSettings,
-  type Locale,
-} from "@fidelly/domain";
+import { businessSettingsSchema, type BusinessSettings, type Locale } from "@fidelly/domain";
 import { Button } from "@fidelly/ui/components/button";
 import { useAction } from "next-safe-action/hooks";
 import { useTranslations } from "next-intl";
@@ -45,7 +39,6 @@ export function BusinessForm({ settings }: { readonly settings: BusinessSettings
   const router = useRouter();
   const [issues, setIssues] = useState(new Map<string, string>());
   const formRef = useFocusFirstInvalid(issues);
-  const [primary, setPrimary] = useState<string>(settings.brandPrimary);
   const { execute, result, isPending, hasSucceeded } = useAction(updateBusinessSettingsAction, {
     onSuccess: () => {
       router.refresh();
@@ -54,9 +47,6 @@ export function BusinessForm({ settings }: { readonly settings: BusinessSettings
   const { formError } = useActionErrors(result);
   const fieldError = (path: string, key: string) =>
     hasIssueUnder(issues, path) ? t(`errors.${key}`) : null;
-  const primaryContrast = /^#[0-9a-f]{6}$/i.test(primary)
-    ? contrastRatio("#FFFFFF", primary)
-    : null;
 
   return (
     <form
@@ -98,7 +88,6 @@ export function BusinessForm({ settings }: { readonly settings: BusinessSettings
             name="brandPrimary"
             label={t("brandPrimary")}
             defaultValue={settings.brandPrimary}
-            onChange={setPrimary}
             error={fieldError("brandPrimary", "color")}
           />
           <ColorField
@@ -108,14 +97,6 @@ export function BusinessForm({ settings }: { readonly settings: BusinessSettings
             error={fieldError("brandSecondary", "color")}
           />
         </div>
-        {primaryContrast !== null && !meetsAA("#FFFFFF", primary) ? (
-          <p
-            role="status"
-            className="rounded-lg border border-border bg-accent-soft px-3 py-2 text-sm text-accent-soft-foreground"
-          >
-            {t("contrastWarning", { ratio: primaryContrast.toFixed(1) })}
-          </p>
-        ) : null}
       </fieldset>
 
       <fieldset className="grid gap-4">

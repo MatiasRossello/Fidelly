@@ -214,7 +214,6 @@
       "brandHint": "Son los colores con los que arrancan los programas nuevos. Después podés cambiarlos en cada programa.",
       "brandPrimary": "Color principal",
       "brandSecondary": "Color secundario",
-      "contrastWarning": "El texto blanco sobre el color principal tiene un contraste de {ratio}:1, menos que el mínimo recomendado (4,5:1). Va a costar leerlo.",
       "contactTitle": "Contacto",
       "email": "Email de contacto",
       "phone": "Teléfono",
@@ -327,9 +326,9 @@
       "activityTitle": "Registro de actividad",
       "activityDescription": "Todos los cambios hechos en el panel.",
       "tagsDescription": "Grupos de clientes para filtrar la lista y, más adelante, las campañas.",
-      "intro": "Todo lo de {name} en un solo lugar: datos, sucursales, seguridad y registro.",
+      "intro": "Todo lo de {name} en un solo lugar: datos, sucursales y seguridad.",
       "groupBusiness": "Tu comercio",
-      "groupSecurity": "Seguridad y registro",
+      "groupSecurity": "Seguridad",
       "groupDevice": "En tu computadora",
       "installAppDescription": "Abrí el panel en una ventana propia, como un programa más."
     }
@@ -545,10 +544,6 @@
       "backgroundColor": "Color de fondo",
       "foregroundColor": "Color del texto",
       "labelColor": "Color de las etiquetas",
-      "contrast": {
-        "text": "El texto tiene un contraste de {ratio}:1 con el fondo, menos que el mínimo recomendado (4,5:1).",
-        "labels": "Las etiquetas tienen un contraste de {ratio}:1 con el fondo, menos que el mínimo recomendado (4,5:1)."
-      },
       "stampIcon": "Ícono del sello",
       "icons": {
         "stamp": "Sello",
@@ -912,7 +907,8 @@
         "oldest": "Más antiguos",
         "name": "Apellido",
         "stamps": "Más sellos"
-      }
+      },
+      "more": "Más filtros"
     },
     "table": {
       "caption": "Clientes ({total, plural, =1 {1 resultado} other {# resultados}})",
@@ -939,7 +935,8 @@
     },
     "manageTags": "Administrar etiquetas",
     "birthdayOn": "Cumpleaños: activo",
-    "birthdayOff": "Configurar cumpleaños"
+    "birthdayOff": "Configurar cumpleaños",
+    "searchPlaceholder": "Nombre o email"
   },
   "passLink": {
     "expiredTitle": "Este link ya no funciona",
