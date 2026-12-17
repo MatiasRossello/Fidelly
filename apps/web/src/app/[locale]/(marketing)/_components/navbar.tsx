@@ -15,7 +15,7 @@ import {
 } from "@fidelly/ui/components/sheet";
 
 import { Link, usePathname } from "@/i18n/navigation";
-import { appRoutes, sectionIds } from "@/lib/site";
+import { appRoutes, sectionHref, sectionIds } from "@/lib/site";
 
 import { BrandLogo } from "./brand-logo";
 import { ScrollProgress } from "./motion-primitives";
@@ -64,6 +64,9 @@ function LocaleSwitcher() {
 
 export function Navbar() {
   const t = useTranslations("Nav");
+  const locale = useLocale();
+  const onHome = usePathname() === "/";
+  const href = (id: string) => sectionHref(id, { onHome, locale });
   return (
     <header className="fixed inset-x-0 top-0 z-40 border-b border-border/60 bg-background/75 backdrop-blur-xl">
       <div className="mx-auto flex h-16 max-w-6xl items-center justify-between gap-4 px-4 sm:h-18 sm:px-8">
@@ -74,7 +77,7 @@ export function Navbar() {
             {NAV_ITEMS.map((item) => (
               <li key={item.id}>
                 <a
-                  href={`#${item.id}`}
+                  href={href(item.id)}
                   className="rounded-full px-3.5 py-2 text-sm font-medium text-muted-foreground transition-colors hover:bg-primary-soft hover:text-primary-soft-foreground"
                 >
                   {t(item.key)}
@@ -109,7 +112,7 @@ export function Navbar() {
                     <li key={item.id}>
                       <SheetClose asChild>
                         <a
-                          href={`#${item.id}`}
+                          href={href(item.id)}
                           className="block rounded-xl px-3 py-3 text-base font-semibold transition-colors hover:bg-primary-soft hover:text-primary-soft-foreground"
                         >
                           {t(item.key)}

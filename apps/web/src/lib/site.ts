@@ -37,3 +37,12 @@ export const sectionIds = {
   pricing: "precios",
   faq: "preguntas",
 } as const;
+
+/**
+ * Link to a landing section: a plain anchor on the home page, the home page plus the anchor
+ * anywhere else (the pages of each business type share the navbar and the footer).
+ */
+export function sectionHref(id: string, where: { onHome: boolean; locale: string }): string {
+  if (where.onHome) return `#${id}`;
+  return `${where.locale === "en" ? "/en" : "/"}#${id}`;
+}

@@ -1116,9 +1116,8 @@
     "expiredBody": "Links to add the pass last 10 minutes. Ask the business to show you a new one."
   },
   "Metadata": {
-    "title": "Fidelly — Loyalty cards in Apple and Google Wallet",
-    "description": "Create your shop's stamp card in minutes. Customers save it on their phone, collect stamps on every visit and come back for their reward.",
-    "ogAlt": "Fidelly: stamp loyalty cards"
+    "title": "Digital loyalty cards for local businesses | Fidelly",
+    "description": "Create your business's digital stamp card in minutes. Customers save it in Apple Wallet or Google Wallet, collect stamps on every visit and come back for their reward. No apps."
   },
   "Common": {
     "skipToContent": "Skip to content",
@@ -1323,7 +1322,8 @@
     "privacy": "Privacy policy",
     "terms": "Terms and conditions",
     "rights": "© {year} Fidelly. All rights reserved.",
-    "madeIn": "Made with love in Argentina 🇦🇷"
+    "madeIn": "Made with love in Argentina 🇦🇷",
+    "industries": "Businesses"
   },
   "Legal": {
     "draft": "Draft pending legal review",
@@ -1513,5 +1513,193 @@
       "daily_limit": "This branch already sent a campaign today. Try tomorrow.",
       "no_recipients": "Nobody with marketing consent would receive it."
     }
+  },
+  "Industries": {
+    "section": {
+      "eyebrow": "For your business",
+      "title": "Made for neighborhood businesses",
+      "subtitle": "See how the digital stamp card works for businesses like yours.",
+      "more": "See how it works for {name}"
+    },
+    "breadcrumbHome": "Home",
+    "common": {
+      "benefitsEyebrow": "Why it works",
+      "benefitsTitle": "Why Fidelly works for {name}",
+      "exampleEyebrow": "An example",
+      "exampleTitle": "What your program looks like",
+      "exampleStamps": "Stamps for the reward",
+      "exampleReward": "Reward",
+      "faqEyebrow": "FAQ",
+      "faqTitle": "What people ask us",
+      "ctaButton": "Create my card",
+      "otherTitle": "Other businesses"
+    },
+    "items": {
+      "cafeterias": {
+        "name": "coffee shops",
+        "metaTitle": "Digital stamp card for coffee shops | Fidelly",
+        "metaDescription": "The classic \"buy 10 coffees, get one free\" card, now on your customers' phones. For coffee shops and bakeries in Argentina, in Apple Wallet and Google Wallet.",
+        "badge": "For coffee shops and bakeries",
+        "title": "Digital stamp card for coffee shops",
+        "subtitle": "Your everyday customers collect stamps on their phones and come back for their free coffee. No paper card that gets wet, lost or faked.",
+        "benefits": {
+          "a": {
+            "title": "Customers who come back every morning",
+            "body": "A reward within reach is the best reason to pick your coffee over the one on the corner."
+          },
+          "b": {
+            "title": "Stamp without slowing the line",
+            "body": "Scan the code on the phone at the counter and the stamp shows up on the card right away."
+          },
+          "c": {
+            "title": "Reminders at the door",
+            "body": "On iPhone, the card reminds customers they are near your coffee shop, only during opening hours."
+          }
+        },
+        "example": {
+          "program": "10",
+          "reward": "A free specialty coffee",
+          "note": "You can add rewards along the way, like a pastry at stamp 5."
+        },
+        "faq": {
+          "a": {
+            "q": "Do my customers need to download an app?",
+            "a": "No. The card is saved in Apple Wallet or Google Wallet, which come with the phone."
+          },
+          "b": {
+            "q": "Can I give a reward halfway?",
+            "a": "Yes. You can add up to 5 partial rewards, for example a pastry at stamp 5 and the free coffee at 10."
+          },
+          "c": {
+            "q": "What if I have several branches?",
+            "a": "Each branch has its own program and its own code for customers to join."
+          }
+        }
+      },
+      "peluquerias-y-barberias": {
+        "name": "hair salons and barbershops",
+        "metaTitle": "Loyalty card for hair salons and barbershops | Fidelly",
+        "metaDescription": "Reward the customers who keep coming back. A digital stamp card for hair salons, barbershops and beauty studios, in Apple Wallet and Google Wallet.",
+        "badge": "For hair salons, barbershops and beauty studios",
+        "title": "Loyalty card for hair salons and barbershops",
+        "subtitle": "Every haircut adds a stamp on your customer's phone. When the card is full, the next one is on you, and the customer stays with you.",
+        "benefits": {
+          "a": {
+            "title": "Appointments that repeat",
+            "body": "A half-filled card makes the next haircut happen at your place too."
+          },
+          "b": {
+            "title": "Birthday greetings",
+            "body": "On their birthday, the card shows a benefit and notifies the customer: perfect for a free treatment."
+          },
+          "c": {
+            "title": "Messages when you have openings",
+            "body": "With free slots, send a message to the cards of customers who agreed to receive news."
+          }
+        },
+        "example": {
+          "program": "6",
+          "reward": "A free haircut",
+          "note": "You can add a partial reward, like a free wash at stamp 3."
+        },
+        "faq": {
+          "a": {
+            "q": "Does it work for beauty and nail studios?",
+            "a": "Yes. Any service that repeats works with stamps: haircuts, color, manicure or waxing."
+          },
+          "b": {
+            "q": "How do I add a stamp?",
+            "a": "From the dashboard on your phone, open the scanner and read the code on the customer's card."
+          },
+          "c": {
+            "q": "Can extra stamps be added?",
+            "a": "No. Every stamp is added by the owner scanning the card, with a minimum time between stamps."
+          }
+        }
+      },
+      "restaurantes-y-heladerias": {
+        "name": "restaurants and ice cream shops",
+        "metaTitle": "Loyalty program for restaurants and ice cream shops | Fidelly",
+        "metaDescription": "A simple loyalty program for restaurants, ice cream shops and takeaways: a digital stamp card in Apple Wallet and Google Wallet, with rewards and campaigns.",
+        "badge": "For restaurants, ice cream shops and takeaways",
+        "title": "Loyalty program for restaurants and ice cream shops",
+        "subtitle": "Turn a weekend visit into a habit. Customers collect stamps with every purchase and come back for the free dessert, ice cream or meal.",
+        "benefits": {
+          "a": {
+            "title": "More visits per customer",
+            "body": "A reward in sight makes the next meal out happen at your place."
+          },
+          "b": {
+            "title": "Campaigns for slow days",
+            "body": "Send a message to your customers' cards on a rainy Tuesday or when you launch a new flavor."
+          },
+          "c": {
+            "title": "Clear statistics",
+            "body": "See how many customers come back, which days are busiest and how many rewards are redeemed."
+          }
+        },
+        "example": {
+          "program": "8",
+          "reward": "A free kilo of ice cream",
+          "note": "You can add a partial reward, like a cone at stamp 4."
+        },
+        "faq": {
+          "a": {
+            "q": "Does it work for delivery?",
+            "a": "Stamps are added by scanning the card in store, so it is designed for counter purchases."
+          },
+          "b": {
+            "q": "What data do you ask my customers for?",
+            "a": "Name, email and date of birth. Location is never asked for or stored."
+          },
+          "c": {
+            "q": "Can I send promotions?",
+            "a": "Yes, only to customers who agreed to receive news, with one message per day per branch."
+          }
+        }
+      },
+      "tiendas-y-lavaderos": {
+        "name": "shops and laundromats",
+        "metaTitle": "Digital loyalty card for shops and laundromats | Fidelly",
+        "metaDescription": "A digital stamp card for shops, kiosks, laundromats and neighborhood stores. Customers save it in Apple Wallet or Google Wallet and come back for their reward.",
+        "badge": "For shops, kiosks and laundromats",
+        "title": "Digital loyalty card for shops and laundromats",
+        "subtitle": "Reward repeat purchases. Every visit adds a stamp on your customer's phone and, once complete, they take home a reward.",
+        "benefits": {
+          "a": {
+            "title": "Loyal neighborhood customers",
+            "body": "A card on their phone gives customers one more reason to come back to your store."
+          },
+          "b": {
+            "title": "Nothing to print",
+            "body": "No paper cards or rubber stamps: everything happens on the phone and in your dashboard."
+          },
+          "c": {
+            "title": "Works on any phone",
+            "body": "The card is saved in Apple Wallet on iPhone and in Google Wallet on Android."
+          }
+        },
+        "example": {
+          "program": "10",
+          "reward": "A free wash",
+          "note": "You can add a partial reward, like 10% off at stamp 5."
+        },
+        "faq": {
+          "a": {
+            "q": "Is it a points card?",
+            "a": "It is a stamp card: each visit or purchase adds one, and at the total the customer earns the reward."
+          },
+          "b": {
+            "q": "How much does it cost?",
+            "a": "Pricing is per branch. We are finalizing the plans: sign up and we will let you know."
+          },
+          "c": {
+            "q": "What if a customer changes phones?",
+            "a": "From the customer's page you can reissue their card, with the stamps they already had."
+          }
+        }
+      }
+    },
+    "breadcrumbLabel": "Breadcrumb"
   }
 }
