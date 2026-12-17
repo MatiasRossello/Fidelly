@@ -24,7 +24,7 @@ interface Option {
 }
 
 /**
- * Write, preview, count and send a campaign (CLAUDE.md §2.5, §7 Campañas). The count is asked
+ * Write, count and send a campaign (CLAUDE.md §2.5, §7 Campañas). The count is asked
  * again whenever the audience changes, so the confirmation always says how many receive it.
  */
 export function CampaignComposer({
@@ -39,7 +39,6 @@ export function CampaignComposer({
   const branchId = useId();
   const tagId = useId();
   const messageId = useId();
-  const hintId = `${messageId}-hint`;
   const [branch, setBranch] = useState(branches[0]?.id ?? "");
   const [tag, setTag] = useState("");
   const [message, setMessage] = useState("");
@@ -77,7 +76,10 @@ export function CampaignComposer({
   };
 
   return (
-    <section aria-labelledby="campaign-compose" className="grid gap-5 surface-card p-5">
+    <section
+      aria-labelledby="campaign-compose"
+      className="grid w-full gap-5 surface-card p-5 sm:p-6"
+    >
       <h2 id="campaign-compose" className="text-xl">
         {t("composeTitle")}
       </h2>
@@ -117,7 +119,6 @@ export function CampaignComposer({
         <Label htmlFor={messageId}>{t("message")}</Label>
         <Textarea
           id={messageId}
-          aria-describedby={hintId}
           maxLength={CAMPAIGN_MESSAGE_MAX}
           rows={3}
           value={message}
@@ -126,25 +127,10 @@ export function CampaignComposer({
             setSent(false);
           }}
         />
-        <p id={hintId} className="flex justify-between text-sm text-muted-foreground">
-          <span>{t("messageHint")}</span>
-          <span>{t("counter", { count: message.length })}</span>
+        <p className="text-right text-sm text-muted-foreground">
+          {t("counter", { count: message.length })}
         </p>
       </div>
-
-      {trimmed === "" ? null : (
-        <figure className="grid gap-2">
-          <figcaption className="text-sm font-semibold text-muted-foreground">
-            {t("preview")}
-          </figcaption>
-          <div className="grid max-w-sm gap-1 rounded-2xl bg-primary p-4 text-primary-foreground">
-            <p className="text-xs font-semibold tracking-wide uppercase">{t("previewHeader")}</p>
-            <p className="text-sm">{trimmed}</p>
-          </div>
-        </figure>
-      )}
-
-      <p className="text-sm text-muted-foreground">{t("limitHint")}</p>
 
       <div aria-live="polite" aria-atomic="true" className="grid gap-3">
         {errors.map((text) => (
@@ -163,7 +149,6 @@ export function CampaignComposer({
           </p>
         ) : null}
       </div>
-      <p className="text-sm text-muted-foreground">{t("recipientsHint")}</p>
 
       <div className="flex flex-wrap gap-3">
         <Button

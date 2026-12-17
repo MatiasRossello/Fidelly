@@ -58,19 +58,10 @@ export function MilestoneList({
   const full = milestones.length >= MILESTONES_MAX;
   return (
     <div className="grid gap-3" role="group" aria-labelledby={titleId}>
-      <div className="grid gap-0.5">
-        <span id={titleId} className="text-sm font-medium">
-          {t("milestonesTitle")}
-        </span>
-        <span className="text-sm text-muted-foreground">
-          {t("milestonesHint", { max: MILESTONES_MAX })}
-        </span>
-      </div>
-      {milestones.length === 0 ? (
-        <p className="rounded-xl border border-dashed border-border px-4 py-3 text-sm text-muted-foreground">
-          {t("milestonesEmpty")}
-        </p>
-      ) : (
+      <span id={titleId} className="text-sm font-medium">
+        {t("milestonesTitle")}
+      </span>
+      {milestones.length === 0 ? null : (
         <ul className="grid gap-2">
           {milestones.map((milestone) => (
             <li

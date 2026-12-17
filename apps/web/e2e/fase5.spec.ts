@@ -123,7 +123,6 @@ test("a campaign counts and reaches only customers with marketing consent, once 
 
   await page.getByLabel("Mensaje").fill("2x1 en cafés este viernes");
   await expect(page.getByText("25 de 150")).toBeVisible();
-  await expect(page.getByText("2x1 en cafés este viernes").first()).toBeVisible();
   await page.getByRole("button", { name: "Contar destinatarios" }).click();
   await expect(page.getByText("La reciben 2 clientes")).toBeVisible();
 

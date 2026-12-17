@@ -452,7 +452,7 @@
     "programs": {
       "title": "Programs",
       "emptyTitle": "You haven't created programs yet",
-      "emptyBody": "A program defines how many stamps earn the reward and how the card looks."
+      "emptyBody": "Create your first stamp program."
     },
     "scanner": {
       "title": "Scanner",
@@ -603,7 +603,6 @@
     },
     "signup": {
       "title": "Customer sign-up",
-      "intro": "Share this link or put the QR on the counter: your customers join and save the card in their wallet.",
       "qrAlt": "QR code to join this program's card",
       "linkLabel": "Sign-up link",
       "copy": "Copy link",
@@ -612,7 +611,7 @@
       "downloadSvg": "Download SVG",
       "print": "Printable version",
       "fileName": "signup-qr-{program}",
-      "notActive": "This program is not active yet: the QR shows a notice until you activate it.",
+      "notActive": "Not active yet: the QR says there is no card until you activate it.",
       "printTitle": "Printable QR",
       "printNow": "Print"
     },
@@ -623,7 +622,7 @@
     },
     "poster": {
       "intro": "Pick a format, print it and put it on the counter or the window: customers scan and join.",
-      "notActive": "This program is not active yet: the QR shows a notice until you activate it.",
+      "notActive": "Not active yet: the QR says there is no card until you activate it.",
       "format": "Format",
       "formats": {
         "a4": "A4 poster",
@@ -650,17 +649,16 @@
   },
   "programs": {
     "new": "New program",
-    "newHint": "The program starts as a draft. When it's ready, activate it so customers can join.",
     "backToList": "Programs",
     "detailTitle": "Program",
     "created": "The program was created as a draft.",
     "summary": "{stamps} stamps · {reward}",
     "branchLine": "Branch: {branch}",
     "archivedBranch": "archived branch",
-    "archivedNotice": "This program is archived: it can't be edited or activated. To reuse it, duplicate it.",
-    "branchWithoutPrograms": "This branch has no programs yet.",
+    "archivedNotice": "This program is archived: it can no longer be edited. To reuse it, duplicate it.",
+    "branchWithoutPrograms": "No programs.",
     "noBranchesTitle": "Create a branch first",
-    "noBranchesBody": "Each program belongs to a branch. Create the first one to get started.",
+    "noBranchesBody": "Every program belongs to a branch.",
     "noBranchesAction": "Create branch",
     "status": {
       "draft": "Draft",
@@ -670,11 +668,11 @@
     "actions": {
       "activate": "Activate",
       "activateTitle": "Activate {name}?",
-      "activateBody": "New customers of this branch will join this program. Each branch can have only one active program.",
+      "activateBody": "New customers will join this program.",
       "activateConfirm": "Yes, activate",
       "archive": "Archive",
       "archiveTitle": "Archive {name}?",
-      "archiveBody": "This can't be undone. Cards in progress keep working until they're complete, but no new customers join.",
+      "archiveBody": "This cannot be undone.",
       "archiveConfirm": "Yes, archive",
       "duplicate": "Duplicate",
       "copyName": "{name} (copy)"
@@ -683,11 +681,11 @@
       "title": "Card images",
       "logo": {
         "label": "Program logo",
-        "hint": "PNG, up to 1 MB. Without one, the business logo is used."
+        "hint": "PNG, up to 1 MB."
       },
       "cover": {
         "label": "Cover image (optional)",
-        "hint": "Landscape PNG, up to 1 MB. Shown on the Android card and in the preview."
+        "hint": "Landscape PNG, up to 1 MB."
       }
     },
     "preview": {
@@ -707,11 +705,8 @@
       "branch": "Branch",
       "name": "Program name",
       "stampsRequired": "Stamps for the reward",
-      "stampsHint": "Between {min} and {max}.",
       "minMinutes": "Minimum minutes between stamps",
-      "minMinutesHint": "Avoids adding two stamps in a row by mistake. Recommended: 10.",
       "reward": "Reward",
-      "rewardHint": "For example: a free coffee.",
       "designTitle": "Card design",
       "backgroundColor": "Background colour",
       "foregroundColor": "Text colour",
@@ -741,15 +736,12 @@
       },
       "proximityTitle": "Nearby notice",
       "proximityEnabled": "Notify when the customer walks nearby",
-      "proximityHint": "The customer's wallet detects proximity; we never receive their location. The text only shows on iPhone.",
       "proximityNeedsLocation": "To turn it on, first confirm the branch location on the map (Settings → Branches).",
       "proximityText": "Notice text",
       "proximityTextHint": "{count, plural, one {# character left} other {# characters left}}.",
       "termsTitle": "Terms and conditions",
       "terms": "Terms and conditions",
-      "termsHint": "Short text shown on the back of the card.",
       "previewTitle": "Preview",
-      "previewHint": "This is how the card looks, with 3 sample stamps. Tap a stamp to give it a partial reward.",
       "create": "Create program",
       "save": "Save changes",
       "saved": "Your changes were saved.",
@@ -763,12 +755,8 @@
         "terms": "Up to 2000 characters.",
         "milestones": "Check the partial rewards: each on a different stamp, before the last one."
       },
-      "detailsDescription": "What the program is called and which branch it runs in.",
       "rewardsTitle": "Rewards",
-      "rewardsDescription": "The final reward and, if you like, rewards along the way so customers come back sooner.",
       "milestonesTitle": "Partial rewards",
-      "milestonesHint": "Up to {max}. Tap a stamp on the preview or add them here.",
-      "milestonesEmpty": "No partial rewards yet. For example: 10% off on the fifth visit.",
       "milestoneItem": "Stamp {stamp}",
       "addMilestone": "Add partial reward",
       "milestonesFull": "You already have {max} partial rewards, the maximum.",
@@ -777,7 +765,7 @@
       "milestoneDialog": {
         "title": "Reward at stamp {stamp}",
         "closedTitle": "Partial reward",
-        "description": "It is given at the counter when the customer reaches that stamp; the scanner tells you.",
+        "description": "The scanner tells you when the customer reaches this stamp.",
         "stamp": "Stamp",
         "stampOption": "Stamp {stamp}",
         "stampTaken": "Stamp {stamp} (already has a reward)",
@@ -789,16 +777,12 @@
         "remove": "Remove",
         "cancel": "Cancel"
       },
-      "designDescription": "The stamp icon and the card colours in the wallet.",
       "changeIcon": "Tap to change it",
       "iconsDone": "Done",
-      "proximityDescription": "A notice on the customer's phone when they pass near the branch.",
       "rulesTitle": "Rules and terms",
-      "rulesDescription": "How often a stamp can be added and the fine print on the back.",
       "termsEdit": "Tap to edit",
       "termsEmpty": "No terms yet.",
-      "defaultTerms": "Valid only at this branch. One stamp per visit. Stamps do not expire and cannot be exchanged for money. Rewards are given on reaching the stamp shown and cannot be combined with other offers.",
-      "previewHintReadOnly": "This is how the card looks, with 3 sample stamps."
+      "defaultTerms": "Valid only at this branch. One stamp per visit. Stamps do not expire and cannot be exchanged for money. Rewards are given on reaching the stamp shown and cannot be combined with other offers."
     },
     "archivedBranchesTitle": "Programs of archived branches",
     "milestonesCount": "{count, plural, one {# partial reward} other {# partial rewards}}"
@@ -923,7 +907,6 @@
     "unavailable": "This card isn't available right now. Please try again later."
   },
   "scanner": {
-    "intro": "Scan the customer's card QR to add a stamp or redeem the reward.",
     "branch": "Branch",
     "cameraHeading": "Scan a card",
     "startCamera": "Scan with the camera",
@@ -932,7 +915,6 @@
     "cameraError": "We couldn't open the camera. Check the browser permission or type the code.",
     "codeForm": "Find a card by its code",
     "codeLabel": "Card code",
-    "codeHint": "A connected reader types it, or you can paste it.",
     "lookup": "Find card",
     "resultLabel": "Scanned card",
     "anonymous": "Customer",
@@ -965,15 +947,9 @@
     "birthdayRedeemed": "Birthday benefit redeemed.",
     "milestoneReached": "Partial reward! Give them: {reward}",
     "nextMilestone": "Next reward at stamp {stamp}: {reward}",
-    "idleTitle": "Open the camera and point it at the QR on the customer's card.",
+    "idleTitle": "Camera off",
     "or": "or",
-    "scanAnother": "Scan another card",
-    "stepsTitle": "How it works",
-    "steps": {
-      "one": "Ask the customer to open their card on their phone.",
-      "two": "Scan the QR with the camera or type the code.",
-      "three": "Add the stamp or redeem the reward with one tap."
-    }
+    "scanAnother": "Scan another card"
   },
   "customers": {
     "intro": "People who joined your programs, with their card.",
@@ -1484,25 +1460,19 @@
     }
   },
   "campaigns": {
-    "intro": "Send a message to the customers of a branch who agreed to receive news. It arrives on the card in their wallet.",
     "composeTitle": "New campaign",
     "branch": "Branch",
     "tag": "Tag (optional)",
     "allCustomers": "All customers",
     "message": "Message",
-    "messageHint": "Up to 150 characters.",
     "counter": "{count} of 150",
-    "preview": "Preview",
-    "previewHeader": "News",
     "recipients": "{count, plural, =0 {Nobody would receive it} one {# customer receives it} other {# customers receive it}}",
-    "recipientsHint": "Only customers with marketing consent and the card in their wallet.",
     "count": "Count recipients",
     "send": "Send campaign",
     "sendTitle": "Send the campaign?",
-    "sendBody": "{count, plural, one {# customer receives it} other {# customers receive it}}. You can send one per branch per day.",
+    "sendBody": "{count, plural, one {# customer receives it} other {# customers receive it}}.",
     "sendConfirm": "Send",
     "sent": "The campaign is being sent.",
-    "limitHint": "Google shows up to 3 alerts per card per day: past that limit, the message reaches the card without an alert.",
     "historyTitle": "History",
     "historyEmptyTitle": "You haven't sent any campaigns yet",
     "historyEmptyBody": "Campaigns you send show up here with their date and reach.",

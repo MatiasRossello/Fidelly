@@ -32,6 +32,7 @@ export * from "./ports/wallet-publisher";
 export * from "./ports/strip-renderer";
 export * from "./ports/apple-pass-registry";
 export * from "./wallet/sync-card-pass";
+export * from "./card/stamp-layout";
 export * from "./card/stamps";
 export * from "./card/reissue";
 export * from "./ports/stamp-repository";

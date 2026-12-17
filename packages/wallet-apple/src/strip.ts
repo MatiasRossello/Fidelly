@@ -1,5 +1,5 @@
 import "server-only";
-import type { StripRenderer, StripRequest, StripScale } from "@fidelly/domain";
+import { stampRows, type StripRenderer, type StripRequest, type StripScale } from "@fidelly/domain";
 import sharp from "sharp";
 
 // Store card strip: 375 × 144 points (Apple "Pass Design and Creation").
@@ -11,11 +11,6 @@ const EARNED = "#FFE08A";
 const TICK = "#241D32";
 // Partial rewards ahead (ADR 0011): a soft butter disc with a small star, so they stand out.
 const MILESTONE_FILL = "#FFF2C9";
-
-function rowsFor(total: number): number {
-  if (total <= 10) return 1;
-  return total <= 20 ? 2 : 3;
-}
 
 /** Five-pointed star centred on (cx, cy). */
 function starPath(cx: number, cy: number, outer: number): string {
@@ -31,17 +26,23 @@ function starPath(cx: number, cy: number, outer: number): string {
 /** SVG of the strip in points; sharp rasterises it at the requested density. */
 export function stripSvg(request: StripRequest): string {
   const total = request.stampsRequired;
-  const rows = rowsFor(total);
-  const perRow = Math.ceil(total / rows);
-  const cell = Math.min((WIDTH - PADDING * 2) / perRow, (HEIGHT - PADDING * 2) / rows);
+  // At most five stamps per row (see stampRows); rows are centred.
+  const layout = stampRows(total);
+  const longest = Math.max(...layout);
+  const cell = Math.min((WIDTH - PADDING * 2) / longest, (HEIGHT - PADDING * 2) / layout.length);
   const radius = (cell * 0.8) / 2;
-  const offsetY = (HEIGHT - cell * rows) / 2;
+  const offsetY = (HEIGHT - cell * layout.length) / 2;
   const circles: string[] = [];
+  let row = 0;
+  let firstOfRow = 0;
   for (let index = 0; index < total; index += 1) {
-    const row = Math.floor(index / perRow);
-    const inRow = row === rows - 1 ? total - perRow * (rows - 1) : perRow;
+    if (index - firstOfRow >= (layout[row] ?? 0)) {
+      firstOfRow = index;
+      row += 1;
+    }
+    const inRow = layout[row] ?? 0;
     const offsetX = (WIDTH - cell * inRow) / 2;
-    const cx = offsetX + cell * (index % perRow) + cell / 2;
+    const cx = offsetX + cell * (index - firstOfRow) + cell / 2;
     const cy = offsetY + cell * row + cell / 2;
     if (index < request.stamps) {
       const tick = `M${String(cx - radius * 0.4)} ${String(cy)} l${String(radius * 0.3)} ${String(radius * 0.3)} l${String(radius * 0.55)} ${String(-radius * 0.6)}`;
