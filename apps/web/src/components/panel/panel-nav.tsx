@@ -60,9 +60,11 @@ const settingsItem = navItems.find((item) => item.key === "settings");
 /** Desktop and tablet (lg and up): fixed sidebar with every section. */
 export function Sidebar({
   businessName,
+  logoUrl,
   account,
 }: {
   readonly businessName: string;
+  readonly logoUrl: string | null;
   readonly account: Account;
 }) {
   const t = useTranslations("nav");
@@ -78,7 +80,17 @@ export function Sidebar({
           href={paths.businessSettings}
           className="flex min-w-0 items-center gap-3 rounded-2xl bg-primary-soft/60 p-2.5 transition-colors hover:bg-primary-soft"
         >
-          <Avatar name={businessName} size="sm" tone="reward" />
+          {logoUrl ? (
+            // Remote PNG from the public brand-assets bucket; next/image adds nothing here.
+            // eslint-disable-next-line @next/next/no-img-element
+            <img
+              src={logoUrl}
+              alt=""
+              className="size-8 shrink-0 rounded-full bg-surface object-contain"
+            />
+          ) : (
+            <Avatar name={businessName} size="sm" tone="reward" />
+          )}
           <span className="truncate text-sm font-semibold">{businessName}</span>
         </Link>
       </div>

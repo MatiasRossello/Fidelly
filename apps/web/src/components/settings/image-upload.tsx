@@ -21,7 +21,7 @@ export function ImageUpload({
   onRemove,
 }: {
   readonly label: string;
-  readonly hint: string;
+  readonly hint?: string;
   readonly currentUrl: string | null;
   readonly pending: boolean;
   readonly error: string | null;
@@ -56,7 +56,7 @@ export function ImageUpload({
             id={id}
             type="file"
             accept="image/png"
-            aria-describedby={`${id}-hint`}
+            aria-describedby={hint ? `${id}-hint` : undefined}
             disabled={pending}
             className="text-sm file:mr-3 file:rounded-lg file:border file:border-border file:bg-primary-soft file:px-3 file:py-2 file:font-medium file:text-primary-soft-foreground"
             onChange={(event) => {
@@ -75,9 +75,11 @@ export function ImageUpload({
               event.target.value = "";
             }}
           />
-          <p id={`${id}-hint`} className="text-sm text-muted-foreground">
-            {hint}
-          </p>
+          {hint ? (
+            <p id={`${id}-hint`} className="text-sm text-muted-foreground">
+              {hint}
+            </p>
+          ) : null}
         </div>
         {currentUrl ? (
           <Button type="button" variant="outline" disabled={pending} onClick={onRemove}>

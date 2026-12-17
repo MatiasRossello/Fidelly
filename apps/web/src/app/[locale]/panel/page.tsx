@@ -1,5 +1,5 @@
 import { Button } from "@fidelly/ui/components/button";
-import { CalendarRange, ChartColumn, LayoutDashboard, ScanLine } from "lucide-react";
+import { ChartColumn, LayoutDashboard, ScanLine } from "lucide-react";
 import { getFormatter, getTranslations } from "next-intl/server";
 import { InsightFilterBar } from "@/components/insights/insight-filter-bar";
 import { MainChart } from "@/components/insights/main-chart";
@@ -28,7 +28,6 @@ export default async function SummaryPage({ searchParams }: Props) {
   const insights = await loadInsights(owner, scope);
   const panel = await getTranslations("panel");
   const t = await getTranslations("insights");
-  const section = await getTranslations("sections.summary");
   const format = await getFormatter();
   const empty = insights.summary.customersTotal === 0 && insights.summary.stampsGiven === 0;
   const query = new URLSearchParams({
@@ -40,7 +39,16 @@ export default async function SummaryPage({ searchParams }: Props) {
     <div className="grid gap-6">
       <PageHeader
         title={panel("welcome", { business: owner.business.name })}
-        description={section("description")}
+        description={t("range", {
+          from: format.dateTime(insights.range.from, {
+            dateStyle: "medium",
+            timeZone: insights.timeZone,
+          }),
+          to: format.dateTime(insights.range.to, {
+            dateStyle: "medium",
+            timeZone: insights.timeZone,
+          }),
+        })}
         actions={
           <>
             {/* On phones the scanner is the raised button of the bottom bar. */}
@@ -58,19 +66,6 @@ export default async function SummaryPage({ searchParams }: Props) {
         branchId={insights.branch?.id ?? null}
         branches={insights.branches.map((branch) => ({ id: branch.id, name: branch.name }))}
       />
-      <p className="flex w-fit items-center gap-2 rounded-full bg-primary-soft px-3 py-1.5 text-sm font-medium text-primary-soft-foreground">
-        <CalendarRange aria-hidden="true" className="size-4" />
-        {t("range", {
-          from: format.dateTime(insights.range.from, {
-            dateStyle: "medium",
-            timeZone: insights.timeZone,
-          }),
-          to: format.dateTime(insights.range.to, {
-            dateStyle: "medium",
-            timeZone: insights.timeZone,
-          }),
-        })}
-      </p>
       {empty ? (
         <EmptyState
           icon={LayoutDashboard}

@@ -24,12 +24,7 @@ export default async function BusinessSettingsPage() {
         description={settings("businessDescription")}
         backLabel={settings("title")}
       />
-      <SettingsCard
-        id="logo"
-        icon={ImageIcon}
-        title={t("logoTitle")}
-        description={t("logoDescription")}
-      >
+      <SettingsCard id="logo" icon={ImageIcon} title={t("logoTitle")}>
         <BusinessLogo logoPath={business.logoPath} />
       </SettingsCard>
       <SettingsCard

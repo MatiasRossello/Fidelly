@@ -345,7 +345,6 @@
       "title": "Comercio",
       "logoTitle": "Logo",
       "logo": "Logo del comercio",
-      "logoHint": "PNG cuadrado, hasta 1 MB y 2000 píxeles de lado. Se usa en las tarjetas si el programa no tiene logo propio.",
       "nameTitle": "Datos del comercio",
       "identityTitle": "Identidad",
       "name": "Nombre del comercio",
@@ -390,7 +389,6 @@
           "validDays": "Elegí un número entero entre 1 y 60."
         }
       },
-      "logoDescription": "La imagen que identifica a tu comercio.",
       "nameDescription": "Nombre, idioma, colores de marca y contacto."
     },
     "app": {
@@ -1021,11 +1019,11 @@
     },
     "adjust": {
       "delta": "Sellos a sumar o quitar",
-      "deltaHint": "Usá un número negativo para quitar (por ejemplo, −1).",
       "reason": "Motivo",
-      "reasonHint": "Obligatorio. Queda en el registro de actividad.",
       "submit": "Guardar ajuste",
-      "saved": "Ajuste guardado: {stamps} de {required} sellos."
+      "saved": "Ajuste guardado: {stamps} de {required} sellos.",
+      "less": "Quitar un sello",
+      "more": "Sumar un sello"
     },
     "reissue": {
       "google": "Para Android",
@@ -1084,8 +1082,7 @@
     "export": {
       "button": "Exportar CSV",
       "busy": "Exportando…",
-      "done": "Se descargó un CSV con {count, plural, =1 {1 cliente} other {# clientes}}.",
-      "hint": "Incluye los filtros aplicados. Hasta 10.000 clientes."
+      "done": "Se descargó un CSV con {count, plural, =1 {1 cliente} other {# clientes}}."
     },
     "manageTags": "Administrar etiquetas",
     "birthdayOn": "Cumpleaños: activo",
@@ -1392,7 +1389,7 @@
         "12m": "Últimos 12 meses"
       }
     },
-    "range": "Del {from} al {to}",
+    "range": "{from} – {to}",
     "cards": {
       "customersTotal": "Clientes totales",
       "customersNew": "Clientes nuevos",
