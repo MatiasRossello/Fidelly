@@ -135,9 +135,10 @@ test("branch: closed day, split hours and overlap rejected", async () => {
 
   await expect(status("La sucursal se creó")).toBeVisible({ timeout: 15_000 });
   await expect(page.getByRole("heading", { level: 1, name: "Palermo" })).toBeVisible();
-  // The nearby notice is optional and off: no map and no pin asked for.
+  // The nearby notice is optional and off: the map shows the address, no pin is asked for.
   await expect(page.getByRole("switch", { name: "Aviso de cercanía" })).not.toBeChecked();
-  await expect(page.locator(".maplibregl-canvas")).toHaveCount(0);
+  await expect(page.getByText("Ubicación sin confirmar")).toHaveCount(0);
+  await expect(page.getByRole("button", { name: "Confirmar ubicación" })).toHaveCount(0);
   const [created] = await sql<{ province: string; timezone: string }[]>`
     select province, timezone from public.branches where business_id = ${businessId}`;
   expect(created).toEqual({ province: "mendoza", timezone: "America/Argentina/Mendoza" });

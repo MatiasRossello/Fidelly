@@ -278,17 +278,17 @@ Paleta "Violet & Butter". Usá estos valores como tokens de Tailwind/CSS (no hex
 
 | Token | Claro | Oscuro | Uso |
 |---|---|---|---|
-| `primary` | Fidelly Violet `#603BC2` | `#FFFFFF` (texto `#4A2AA3`) | Marca, botones principales, enlaces, elementos activos |
+| `primary` | Fidelly Violet `#603BC2` | `#B7A1F9` (texto `#16131F`) | Marca, botones principales, enlaces, elementos activos |
 | `accent` | Butter Yellow `#FFE08A` | `#FFE08A` | Recompensas, beneficios, destacados (nunca texto sobre fondo claro) |
 | `accent-soft` | Soft Butter `#FFF2C9` | — | Fondos de destacados, ilustraciones |
-| `primary-soft` | Soft Violet `#EAE2FF` | `#4A2BA6` | Tarjetas, seleccionados, fondos secundarios |
-| `background` | Warm White `#FFFDF6` | Deep Violet `#3D2192` | Fondo principal |
-| `surface` | Pure White `#FFFFFF` | `#4A2BA6` | Tarjetas, paneles |
-| `surface-elevated` | `#FFFFFF` | `#5735B8` | Componentes secundarios, interactivos |
-| `foreground` | Deep Plum `#241D32` | `#FFFFFF` | Texto principal (nunca negro puro) |
-| `muted-foreground` | `#62596F` | `#DDD3FF` | Texto secundario |
+| `primary-soft` | Soft Violet `#EAE2FF` | `#2E2747` | Tarjetas, seleccionados, fondos secundarios |
+| `background` | Warm White `#FFFDF6` | Ciruela casi negro `#16131F` | Fondo principal |
+| `surface` | Pure White `#FFFFFF` | `#201C2C` | Tarjetas, paneles |
+| `surface-elevated` | `#FFFFFF` | `#2A2539` | Componentes secundarios, interactivos |
+| `foreground` | Deep Plum `#241D32` | `#F5F3FA` | Texto principal (nunca negro puro) |
+| `muted-foreground` | `#62596F` | `#B9B1CA` | Texto secundario |
 
-- El modo oscuro es **inverso**: el fondo es un violeta profundo con capas de violeta más claras encima, el blanco toma el rol de `primary` y el amarillo resalta (frases destacadas y etiquetas de sección).
+- El modo oscuro es **ciruela casi negro** (decisión del 2026-12-16): fondo `#16131F` con capas apenas más claras encima, el violeta (aclarado para el contraste) solo en acciones y detalles, y el amarillo para premios y destacados.
 - Proporción aproximada: 50 % fondos neutros, 30 % violeta, 15 % amarillo, 5 % Deep Plum.
 - Sin degradados excesivos, sin colores saturados adicionales, sin efectos innecesarios.
 - Tipografía: Plus Jakarta Sans (Google Fonts, vía `next/font`): 800 para títulos y marca, 400–500 para texto.

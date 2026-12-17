@@ -1,7 +1,7 @@
+import { Tags } from "lucide-react";
 import { getTranslations } from "next-intl/server";
-import { BackLink } from "@/components/panel/back-link";
+import { SettingsHeader } from "@/components/settings/settings-ui";
 import { TagsManager } from "@/components/tags/tags-manager";
-import { paths } from "@/lib/paths";
 import { requireOwner } from "@/server/auth/guards";
 import { loadTags } from "@/server/panel-data";
 
@@ -17,12 +17,13 @@ export default async function TagsPage() {
   const t = await getTranslations("tags");
   const settings = await getTranslations("sections.settings");
   return (
-    <div className="grid max-w-2xl gap-6">
-      <BackLink href={paths.settings}>{settings("title")}</BackLink>
-      <div className="grid gap-1">
-        <h1 className="text-3xl">{t("title")}</h1>
-        <p className="text-muted-foreground">{t("intro")}</p>
-      </div>
+    <div className="grid max-w-3xl gap-6">
+      <SettingsHeader
+        icon={Tags}
+        title={t("title")}
+        description={t("intro")}
+        backLabel={settings("title")}
+      />
       <TagsManager tags={tags.map((tag) => ({ id: tag.id, name: tag.name }))} />
     </div>
   );

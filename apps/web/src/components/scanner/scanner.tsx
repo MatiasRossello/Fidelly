@@ -3,7 +3,19 @@
 import { Button } from "@fidelly/ui/components/button";
 import { Label } from "@fidelly/ui/components/label";
 import { NativeSelect, NativeSelectOption } from "@fidelly/ui/components/native-select";
-import { Cake, Camera, CameraOff, Gift, Stamp, PartyPopper } from "lucide-react";
+import {
+  Cake,
+  Camera,
+  CameraOff,
+  Check,
+  Gift,
+  PartyPopper,
+  QrCode,
+  RotateCcw,
+  ScanLine,
+  Search,
+  Stamp,
+} from "lucide-react";
 import { useAction } from "next-safe-action/hooks";
 import { useFormatter, useTranslations } from "next-intl";
 import { useEffect, useId, useRef, useState, useSyncExternalStore, type SubmitEvent } from "react";
@@ -185,76 +197,127 @@ export function Scanner({
   const name =
     card?.customerFirstName === "" || card === null ? t("anonymous") : card.customerFirstName;
 
-  return (
-    <div className="grid gap-6 md:max-w-xl">
-      {branches.length > 1 ? (
-        <div className="grid gap-1.5">
-          <Label htmlFor={branchSelectId}>{t("branch")}</Label>
-          <NativeSelect
-            id={branchSelectId}
-            className="w-full"
-            value={branchId}
-            onChange={(event) => {
-              remember(event.target.value);
-              setCurrent(null);
-            }}
-          >
-            {branches.map((branch) => (
-              <NativeSelectOption key={branch.id} value={branch.id}>
-                {branch.name}
-              </NativeSelectOption>
-            ))}
-          </NativeSelect>
-        </div>
-      ) : null}
+  // On a phone the result sits below the camera: bring it into view after each lookup.
+  const resultRef = useRef<HTMLDivElement>(null);
+  const shownToken = current?.token ?? null;
+  useEffect(() => {
+    if (shownToken === null || resultRef.current === null) return;
+    const reduce = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+    resultRef.current.scrollIntoView({ block: "nearest", behavior: reduce ? "auto" : "smooth" });
+  }, [shownToken]);
 
-      <section aria-labelledby="scanner-camera" className="grid gap-3">
-        <h2 id="scanner-camera" className="sr-only">
-          {t("cameraHeading")}
-        </h2>
-        <div
-          className={
-            cameraOn
-              ? "overflow-hidden rounded-2xl border border-border bg-foreground/90"
-              : "hidden"
-          }
-        >
-          <video ref={videoRef} className="aspect-square w-full object-cover" muted playsInline />
+  return (
+    <div className="grid gap-6 lg:grid-cols-2 lg:items-start">
+      <section aria-labelledby="scanner-camera" className="grid gap-5 surface-card p-4 sm:p-5">
+        <div className="flex flex-wrap items-center justify-between gap-3">
+          <h2 id="scanner-camera" className="flex items-center gap-2 text-lg font-bold">
+            <ScanLine aria-hidden="true" className="size-5 text-primary" />
+            {t("cameraHeading")}
+          </h2>
+          {branches.length > 1 ? (
+            <div className="flex items-center gap-2">
+              <Label htmlFor={branchSelectId} className="text-sm text-muted-foreground">
+                {t("branch")}
+              </Label>
+              <NativeSelect
+                id={branchSelectId}
+                value={branchId}
+                onChange={(event) => {
+                  remember(event.target.value);
+                  setCurrent(null);
+                }}
+              >
+                {branches.map((branch) => (
+                  <NativeSelectOption key={branch.id} value={branch.id}>
+                    {branch.name}
+                  </NativeSelectOption>
+                ))}
+              </NativeSelect>
+            </div>
+          ) : null}
         </div>
-        <Button
-          type="button"
-          size="lg"
-          className="h-14 text-base"
-          variant={cameraOn ? "outline" : "default"}
-          onClick={() => {
-            setCameraFailed(false);
-            setCameraOn((on) => !on);
-          }}
-        >
-          {cameraOn ? <CameraOff aria-hidden="true" /> : <Camera aria-hidden="true" />}
-          {cameraOn ? t("stopCamera") : t("startCamera")}
-        </Button>
-        {cameraOn ? <p className="text-sm text-muted-foreground">{t("cameraHint")}</p> : null}
+
+        <div className="relative aspect-square w-full overflow-hidden rounded-2xl bg-device-frame sm:aspect-[4/3] lg:aspect-square">
+          <video
+            ref={videoRef}
+            className={cameraOn ? "size-full object-cover" : "hidden"}
+            muted
+            playsInline
+          />
+          {cameraOn ? (
+            <>
+              <ScanFrame />
+              <p className="absolute inset-x-0 bottom-20 px-4 text-center text-sm font-medium text-white drop-shadow">
+                {t("cameraHint")}
+              </p>
+              <div className="absolute inset-x-0 bottom-4 flex justify-center">
+                <Button
+                  type="button"
+                  variant="secondary"
+                  className="h-11"
+                  onClick={() => {
+                    setCameraOn(false);
+                  }}
+                >
+                  <CameraOff aria-hidden="true" />
+                  {t("stopCamera")}
+                </Button>
+              </div>
+            </>
+          ) : (
+            <div className="absolute inset-0 grid place-items-center p-6 text-center">
+              <div className="grid justify-items-center gap-4">
+                <span className="grid size-20 place-items-center rounded-3xl bg-white/10 text-white ring-1 ring-white/20">
+                  <QrCode aria-hidden="true" className="size-10" />
+                </span>
+                <p className="max-w-xs text-base font-semibold text-white">{t("idleTitle")}</p>
+                <Button
+                  type="button"
+                  size="lg"
+                  className="h-14 bg-accent px-6 text-base text-accent-foreground hover:bg-accent/90"
+                  onClick={() => {
+                    setCameraFailed(false);
+                    setCameraOn(true);
+                  }}
+                >
+                  <Camera aria-hidden="true" />
+                  {t("startCamera")}
+                </Button>
+              </div>
+            </div>
+          )}
+        </div>
         {cameraFailed ? <FormMessage tone="error">{t("cameraError")}</FormMessage> : null}
+
+        <div className="flex items-center gap-3 text-xs font-semibold tracking-[0.12em] text-muted-foreground uppercase">
+          <span className="h-px grow bg-border" />
+          {t("or")}
+          <span className="h-px grow bg-border" />
+        </div>
+
+        <form onSubmit={onSubmit} className="grid gap-2" aria-label={t("codeForm")}>
+          <div className="flex items-end gap-2">
+            <div className="min-w-0 grow">
+              <Field
+                name="code"
+                label={t("codeLabel")}
+                autoComplete="off"
+                autoCapitalize="none"
+                spellCheck={false}
+                required
+              />
+            </div>
+            <Button type="submit" variant="outline" className="h-10" disabled={pending}>
+              <Search aria-hidden="true" />
+              {t("lookup")}
+            </Button>
+          </div>
+          <p className="text-xs text-muted-foreground">{t("codeHint")}</p>
+        </form>
       </section>
 
-      <form onSubmit={onSubmit} className="grid gap-3" aria-label={t("codeForm")}>
-        <Field
-          name="code"
-          label={t("codeLabel")}
-          hint={t("codeHint")}
-          autoComplete="off"
-          autoCapitalize="none"
-          spellCheck={false}
-          required
-        />
-        <Button type="submit" variant="outline" disabled={pending}>
-          {t("lookup")}
-        </Button>
-      </form>
-
       {/* Everything the counter needs to hear after a scan (CLAUDE.md §7, aria-live). */}
-      <div aria-live="polite" aria-atomic="true" className="grid gap-4">
+      <div ref={resultRef} aria-live="polite" aria-atomic="true" className="grid scroll-mt-6 gap-4">
         {errors.map((message) => (
           <FormMessage key={message} tone="error">
             {message}
@@ -274,10 +337,10 @@ export function Scanner({
         ) : null}
         {current?.done === "stamped" && card?.milestoneReached ? (
           <p
-            className="rounded-xl border-2 border-accent bg-accent px-4 py-3 text-lg font-bold text-accent-foreground"
+            className="flex items-center gap-3 rounded-2xl border-2 border-accent bg-accent px-4 py-4 text-lg font-bold text-accent-foreground"
             data-testid="milestone-reached"
           >
-            <PartyPopper aria-hidden="true" className="mr-2 inline size-5 align-text-bottom" />
+            <PartyPopper aria-hidden="true" className="size-6 shrink-0" />
             {t("milestoneReached", { reward: card.milestoneReached.reward })}
           </p>
         ) : null}
@@ -289,16 +352,33 @@ export function Scanner({
         ) : null}
 
         {card ? (
-          <article aria-label={t("resultLabel")} className="grid gap-4 surface-card p-5">
-            <div className="grid gap-1">
-              <p className="text-2xl font-extrabold">{name}</p>
-              <p className="text-sm text-muted-foreground">{card.programName}</p>
+          <article aria-label={t("resultLabel")} className="grid gap-5 surface-card p-5 sm:p-6">
+            <div className="flex items-center gap-4">
+              <span
+                aria-hidden="true"
+                className="grid size-14 shrink-0 place-items-center rounded-full bg-primary-soft text-2xl font-extrabold text-primary"
+              >
+                {name.charAt(0).toUpperCase()}
+              </span>
+              <div className="grid min-w-0 grow gap-0.5">
+                <p className="truncate text-2xl font-extrabold">{name}</p>
+                <p className="truncate text-sm text-muted-foreground">{card.programName}</p>
+              </div>
             </div>
-            <p className="text-lg">
-              {t("progress", { stamps: card.stamps, required: card.stampsRequired })}
-            </p>
+
+            <div className="grid gap-3 rounded-2xl bg-primary-soft/50 p-4">
+              <p className="text-lg font-semibold">
+                {t("progress", { stamps: card.stamps, required: card.stampsRequired })}
+              </p>
+              <StampDots
+                stamps={card.stamps}
+                required={card.stampsRequired}
+                nextRewardAt={card.status === "in_progress" ? card.nextReward.stamp : null}
+              />
+            </div>
+
             {card.status === "in_progress" && card.nextReward.stamp < card.stampsRequired ? (
-              <p className="flex items-center gap-2 rounded-xl bg-accent-soft px-4 py-2 text-sm text-accent-soft-foreground">
+              <p className="flex items-center gap-2 rounded-xl bg-accent-soft px-4 py-2.5 text-sm font-medium text-accent-soft-foreground">
                 <Gift aria-hidden="true" className="size-4 shrink-0" />
                 {t("nextMilestone", {
                   stamp: card.nextReward.stamp,
@@ -307,18 +387,18 @@ export function Scanner({
               </p>
             ) : null}
             {card.status === "reward_available" ? (
-              <p className="rounded-xl bg-accent px-4 py-3 font-semibold text-accent-foreground">
-                <Gift aria-hidden="true" className="mr-2 inline size-5 align-text-bottom" />
+              <p className="flex items-center gap-3 rounded-2xl bg-accent px-4 py-3 font-semibold text-accent-foreground">
+                <Gift aria-hidden="true" className="size-5 shrink-0" />
                 {t("rewardReady", { reward: card.rewardDescription })}
               </p>
             ) : null}
             {card.birthdayBenefit ? (
-              <div className="grid gap-3 rounded-xl bg-accent-soft p-4 text-foreground">
-                <p className="font-semibold">
-                  <Cake aria-hidden="true" className="mr-2 inline size-5 align-text-bottom" />
+              <div className="grid gap-3 rounded-2xl border border-accent/60 bg-accent-soft p-4 text-accent-soft-foreground">
+                <p className="flex items-center gap-2 font-semibold">
+                  <Cake aria-hidden="true" className="size-5 shrink-0" />
                   {t("birthdayReady", { benefit: card.birthdayBenefit.text })}
                 </p>
-                <p className="text-sm text-muted-foreground">
+                <p className="text-sm">
                   {t("birthdayUntil", {
                     date: format.dateTime(new Date(card.birthdayBenefit.expiresAt), {
                       dateStyle: "medium",
@@ -366,9 +446,91 @@ export function Scanner({
                 {t("addStamp")}
               </Button>
             )}
+            <Button
+              type="button"
+              variant="ghost"
+              onClick={() => {
+                setCurrent(null);
+                setCameraFailed(false);
+                setCameraOn(true);
+              }}
+            >
+              <RotateCcw aria-hidden="true" />
+              {t("scanAnother")}
+            </Button>
           </article>
+        ) : current === null ? (
+          <div className="grid gap-4 rounded-2xl border-2 border-dashed border-border p-6">
+            <p className="font-semibold">{t("stepsTitle")}</p>
+            <ol className="grid gap-3">
+              {(["one", "two", "three"] as const).map((step, index) => (
+                <li key={step} className="flex items-start gap-3 text-sm">
+                  <span
+                    aria-hidden="true"
+                    className="grid size-7 shrink-0 place-items-center rounded-full bg-primary-soft text-sm font-bold text-primary"
+                  >
+                    {index + 1}
+                  </span>
+                  <span className="pt-1">{t(`steps.${step}`)}</span>
+                </li>
+              ))}
+            </ol>
+          </div>
         ) : null}
       </div>
     </div>
+  );
+}
+
+/** The four corners of the camera frame plus the sweeping line. */
+function ScanFrame() {
+  const corner = "absolute size-12 border-accent";
+  return (
+    <div aria-hidden="true" className="pointer-events-none absolute inset-[14%]">
+      <span className={`${corner} top-0 left-0 rounded-tl-2xl border-t-4 border-l-4`} />
+      <span className={`${corner} top-0 right-0 rounded-tr-2xl border-t-4 border-r-4`} />
+      <span className={`${corner} bottom-0 left-0 rounded-bl-2xl border-b-4 border-l-4`} />
+      <span className={`${corner} right-0 bottom-0 rounded-br-2xl border-r-4 border-b-4`} />
+      <span className="absolute inset-x-3 h-0.5 rounded-full bg-accent shadow-[0_0_12px_2px_var(--accent)] motion-safe:animate-[scanner-sweep_2.4s_ease-in-out_infinite]" />
+    </div>
+  );
+}
+
+/**
+ * One dot per stamp: earned ones in Butter Yellow (the reward colour, CLAUDE.md §7), the next
+ * reward marked with a gift. Decorative: the text above says the same for screen readers.
+ */
+function StampDots({
+  stamps,
+  required,
+  nextRewardAt,
+}: {
+  readonly stamps: number;
+  readonly required: number;
+  readonly nextRewardAt: number | null;
+}) {
+  return (
+    <ol aria-hidden="true" className="flex flex-wrap gap-1.5">
+      {Array.from({ length: required }, (_, index) => {
+        const position = index + 1;
+        const earned = position <= stamps;
+        const reward = !earned && position === nextRewardAt;
+        return (
+          <li
+            key={position}
+            className={
+              earned
+                ? "grid size-8 place-items-center rounded-full bg-accent text-accent-foreground"
+                : reward
+                  ? "grid size-8 place-items-center rounded-full border-2 border-dashed border-accent text-accent-soft-foreground bg-accent-soft"
+                  : "grid size-8 place-items-center rounded-full border-2 border-border bg-surface"
+            }
+          >
+            {earned ? <Check className="size-4" strokeWidth={3} /> : null}
+            {reward ? <Gift className="size-4" /> : null}
+          </li>
+        );
+      })}
+    </ol>
   );
 }

@@ -68,7 +68,10 @@ export function BranchLocation({
   edited,
   location,
   onCityFound,
+  nearby,
 }: {
+  /** The nearby notice is on: only then the owner confirms the pin and it is saved. */
+  readonly nearby: boolean;
   /** The address as typed so far. */
   readonly query: GeocodeQuery;
   /** Whether to look the address up: true once the owner typed in it (or there is no pin). */
@@ -127,12 +130,14 @@ export function BranchLocation({
     <div className="grid gap-3">
       <div className="flex flex-wrap items-center justify-between gap-3">
         <p className="font-medium">{t("title")}</p>
-        <Badge variant={state.confirmed ? "default" : "secondary"}>
-          {state.confirmed ? <Lock aria-hidden="true" /> : null}
-          {state.confirmed ? t("confirmed") : t("unconfirmed")}
-        </Badge>
+        {nearby ? (
+          <Badge variant={state.confirmed ? "default" : "secondary"}>
+            {state.confirmed ? <Lock aria-hidden="true" /> : null}
+            {state.confirmed ? t("confirmed") : t("unconfirmed")}
+          </Badge>
+        ) : null}
       </div>
-      <p className="text-sm text-muted-foreground">{t("intro")}</p>
+      <p className="text-sm text-muted-foreground">{nearby ? t("intro") : t("previewIntro")}</p>
       <div aria-live="polite" className="grid gap-2">
         {state.pin === null && notice === null ? (
           <p className="text-sm text-muted-foreground">{t("waiting")}</p>
@@ -140,11 +145,13 @@ export function BranchLocation({
         {notice === "searching" ? (
           <p className="text-sm text-muted-foreground">{t("searching")}</p>
         ) : null}
-        {notice === "found" && !state.confirmed ? (
+        {nearby && notice === "found" && !state.confirmed ? (
           <FormMessage tone="info">{t("found")}</FormMessage>
         ) : null}
-        {notice === "notFound" ? <FormMessage tone="warning">{t("notFound")}</FormMessage> : null}
-        {notice === "unavailable" ? (
+        {nearby && notice === "notFound" ? (
+          <FormMessage tone="warning">{t("notFound")}</FormMessage>
+        ) : null}
+        {nearby && notice === "unavailable" ? (
           <FormMessage tone="warning">{t("unavailable")}</FormMessage>
         ) : null}
       </div>
@@ -157,7 +164,7 @@ export function BranchLocation({
           if (city.trim() === "") void locateTown(coordinates);
         }}
       />
-      {state.confirmed ? (
+      {!nearby ? null : state.confirmed ? (
         <p className="text-sm text-muted-foreground">{t("lockedHint")}</p>
       ) : (
         <>

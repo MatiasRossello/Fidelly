@@ -57,4 +57,4 @@ Los términos de Mapbox solo permiten guardar los resultados con la geocodificac
   - `apis.datos.gob.ar` se agrega a `connect-src` en la CSP.
   - Lo que se manda a Georef es la dirección del comercio, que es pública. No viaja ningún dato del cliente final.
   - Se pierde el rate limit propio de esas dos acciones; Georef aplica el suyo.
-- **El mapa es opcional:** el formulario de sucursal tiene el interruptor "Aviso de cercanía", apagado por defecto. Solo cuando está prendido se muestran el mapa y la búsqueda. Si se apaga, la sucursal se guarda sin ubicación. Una sucursal que ya tiene ubicación confirmada lo muestra prendido.
+- **La confirmación es opcional:** el formulario de sucursal muestra siempre el mapa con el pin que sale de la dirección. El interruptor "Aviso de cercanía" (apagado por defecto, prendido si la sucursal ya tiene ubicación confirmada) decide si el dueño confirma el pin y si se guarda. Apagado, la sucursal se guarda sin ubicación y no se pide nada.

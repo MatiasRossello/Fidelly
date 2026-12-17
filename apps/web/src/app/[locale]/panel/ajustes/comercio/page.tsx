@@ -1,8 +1,10 @@
 import { settingsOf } from "@fidelly/domain";
+import { Cake, ImageIcon, Store } from "lucide-react";
 import { getTranslations } from "next-intl/server";
 import { BirthdayForm } from "@/components/settings/birthday-form";
 import { BusinessForm } from "@/components/settings/business-form";
 import { BusinessLogo } from "@/components/settings/business-logo";
+import { SettingsCard, SettingsHeader } from "@/components/settings/settings-ui";
 import { requireOwner } from "@/server/auth/guards";
 
 export async function generateMetadata() {
@@ -13,32 +15,40 @@ export async function generateMetadata() {
 export default async function BusinessSettingsPage() {
   const { business } = await requireOwner();
   const t = await getTranslations("settings.business");
+  const settings = await getTranslations("sections.settings");
   return (
-    <div className="grid gap-8">
-      <h1 className="text-3xl">{t("title")}</h1>
-      <section aria-labelledby="logo-title" className="grid gap-3 surface-card p-6">
-        <h2 id="logo-title" className="text-xl">
-          {t("logoTitle")}
-        </h2>
-        <BusinessLogo logoPath={business.logoPath} />
-      </section>
-      <section aria-labelledby="business-title" className="grid gap-3 surface-card p-6">
-        <h2 id="business-title" className="text-xl">
-          {t("nameTitle")}
-        </h2>
-        <BusinessForm settings={settingsOf(business)} />
-      </section>
-      <section
-        id="cumpleanos"
-        aria-labelledby="birthday-title"
-        className="grid gap-3 surface-card p-6"
+    <div className="grid max-w-3xl gap-6">
+      <SettingsHeader
+        icon={Store}
+        title={t("title")}
+        description={settings("businessDescription")}
+        backLabel={settings("title")}
+      />
+      <SettingsCard
+        id="logo"
+        icon={ImageIcon}
+        title={t("logoTitle")}
+        description={t("logoDescription")}
       >
-        <h2 id="birthday-title" className="text-xl">
-          {t("birthday.title")}
-        </h2>
-        <p className="text-sm text-muted-foreground">{t("birthday.description")}</p>
+        <BusinessLogo logoPath={business.logoPath} />
+      </SettingsCard>
+      <SettingsCard
+        id="business"
+        icon={Store}
+        title={t("nameTitle")}
+        description={t("nameDescription")}
+      >
+        <BusinessForm settings={settingsOf(business)} />
+      </SettingsCard>
+      <SettingsCard
+        id="cumpleanos"
+        icon={Cake}
+        tone="butter"
+        title={t("birthday.title")}
+        description={t("birthday.description")}
+      >
         <BirthdayForm initial={business.birthday} />
-      </section>
+      </SettingsCard>
     </div>
   );
 }

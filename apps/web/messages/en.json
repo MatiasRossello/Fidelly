@@ -246,7 +246,9 @@
           "text": "Write the benefit (up to 120 characters).",
           "validDays": "Choose a whole number between 1 and 60."
         }
-      }
+      },
+      "logoDescription": "The image that identifies your business.",
+      "nameDescription": "Name, language, brand colours and contact."
     }
   },
   "nav": {
@@ -301,10 +303,13 @@
       "businessDescription": "Business name and details.",
       "accountDescription": "Password and two-step verification.",
       "branchesTitle": "Branches",
-      "branchesDescription": "Addresses, map location and opening hours.",
+      "branchesDescription": "Addresses, opening hours and nearby notice.",
       "activityTitle": "Activity log",
       "activityDescription": "Every change made in the panel.",
-      "tagsDescription": "Customer groups to filter the list and, later on, campaigns."
+      "tagsDescription": "Customer groups to filter the list and, later on, campaigns.",
+      "intro": "Everything about {name} in one place: details, branches, security and activity.",
+      "groupBusiness": "Your business",
+      "groupSecurity": "Security and activity"
     }
   },
   "state": {
@@ -319,9 +324,9 @@
   "branches": {
     "title": "Branches",
     "new": "New branch",
-    "newHint": "After creating it you can place it on the map.",
+    "newHint": "Fill in the address and opening hours. The nearby notice is optional.",
     "detailTitle": "Branch",
-    "created": "The branch was created. Now confirm its location on the map.",
+    "created": "The branch was created.",
     "emptyTitle": "You don't have branches yet",
     "emptyBody": "Each branch has its own address, opening hours and stamp program.",
     "form": {
@@ -417,7 +422,8 @@
       "waiting": "Type the street, number and city: the map finds the place by itself.",
       "searching": "Looking the address up…",
       "lockedHint": "The pin is fixed. If you change the address, it is placed again and you confirm it once more.",
-      "unavailable": "We couldn't look up the address right now. Tap the exact spot of your shop on the map and confirm it."
+      "unavailable": "We couldn't look up the address right now. Tap the exact spot of your shop on the map and confirm it.",
+      "previewIntro": "This is your branch on the map, from its address."
     },
     "archive": {
       "title": "Archive branch",
@@ -718,7 +724,7 @@
   "scanner": {
     "intro": "Scan the customer's card QR to add a stamp or redeem the reward.",
     "branch": "Branch",
-    "cameraHeading": "Camera",
+    "cameraHeading": "Scan a card",
     "startCamera": "Scan with the camera",
     "stopCamera": "Stop the camera",
     "cameraHint": "Point at the card's QR on the customer's phone.",
@@ -757,7 +763,16 @@
     "birthdayTitle": "Redeem {name}'s birthday benefit?",
     "birthdayRedeemed": "Birthday benefit redeemed.",
     "milestoneReached": "Partial reward! Give them: {reward}",
-    "nextMilestone": "Next reward at stamp {stamp}: {reward}"
+    "nextMilestone": "Next reward at stamp {stamp}: {reward}",
+    "idleTitle": "Open the camera and point it at the QR on the customer's card.",
+    "or": "or",
+    "scanAnother": "Scan another card",
+    "stepsTitle": "How it works",
+    "steps": {
+      "one": "Ask the customer to open their card on their phone.",
+      "two": "Scan the QR with the camera or type the code.",
+      "three": "Add the stamp or redeem the reward with one tap."
+    }
   },
   "customers": {
     "intro": "People who joined your programs, with their card.",
@@ -1152,7 +1167,6 @@
       }
     },
     "range": "From {from} to {to}",
-    "timezone": "Times in the {zone} time zone.",
     "cards": {
       "customersTotal": "Total customers",
       "customersNew": "New customers",

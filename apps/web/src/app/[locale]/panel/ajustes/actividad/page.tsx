@@ -4,8 +4,8 @@ import { NativeSelect, NativeSelectOption } from "@fidelly/ui/components/native-
 import { History } from "lucide-react";
 import { getFormatter, getTranslations } from "next-intl/server";
 import { z } from "zod";
-import { BackLink } from "@/components/panel/back-link";
 import { EmptyState } from "@/components/panel/empty-state";
+import { SettingsHeader } from "@/components/settings/settings-ui";
 import { Link } from "@/i18n/navigation";
 import { auditChanges } from "@/lib/audit-diff";
 import { paths } from "@/lib/paths";
@@ -60,9 +60,12 @@ export default async function ActivityPage({ searchParams }: Props) {
 
   return (
     <div className="grid gap-6">
-      <BackLink href={paths.settings}>{settings("title")}</BackLink>
-      <h1 className="text-3xl">{t("title")}</h1>
-      <p className="text-muted-foreground">{t("intro")}</p>
+      <SettingsHeader
+        icon={History}
+        title={t("title")}
+        description={t("intro")}
+        backLabel={settings("title")}
+      />
 
       <form method="get" className="grid gap-4 surface-card p-4 sm:grid-cols-4 sm:items-end">
         <div className="grid gap-1.5">
