@@ -100,10 +100,19 @@ test.beforeAll(async ({ browser }) => {
   await expect(ownerPage.getByRole("heading", { level: 1, name: "Centro" })).toBeVisible({
     timeout: 15_000,
   });
+  // A draft program is enough: the sign-up link belongs to the program (ADR 0013).
   const [branch] = await sql<{ business_id: string; join_code: string }[]>`
-    select b.business_id, b.join_code from public.branches b
-    join public.businesses bu on bu.id = b.business_id
-    where bu.name = ${owner.business}`;
+    with branch as (
+      select b.id, b.business_id from public.branches b
+      join public.businesses bu on bu.id = b.business_id
+      where bu.name = ${owner.business}
+    )
+    insert into public.programs (id, business_id, branch_id, name, stamps_required,
+      reward_description, background_color, foreground_color, label_color, stamp_icon)
+    select gen_random_uuid(), branch.business_id, branch.id, 'Café', 5, 'Un café',
+      '#603BC2', '#FFFFFF', '#FFE08A', 'coffee'
+    from branch
+    returning business_id, join_code`;
   businessId = branch?.business_id ?? "";
   joinCode = branch?.join_code ?? "";
 

@@ -1,7 +1,7 @@
--- Fase 2: anonymous sign-up through the branch link; customers, cards and passes isolated per
+-- Fase 2: anonymous sign-up through the program link; customers, cards and passes isolated per
 -- business; one card in progress per customer and branch (FASES.md, Fase 2).
 begin;
-select plan(25);
+select plan(26);
 
 select tests.create_user('owner-a-f2@fidelly.test') as a \gset user_
 select tests.create_user('owner-b-f2@fidelly.test') as b \gset user_
@@ -29,11 +29,23 @@ values (:'program_draft', :'business_b', :'branch_b', 'Borrador', 8, 'Algo', '#6
   '#FFE08A', 'star');
 select tests.as_postgres();
 
-select join_code as a from public.branches where id = :'branch_a' \gset code_
-select join_code as b from public.branches where id = :'branch_b' \gset code_
+select join_code as a from public.programs where id = :'program_a' \gset code_
+select join_code as b from public.programs where id = :'program_draft' \gset code_
 
-select matches(:'code_a'::text, '^[a-z2-7]{10}$', 'every branch gets a base32 join code');
-select isnt(:'code_a'::text, :'code_b'::text, 'join codes differ between branches');
+select matches(:'code_a'::text, '^[a-z2-7]{10}$', 'every program gets a base32 join code');
+select isnt(:'code_a'::text, :'code_b'::text, 'join codes differ between programs');
+
+-- A second program of the same branch gets its own code, so each QR belongs to one program.
+select tests.authenticate_as(:'user_a');
+insert into public.programs (id, business_id, branch_id, name, stamps_required, reward_description,
+  background_color, foreground_color, label_color, stamp_icon)
+values (gen_random_uuid(), :'business_a', :'branch_a', 'Otro', 5, 'Algo', '#603BC2',
+  '#FFFFFF', '#FFE08A', 'star');
+select tests.as_postgres();
+select is(
+  (select count(distinct join_code)::int from public.programs where branch_id = :'branch_a'),
+  2,
+  'two programs of one branch have two different join codes');
 
 -- The sign-up page and form run as anon.
 select tests.as_anon();
@@ -52,7 +64,7 @@ select ok(
 select ok(public.signup_branch('zzzzzzzzzz') is null, 'an unknown code finds nothing');
 select ok(
   public.signup_branch(:'code_b') -> 'program' = 'null'::jsonb,
-  'a branch without an active program shows none (drafts stay hidden)');
+  'a draft program shows none (drafts stay hidden)');
 
 select gen_random_uuid() as one \gset customer_
 select gen_random_uuid() as one \gset card_

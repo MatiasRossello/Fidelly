@@ -439,7 +439,7 @@
     "customers": {
       "title": "Customers",
       "emptyTitle": "You have no customers yet",
-      "emptyBody": "Customers show up here when they join with a branch QR code or link."
+      "emptyBody": "Customers show up here when they join with a program QR code or link."
     },
     "analytics": {
       "title": "Analytics",
@@ -601,14 +601,15 @@
     "signup": {
       "title": "Customer sign-up",
       "intro": "Share this link or put the QR on the counter: your customers join and save the card in their wallet.",
-      "qrAlt": "QR code to join this branch's card",
+      "qrAlt": "QR code to join this program's card",
       "linkLabel": "Sign-up link",
       "copy": "Copy link",
       "copied": "Link copied.",
       "downloadPng": "Download PNG",
       "downloadSvg": "Download SVG",
       "print": "Printable version",
-      "fileName": "signup-qr-{branch}",
+      "fileName": "signup-qr-{program}",
+      "notActive": "This program is not active yet: the QR shows a notice until you activate it.",
       "printTitle": "Printable QR",
       "printNow": "Print"
     },
@@ -619,7 +620,7 @@
     },
     "poster": {
       "intro": "Pick a format, print it and put it on the counter or the window: customers scan and join.",
-      "noProgram": "This branch has no active program yet: the poster shows no reward until you activate one.",
+      "notActive": "This program is not active yet: the QR shows a notice until you activate it.",
       "format": "Format",
       "formats": {
         "a4": "A4 poster",
@@ -979,7 +980,7 @@
     "progress": "{stamps}/{required}",
     "reward": "Reward",
     "emptyTitle": "No customers yet",
-    "emptyBody": "Share your branch's sign-up link or QR so people can join.",
+    "emptyBody": "Share your program's sign-up link or QR so people can join.",
     "emptyAction": "See branches",
     "noResultsTitle": "No results",
     "noResultsBody": "Nobody matches “{search}”.",
@@ -1250,7 +1251,7 @@
   },
   "Wallets": {
     "eyebrow": "Apple and Google Wallet",
-    "title": "Looks great on any phone",
+    "title": "Your card, in your customer's wallet",
     "subtitle": "We detect your customer's device and offer the right wallet. The card design is yours: logo, colors and reward.",
     "apple": "How it looks on iPhone",
     "google": "How it looks on Android",
@@ -1322,7 +1323,6 @@
     "privacy": "Privacy policy",
     "terms": "Terms and conditions",
     "rights": "© {year} Fidelly. All rights reserved.",
-    "madeIn": "Made with love in Argentina 🇦🇷",
     "industries": "Businesses"
   },
   "Legal": {
@@ -1427,6 +1427,7 @@
       "returnRateDetail": "Of those stamped in the period, how many came back again",
       "noData": "No data"
     },
+    "mainChartTitle": "Stamps in the period",
     "analyticsLink": "See analytics",
     "emptyTitle": "No activity yet",
     "emptyBody": "Once your customers join and start collecting stamps, your business metrics show up here.",

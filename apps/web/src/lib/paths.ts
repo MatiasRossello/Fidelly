@@ -40,12 +40,12 @@ export const paths = {
 
 /** Detail pages: `/panel/ajustes/sucursales/<id>`, `/panel/programas/<id>`. */
 export const branchPath = (id: string) => `${paths.branches}/${id}`;
-/** Printable sign-up QR of a branch. */
-export const branchPrintPath = (id: string) => `${paths.branches}/${id}/imprimir`;
 export const programPath = (id: string) => `${paths.programs}/${id}`;
+/** Printable sign-up QR of a program. */
+export const programPrintPath = (id: string) => `${paths.programs}/${id}/imprimir`;
 export const customerPath = (id: string) => `${paths.customers}/${id}`;
 export const adminBusinessPath = (id: string) => `${paths.adminBusinesses}/${id}`;
-/** Public sign-up page of a branch (its QR points here). */
+/** Public sign-up page of a program (its QR points here). */
 export const joinPath = (joinCode: string) => `${paths.join}/${joinCode}`;
 
 export function withLocale(locale: Locale, path: string): string {

@@ -113,9 +113,8 @@ export function SiteFooter({ onHome = true }: { onHome?: boolean }) {
           </ul>
         </nav>
       </div>
-      <div className="mx-auto mt-12 flex max-w-6xl flex-col gap-2 border-t border-border pt-6 text-sm text-muted-foreground sm:flex-row sm:justify-between">
+      <div className="mx-auto mt-12 flex max-w-6xl flex-col gap-2 border-t border-border pt-6 text-sm text-muted-foreground">
         <p>{t("rights", { year })}</p>
-        <p>{t("madeIn")}</p>
       </div>
     </footer>
   );

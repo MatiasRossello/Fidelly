@@ -2,6 +2,7 @@ import { Button } from "@fidelly/ui/components/button";
 import { CalendarRange, ChartColumn, LayoutDashboard, Megaphone, ScanLine } from "lucide-react";
 import { getFormatter, getTranslations } from "next-intl/server";
 import { InsightFilters } from "@/components/insights/insight-filters";
+import { MainChart } from "@/components/insights/main-chart";
 import { SummaryCards } from "@/components/insights/summary-cards";
 import { EmptyState } from "@/components/panel/empty-state";
 import { PageHeader } from "@/components/panel/page-header";
@@ -90,6 +91,7 @@ export default async function SummaryPage({ searchParams }: Props) {
       ) : (
         <>
           <SummaryCards summary={insights.summary} />
+          <MainChart series={insights.series} bucket={insights.range.bucket} />
           <Button asChild variant="ghost" className="w-fit text-primary">
             <Link href={`${paths.analytics}?${query}`}>
               <ChartColumn aria-hidden="true" />

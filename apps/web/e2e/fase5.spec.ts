@@ -99,9 +99,8 @@ test.beforeAll(async ({ browser, isMobile }) => {
   const [program] = await sql<
     { id: string; branch_id: string; business_id: string; join_code: string }[]
   >`
-    select p.id, p.branch_id, p.business_id, b.join_code from public.programs p
-    join public.branches b on b.id = p.branch_id
-    where b.id = ${branchId} and p.status = 'active'`;
+    select p.id, p.branch_id, p.business_id, p.join_code from public.programs p
+    where p.branch_id = ${branchId} and p.status = 'active'`;
   if (!program) throw new Error("program not found");
   programId = program.id;
   businessId = program.business_id;
