@@ -1,9 +1,13 @@
+import type { Metadata } from "next";
 import { getTranslations } from "next-intl/server";
 import type { ReactNode } from "react";
 import { AccountMenu } from "@/components/panel/account-menu";
 import { BottomNav, BrandLink, Sidebar } from "@/components/panel/panel-nav";
 import { requireOwner } from "@/server/auth/guards";
 import { displayNameOf } from "@/server/auth/session";
+
+/** The panel is private: never indexed (Fase 6, SEO). */
+export const metadata: Metadata = { robots: { index: false, follow: false } };
 
 /**
  * Panel shell (CLAUDE.md §7): sidebar from lg up, bottom bar on phones, skip link first in the

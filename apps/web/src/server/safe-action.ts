@@ -2,10 +2,11 @@ import "server-only";
 import {
   DrizzleAuditLogger,
   DrizzleBusinessRepository,
+  isPlatformAdmin,
   withRls,
   type Transaction,
 } from "@fidelly/db";
-import { userIdSchema, type Business, type UserId } from "@fidelly/domain";
+import { userIdSchema, type Business, type BusinessId, type UserId } from "@fidelly/domain";
 import { createSafeActionClient, type MiddlewareResult } from "next-safe-action";
 import { z } from "zod";
 import { getSessionClaims, sessionStep } from "@/server/auth/session";
@@ -59,6 +60,12 @@ export const actionErrorCodes = [
   "too_many_tags",
   "invalid_tag",
   "already_erased",
+  // Suspended business (Fase 6): the panel stops, the login explains it.
+  "business_suspended",
+  "account_suspended",
+  // Superadmin.
+  "invalid_status_change",
+  "job_not_retryable",
 ] as const;
 export type ActionErrorCode = (typeof actionErrorCodes)[number];
 
@@ -204,6 +211,8 @@ export const authedAction = baseClient.use(async ({ next, metadata }) => {
         request,
       ).findByMember(userId);
       if (!business) throw new ActionError("forbidden");
+      // The database refuses stamps too; this stops every other change first (Fase 6).
+      if (business.status === "suspended") throw new ActionError("business_suspended");
 
       const ctx: AuthedContext = { request, supabase, claims, userId, business, tx, recordChange };
       outcome = await next({ ctx });
@@ -234,5 +243,80 @@ export const authedAction = baseClient.use(async ({ next, metadata }) => {
     if (!(error instanceof RollbackSignal)) throw error;
   }
   if (!outcome) throw new Error("authedAction finished without a result");
+  return outcome;
+});
+
+/** One audited superadmin change: the affected business, if any, goes in the audit entry. */
+export interface AdminRecordedChange {
+  readonly businessId: BusinessId | null;
+  readonly entityId: string | null;
+  readonly before: unknown;
+  readonly after: unknown;
+}
+
+/** Context every adminAction receives. */
+export interface AdminContext {
+  readonly request: Awaited<ReturnType<typeof getRequestContext>>;
+  readonly claims: NonNullable<Awaited<ReturnType<typeof getSessionClaims>>>;
+  readonly userId: UserId;
+  /** RLS transaction with the superadmin's claims, shared with the audit entries. */
+  readonly tx: Transaction;
+  readonly recordChange: (change: AdminRecordedChange) => void;
+}
+
+/**
+ * Platform superadmin actions (FASES.md, Fase 6; ADR 0012). Same steps as authedAction, but
+ * instead of a business membership it demands a 2FA (aal2) session of a platform admin, and
+ * the audit entries carry `actor_kind = platform_admin`. Anyone else gets `forbidden`.
+ * There is no "act as a business": the superadmin never gets a business context.
+ */
+export const adminAction = baseClient.use(async ({ next, metadata }) => {
+  const supabase = await createSupabaseServerClient();
+  const claims = await getSessionClaims(supabase);
+  if (!claims) throw new ActionError("unauthenticated");
+  if (claims.aal !== "aal2") throw new ActionError("mfa_required");
+
+  const decision = await rateLimits.user.limit(`${metadata.action}:${claims.sub}`);
+  if (!decision.allowed) throw new ActionError("rate_limited");
+
+  const request = await getRequestContext();
+  const userId = userIdSchema.parse(claims.sub);
+  const changes: AdminRecordedChange[] = [];
+  const recordChange = (change: AdminRecordedChange) => {
+    if (!metadata.audit)
+      throw new Error(`${metadata.action} records changes without metadata.audit`);
+    changes.push(change);
+  };
+
+  let outcome: MiddlewareResult<ActionErrorCode, AdminContext> | undefined;
+  try {
+    await withRls(database(), claims, async (tx: Transaction) => {
+      if (!(await isPlatformAdmin(tx))) throw new ActionError("forbidden");
+      outcome = await next({ ctx: { request, claims, userId, tx, recordChange } });
+      const committed = outcome.success || outcome.navigationKind === "redirect";
+      if (!committed) throw new RollbackSignal();
+
+      if (metadata.audit) {
+        const audit = new DrizzleAuditLogger(tx);
+        for (const change of changes) {
+          await audit.record({
+            businessId: change.businessId,
+            actorId: userId,
+            actorKind: "platform_admin",
+            action: metadata.action,
+            entity: metadata.audit.entity,
+            entityId: change.entityId,
+            before: change.before,
+            after: change.after,
+            ip: request.ip,
+            userAgent: request.userAgent,
+          });
+        }
+      }
+    });
+  } catch (error) {
+    if (!(error instanceof RollbackSignal)) throw error;
+  }
+  if (!outcome) throw new Error("adminAction finished without a result");
   return outcome;
 });

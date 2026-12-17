@@ -1,6 +1,6 @@
 # Estado del proyecto
 
-Última actualización: 2026-12-16 · Rama de trabajo: `ezequiel` (mejoras en `mejoras-1` y `programas-2`)
+Última actualización: 2026-12-17 · Fase 6 en la rama `feat/fase-6`
 
 ## Fase 0 — Fundaciones y seguridad base
 
@@ -415,6 +415,66 @@ Además: e2e de Campañas, Escáner y ficha con axe en 390, 820 y 1280 px, en cl
 - **Al mover el pin solo se completa la ciudad:** Georef no devuelve la calle de un punto, solo la localidad. Por eso la regla de "conservar el número si la calle es la misma" no aplica.
 - **Rubros:** cafetería, restaurante, panadería, heladería, peluquería o barbería, estética, indumentaria, almacén y otro. Los comercios creados antes quedan sin rubro.
 - **Sucursales que ya existían:** conservan su provincia y su zona horaria.
+
+## Fase 6 — Superadmin y landing pública
+
+### Hecho
+
+- **Base de datos** (migración `20261220120000_platform_admin`, ADR 0012):
+  - funciones `security definer` para el superadmin: métricas globales, lista y ficha de comercios, cambio de estado y resolución de fallos. Todas empiezan con `private.require_platform_admin()` (2FA y fila en `platform_admins`) y no devuelven datos personales de clientes;
+  - **suspensión en la base:** un trigger rechaza (`FL003`) sellos, canjes, campañas y el canje del beneficio de cumpleaños de un comercio suspendido;
+  - `signup_branch` avisa si la sucursal está disponible (`available`).
+- **Dominio:** casos de uso `setBusinessStatus` (con motivo obligatorio) y `retryJobFailure` (solo `wallet/sync-card` y `campaign/deliver`, que se pueden repetir sin duplicar), más el puerto `PlatformAdminRepository`.
+- **Server actions:**
+  - cuarto envoltorio `adminAction`: aal2, superadmin comprobado en la transacción, rate limit, Zod y auditoría con `actor_kind = platform_admin`. Actualizados CLAUDE.md §6.1 y el lint;
+  - `authedAction` corta con `business_suspended` cuando el comercio está suspendido.
+- **Suspensión en la app:**
+  - el panel redirige a `/suspendido`;
+  - el login con contraseña se rechaza con "Tu cuenta está suspendida";
+  - la página de alta muestra un mensaje neutro, sin formulario.
+- **Panel de superadmin** (`/admin`, solo con 2FA):
+  - **Resumen:** métricas globales;
+  - **Comercios:** búsqueda, filtro por estado y paginación;
+  - **Ficha de un comercio:** sucursales, suspender o reactivar con motivo, y actividad reciente;
+  - **Fallos:** abiertos o resueltos, con reintento;
+  - **Actividad global:** con filtros, sin los valores de antes y después.
+  - No existe "entrar como" un comercio.
+- **Landing y SEO:**
+  - privacidad y términos pasan a borradores por secciones con marcadores "[A revisar por un abogado]";
+  - `robots.txt` excluye el panel, el superadmin, las pantallas de acceso, el alta, los pases y las API;
+  - `noindex` en los layouts del panel, del superadmin y de autenticación;
+  - canonical, sitemap y Open Graph con el dominio fidelly.com.ar (PR #24).
+
+### Criterios de aceptación
+
+| Criterio                                                                                                | Estado              | Evidencia                                                                                                                                                                                                                                                                                                                                                                                                                |
+| ------------------------------------------------------------------------------------------------------- | ------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| 1. Un dueño no puede acceder a rutas de superadmin                                                      | ✅                  | pgTAP `100_platform_admin` (un dueño, y un superadmin sin 2FA, reciben `42501` en cada función `admin_*`). e2e: sin 2FA, `/admin/*` lleva a `/seguridad`; con 2FA pero sin ser superadmin, da 404 (`auth.spec.ts`)                                                                                                                                                                                                       |
+| 2. Un comercio suspendido no puede iniciar sesión ni sumar sellos, y sus clientes ven un mensaje neutro | ✅                  | pgTAP (sellos y campañas rechazados con `FL003`, reactivación). e2e `fase6.spec.ts`: el escáner redirige a `/suspendido`, el login se rechaza, `/unirse` muestra "no está disponible por ahora" sin formulario, y al reactivar vuelve todo                                                                                                                                                                               |
+| 3. Lighthouse de 90 o más en las cuatro categorías                                                      | ✅ con una salvedad | Producción (fidelly.com.ar), celular: 97 / 100 / 100 / 92; computadora: 100 / 100 / 100 / 92. En local, computadora: 98–99 / 100 / 100 / 100. Celular con frenado real (DevTools): 96. Celular con la simulación (_lantern_): 85; la LCP real es de 172 ms, pero la simulación penaliza la intro de marca. El SEO de 92 en producción es por el `canonical`, que apunta a `*.vercel.app` hasta redesplegar con el PR #24 |
+
+Además:
+
+- e2e del superadmin con axe en 390, 820 y 1280 px, en claro y oscuro;
+- reintento de un fallo contra un stub de Inngest;
+- auditoría de la suspensión con el motivo.
+
+### Pendiente
+
+- **Supabase de la nube:** aplicar la migración `20261220120000_platform_admin`.
+- **Vercel:** `NEXT_PUBLIC_APP_URL=https://fidelly.com.ar` en producción y redesplegar; en Supabase Auth, el Site URL con el dominio nuevo.
+- **Crear el superadmin de producción.** Requiere el 2FA activado en esa cuenta:
+  ```sql
+  insert into public.platform_admins (user_id)
+  select id from auth.users where email = '<email del operador>';
+  ```
+- **Textos legales:** revisarlos con un abogado (los marcadores indican qué falta).
+
+### Supuestos tomados
+
+- Los pases que ya están en las wallets no se tocan al suspender: siguen visibles, pero no suman sellos (ADR 0012).
+- Un superadmin que además es dueño de un comercio usa `/panel` como dueño y `/admin` como operador; las dos áreas están separadas.
+- La actividad global no muestra los valores de antes y después, porque pueden tener datos personales de clientes.
 
 ## Mejoras — segunda tanda: programas (rama `programas-2`)
 

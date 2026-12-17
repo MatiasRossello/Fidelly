@@ -26,6 +26,11 @@ export const paths = {
   tags: "/panel/ajustes/etiquetas",
   installApp: "/panel/ajustes/app",
   admin: "/admin",
+  adminBusinesses: "/admin/comercios",
+  adminFailures: "/admin/fallos",
+  adminActivity: "/admin/actividad",
+  /** Where the owner of a suspended business lands (Fase 6). */
+  suspended: "/suspendido",
   privacy: "/privacidad",
   terms: "/terminos",
   join: "/unirse",
@@ -39,6 +44,7 @@ export const branchPath = (id: string) => `${paths.branches}/${id}`;
 export const branchPrintPath = (id: string) => `${paths.branches}/${id}/imprimir`;
 export const programPath = (id: string) => `${paths.programs}/${id}`;
 export const customerPath = (id: string) => `${paths.customers}/${id}`;
+export const adminBusinessPath = (id: string) => `${paths.adminBusinesses}/${id}`;
 /** Public sign-up page of a branch (its QR points here). */
 export const joinPath = (joinCode: string) => `${paths.join}/${joinCode}`;
 

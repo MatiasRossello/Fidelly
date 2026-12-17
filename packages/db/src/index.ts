@@ -14,6 +14,7 @@ export {
 export { DrizzleBranchRepository } from "./repositories/branch-repository";
 export { DrizzleProgramRepository, DrizzleProgramUsage } from "./repositories/program-repository";
 export { isPlatformAdmin } from "./queries/platform-admin";
+export { DrizzlePlatformAdminRepository } from "./repositories/platform-admin-repository";
 export {
   listAuditLog,
   type AuditLogEntry,
