@@ -119,7 +119,11 @@
       "too_many_tags": "Llegaste al máximo de 100 etiquetas. Borrá alguna que no uses.",
       "invalid_tag": "El nombre de la etiqueta tiene que tener entre 1 y 30 caracteres.",
       "already_erased": "Este cliente ya fue borrado.",
-      "invalid_birthday": "Revisá el beneficio de cumpleaños."
+      "invalid_birthday": "Revisá el beneficio de cumpleaños.",
+      "business_suspended": "Tu comercio está suspendido: no se pueden hacer cambios.",
+      "account_suspended": "Tu cuenta está suspendida. Contactá al equipo de Fidelly para resolverlo.",
+      "invalid_status_change": "Escribí el motivo del cambio (de 3 a 300 caracteres).",
+      "job_not_retryable": "Esta tarea no se puede reintentar desde acá."
     },
     "mfaSetup": {
       "title": "Verificación en dos pasos",
@@ -162,6 +166,11 @@
       "digit": "Un número",
       "met": "cumplido",
       "unmet": "falta"
+    },
+    "suspended": {
+      "title": "Cuenta suspendida",
+      "body": "El panel de {business} está suspendido por ahora: no se pueden sumar sellos ni hacer cambios, y no se suman clientes nuevos.",
+      "contact": "Si creés que es un error, contactá al equipo de Fidelly."
     }
   },
   "account": {
@@ -194,7 +203,142 @@
     "openScanner": "Abrir escáner"
   },
   "admin": {
-    "title": "Superadmin"
+    "title": "Superadmin",
+    "nav": {
+      "label": "Superadmin",
+      "badge": "Superadmin",
+      "summary": "Resumen",
+      "businesses": "Comercios",
+      "failures": "Fallos",
+      "activity": "Actividad"
+    },
+    "status": {
+      "active": "Activo",
+      "suspended": "Suspendido"
+    },
+    "summary": {
+      "title": "Resumen de la plataforma",
+      "description": "Cuentas de toda la plataforma. No incluye datos personales de los clientes.",
+      "businessesActive": "Comercios activos",
+      "businessesSuspended": "Comercios suspendidos",
+      "branches": "Sucursales",
+      "cards": "Tarjetas en wallets",
+      "cardsDetail": "{apple} en Apple · {google} en Google",
+      "stamps30d": "Sellos (30 días)",
+      "redemptions30d": "Premios canjeados (30 días)",
+      "openFailures": "Fallos de sincronización abiertos",
+      "openFailuresDetail": "Revisalos y reintentalos desde Fallos.",
+      "noFailures": "Todo sincronizado.",
+      "seeFailures": "Ver fallos"
+    },
+    "businesses": {
+      "title": "Comercios",
+      "description": "Todos los comercios de la plataforma, con sus sucursales y tarjetas.",
+      "search": "Buscar por nombre",
+      "status": "Estado",
+      "allStatuses": "Todos",
+      "statuses": {
+        "active": "Activos",
+        "suspended": "Suspendidos"
+      },
+      "apply": "Buscar",
+      "count": "{count, plural, =0 {Ningún comercio} one {# comercio} other {# comercios}}",
+      "emptyTitle": "No hay comercios con ese filtro",
+      "emptyBody": "Probá con otro nombre o con otro estado.",
+      "caption": "Comercios de la plataforma",
+      "columns": {
+        "name": "Comercio",
+        "status": "Estado",
+        "branches": "Sucursales",
+        "cards": "Tarjetas",
+        "createdAt": "Alta"
+      },
+      "pagination": "Páginas de comercios",
+      "previous": "Anterior",
+      "next": "Siguiente",
+      "page": "Página {page} de {pages}"
+    },
+    "business": {
+      "title": "Comercio",
+      "back": "Comercios",
+      "since": "En Fidelly desde el {date}.",
+      "branches": "{count, plural, =0 {Sin sucursales} one {# sucursal} other {# sucursales}}",
+      "noBranchesTitle": "Todavía no tiene sucursales",
+      "noBranchesBody": "El comercio se registró pero no cargó ninguna sucursal.",
+      "activeProgram": "Con programa activo",
+      "noActiveProgram": "Sin programa activo",
+      "cards": "{count, plural, one {# tarjeta} other {# tarjetas}}",
+      "recentActivity": "Actividad reciente",
+      "allActivity": "Ver toda la actividad"
+    },
+    "statusChange": {
+      "trigger": {
+        "suspended": "Suspender comercio",
+        "active": "Reactivar comercio"
+      },
+      "title": {
+        "suspended": "¿Suspender {business}?",
+        "active": "¿Reactivar {business}?"
+      },
+      "description": {
+        "suspended": "El dueño no va a poder entrar al panel ni sumar sellos, y su página de alta va a mostrar que la tarjeta no está disponible. Las tarjetas que ya están en las wallets no se borran.",
+        "active": "El dueño vuelve a entrar al panel, a sumar sellos y a recibir clientes nuevos."
+      },
+      "reason": "Motivo",
+      "reasonHint": "Queda en el registro de actividad. Entre 3 y 300 caracteres.",
+      "confirm": {
+        "suspended": "Suspender",
+        "active": "Reactivar"
+      },
+      "done": {
+        "suspended": "Comercio suspendido.",
+        "active": "Comercio reactivado."
+      }
+    },
+    "activity": {
+      "title": "Actividad",
+      "description": "Registro de actividad de todos los comercios y de los superadmins: qué se hizo y cuándo.",
+      "action": "Acción",
+      "actionPlaceholder": "platform.set-business-status",
+      "actionHint": "El código exacto de la acción. Dejalo vacío para ver todas.",
+      "apply": "Filtrar",
+      "filteredByBusiness": "Mostrando un solo comercio.",
+      "clearBusiness": "Ver todos",
+      "pagination": "Páginas de actividad",
+      "newest": "Más recientes",
+      "older": "Más antiguos",
+      "emptyTitle": "Sin actividad",
+      "emptyBody": "Todavía no hay movimientos con ese filtro.",
+      "actor": {
+        "owner": "Dueño del comercio",
+        "platform_admin": "Superadmin"
+      },
+      "unknownBusiness": "Comercio borrado"
+    },
+    "failures": {
+      "title": "Fallos de sincronización",
+      "description": "Tareas en segundo plano que agotaron sus reintentos. Al reintentar, la tarea vuelve a la cola con sus datos originales.",
+      "filterLabel": "Filtrar fallos",
+      "open": "Abiertos",
+      "resolved": "Resueltos",
+      "emptyTitle": "No hay fallos abiertos",
+      "emptyBody": "Todas las tareas se completaron.",
+      "emptyResolvedTitle": "Sin fallos resueltos",
+      "emptyResolvedBody": "Acá aparecen los fallos que se reintentaron.",
+      "business": "Comercio",
+      "unknownBusiness": "Comercio borrado",
+      "noBusiness": "Sin comercio",
+      "attempts": "Intentos",
+      "error": "Error",
+      "resolvedAt": "Resuelto el {date}.",
+      "notRetryable": "Esta tarea no se puede reintentar desde acá.",
+      "retry": "Reintentar",
+      "retried": "Tarea enviada de nuevo a la cola.",
+      "jobs": {
+        "wallet-sync-card": "Actualización de un pase",
+        "campaign-deliver": "Envío de una campaña"
+      }
+    }
   },
   "settings": {
     "business": {
@@ -728,6 +872,10 @@
       },
       "campaign": {
         "send": "Campaña enviada"
+      },
+      "platform": {
+        "set-business-status": "Cambio de estado de un comercio",
+        "retry-job": "Reintento de una tarea fallida"
       }
     }
   },
@@ -767,7 +915,8 @@
     "birthDateHint": "Lo usamos para saludarte en tu cumpleaños.",
     "formTitle": "Tus datos",
     "formIntro": "Completalos una sola vez y la tarjeta queda en tu celular.",
-    "safe": "Nunca te pedimos contraseñas ni datos de pago."
+    "safe": "Nunca te pedimos contraseñas ni datos de pago.",
+    "unavailable": "Esta tarjeta no está disponible por ahora. Volvé a intentarlo más adelante."
   },
   "scanner": {
     "intro": "Escaneá el QR de la tarjeta del cliente para sumar un sello o canjear el premio.",
@@ -1181,12 +1330,57 @@
     "back": "Volver al inicio",
     "privacy": {
       "title": "Política de privacidad",
-      "body": "Usamos tu nombre, email y fecha de nacimiento solo para tu tarjeta de fidelización en este comercio y, si lo aceptaste, para enviarte novedades. No pedimos ni guardamos tu ubicación. Podés pedir que borremos tus datos en cualquier momento al comercio."
+      "body": "Usamos tu nombre, email y fecha de nacimiento solo para tu tarjeta de fidelización en este comercio y, si lo aceptaste, para enviarte novedades. No pedimos ni guardamos tu ubicación. Podés pedir que borremos tus datos en cualquier momento al comercio.",
+      "sections": [
+        {
+          "title": "Quién trata tus datos",
+          "body": "Cada comercio que usa Fidelly es responsable de los datos de sus clientes. Fidelly presta el servicio y los guarda por cuenta del comercio. [A revisar por un abogado] Definir los datos de contacto del responsable y el rol de Fidelly (encargado del tratamiento)."
+        },
+        {
+          "title": "Qué datos usamos y para qué",
+          "body": "Para darte tu tarjeta de sellos usamos tu nombre, apellido, email y fecha de nacimiento. La fecha de nacimiento sirve para el beneficio de cumpleaños, si el comercio lo ofrece. Si aceptaste recibir novedades, el comercio puede mandarte mensajes a tu tarjeta. No pedimos, no recibimos y no guardamos tu ubicación: los avisos de cercanía los decide tu teléfono."
+        },
+        {
+          "title": "Con quién se comparten",
+          "body": "Para que la tarjeta funcione, sus datos de progreso viajan a Apple Wallet o a Google Wallet, según tu teléfono. No vendemos tus datos ni los usamos para publicidad de terceros. [A revisar por un abogado] Listar los proveedores de infraestructura y su ubicación."
+        },
+        {
+          "title": "Cuánto tiempo los guardamos",
+          "body": "Mientras tengas la tarjeta en el comercio o hasta que pidas borrarlos. [A revisar por un abogado] Definir plazos de conservación de respaldos y registros."
+        },
+        {
+          "title": "Tus derechos",
+          "body": "Podés pedir acceso, corrección o borrado de tus datos en cualquier momento al comercio. Al borrarlos, tu tarjeta deja de funcionar y el historial queda anónimo. La Agencia de Acceso a la Información Pública, órgano de control de la Ley 25.326, atiende las denuncias por incumplimientos. [A revisar por un abogado] Incluir la leyenda obligatoria de la AAIP."
+        }
+      ]
     },
     "terms": {
       "title": "Términos y condiciones",
-      "body": "Los sellos valen solo en la sucursal donde te sumaste y no vencen. Cada comercio define su premio y sus condiciones."
-    }
+      "body": "Los sellos valen solo en la sucursal donde te sumaste y no vencen. Cada comercio define su premio y sus condiciones.",
+      "sections": [
+        {
+          "title": "El servicio",
+          "body": "Fidelly permite a los comercios dar tarjetas de sellos que viven en Apple Wallet o en Google Wallet. Para los clientes es gratis y no requiere cuenta."
+        },
+        {
+          "title": "Sellos y premios",
+          "body": "Cada comercio define su programa: cuántos sellos hacen falta, qué premio da y sus condiciones. Los sellos valen solo en la sucursal donde te sumaste y no vencen. El premio lo entrega el comercio, no Fidelly."
+        },
+        {
+          "title": "Uso correcto",
+          "body": "La tarjeta es personal. El comercio puede no dar sellos o premios ante un uso indebido. [A revisar por un abogado] Definir causas y procedimiento."
+        },
+        {
+          "title": "Para comercios",
+          "body": "Los comercios aceptan condiciones propias al registrarse: el plan por sucursal, el uso de los datos de sus clientes y las causas de suspensión. [A revisar por un abogado] Redactar las condiciones comerciales cuando estén definidos los planes y precios."
+        },
+        {
+          "title": "Responsabilidad y ley aplicable",
+          "body": "Fidelly no se responsabiliza por los premios ni por los cambios de cada programa. Se aplica la ley de la República Argentina. [A revisar por un abogado] Revisar limitaciones de responsabilidad y jurisdicción."
+        }
+      ]
+    },
+    "updated": "Borrador del 17 de diciembre de 2026."
   },
   "tags": {
     "title": "Etiquetas",

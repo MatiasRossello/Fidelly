@@ -5,7 +5,7 @@ import { defineConfig } from "eslint/config";
 /**
  * Server actions only through the single wrapper module (CLAUDE.md §6.1, ADR 0004):
  * - "use server" lives only in src/server/actions/**, and only at the top of the file;
- * - every export there is a constant built from publicAction / userAction / authedAction;
+ * - every export there is a constant built from publicAction / userAction / authedAction / adminAction;
  * - next-safe-action itself can only be imported by src/server/safe-action.ts.
  */
 const useServerDirective = {
@@ -30,7 +30,8 @@ const actionExportRules = [
   {
     selector:
       "ExportNamedDeclaration > VariableDeclaration > VariableDeclarator[init.type!='CallExpression']",
-    message: "Every export must be an action built with publicAction / userAction / authedAction.",
+    message:
+      "Every export must be an action built with publicAction / userAction / authedAction / adminAction.",
   },
   {
     selector:
@@ -84,7 +85,8 @@ export default defineConfig(
           paths: [
             {
               name: "next-safe-action",
-              message: "Use publicAction / userAction / authedAction from @/server/safe-action.",
+              message:
+                "Use publicAction / userAction / authedAction / adminAction from @/server/safe-action.",
             },
           ],
         },

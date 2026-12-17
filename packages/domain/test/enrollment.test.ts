@@ -51,6 +51,7 @@ describe("enrollCustomer (CLAUDE.md §2.7)", () => {
     branch = aBranch(business.id);
     repository = new InMemoryEnrollmentRepository();
     repository.addBranch(JOIN_CODE, {
+      available: true,
       business,
       branch,
       program: aProgram(branch, { status: "active" }),
@@ -119,7 +120,7 @@ describe("enrollCustomer (CLAUDE.md §2.7)", () => {
 
   it("refuses a branch without an active program", async () => {
     for (const program of [null, aProgram(branch), aProgram(branch, { status: "archived" })]) {
-      repository.addBranch(JOIN_CODE, { business, branch, program });
+      repository.addBranch(JOIN_CODE, { available: true, business, branch, program });
       const result = await enrollCustomer(deps(), {
         joinCode: JOIN_CODE,
         form: form(),
@@ -194,7 +195,7 @@ describe("presentEnrollment ([SUPUESTO] email repetido)", () => {
       kind: "issued",
       card,
       customer: {} as never,
-      signup: { business, branch, program: null },
+      signup: { available: true, business, branch, program: null },
     });
     const existing = presentEnrollment({ kind: "existing" });
     expect(issued.message).toBe(existing.message);

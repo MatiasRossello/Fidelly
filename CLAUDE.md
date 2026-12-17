@@ -203,10 +203,11 @@ Referencia general: **OWASP ASVS nivel 2**.
 - **Zod** valida todo lo que entra: formularios, parámetros, cuerpos de requests y headers relevantes.
 - Variables de entorno validadas al arrancar (t3-env o equivalente). **Ningún secreto lleva `NEXT_PUBLIC_`.**
 - `import "server-only"` en todo módulo de servidor.
-- **Módulo único de server actions** (`apps/web/src/server/safe-action.ts`, con next-safe-action; ADR 0004). Es el único que importa `next-safe-action` y exporta tres envoltorios:
+- **Módulo único de server actions** (`apps/web/src/server/safe-action.ts`, con next-safe-action; ADR 0004). Es el único que importa `next-safe-action` y exporta cuatro envoltorios:
   - **`authedAction`** (todo lo del panel), que siempre: (1) valida la sesión y el paso de 2FA, (2) aplica rate limit, (3) resuelve el `business_id` y comprueba la membresía dentro de una transacción con RLS, (4) valida los datos con Zod, (5) registra en la auditoría, en la misma transacción, las acciones que modifican datos;
   - **`publicAction`** (solo registro, login, recuperación de contraseña y alta de clientes): rate limit por IP (y por email hasheado), Zod y respuestas genéricas. El alta de clientes suma Turnstile y campo trampa (§6.4);
   - **`userAction`** (cuenta sin comercio todavía o sin datos de un comercio: 2FA, contraseña, logout, alta del comercio): sesión verificada, rate limit por usuario y Zod.
+  - **`adminAction`** (solo el panel de superadmin, ADR 0012): sesión con 2FA (aal2), fila en `platform_admins` comprobada en la transacción, rate limit por usuario, Zod y auditoría con `actor_kind = platform_admin`. Nunca da un contexto de comercio (sin "entrar como").
 - **Prohibido** escribir server actions por fuera de esos envoltorios. El lint lo hace cumplir: `"use server"` solo en `src/server/actions/**`, y cada export ahí se construye con `.action(...)` de un envoltorio.
 - Los route handlers usan `publicRoute()` (`src/server/public-route.ts`): rate limit, Zod, CORS cerrado y errores normalizados. Única excepción: `/api/inngest`, que usa `serve()` de Inngest con verificación de firma. También lo verifica el lint.
 

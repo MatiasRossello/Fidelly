@@ -46,3 +46,5 @@ export * from "./insights/period";
 export * from "./ports/tag-repository";
 export * from "./ports/customer-erasure-repository";
 export * from "./customer/customer-filters";
+export * from "./platform/platform-admin";
+export * from "./ports/platform-admin-repository";

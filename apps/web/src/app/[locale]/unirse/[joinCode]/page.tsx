@@ -75,7 +75,12 @@ export default async function JoinPage({ params }: PageProps) {
       </div>
 
       <main className="mx-auto -mt-16 grid max-w-md gap-4 px-4 pb-10">
-        {program === null ? (
+        {!signup.available ? (
+          // Suspended business (Fase 6): a neutral message, nothing about why.
+          <p role="status" className="surface-card p-6 text-center">
+            {t("unavailable")}
+          </p>
+        ) : program === null ? (
           <p role="status" className="surface-card p-6 text-center">
             {t("noProgram")}
           </p>

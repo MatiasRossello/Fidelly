@@ -1,8 +1,12 @@
+import type { Metadata } from "next";
 import type { ReactNode } from "react";
 import { BrandPanel } from "@/components/auth/brand-panel";
 import { Isotype } from "@/components/brand/isotype";
 import { PreferencesMenu } from "@/components/preferences-menu";
 import { Link } from "@/i18n/navigation";
+
+/** Sign-in screens are not content: never indexed (Fase 6, SEO). */
+export const metadata: Metadata = { robots: { index: false, follow: false } };
 
 /**
  * Shell for the sign-up, login and recovery screens: the form on its own column (mobile first)

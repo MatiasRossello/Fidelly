@@ -9,7 +9,9 @@ import type { Program } from "../program/program";
 export interface SignupBranch {
   readonly business: Pick<Business, "id" | "name" | "logoPath" | "brandPrimary" | "brandSecondary">;
   readonly branch: Pick<Branch, "id" | "businessId" | "name" | "address">;
-  /** The branch's active program, or null when it has none. */
+  /** False while the business is suspended: the page shows a neutral message (Fase 6). */
+  readonly available: boolean;
+  /** The branch's active program, or null when it has none (always null when unavailable). */
   readonly program: Program | null;
 }
 

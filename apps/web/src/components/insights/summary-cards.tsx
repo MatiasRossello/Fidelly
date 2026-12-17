@@ -32,7 +32,7 @@ const toneClasses: Record<Tone, { card: string; icon: string; detail: string }> 
   },
 };
 
-function Stat({
+export function Stat({
   label,
   value,
   detail,

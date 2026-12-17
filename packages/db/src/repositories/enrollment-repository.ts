@@ -23,6 +23,7 @@ import { toProgram } from "./program-repository";
 const PROGRAM_UNAVAILABLE = "FL002";
 
 const signupSchema = z.object({
+  available: z.boolean(),
   business: z.object({
     id: z.string(),
     name: z.string(),
@@ -98,6 +99,7 @@ export class DrizzleEnrollmentRepository implements EnrollmentRepository {
           country: branch.country,
         }),
       },
+      available: signup.available,
       program: signup.program === null ? null : toProgram(rowFromJson(programs, signup.program)),
     };
   }

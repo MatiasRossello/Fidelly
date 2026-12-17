@@ -75,7 +75,14 @@ export const signIn = publicAction
     if (error) throw new ActionError("invalid_credentials");
 
     const next = safeNextPath(parsedInput.next, withLocale(parsedInput.locale, paths.panel));
-    redirect(await resolvePostSignInPath(ctx.supabase, parsedInput.locale, next));
+    const target = await resolvePostSignInPath(ctx.supabase, parsedInput.locale, next);
+    // A suspended business cannot sign in (Fase 6). The password was right, so saying why
+    // reveals nothing to anyone else; the session is closed again.
+    if (target === withLocale(parsedInput.locale, paths.suspended)) {
+      await ctx.supabase.auth.signOut();
+      throw new ActionError("account_suspended");
+    }
+    redirect(target);
   });
 
 export const signInWithGoogle = publicAction

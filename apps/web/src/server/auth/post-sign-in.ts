@@ -26,7 +26,10 @@ export async function resolvePostSignInPath(
     return `${withLocale(locale, paths.loginMfa)}?next=${encodeURIComponent(next)}`;
   }
 
-  if (await findBusinessOf(claims)) return next;
+  const business = await findBusinessOf(claims);
+  if (business) {
+    return business.status === "suspended" ? withLocale(locale, paths.suspended) : next;
+  }
 
   const metadata = (claims.user_metadata ?? {}) as Record<string, unknown>;
   const businessName = typeof metadata.business_name === "string" ? metadata.business_name : null;

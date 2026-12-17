@@ -119,7 +119,11 @@
       "too_many_tags": "You reached the limit of 100 tags. Delete one you don't use.",
       "invalid_tag": "A tag name needs 1 to 30 characters.",
       "already_erased": "This customer was already erased.",
-      "invalid_birthday": "Check the birthday benefit."
+      "invalid_birthday": "Check the birthday benefit.",
+      "business_suspended": "Your business is suspended: no changes can be made.",
+      "account_suspended": "Your account is suspended. Contact the Fidelly team to sort it out.",
+      "invalid_status_change": "Write the reason for the change (3 to 300 characters).",
+      "job_not_retryable": "This job can't be retried from here."
     },
     "mfaSetup": {
       "title": "Two-step verification",
@@ -162,6 +166,11 @@
       "digit": "A number",
       "met": "done",
       "unmet": "missing"
+    },
+    "suspended": {
+      "title": "Account suspended",
+      "body": "The {business} panel is suspended for now: no stamps can be given, no changes made and no new customers can join.",
+      "contact": "If you think this is a mistake, contact the Fidelly team."
     }
   },
   "account": {
@@ -194,7 +203,142 @@
     "openScanner": "Open scanner"
   },
   "admin": {
-    "title": "Superadmin"
+    "title": "Superadmin",
+    "nav": {
+      "label": "Superadmin",
+      "badge": "Superadmin",
+      "summary": "Overview",
+      "businesses": "Businesses",
+      "failures": "Failures",
+      "activity": "Activity"
+    },
+    "status": {
+      "active": "Active",
+      "suspended": "Suspended"
+    },
+    "summary": {
+      "title": "Platform overview",
+      "description": "Counts across the platform. No customers' personal data.",
+      "businessesActive": "Active businesses",
+      "businessesSuspended": "Suspended businesses",
+      "branches": "Branches",
+      "cards": "Cards in wallets",
+      "cardsDetail": "{apple} on Apple · {google} on Google",
+      "stamps30d": "Stamps (30 days)",
+      "redemptions30d": "Rewards redeemed (30 days)",
+      "openFailures": "Open sync failures",
+      "openFailuresDetail": "Review and retry them from Failures.",
+      "noFailures": "Everything is in sync.",
+      "seeFailures": "See failures"
+    },
+    "businesses": {
+      "title": "Businesses",
+      "description": "Every business on the platform, with its branches and cards.",
+      "search": "Search by name",
+      "status": "Status",
+      "allStatuses": "All",
+      "statuses": {
+        "active": "Active",
+        "suspended": "Suspended"
+      },
+      "apply": "Search",
+      "count": "{count, plural, =0 {No businesses} one {# business} other {# businesses}}",
+      "emptyTitle": "No businesses match",
+      "emptyBody": "Try another name or status.",
+      "caption": "Businesses on the platform",
+      "columns": {
+        "name": "Business",
+        "status": "Status",
+        "branches": "Branches",
+        "cards": "Cards",
+        "createdAt": "Joined"
+      },
+      "pagination": "Business pages",
+      "previous": "Previous",
+      "next": "Next",
+      "page": "Page {page} of {pages}"
+    },
+    "business": {
+      "title": "Business",
+      "back": "Businesses",
+      "since": "On Fidelly since {date}.",
+      "branches": "{count, plural, =0 {No branches} one {# branch} other {# branches}}",
+      "noBranchesTitle": "No branches yet",
+      "noBranchesBody": "The business signed up but hasn't added a branch.",
+      "activeProgram": "Active program",
+      "noActiveProgram": "No active program",
+      "cards": "{count, plural, one {# card} other {# cards}}",
+      "recentActivity": "Recent activity",
+      "allActivity": "See all activity"
+    },
+    "statusChange": {
+      "trigger": {
+        "suspended": "Suspend business",
+        "active": "Reactivate business"
+      },
+      "title": {
+        "suspended": "Suspend {business}?",
+        "active": "Reactivate {business}?"
+      },
+      "description": {
+        "suspended": "The owner won't be able to open the panel or give stamps, and their sign-up page will say the card isn't available. Cards already in wallets are not removed.",
+        "active": "The owner can open the panel, give stamps and get new customers again."
+      },
+      "reason": "Reason",
+      "reasonHint": "It goes to the activity log. 3 to 300 characters.",
+      "confirm": {
+        "suspended": "Suspend",
+        "active": "Reactivate"
+      },
+      "done": {
+        "suspended": "Business suspended.",
+        "active": "Business reactivated."
+      }
+    },
+    "activity": {
+      "title": "Activity",
+      "description": "Activity log of every business and of the superadmins: what was done and when.",
+      "action": "Action",
+      "actionPlaceholder": "platform.set-business-status",
+      "actionHint": "The exact action code. Leave it empty to see everything.",
+      "apply": "Filter",
+      "filteredByBusiness": "Showing a single business.",
+      "clearBusiness": "See all",
+      "pagination": "Activity pages",
+      "newest": "Newest",
+      "older": "Older",
+      "emptyTitle": "No activity",
+      "emptyBody": "Nothing matches that filter yet.",
+      "actor": {
+        "owner": "Business owner",
+        "platform_admin": "Superadmin"
+      },
+      "unknownBusiness": "Deleted business"
+    },
+    "failures": {
+      "title": "Sync failures",
+      "description": "Background jobs that ran out of retries. Retrying puts the job back in the queue with its original data.",
+      "filterLabel": "Filter failures",
+      "open": "Open",
+      "resolved": "Resolved",
+      "emptyTitle": "No open failures",
+      "emptyBody": "Every job completed.",
+      "emptyResolvedTitle": "No resolved failures",
+      "emptyResolvedBody": "Failures you retry show up here.",
+      "business": "Business",
+      "unknownBusiness": "Deleted business",
+      "noBusiness": "No business",
+      "attempts": "Attempts",
+      "error": "Error",
+      "resolvedAt": "Resolved on {date}.",
+      "notRetryable": "This job can't be retried from here.",
+      "retry": "Retry",
+      "retried": "Job sent back to the queue.",
+      "jobs": {
+        "wallet-sync-card": "Pass update",
+        "campaign-deliver": "Campaign delivery"
+      }
+    }
   },
   "settings": {
     "business": {
@@ -728,6 +872,10 @@
       },
       "campaign": {
         "send": "Campaign sent"
+      },
+      "platform": {
+        "set-business-status": "Business status change",
+        "retry-job": "Retry of a failed job"
       }
     }
   },
@@ -767,7 +915,8 @@
     "birthDateHint": "We use it to greet you on your birthday.",
     "formTitle": "Your details",
     "formIntro": "Fill them in once and the card stays on your phone.",
-    "safe": "We never ask for passwords or payment details."
+    "safe": "We never ask for passwords or payment details.",
+    "unavailable": "This card isn't available right now. Please try again later."
   },
   "scanner": {
     "intro": "Scan the customer's card QR to add a stamp or redeem the reward.",
@@ -1181,12 +1330,57 @@
     "back": "Back to home",
     "privacy": {
       "title": "Privacy policy",
-      "body": "We use your name, email and date of birth only for your loyalty card at this business and, if you agreed, to send you news. We never ask for or store your location. You can ask the business to erase your data at any time."
+      "body": "We use your name, email and date of birth only for your loyalty card at this business and, if you agreed, to send you news. We never ask for or store your location. You can ask the business to erase your data at any time.",
+      "sections": [
+        {
+          "title": "Who processes your data",
+          "body": "Each business using Fidelly is responsible for its customers' data. Fidelly provides the service and stores it on the business's behalf. [To be reviewed by a lawyer] Set the controller's contact details and Fidelly's role (processor)."
+        },
+        {
+          "title": "What data we use and why",
+          "body": "To give you your stamp card we use your first name, last name, email and date of birth. Your date of birth is for the birthday benefit, if the business offers one. If you agreed to receive news, the business may send messages to your card. We never ask for, receive or store your location: proximity alerts are decided by your phone."
+        },
+        {
+          "title": "Who it is shared with",
+          "body": "For the card to work, its progress travels to Apple Wallet or Google Wallet, depending on your phone. We do not sell your data or use it for third-party advertising. [To be reviewed by a lawyer] List infrastructure providers and where they are located."
+        },
+        {
+          "title": "How long we keep it",
+          "body": "While you hold the card at the business, or until you ask us to erase it. [To be reviewed by a lawyer] Set retention periods for backups and logs."
+        },
+        {
+          "title": "Your rights",
+          "body": "You can ask the business to access, correct or erase your data at any time. When erased, your card stops working and its history becomes anonymous. Argentina's Agency for Access to Public Information, the authority for Law 25,326, handles complaints. [To be reviewed by a lawyer] Include the mandatory AAIP notice."
+        }
+      ]
     },
     "terms": {
       "title": "Terms and conditions",
-      "body": "Stamps are valid only at the branch where you joined and do not expire. Each business sets its own reward and conditions."
-    }
+      "body": "Stamps are valid only at the branch where you joined and do not expire. Each business sets its own reward and conditions.",
+      "sections": [
+        {
+          "title": "The service",
+          "body": "Fidelly lets businesses give stamp cards that live in Apple Wallet or Google Wallet. It is free for customers and needs no account."
+        },
+        {
+          "title": "Stamps and rewards",
+          "body": "Each business sets its program: how many stamps it takes, what the reward is and its conditions. Stamps are valid only at the branch where you joined and never expire. The business gives the reward, not Fidelly."
+        },
+        {
+          "title": "Fair use",
+          "body": "The card is personal. A business may refuse stamps or rewards in case of misuse. [To be reviewed by a lawyer] Define causes and procedure."
+        },
+        {
+          "title": "For businesses",
+          "body": "Businesses accept their own conditions when they sign up: the per-branch plan, the use of their customers' data and the reasons for suspension. [To be reviewed by a lawyer] Write the commercial terms once plans and prices are set."
+        },
+        {
+          "title": "Liability and governing law",
+          "body": "Fidelly is not liable for rewards or for changes to each program. The laws of the Argentine Republic apply. [To be reviewed by a lawyer] Review liability limits and jurisdiction."
+        }
+      ]
+    },
+    "updated": "Draft of December 17, 2026."
   },
   "tags": {
     "title": "Tags",
