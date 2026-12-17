@@ -6,6 +6,16 @@ import { paths } from "@/lib/paths";
  */
 export const siteUrl = process.env.NEXT_PUBLIC_APP_URL ?? "http://localhost:3000";
 
+/** The one public domain of the production site (the apex; `www.` redirects to it). */
+export const productionUrl = "https://fidelly.com.ar";
+
+/**
+ * Origin that canonical, sitemap, robots and Open Graph point at. In production it is always
+ * `productionUrl`, whatever NEXT_PUBLIC_APP_URL holds (it may still be the `*.vercel.app` alias);
+ * previews and local runs keep using `siteUrl`.
+ */
+export const canonicalUrl = process.env.VERCEL_ENV === "production" ? productionUrl : siteUrl;
+
 /** Routes the landing links to. */
 export const appRoutes = {
   signup: paths.signUp,

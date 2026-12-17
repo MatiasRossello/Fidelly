@@ -3,7 +3,7 @@ import type { Metadata } from "next";
 import { useTranslations } from "next-intl";
 import { getTranslations } from "next-intl/server";
 
-import { siteUrl } from "@/lib/site";
+import { canonicalUrl } from "@/lib/site";
 
 import { Faq } from "./_components/faq";
 import { Features } from "./_components/features";
@@ -22,7 +22,7 @@ export async function generateMetadata({ params }: PageProps): Promise<Metadata>
   const t = await getTranslations({ locale, namespace: "Metadata" });
 
   return {
-    metadataBase: new URL(siteUrl),
+    metadataBase: new URL(canonicalUrl),
     title: t("title"),
     description: t("description"),
     alternates: {
@@ -31,6 +31,7 @@ export async function generateMetadata({ params }: PageProps): Promise<Metadata>
     },
     openGraph: {
       type: "website",
+      url: locale === "en" ? "/en" : "/",
       siteName: "Fidelly",
       title: t("title"),
       description: t("description"),
