@@ -58,7 +58,7 @@ const programDetails = {
     stampIcon: "coffee",
   },
   proximity: { enabled: false, text: "" },
-  birthday: { enabled: true, text: "Medialuna de regalo", validDays: 7 },
+  milestones: [{ stamp: 4, reward: "Medialuna de regalo" }],
   minMinutesBetweenStamps: 10,
   terms: "Válido en la sucursal.",
 };

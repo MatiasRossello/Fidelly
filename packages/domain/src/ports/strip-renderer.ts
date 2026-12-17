@@ -4,6 +4,8 @@ import type { HexColor } from "../shared/color";
 export interface StripRequest {
   readonly stamps: number;
   readonly stampsRequired: number;
+  /** Stamps that carry a partial reward (1-based), drawn apart (ADR 0011). */
+  readonly milestones: readonly number[];
   readonly backgroundColor: HexColor;
   readonly foregroundColor: HexColor;
 }

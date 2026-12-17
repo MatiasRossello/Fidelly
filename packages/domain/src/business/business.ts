@@ -87,7 +87,31 @@ export const businessSettingsSchema = z.object({
 });
 export type BusinessSettings = z.infer<typeof businessSettingsSchema>;
 
+/**
+ * Birthday benefit (CLAUDE.md §2.4): one setting for the whole business, the same all year
+ * round, whatever the program of each card (ADR 0011).
+ */
+export const BIRTHDAY_TEXT_MAX = 120;
+export const birthdayBenefitSchema = z
+  .object({
+    enabled: z.boolean(),
+    text: z.string().trim().normalize().max(BIRTHDAY_TEXT_MAX),
+    validDays: z.number().int().min(1).max(60),
+  })
+  .superRefine((benefit, context) => {
+    if (benefit.enabled && benefit.text === "") {
+      context.addIssue({ code: "custom", message: "required", path: ["text"] });
+    }
+  });
+export type BirthdayBenefitSettings = z.infer<typeof birthdayBenefitSchema>;
+export const DEFAULT_BIRTHDAY_BENEFIT: BirthdayBenefitSettings = {
+  enabled: false,
+  text: "",
+  validDays: 7,
+};
+
 export interface Business extends BusinessSettings {
+  readonly birthday: BirthdayBenefitSettings;
   readonly id: BusinessId;
   readonly status: BusinessStatus;
   /** Null for businesses created before the category existed. */

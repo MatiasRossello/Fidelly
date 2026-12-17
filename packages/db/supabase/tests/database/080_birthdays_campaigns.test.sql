@@ -19,10 +19,12 @@ select tests.authenticate_as(:'user_a');
 insert into public.branches (id, business_id, name, street, street_number, city, province, postal_code)
 values (:'branch_a', :'business_a', 'Centro', 'Corrientes', '1234', 'CABA', 'caba', 'C1043AAZ');
 insert into public.programs (id, business_id, branch_id, name, stamps_required, reward_description,
-  background_color, foreground_color, label_color, stamp_icon, status, activated_at,
-  birthday_enabled, birthday_text)
+  background_color, foreground_color, label_color, stamp_icon, status, activated_at)
 values (:'program_a', :'business_a', :'branch_a', 'Café', 3, 'Un café', '#603BC2', '#FFFFFF',
-  '#FFE08A', 'coffee', 'active', now(), true, 'Un café de regalo');
+  '#FFE08A', 'coffee', 'active', now());
+-- The birthday benefit belongs to the business (ADR 0011).
+update public.businesses set birthday_enabled = true, birthday_text = 'Un café de regalo'
+where id = :'business_a';
 
 select tests.as_anon();
 select public.enroll_customer(

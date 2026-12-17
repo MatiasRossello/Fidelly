@@ -36,11 +36,7 @@ export function toProgram(row: ProgramRow): Program {
       stampIcon: row.stampIcon,
     },
     proximity: { enabled: row.proximityEnabled, text: row.proximityText },
-    birthday: {
-      enabled: row.birthdayEnabled,
-      text: row.birthdayText,
-      validDays: row.birthdayValidDays,
-    },
+    milestones: row.milestones,
     minMinutesBetweenStamps: row.minMinutesBetweenStamps,
     terms: row.terms,
   });
@@ -71,9 +67,7 @@ function rowOf(program: Program) {
     coverPath: program.images.coverPath,
     proximityEnabled: program.proximity.enabled,
     proximityText: program.proximity.text,
-    birthdayEnabled: program.birthday.enabled,
-    birthdayText: program.birthday.text,
-    birthdayValidDays: program.birthday.validDays,
+    milestones: program.milestones,
     minMinutesBetweenStamps: program.minMinutesBetweenStamps,
     terms: program.terms,
     activatedAt: program.activatedAt,

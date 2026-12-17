@@ -17,7 +17,7 @@ import { DrizzleBirthdayRepository } from "../../src/repositories/birthday-repos
 import { DrizzleCampaignRepository } from "../../src/repositories/campaign-repository";
 import { DrizzleEnrollmentRepository } from "../../src/repositories/enrollment-repository";
 import { DrizzleStampRepository } from "../../src/repositories/stamp-repository";
-import { birthdayBenefits, cards, outboxEvents, programs } from "../../src/schema";
+import { birthdayBenefits, businesses, cards, outboxEvents } from "../../src/schema";
 import { asOwner, businessWithActiveProgram, clock, form, ids, tokens } from "./card-fixture";
 
 const database = getDatabase(inject("supabase").DB_URL);
@@ -85,10 +85,11 @@ describe("campaigns reach only customers with marketing consent (CLAUDE.md §2.5
 describe("birthday benefits (CLAUDE.md §2.4)", () => {
   it("grants once a year to today's birthdays, then the scanner redeems it once", async () => {
     await withServiceRole(database, (tx) =>
+      // The benefit belongs to the business, whatever the program (ADR 0011).
       tx
-        .update(programs)
+        .update(businesses)
         .set({ birthdayEnabled: true, birthdayText: "Un café de regalo", birthdayValidDays: 7 })
-        .where(eq(programs.id, setup.program.id)),
+        .where(eq(businesses.id, setup.owner.business.id)),
     );
     const today = await enroll(`cumple-${randomUUID()}@example.com`, { birthDate: "1990-12-16" });
     const leap = await enroll(`bisiesto-${randomUUID()}@example.com`, { birthDate: "1992-02-29" });

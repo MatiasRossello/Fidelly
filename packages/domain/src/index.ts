@@ -9,6 +9,7 @@ export * from "./shared/local-time";
 export * from "./business/business";
 export * from "./business/register-business";
 export * from "./business/update-business-settings";
+export * from "./business/update-birthday-benefit";
 export * from "./business/change-business-logo";
 export * from "./branch/hours";
 export * from "./branch/presence";

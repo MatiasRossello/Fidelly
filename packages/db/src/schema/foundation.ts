@@ -1,5 +1,6 @@
 import {
   bigint,
+  boolean,
   check,
   index,
   inet,
@@ -8,6 +9,7 @@ import {
   pgEnum,
   pgTable,
   primaryKey,
+  smallint,
   text,
   timestamp,
   uuid,
@@ -41,6 +43,10 @@ export const businesses = pgTable(
     contactPhone: text("contact_phone"),
     websiteUrl: text("website_url"),
     instagram: text("instagram"),
+    // Birthday benefit for the whole business (migration 20261219120000, ADR 0011).
+    birthdayEnabled: boolean("birthday_enabled").notNull().default(false),
+    birthdayText: text("birthday_text").notNull().default(""),
+    birthdayValidDays: smallint("birthday_valid_days").notNull().default(7),
     createdAt: timestamptz("created_at").notNull().defaultNow(),
     updatedAt: timestamptz("updated_at").notNull().defaultNow(),
     deletedAt: timestamptz("deleted_at"),
