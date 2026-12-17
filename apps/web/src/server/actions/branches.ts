@@ -7,17 +7,11 @@ import {
   branchIdSchema,
   coordinatesSchema,
   createBranch,
-  geocodeQuerySchema,
-  locateBranchPin,
-  suggestBranchLocation,
   updateBranch,
 } from "@fidelly/domain";
-import { GeorefGeocoder } from "@fidelly/geo";
 import { z } from "zod";
-import { authedAction, failWith, userAction } from "@/server/safe-action";
+import { authedAction, failWith } from "@/server/safe-action";
 import { clock, ids } from "@/server/runtime";
-
-const geocoder = new GeorefGeocoder();
 
 /** The pin confirmed on the form's map, or null when the owner did not confirm one. */
 const pinSchema = coordinatesSchema.nullable();
@@ -74,28 +68,4 @@ export const archiveBranchAction = authedAction
       });
     }
     return { archived: true };
-  });
-
-/**
- * Suggested pin for the map (Georef) while the owner types the address. Touches no business
- * data, so it runs without the RLS transaction of authedAction: a slow Georef never holds a
- * pooled connection. Rate limited.
- */
-export const suggestBranchLocationAction = userAction
-  .metadata({ action: "branch.suggest-location" })
-  .inputSchema(z.object({ address: geocodeQuerySchema }))
-  .action(async ({ parsedInput }) => {
-    const result = await suggestBranchLocation({ geocoder }, parsedInput);
-    if (!result.ok) failWith(result.error);
-    return { coordinates: result.value };
-  });
-
-/** Town of a pin the owner moved on the map (Georef), to fill an empty "Ciudad". Rate limited. */
-export const locateBranchPinAction = userAction
-  .metadata({ action: "branch.locate-pin" })
-  .inputSchema(z.object({ coordinates: coordinatesSchema }))
-  .action(async ({ parsedInput }) => {
-    const result = await locateBranchPin({ geocoder }, parsedInput);
-    if (!result.ok) failWith(result.error);
-    return { city: result.value };
   });

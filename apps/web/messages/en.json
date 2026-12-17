@@ -109,7 +109,6 @@
       "image_too_large": "The image is larger than 1 MB.",
       "image_too_big_dimensions": "The image is wider or taller than 2000 pixels.",
       "upload_failed": "We couldn't upload the image. Try again in a few minutes.",
-      "geocoder_unavailable": "The address search isn't responding. Place the pin on the map by hand or type the coordinates.",
       "captcha_failed": "We could not verify that you are a person. Please try again.",
       "unsupported_device": "Open this page on your phone to save the card.",
       "no_active_program": "This branch does not have a card available yet.",
@@ -332,6 +331,8 @@
       "nameHint": "For example: Palermo or Downtown.",
       "phone": "Phone (optional)",
       "addressTitle": "Address",
+      "nearby": "Nearby notice",
+      "nearbyHint": "Optional. Turn it on to place the branch on the map, and the card alerts customers when they walk by during opening hours.",
       "street": "Street",
       "number": "Number",
       "city": "City or town",
@@ -399,7 +400,7 @@
     },
     "map": {
       "title": "Location on the map",
-      "intro": "Cards notify customers when they pass near the branch. The location is worked out from the address; check the pin and confirm it.",
+      "intro": "The pin is placed from the address. Check that it sits on your shop and confirm it.",
       "confirmed": "Location confirmed",
       "unconfirmed": "Location not confirmed",
       "found": "We found the address. If the pin is not right on your shop, move it and then confirm it.",
@@ -415,7 +416,8 @@
       "attribution": "Show map credits",
       "waiting": "Type the street, number and city: the map finds the place by itself.",
       "searching": "Looking the address up…",
-      "lockedHint": "The pin is fixed. If you change the address, it is placed again and you confirm it once more."
+      "lockedHint": "The pin is fixed. If you change the address, it is placed again and you confirm it once more.",
+      "unavailable": "We couldn't look up the address right now. Tap the exact spot of your shop on the map and confirm it."
     },
     "archive": {
       "title": "Archive branch",

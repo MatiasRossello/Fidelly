@@ -1,14 +1,19 @@
 "use client";
 
-import { geocodeQuerySchema, type Coordinates, type GeocodeQuery } from "@fidelly/domain";
+import {
+  geocodeQuerySchema,
+  locateBranchPin,
+  suggestBranchLocation,
+  type Coordinates,
+  type GeocodeQuery,
+} from "@fidelly/domain";
+import { GeorefGeocoder } from "@fidelly/geo";
 import { Badge } from "@fidelly/ui/components/badge";
 import { Button } from "@fidelly/ui/components/button";
 import { Lock, MapPinCheck } from "lucide-react";
-import { useAction } from "next-safe-action/hooks";
 import { useTranslations } from "next-intl";
 import { useEffect, useRef, useState } from "react";
-import { FormMessage, useActionErrors } from "@/components/form";
-import { locateBranchPinAction, suggestBranchLocationAction } from "@/server/actions/branches";
+import { FormMessage } from "@/components/form";
 import { PinMap, type PlacedPin } from "./pin-map";
 
 /** Pause after the last keystroke before looking the address up. */
@@ -18,6 +23,11 @@ const TYPING_PAUSE_MS = 1200;
  * move the pin back for this long: without it the pin and the address would chase each other.
  */
 const PIN_PRIORITY_MS = 2000;
+/**
+ * Georef is called from the owner's browser (ADR 0006): its CDN refuses many data-center
+ * addresses, the server's among them. It needs no key and answers with open CORS.
+ */
+const geocoder = new GeorefGeocoder();
 
 export interface BranchLocationState {
   readonly pin: PlacedPin | null;
@@ -26,7 +36,8 @@ export interface BranchLocationState {
 
 /**
  * Location of a branch inside its form (CLAUDE.md §2.6):
- * - the pin is looked up from the address while the owner types (Georef, most precise first);
+ * - the pin is looked up from the address while the owner types (Georef from the browser, most
+ *   precise first);
  * - the owner can move it on the map, and an empty "Ciudad" is filled in from where it lands;
  * - "Confirmar ubicación" fixes the pin; editing the address frees it again.
  */
@@ -66,34 +77,35 @@ export function BranchLocation({
   readonly onCityFound: (city: string) => void;
 }) {
   const t = useTranslations("branches.map");
-  const [notice, setNotice] = useState<"searching" | "found" | "notFound" | null>(null);
+  const [notice, setNotice] = useState<"searching" | "found" | "notFound" | "unavailable" | null>(
+    null,
+  );
   const pinMovedAt = useRef(0);
   const lookupStartedAt = useRef(0);
   const { state } = location;
 
-  const suggest = useAction(suggestBranchLocationAction, {
-    onSuccess: ({ data }) => {
-      // The owner placed the pin by hand while the lookup ran: their pin wins.
-      if (pinMovedAt.current > lookupStartedAt.current) return;
-      if (data.coordinates) {
-        location.setPin({ coordinates: data.coordinates, source: "address" });
-        setNotice("found");
-      } else {
-        setNotice("notFound");
-      }
-    },
-    onError: () => {
-      setNotice(null);
-    },
-  });
-  const locate = useAction(locateBranchPinAction, {
-    onSuccess: ({ data }) => {
-      if (!data.city) return;
-      pinMovedAt.current = Date.now();
-      onCityFound(data.city);
-    },
-  });
-  const { formError: suggestError } = useActionErrors(suggest.result);
+  const suggest = async (address: GeocodeQuery) => {
+    const startedAt = Date.now();
+    lookupStartedAt.current = startedAt;
+    setNotice("searching");
+    const result = await suggestBranchLocation({ geocoder }, { address });
+    // A newer lookup started, or the owner placed the pin by hand meanwhile: theirs wins.
+    if (lookupStartedAt.current !== startedAt || pinMovedAt.current > startedAt) return;
+    if (!result.ok) {
+      setNotice("unavailable");
+    } else if (result.value) {
+      location.setPin({ coordinates: result.value, source: "address" });
+      setNotice("found");
+    } else {
+      setNotice("notFound");
+    }
+  };
+  const locateTown = async (coordinates: Coordinates) => {
+    const result = await locateBranchPin({ geocoder }, { coordinates });
+    if (!result.ok || !result.value) return;
+    pinMovedAt.current = Date.now();
+    onCityFound(result.value);
+  };
 
   const { street, number, city, province } = query;
   useEffect(() => {
@@ -102,14 +114,12 @@ export function BranchLocation({
     const parsed = geocodeQuerySchema.safeParse({ street, number, city, province });
     if (!parsed.success) return;
     const timer = window.setTimeout(() => {
-      lookupStartedAt.current = Date.now();
-      setNotice("searching");
-      suggest.execute({ address: parsed.data });
+      void suggest(parsed.data);
     }, TYPING_PAUSE_MS);
     return () => {
       window.clearTimeout(timer);
     };
-    // Only the address triggers a lookup; `suggest` is stable enough for this purpose.
+    // Only the address triggers a lookup; `suggest` reads the latest state through refs.
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [edited, street, number, city, province]);
 
@@ -133,8 +143,10 @@ export function BranchLocation({
         {notice === "found" && !state.confirmed ? (
           <FormMessage tone="info">{t("found")}</FormMessage>
         ) : null}
-        {notice === "notFound" ? <FormMessage tone="info">{t("notFound")}</FormMessage> : null}
-        {suggestError ? <FormMessage tone="info">{suggestError}</FormMessage> : null}
+        {notice === "notFound" ? <FormMessage tone="warning">{t("notFound")}</FormMessage> : null}
+        {notice === "unavailable" ? (
+          <FormMessage tone="warning">{t("unavailable")}</FormMessage>
+        ) : null}
       </div>
       <PinMap
         pin={state.pin}
@@ -142,7 +154,7 @@ export function BranchLocation({
         onPick={(coordinates) => {
           pinMovedAt.current = Date.now();
           location.setPin({ coordinates, source: "owner" });
-          if (city.trim() === "") locate.execute({ coordinates });
+          if (city.trim() === "") void locateTown(coordinates);
         }}
       />
       {state.confirmed ? (
