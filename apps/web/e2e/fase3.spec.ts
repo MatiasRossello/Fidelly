@@ -212,7 +212,7 @@ test("customer page: manual adjustment with a reason completes the card", async 
   await expect(page.getByText("Sello sumado")).toBeVisible();
   await expectNoAxeViolations(page);
 
-  await page.getByLabel("Sellos a sumar o quitar").fill("1");
+  await page.getByRole("button", { name: "Sumar un sello" }).click();
   await page.getByLabel("Motivo").fill("Sello olvidado ayer");
   await page.getByRole("button", { name: "Guardar ajuste" }).click();
   await expect(page.getByText("Ajuste guardado: 2 de 2 sellos.")).toBeVisible();

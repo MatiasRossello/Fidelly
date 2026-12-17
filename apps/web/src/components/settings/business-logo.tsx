@@ -20,7 +20,6 @@ export function BusinessLogo({ logoPath }: { readonly logoPath: string | null })
   return (
     <ImageUpload
       label={t("logo")}
-      hint={t("logoHint")}
       currentUrl={logoPath ? assetUrl(logoPath) : null}
       pending={isPending}
       error={formError}

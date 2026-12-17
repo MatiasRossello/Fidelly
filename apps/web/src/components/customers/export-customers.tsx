@@ -33,7 +33,6 @@ export function ExportCustomers({ filters }: { readonly filters: CustomerFilters
         <Download aria-hidden="true" />
         {exporter.isPending ? t("busy") : t("button")}
       </Button>
-      <p className="text-xs text-muted-foreground">{t("hint")}</p>
       <div aria-live="polite">
         {formError ? <FormMessage tone="error">{formError}</FormMessage> : null}
         {count !== undefined && !exporter.isPending ? (

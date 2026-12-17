@@ -345,7 +345,6 @@
       "title": "Business",
       "logoTitle": "Logo",
       "logo": "Business logo",
-      "logoHint": "Square PNG, up to 1 MB and 2000 pixels per side. Cards use it when the program has no logo of its own.",
       "nameTitle": "Business details",
       "identityTitle": "Identity",
       "name": "Business name",
@@ -390,7 +389,6 @@
           "validDays": "Choose a whole number between 1 and 60."
         }
       },
-      "logoDescription": "The image that identifies your business.",
       "nameDescription": "Name, language, brand colours and contact."
     },
     "app": {
@@ -1021,11 +1019,11 @@
     },
     "adjust": {
       "delta": "Stamps to add or remove",
-      "deltaHint": "Use a negative number to remove (for example, −1).",
       "reason": "Reason",
-      "reasonHint": "Required. It goes to the activity log.",
       "submit": "Save adjustment",
-      "saved": "Adjustment saved: {stamps} of {required} stamps."
+      "saved": "Adjustment saved: {stamps} of {required} stamps.",
+      "less": "Remove a stamp",
+      "more": "Add a stamp"
     },
     "reissue": {
       "google": "For Android",
@@ -1084,8 +1082,7 @@
     "export": {
       "button": "Export CSV",
       "busy": "Exporting…",
-      "done": "Downloaded a CSV with {count, plural, =1 {1 customer} other {# customers}}.",
-      "hint": "Uses the filters applied. Up to 10,000 customers."
+      "done": "Downloaded a CSV with {count, plural, =1 {1 customer} other {# customers}}."
     },
     "manageTags": "Manage tags",
     "birthdayOn": "Birthdays: on",
@@ -1392,7 +1389,7 @@
         "12m": "Last 12 months"
       }
     },
-    "range": "From {from} to {to}",
+    "range": "{from} – {to}",
     "cards": {
       "customersTotal": "Total customers",
       "customersNew": "New customers",
