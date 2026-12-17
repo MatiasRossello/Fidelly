@@ -2,7 +2,7 @@ import { ChartColumn } from "lucide-react";
 import { getFormatter, getTranslations } from "next-intl/server";
 import { BranchComparison } from "@/components/insights/branch-comparison";
 import { Heatmap } from "@/components/insights/heatmap";
-import { InsightFilters } from "@/components/insights/insight-filters";
+import { InsightFilterBar } from "@/components/insights/insight-filter-bar";
 import { SeriesSection } from "@/components/insights/series-section";
 import { EmptyState } from "@/components/panel/empty-state";
 import { sectionMetadata } from "@/components/panel/section-page";
@@ -34,8 +34,8 @@ export default async function AnalyticsPage({ searchParams }: Props) {
 
   return (
     <div className="grid gap-6">
-      <h1 className="text-3xl">{section("title")}</h1>
-      <InsightFilters
+      <h1 className="text-2xl sm:text-3xl">{section("title")}</h1>
+      <InsightFilterBar
         period={scope.period}
         branchId={insights.branch?.id ?? null}
         branches={insights.branches.map((branch) => ({ id: branch.id, name: branch.name }))}

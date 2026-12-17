@@ -28,7 +28,7 @@ export default async function BranchPage({ params, searchParams }: Props) {
   return (
     <div className="grid gap-6">
       <BackLink href={paths.branches}>{t("title")}</BackLink>
-      <h1 className="text-3xl">{branch.name}</h1>
+      <h1 className="text-2xl sm:text-3xl">{branch.name}</h1>
       {created ? <FormMessage tone="success">{t("created")}</FormMessage> : null}
       <section aria-labelledby="details-title" className="grid gap-3 surface-card p-6">
         <h2 id="details-title" className="text-xl">

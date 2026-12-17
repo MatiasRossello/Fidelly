@@ -3,7 +3,6 @@
 // Listens for the browser's install offer from the first panel page (Ajustes → Instalar app).
 import "@/lib/install-prompt";
 import { Avatar } from "@fidelly/ui/components/avatar";
-import { Button } from "@fidelly/ui/components/button";
 import {
   Sheet,
   SheetContent,
@@ -21,17 +20,8 @@ import { paths } from "@/lib/paths";
 import { AccountMenu, type Account } from "./account-menu";
 import { isActive, navItems, type NavItem } from "./nav-items";
 
-function NavLink({
-  item,
-  pathname,
-  compact,
-  onNavigate,
-}: {
-  readonly item: NavItem;
-  readonly pathname: string;
-  readonly compact: boolean;
-  readonly onNavigate?: () => void;
-}) {
+/** A section of the sidebar. */
+function NavLink({ item, pathname }: { readonly item: NavItem; readonly pathname: string }) {
   const t = useTranslations("nav");
   const active = isActive(pathname, item.href);
   const Icon = item.icon;
@@ -39,30 +29,13 @@ function NavLink({
     <Link
       href={item.href}
       aria-current={active ? "page" : undefined}
-      onClick={onNavigate}
-      className={
-        compact
-          ? `group flex min-h-14 flex-1 flex-col items-center justify-center gap-1 rounded-xl px-1 text-xs font-semibold transition-colors ${
-              active ? "text-primary" : "text-muted-foreground hover:text-foreground"
-            }`
-          : `flex min-h-11 items-center gap-3 rounded-xl px-3 text-sm font-semibold transition-colors ${
-              active
-                ? "bg-primary text-primary-foreground shadow-card"
-                : "text-muted-foreground hover:bg-primary-soft/70 hover:text-foreground"
-            }`
-      }
+      className={`flex min-h-11 items-center gap-3 rounded-xl px-3 text-sm font-semibold transition-colors ${
+        active
+          ? "bg-primary text-primary-foreground shadow-card"
+          : "text-muted-foreground hover:bg-primary-soft/70 hover:text-foreground"
+      }`}
     >
-      {compact ? (
-        <span
-          className={`flex h-8 w-12 items-center justify-center rounded-full transition-colors ${
-            active ? "bg-primary-soft" : ""
-          }`}
-        >
-          <Icon aria-hidden="true" className="size-5" />
-        </span>
-      ) : (
-        <Icon aria-hidden="true" className="size-5" />
-      )}
+      <Icon aria-hidden="true" className="size-5" />
       <span>{t(item.key)}</span>
     </Link>
   );
@@ -115,79 +88,187 @@ export function Sidebar({
             .filter((item) => item.key !== "settings")
             .map((item) => (
               <li key={item.key}>
-                <NavLink item={item} pathname={pathname} compact={false} />
+                <NavLink item={item} pathname={pathname} />
               </li>
             ))}
         </ul>
       </nav>
       <div className="grid gap-1 border-t border-border/70 pt-3">
-        {settingsItem ? <NavLink item={settingsItem} pathname={pathname} compact={false} /> : null}
+        {settingsItem ? <NavLink item={settingsItem} pathname={pathname} /> : null}
         <AccountMenu account={account} />
       </div>
     </aside>
   );
 }
 
-/** Phones: bottom bar with the counter sections and a "More" sheet for the rest. */
+/**
+ * Phones: bottom bar with the counter sections, the scanner raised in the middle, and a
+ * "More" sheet with the rest as large tiles. The tapped item lights up at once, before the
+ * next page arrives, so the bar never feels late.
+ */
 export function BottomNav() {
   const t = useTranslations("nav");
   const pathname = usePathname();
   const [open, setOpen] = useState(false);
-  const secondary = navItems.filter((item) => !item.primaryOnMobile);
-  const close = () => {
+  const [tapped, setTapped] = useState<{ readonly from: string; readonly to: string } | null>(null);
+  // The tap only counts while its page is on the way; once the path changes the URL decides.
+  const shownPath = tapped && tapped.from === pathname ? tapped.to : pathname;
+  const tap = (href: string) => {
+    setTapped({ from: pathname, to: href });
     setOpen(false);
   };
-  const secondaryActive = navItems.some(
-    (item) => !item.primaryOnMobile && isActive(pathname, item.href),
-  );
+  const primary = navItems.filter((item) => item.primaryOnMobile);
+  const secondary = navItems.filter((item) => !item.primaryOnMobile);
+  const secondaryActive = secondary.some((item) => isActive(shownPath, item.href));
   return (
     <nav
       aria-label={t("label")}
       className="fixed inset-x-0 bottom-0 z-40 border-t border-border/70 bg-surface/95 pb-[env(safe-area-inset-bottom)] shadow-raised backdrop-blur lg:hidden"
     >
-      <ul className="flex items-stretch gap-1 px-2 py-1">
-        {navItems
-          .filter((item) => item.primaryOnMobile)
-          .map((item) => (
-            <li key={item.key} className="flex flex-1">
-              <NavLink item={item} pathname={pathname} compact />
-            </li>
-          ))}
+      <ul className="mx-auto flex max-w-xl items-end gap-1 px-2 pt-1 pb-1.5">
+        {primary.map((item) => (
+          <li key={item.key} className="flex flex-1">
+            {item.key === "scanner" ? (
+              <ScannerTab item={item} active={isActive(shownPath, item.href)} onTap={tap} />
+            ) : (
+              <BarLink item={item} active={isActive(shownPath, item.href)} onTap={tap} />
+            )}
+          </li>
+        ))}
         <li className="flex flex-1">
           <Sheet open={open} onOpenChange={setOpen}>
             <SheetTrigger asChild>
-              <Button
-                variant="ghost"
-                className={`h-auto min-h-14 flex-1 flex-col gap-1 rounded-xl px-1 text-xs font-semibold shadow-none ${
-                  secondaryActive ? "text-primary" : "text-muted-foreground"
+              <button
+                type="button"
+                className={`flex min-h-14 flex-1 flex-col items-center justify-center gap-1 rounded-xl px-1 text-xs font-semibold transition-colors ${
+                  secondaryActive || open ? "text-primary" : "text-muted-foreground"
                 }`}
               >
                 <span
-                  className={`flex h-8 w-12 items-center justify-center rounded-full ${
-                    secondaryActive ? "bg-primary-soft" : ""
+                  className={`flex h-8 w-12 items-center justify-center rounded-full transition-colors ${
+                    secondaryActive || open ? "bg-primary-soft" : ""
                   }`}
                 >
                   <Ellipsis aria-hidden="true" className="size-5" />
                 </span>
                 {t("more")}
-              </Button>
+              </button>
             </SheetTrigger>
-            <SheetContent side="bottom" closeLabel={t("close")} className="gap-6 p-4">
+            <SheetContent
+              side="bottom"
+              closeLabel={t("close")}
+              className="gap-5 rounded-t-3xl p-5 pb-[calc(1.25rem+env(safe-area-inset-bottom))]"
+            >
               <SheetHeader className="p-0">
                 <SheetTitle>{t("moreTitle")}</SheetTitle>
                 <SheetDescription className="sr-only">{t("label")}</SheetDescription>
               </SheetHeader>
-              <ul className="grid gap-1">
-                {secondary.map((item) => (
-                  <li key={item.key}>
-                    <NavLink item={item} pathname={pathname} compact={false} onNavigate={close} />
-                  </li>
-                ))}
+              <ul className="grid grid-cols-3 gap-3">
+                {secondary.map((item) => {
+                  const active = isActive(shownPath, item.href);
+                  const Icon = item.icon;
+                  return (
+                    <li key={item.key}>
+                      <Link
+                        href={item.href}
+                        aria-current={active ? "page" : undefined}
+                        onClick={() => {
+                          tap(item.href);
+                        }}
+                        className={`flex aspect-square flex-col items-center justify-center gap-2 rounded-2xl border p-2 text-center text-sm font-semibold transition-colors active:scale-[0.97] ${
+                          active
+                            ? "border-primary bg-primary text-primary-foreground"
+                            : "border-border bg-surface-elevated hover:bg-primary-soft/60"
+                        }`}
+                      >
+                        <span
+                          className={`grid size-11 place-items-center rounded-2xl ${
+                            active
+                              ? "bg-primary-foreground/15"
+                              : "bg-primary-soft text-primary-soft-foreground"
+                          }`}
+                        >
+                          <Icon aria-hidden="true" className="size-5" />
+                        </span>
+                        {t(item.key)}
+                      </Link>
+                    </li>
+                  );
+                })}
               </ul>
             </SheetContent>
           </Sheet>
         </li>
       </ul>
     </nav>
+  );
+}
+
+function BarLink({
+  item,
+  active,
+  onTap,
+}: {
+  readonly item: NavItem;
+  readonly active: boolean;
+  readonly onTap: (href: string) => void;
+}) {
+  const t = useTranslations("nav");
+  const Icon = item.icon;
+  return (
+    <Link
+      href={item.href}
+      aria-current={active ? "page" : undefined}
+      onClick={() => {
+        onTap(item.href);
+      }}
+      className={`flex min-h-14 flex-1 flex-col items-center justify-center gap-1 rounded-xl px-1 text-xs font-semibold transition-colors ${
+        active ? "text-primary" : "text-muted-foreground hover:text-foreground"
+      }`}
+    >
+      <span
+        className={`flex h-8 w-12 items-center justify-center rounded-full transition-colors ${
+          active ? "bg-primary-soft" : ""
+        }`}
+      >
+        <Icon aria-hidden="true" className="size-5" />
+      </span>
+      {t(item.key)}
+    </Link>
+  );
+}
+
+/** The counter's main tool: a raised round button in the middle of the bar. */
+function ScannerTab({
+  item,
+  active,
+  onTap,
+}: {
+  readonly item: NavItem;
+  readonly active: boolean;
+  readonly onTap: (href: string) => void;
+}) {
+  const t = useTranslations("nav");
+  const Icon = item.icon;
+  return (
+    <Link
+      href={item.href}
+      aria-current={active ? "page" : undefined}
+      onClick={() => {
+        onTap(item.href);
+      }}
+      className={`group flex flex-1 flex-col items-center gap-1 px-1 text-xs font-semibold transition-colors ${
+        active ? "text-primary" : "text-foreground"
+      }`}
+    >
+      <span
+        className={`-mt-6 grid size-14 place-items-center rounded-full bg-primary text-primary-foreground shadow-lg shadow-primary/35 ring-4 ring-surface transition-transform group-active:scale-95 ${
+          active ? "ring-primary-soft" : ""
+        }`}
+      >
+        <Icon aria-hidden="true" className="size-6" />
+      </span>
+      {t(item.key)}
+    </Link>
   );
 }

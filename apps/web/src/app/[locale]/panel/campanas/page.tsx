@@ -29,7 +29,7 @@ export default async function CampaignsPage() {
 
   return (
     <div className="grid gap-6">
-      <h1 className="text-3xl">{section("title")}</h1>
+      <h1 className="text-2xl sm:text-3xl">{section("title")}</h1>
 
       {branches.length === 0 ? (
         <EmptyState

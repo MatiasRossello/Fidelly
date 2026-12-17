@@ -179,6 +179,21 @@
   html {
     color-scheme: light;
     -webkit-text-size-adjust: 100%;
+    /* Phones: no grey flash on tap; the elements show their own pressed state. */
+    -webkit-tap-highlight-color: transparent;
+  }
+  /* Taps answer at once: no double-tap zoom wait on controls. */
+  a,
+  button,
+  input,
+  select,
+  textarea,
+  label,
+  summary,
+  [role="button"],
+  [role="tab"],
+  [role="option"] {
+    touch-action: manipulation;
   }
   html.dark {
     color-scheme: dark;

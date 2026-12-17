@@ -1,6 +1,6 @@
 "use client";
 
-import { Menu, Moon, Sun } from "lucide-react";
+import { ChevronRight, Menu, Moon, Sun } from "lucide-react";
 import { useLocale, useTranslations } from "next-intl";
 import { useTheme } from "next-themes";
 
@@ -103,26 +103,32 @@ export function Navbar() {
                 <Menu className="size-5" aria-hidden="true" />
               </Button>
             </SheetTrigger>
-            <SheetContent closeLabel={t("closeMenu")}>
-              <SheetTitle>{t("menuTitle")}</SheetTitle>
+            <SheetContent closeLabel={t("closeMenu")} className="w-[86vw] max-w-sm gap-0 p-0">
+              <div className="flex h-16 items-center border-b border-border/70 px-5 pr-14">
+                <SheetTitle className="text-lg font-extrabold">{t("menuTitle")}</SheetTitle>
+              </div>
               <SheetDescription className="sr-only">{t("menuDescription")}</SheetDescription>
-              <nav aria-label={t("label")}>
+              <nav aria-label={t("label")} className="flex-1 overflow-y-auto px-3 py-4">
                 <ul className="flex flex-col gap-1">
                   {NAV_ITEMS.map((item) => (
                     <li key={item.id}>
                       <SheetClose asChild>
                         <a
                           href={href(item.id)}
-                          className="block rounded-xl px-3 py-3 text-base font-semibold transition-colors hover:bg-primary-soft hover:text-primary-soft-foreground"
+                          className="flex min-h-12 items-center justify-between rounded-2xl px-4 text-base font-semibold transition-colors hover:bg-primary-soft hover:text-primary-soft-foreground active:bg-primary-soft"
                         >
                           {t(item.key)}
+                          <ChevronRight
+                            className="size-4 text-muted-foreground"
+                            aria-hidden="true"
+                          />
                         </a>
                       </SheetClose>
                     </li>
                   ))}
                 </ul>
               </nav>
-              <div className="mt-auto flex flex-col gap-3">
+              <div className="flex flex-col gap-3 border-t border-border/70 px-5 pt-5 pb-[calc(1.25rem+env(safe-area-inset-bottom))]">
                 <Button asChild variant="secondary" size="lg">
                   <Link href={appRoutes.login}>{t("login")}</Link>
                 </Button>

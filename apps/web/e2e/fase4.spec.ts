@@ -160,10 +160,13 @@ test("Resumen shows the seeded numbers, by period and branch", async () => {
   await expect(stat(page, "Clientes activos")).toHaveText("1");
   await expect(stat(page, "Tasa de regreso")).toHaveText("0 %");
 
+  // Each choice applies itself (no "Ver" button).
   await choose(page, page.getByLabel("Período", { exact: true }), "Últimos 7 días");
-  await choose(page, page.getByLabel("Sucursal", { exact: true }), "Centro");
-  await page.getByRole("button", { name: "Ver", exact: true }).click();
   await expect(page).toHaveURL(/periodo=7d/);
+  // With a single branch there is nothing to pick: the branch list stays out of the way.
+  await expect(
+    page.getByRole("group", { name: "Período y sucursal" }).getByRole("combobox"),
+  ).toHaveCount(1);
   await expect(stat(page, "Clientes totales")).toHaveText("3");
   await page.close();
 });

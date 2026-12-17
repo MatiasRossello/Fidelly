@@ -46,7 +46,7 @@ export default async function NewProgramPage({ searchParams }: Props) {
   return (
     <div className="grid gap-6">
       <BackLink href={paths.programs}>{t("backToList")}</BackLink>
-      <h1 className="text-3xl">{t("new")}</h1>
+      <h1 className="text-2xl sm:text-3xl">{t("new")}</h1>
       <ProgramEditor
         programId={null}
         branches={branches.map((branch) => ({

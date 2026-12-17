@@ -9,22 +9,31 @@ export function PageHeader({
   description,
   eyebrow,
   actions,
+  inlineActions = false,
   children,
 }: {
   readonly title: ReactNode;
   readonly description?: ReactNode;
   readonly eyebrow?: ReactNode;
   readonly actions?: ReactNode;
+  /** The actions fit beside the title on phones too (a "⋯" menu, an icon button). */
+  readonly inlineActions?: boolean;
   /** Extra content under the description (badges, a status line). */
   readonly children?: ReactNode;
 }) {
   return (
-    <header className="flex flex-col gap-4 sm:flex-row sm:items-end sm:justify-between">
+    <header
+      className={`flex gap-3 sm:flex-row sm:items-end sm:justify-between sm:gap-4 ${
+        inlineActions ? "flex-row items-start justify-between" : "flex-col"
+      }`}
+    >
       <div className="grid min-w-0 gap-1.5">
         {eyebrow}
-        <h1 className="text-3xl text-balance sm:text-4xl">{title}</h1>
+        <h1 className="text-2xl text-balance sm:text-4xl">{title}</h1>
         {description ? (
-          <p className="max-w-2xl text-base text-pretty text-muted-foreground">{description}</p>
+          <p className="line-clamp-2 max-w-2xl text-sm text-pretty text-muted-foreground sm:line-clamp-none sm:text-base">
+            {description}
+          </p>
         ) : null}
         {children}
       </div>

@@ -11,14 +11,25 @@ import { Badge } from "@fidelly/ui/components/badge";
 import { Button } from "@fidelly/ui/components/button";
 import { Input } from "@fidelly/ui/components/input";
 import { Label } from "@fidelly/ui/components/label";
-import { Cake, ChevronDown, Search, SlidersHorizontal, Tag, Users, X } from "lucide-react";
+import {
+  Cake,
+  ChevronDown,
+  ChevronRight,
+  Search,
+  SlidersHorizontal,
+  Tag,
+  Users,
+  X,
+} from "lucide-react";
 import { getFormatter, getTranslations } from "next-intl/server";
 import { Choice, type ChoiceOption } from "@/components/choice";
 import { ExportCustomers } from "@/components/customers/export-customers";
 import { FormMessage } from "@/components/form";
 import { PendingSubmit } from "@/components/pending-submit";
 import { EmptyState } from "@/components/panel/empty-state";
+import { FilterDisclosure } from "@/components/panel/filter-disclosure";
 import { PageHeader } from "@/components/panel/page-header";
+import { PageMenu } from "@/components/panel/page-menu";
 import { StampProgress } from "@/components/panel/stamp-progress";
 import { sectionMetadata } from "@/components/panel/section-page";
 import { Link } from "@/i18n/navigation";
@@ -96,28 +107,28 @@ export default async function CustomersPage({ searchParams }: Props) {
     (filters.card !== "any" ? 1 : 0) +
     (filters.consent !== "any" ? 1 : 0) +
     (filters.sort !== "newest" ? 1 : 0);
+  const activeFilters =
+    (filters.branch !== undefined ? 1 : 0) + (filters.tag !== undefined ? 1 : 0) + moreFilters;
 
   return (
     <div className="grid gap-6">
       <PageHeader
         title={section("title")}
         description={t("intro")}
+        inlineActions
         actions={
-          <div className="flex flex-wrap gap-2">
-            {/* The birthday benefit is the business's, set in Ajustes → Comercio (ADR 0011). */}
-            <Button asChild variant="outline" size="sm">
-              <Link href={`${paths.businessSettings}#cumpleanos`}>
-                <Cake aria-hidden="true" />
-                {owner.business.birthday.enabled ? t("birthdayOn") : t("birthdayOff")}
-              </Link>
-            </Button>
-            <Button asChild variant="outline" size="sm">
-              <Link href={paths.tags}>
-                <Tag aria-hidden="true" />
-                {t("manageTags")}
-              </Link>
-            </Button>
-          </div>
+          // The birthday benefit is the business's, set in Ajustes → Comercio (ADR 0011).
+          <PageMenu
+            label={t("moreActions")}
+            items={[
+              {
+                href: `${paths.businessSettings}#cumpleanos`,
+                label: owner.business.birthday.enabled ? t("birthdayOn") : t("birthdayOff"),
+                icon: <Cake aria-hidden="true" />,
+              },
+              { href: paths.tags, label: t("manageTags"), icon: <Tag aria-hidden="true" /> },
+            ]}
+          />
         }
       />
 
@@ -128,105 +139,120 @@ export default async function CustomersPage({ searchParams }: Props) {
       ) : null}
 
       <form role="search" method="get" className="grid gap-3 surface-card p-3 sm:p-4">
-        <div className="grid grid-cols-2 gap-3 md:grid-cols-[minmax(0,2fr)_minmax(0,1fr)_minmax(0,1fr)_auto] md:items-end">
-          <div className="col-span-2 grid gap-1.5 md:col-span-1">
-            <Label htmlFor="customer-search">{t("searchLabel")}</Label>
-            <div className="relative">
-              <Search
-                aria-hidden="true"
-                className="pointer-events-none absolute top-1/2 left-3.5 size-4.5 -translate-y-1/2 text-muted-foreground"
-              />
-              <Input
-                id="customer-search"
-                name="q"
-                type="search"
-                defaultValue={filters.q}
-                maxLength={100}
-                placeholder={t("searchPlaceholder")}
-                className="pl-10"
-              />
+        <FilterDisclosure
+          label={t("filters.title")}
+          active={activeFilters}
+          search={
+            <div className="grid gap-1.5">
+              <Label htmlFor="customer-search" className="sr-only md:not-sr-only">
+                {t("searchLabel")}
+              </Label>
+              <div className="relative">
+                <Search
+                  aria-hidden="true"
+                  className="pointer-events-none absolute top-1/2 left-3.5 size-4.5 -translate-y-1/2 text-muted-foreground"
+                />
+                <Input
+                  id="customer-search"
+                  name="q"
+                  type="search"
+                  enterKeyHint="search"
+                  defaultValue={filters.q}
+                  maxLength={100}
+                  placeholder={t("searchPlaceholder")}
+                  className="pl-10"
+                />
+              </div>
             </div>
-          </div>
-          <Filter
-            id="filter-branch"
-            name="branch"
-            label={t("filters.branch")}
-            value={filters.branch ?? ""}
-            options={[
-              { value: "", label: t("filters.all") },
-              ...branches.map((branch) => ({ value: branch.id, label: branch.name })),
-            ]}
-          />
-          <Filter
-            id="filter-tag"
-            name="tag"
-            label={t("filters.tag")}
-            value={filters.tag ?? ""}
-            options={[
-              { value: "", label: t("filters.all") },
-              ...tags.map((tag) => ({ value: tag.id, label: tag.name })),
-            ]}
-          />
-          <PendingSubmit
-            className="col-span-2 h-11 md:col-span-1"
-            icon={<Search aria-hidden="true" />}
-          >
-            {t("filters.apply")}
-          </PendingSubmit>
-        </div>
-        <details open={moreFilters > 0} className="group">
-          <summary className="flex w-fit cursor-pointer list-none items-center gap-2 rounded-lg px-2 py-1.5 text-sm font-semibold text-primary hover:bg-primary-soft/60 focus-visible:ring-3 focus-visible:ring-ring/50 focus-visible:outline-none [&::-webkit-details-marker]:hidden">
-            <SlidersHorizontal aria-hidden="true" className="size-4" />
-            {t("filters.more")}
-            {moreFilters > 0 ? (
-              <Badge className="h-5 min-w-5 rounded-full px-1.5">{moreFilters}</Badge>
-            ) : null}
-            <ChevronDown
-              aria-hidden="true"
-              className="size-4 transition-transform group-open:rotate-180"
-            />
-          </summary>
-          <div className="mt-3 grid grid-cols-2 gap-3 border-t border-border pt-3 sm:grid-cols-3">
-            <Filter
-              id="filter-card"
-              name="card"
-              label={t("filters.card")}
-              value={filters.card}
-              options={customerCardFilters.map((value) => ({
-                value,
-                label: t(`filters.cards.${value}`),
-              }))}
-            />
-            <Filter
-              id="filter-consent"
-              name="consent"
-              label={t("filters.consent")}
-              value={filters.consent}
-              options={customerConsentFilters.map((value) => ({
-                value,
-                label: t(`filters.consents.${value}`),
-              }))}
-            />
-            <Filter
-              id="filter-sort"
-              name="sort"
-              label={t("filters.sort")}
-              value={filters.sort}
-              options={customerSorts.map((value) => ({
-                value,
-                label: t(`filters.sorts.${value}`),
-              }))}
-            />
-          </div>
-        </details>
-        {filtered ? (
-          <Button asChild variant="ghost" size="sm" className="w-fit">
-            <Link href={paths.customers}>
-              <X aria-hidden="true" />
-              {t("filters.clear")}
-            </Link>
-          </Button>
-        ) : null}
+          }
+          quick={
+            <>
+              <Filter
+                id="filter-branch"
+                name="branch"
+                label={t("filters.branch")}
+                value={filters.branch ?? ""}
+                options={[
+                  { value: "", label: t("filters.all") },
+                  ...branches.map((branch) => ({ value: branch.id, label: branch.name })),
+                ]}
+              />
+              <Filter
+                id="filter-tag"
+                name="tag"
+                label={t("filters.tag")}
+                value={filters.tag ?? ""}
+                options={[
+                  { value: "", label: t("filters.all") },
+                  ...tags.map((tag) => ({ value: tag.id, label: tag.name })),
+                ]}
+              />
+              <PendingSubmit
+                className="col-span-2 h-11 md:col-span-1"
+                icon={<Search aria-hidden="true" />}
+              >
+                {t("filters.apply")}
+              </PendingSubmit>
+            </>
+          }
+          more={
+            <>
+              <details open={moreFilters > 0} className="group">
+                <summary className="flex w-fit cursor-pointer list-none items-center gap-2 rounded-lg px-2 py-1.5 text-sm font-semibold text-primary hover:bg-primary-soft/60 focus-visible:ring-3 focus-visible:ring-ring/50 focus-visible:outline-none [&::-webkit-details-marker]:hidden">
+                  <SlidersHorizontal aria-hidden="true" className="size-4" />
+                  {t("filters.more")}
+                  {moreFilters > 0 ? (
+                    <Badge className="h-5 min-w-5 rounded-full px-1.5">{moreFilters}</Badge>
+                  ) : null}
+                  <ChevronDown
+                    aria-hidden="true"
+                    className="size-4 transition-transform group-open:rotate-180"
+                  />
+                </summary>
+                <div className="mt-3 grid grid-cols-2 gap-3 border-t border-border pt-3 sm:grid-cols-3">
+                  <Filter
+                    id="filter-card"
+                    name="card"
+                    label={t("filters.card")}
+                    value={filters.card}
+                    options={customerCardFilters.map((value) => ({
+                      value,
+                      label: t(`filters.cards.${value}`),
+                    }))}
+                  />
+                  <Filter
+                    id="filter-consent"
+                    name="consent"
+                    label={t("filters.consent")}
+                    value={filters.consent}
+                    options={customerConsentFilters.map((value) => ({
+                      value,
+                      label: t(`filters.consents.${value}`),
+                    }))}
+                  />
+                  <Filter
+                    id="filter-sort"
+                    name="sort"
+                    label={t("filters.sort")}
+                    value={filters.sort}
+                    options={customerSorts.map((value) => ({
+                      value,
+                      label: t(`filters.sorts.${value}`),
+                    }))}
+                  />
+                </div>
+              </details>
+              {filtered ? (
+                <Button asChild variant="ghost" size="sm" className="w-fit">
+                  <Link href={paths.customers}>
+                    <X aria-hidden="true" />
+                    {t("filters.clear")}
+                  </Link>
+                </Button>
+              ) : null}
+            </>
+          }
+        />
       </form>
 
       {page.total === 0 ? (
@@ -255,7 +281,56 @@ export default async function CustomersPage({ searchParams }: Props) {
             </p>
             <ExportCustomers filters={{ ...filters, page: 1 }} />
           </div>
-          <div className="overflow-x-auto surface-card">
+          {/* Phones: one tappable card per customer instead of the table. */}
+          <ul className="grid gap-2 md:hidden">
+            {page.rows.map((customer) => {
+              const name = `${customer.firstName} ${customer.lastName}`;
+              return (
+                <li key={customer.id}>
+                  <Link
+                    href={customerPath(customer.id)}
+                    className="flex items-center gap-3 surface-card p-3.5 transition-colors active:bg-primary-soft/50"
+                  >
+                    <Avatar name={name} size="sm" />
+                    <span className="grid min-w-0 flex-1 gap-0.5">
+                      <span className="truncate font-semibold">{name}</span>
+                      <span className="truncate text-sm text-muted-foreground">
+                        {customer.branchName} ·{" "}
+                        {format.dateTime(customer.createdAt, { dateStyle: "medium" })}
+                      </span>
+                      {customer.card ? (
+                        <StampProgress
+                          stamps={customer.card.stamps}
+                          required={customer.card.stampsRequired}
+                          className="mt-1.5 w-full"
+                        />
+                      ) : null}
+                    </span>
+                    <span className="grid shrink-0 justify-items-end gap-1">
+                      {customer.card ? (
+                        <span className="text-sm font-bold tabular-nums">
+                          {t("progress", {
+                            stamps: customer.card.stamps,
+                            required: customer.card.stampsRequired,
+                          })}
+                        </span>
+                      ) : (
+                        <span className="text-sm text-muted-foreground">{t("table.noCard")}</span>
+                      )}
+                      {customer.card?.status === "reward_available" ? (
+                        <Badge className="bg-accent text-accent-foreground">{t("reward")}</Badge>
+                      ) : null}
+                    </span>
+                    <ChevronRight
+                      aria-hidden="true"
+                      className="size-4 shrink-0 text-muted-foreground"
+                    />
+                  </Link>
+                </li>
+              );
+            })}
+          </ul>
+          <div className="hidden overflow-x-auto surface-card md:block">
             <table className="w-full text-sm">
               <caption className="sr-only">{t("table.caption", { total: page.total })}</caption>
               <thead>

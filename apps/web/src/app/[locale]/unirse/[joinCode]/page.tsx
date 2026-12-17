@@ -65,7 +65,7 @@ export default async function JoinPage({ params }: PageProps) {
             </span>
           )}
           <div className="grid gap-1">
-            <h1 className="text-3xl text-balance">{signup.business.name}</h1>
+            <h1 className="text-2xl sm:text-3xl text-balance">{signup.business.name}</h1>
             <p className="flex items-center justify-center gap-1.5 text-sm opacity-85">
               <MapPin aria-hidden="true" className="size-4" />
               {signup.branch.name}
