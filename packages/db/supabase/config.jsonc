@@ -518,4 +518,42 @@
       // "format_options": "{\"keywordCase\":\"upper\",\"indent\":2,\"maxWidth\":180,\"commaStyle\":\"trailing\"}",
     },
   },
+
+  // Hosted projects. `supabase config push` merges the block whose project_id matches the linked
+  // project over the settings above; local development never reads it.
+  "remotes": {
+    "production": {
+      "project_id": "albourpzwhbvvuknijsj",
+      "auth": {
+        // [SUPUESTO] fidelly-fidelly.vercel.app until fidelly.com.ar resolves; then swap site_url.
+        "site_url": "https://fidelly-fidelly.vercel.app",
+        "additional_redirect_urls": [
+          "https://fidelly-fidelly.vercel.app/**",
+          "https://fidelly.com.ar/**",
+        ],
+        "email": {
+          // Local uses 1s so the e2e suite can resend; production keeps the hosted default.
+          "max_frequency": "1m",
+        },
+        "external": {
+          "google": {
+            // Nonce checks are skipped only for local sign-in with Google.
+            "skip_nonce_check": false,
+          },
+        },
+      },
+      "db": {
+        // Hosted defaults for the free compute size.
+        "pooler": {
+          "default_pool_size": 15,
+          "max_client_conn": 200,
+        },
+      },
+      "storage": {
+        "vector": {
+          "enabled": false,
+        },
+      },
+    },
+  },
 }
