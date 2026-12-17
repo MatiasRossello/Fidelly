@@ -1251,7 +1251,7 @@
   },
   "Wallets": {
     "eyebrow": "Apple and Google Wallet",
-    "title": "Looks great on any phone",
+    "title": "Your card, in your customer's wallet",
     "subtitle": "We detect your customer's device and offer the right wallet. The card design is yours: logo, colors and reward.",
     "apple": "How it looks on iPhone",
     "google": "How it looks on Android",
@@ -1322,8 +1322,7 @@
     "instagramHint": "{handle} (opens in a new tab)",
     "privacy": "Privacy policy",
     "terms": "Terms and conditions",
-    "rights": "© {year} Fidelly. All rights reserved.",
-    "madeIn": "Made with love in Argentina 🇦🇷"
+    "rights": "© {year} Fidelly. All rights reserved."
   },
   "Legal": {
     "draft": "Draft pending legal review",
@@ -1427,6 +1426,7 @@
       "returnRateDetail": "Of those stamped in the period, how many came back again",
       "noData": "No data"
     },
+    "mainChartTitle": "Stamps in the period",
     "analyticsLink": "See analytics",
     "emptyTitle": "No activity yet",
     "emptyBody": "Once your customers join and start collecting stamps, your business metrics show up here.",

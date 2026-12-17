@@ -1251,7 +1251,7 @@
   },
   "Wallets": {
     "eyebrow": "Apple y Google Wallet",
-    "title": "Se ve increíble en cualquier celular",
+    "title": "Tu tarjeta, en la wallet de tu cliente",
     "subtitle": "Detectamos el dispositivo del cliente y le ofrecemos la wallet correcta. El diseño de la tarjeta es tuyo: logo, colores y premio.",
     "apple": "Así se ve en iPhone",
     "google": "Así se ve en Android",
@@ -1322,8 +1322,7 @@
     "instagramHint": "{handle} (se abre en una pestaña nueva)",
     "privacy": "Política de privacidad",
     "terms": "Términos y condiciones",
-    "rights": "© {year} Fidelly. Todos los derechos reservados.",
-    "madeIn": "Hecho con cariño en Argentina 🇦🇷"
+    "rights": "© {year} Fidelly. Todos los derechos reservados."
   },
   "Legal": {
     "draft": "Borrador pendiente de revisión legal",
@@ -1427,6 +1426,7 @@
       "returnRateDetail": "De quienes sumaron un sello en el período, cuántos volvieron otra vez",
       "noData": "Sin datos"
     },
+    "mainChartTitle": "Sellos del período",
     "analyticsLink": "Ver analíticas",
     "emptyTitle": "Todavía no hay actividad",
     "emptyBody": "Cuando tus clientes se sumen y empiecen a juntar sellos, vas a ver acá las métricas de tu comercio.",

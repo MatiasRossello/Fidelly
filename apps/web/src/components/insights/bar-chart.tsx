@@ -17,11 +17,14 @@ export function BarChart({
   label,
   startLabel,
   endLabel,
+  heightClass = "h-32",
 }: {
   readonly bars: readonly Bar[];
   readonly label: string;
   readonly startLabel: string;
   readonly endLabel: string;
+  /** Tailwind height of the plot area. */
+  readonly heightClass?: string;
 }) {
   const max = Math.max(1, ...bars.map((bar) => bar.value));
   return (
@@ -29,7 +32,7 @@ export function BarChart({
       <div
         role="img"
         aria-label={label}
-        className="flex h-32 items-end gap-0.5 border-b border-border"
+        className={`flex ${heightClass} items-end gap-0.5 border-b border-border`}
       >
         {bars.map((bar) => {
           const height = (bar.value / max) * 100;
