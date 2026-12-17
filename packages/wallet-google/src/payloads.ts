@@ -110,6 +110,18 @@ export function loyaltyObjectOf(
   const progress = progressText(card.stamps, program.stampsRequired);
   const modules = [
     { id: "reward", header: "Premio", body: program.rewardDescription },
+    // Partial rewards along the card (ADR 0011).
+    ...(program.milestones.length === 0
+      ? []
+      : [
+          {
+            id: "milestones",
+            header: "Premios en el camino",
+            body: program.milestones
+              .map((milestone) => `Sello ${String(milestone.stamp)}: ${milestone.reward}`)
+              .join("\n"),
+          },
+        ]),
     ...(view.birthdayBenefit === null
       ? []
       : [{ id: "birthday", header: "¡Feliz cumpleaños!", body: view.birthdayBenefit.text }]),

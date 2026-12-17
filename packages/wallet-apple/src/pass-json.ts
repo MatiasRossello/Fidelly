@@ -1,5 +1,5 @@
 import "server-only";
-import { progressText, type PassContent } from "@fidelly/domain";
+import { nextRewardOf, progressText, type Milestone, type PassContent } from "@fidelly/domain";
 import { z } from "zod";
 
 const rgbSchema = z.string().regex(/^rgb\(\d{1,3}, \d{1,3}, \d{1,3}\)$/);
@@ -73,16 +73,33 @@ function rgb(hex: string): string {
   return `rgb(${String(value >> 16)}, ${String((value >> 8) & 0xff)}, ${String(value & 0xff)})`;
 }
 
+/** Partial rewards, one per line: "Sello 5: 10 % off" (ADR 0011). */
+export function milestonesText(milestones: readonly Milestone[]): string {
+  return milestones
+    .map((milestone) => `Sello ${String(milestone.stamp)}: ${milestone.reward}`)
+    .join("\n");
+}
+
 /** Builds and validates pass.json for one card. Texts in Spanish: the market is Argentina. */
 export function buildPassJson(view: PassContent, identity: PassIdentity): PassJson {
   const { card, program, branch } = view;
   const { address } = branch;
   const location = program.proximity.enabled ? branch.location : null;
+  const next = nextRewardOf(program, card.stamps);
   const back = [
     // A campaign (CLAUDE.md §2.5): the changeMessage shows it on the lock screen when it changes.
     ...(view.message === null
       ? []
       : [{ key: "message", label: "Novedades", value: view.message.body, changeMessage: "%@" }]),
+    ...(program.milestones.length === 0
+      ? []
+      : [
+          {
+            key: "milestones",
+            label: "Premios en el camino",
+            value: milestonesText(program.milestones),
+          },
+        ]),
     {
       key: "branch",
       label: "Sucursal",
@@ -135,8 +152,22 @@ export function buildPassJson(view: PassContent, identity: PassIdentity): PassJs
               },
             ]),
       ],
-      auxiliaryFields:
-        view.holderName === "" ? [] : [{ key: "holder", label: "Cliente", value: view.holderName }],
+      auxiliaryFields: [
+        // The next partial reward, announced when it changes (ADR 0011).
+        ...(next.stamp < program.stampsRequired
+          ? [
+              {
+                key: "next",
+                label: `Sello ${String(next.stamp)}`,
+                value: next.reward,
+                changeMessage: "Próximo premio: %@",
+              },
+            ]
+          : []),
+        ...(view.holderName === ""
+          ? []
+          : [{ key: "holder", label: "Cliente", value: view.holderName }]),
+      ],
       backFields: back,
     },
   });

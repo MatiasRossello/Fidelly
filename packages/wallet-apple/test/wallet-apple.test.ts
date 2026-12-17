@@ -35,6 +35,7 @@ const identity: PassIdentity = {
 const strip = {
   stamps: 7,
   stampsRequired: 10,
+  milestones: [] as number[],
   backgroundColor: hexColorSchema.parse("#603BC2"),
   foregroundColor: hexColorSchema.parse("#FFFFFF"),
 };
@@ -103,6 +104,30 @@ describe("pass.json of a store card", () => {
     expect(buildPassJson(off, identity).locations).toEqual([]);
   });
 
+  it("shows the next partial reward and lists them all on the back (ADR 0011)", () => {
+    const view = aView();
+    const milestones = [
+      { stamp: 3, reward: "10 % off" },
+      { stamp: 8, reward: "Una medialuna" },
+    ];
+    const pass = buildPassJson({ ...view, program: { ...view.program, milestones } }, identity);
+    // 7 stamps: the next partial reward is the one at 8.
+    expect(pass.storeCard.auxiliaryFields[0]).toEqual({
+      key: "next",
+      label: "Sello 8",
+      value: "Una medialuna",
+      changeMessage: "Próximo premio: %@",
+    });
+    expect(pass.storeCard.backFields.find((field) => field.key === "milestones")?.value).toBe(
+      "Sello 3: 10 % off\nSello 8: Una medialuna",
+    );
+    const past = buildPassJson(
+      { ...view, card: { ...view.card, stamps: 8 }, program: { ...view.program, milestones } },
+      identity,
+    );
+    expect(past.storeCard.auxiliaryFields.map((field) => field.key)).toEqual(["holder"]);
+  });
+
   it("marks a voided card as voided and skips empty terms", () => {
     const view = aView();
     const voided = { ...view, card: { ...view.card, status: "voided" as const } };
@@ -130,6 +155,14 @@ describe("progress strip", () => {
     expect(stripSvg({ ...strip, stampsRequired: 30, stamps: 0 }).match(/<circle/g)).toHaveLength(
       30,
     );
+  });
+
+  it("marks the stamps with a partial reward still ahead", () => {
+    const svg = stripSvg({ ...strip, milestones: [3, 9] });
+    expect(svg.match(/<circle/g)).toHaveLength(10);
+    // Stamp 3 is already earned (filled as usual); stamp 9 is ahead: a butter disc with a star.
+    expect(svg.match(/fill="#FFF2C9"/g)).toHaveLength(1);
+    expect(svg).toContain('fill-opacity="0.75"');
   });
 
   it("renders 375 × 144 points at each density, deterministically", async () => {

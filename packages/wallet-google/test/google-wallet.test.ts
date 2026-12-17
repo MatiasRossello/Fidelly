@@ -58,7 +58,7 @@ function aView(overrides: Partial<PassView> = {}): PassView {
           stampIcon: "coffee",
         },
         proximity: { enabled: true, text: "¡Pasá por tu café!" },
-        birthday: { enabled: false, text: "", validDays: 7 },
+        milestones: [],
         minMinutesBetweenStamps: 10,
         terms: "",
       }),
@@ -139,6 +139,21 @@ describe("Google Wallet payloads (CLAUDE.md §4.5)", () => {
     });
     expect(JSON.stringify(object.barcode)).not.toContain(view.card.id);
     expect(object.textModulesData.map((module) => module.id)).toEqual(["reward", "branch"]);
+  });
+
+  it("lists the partial rewards under the final one (ADR 0011)", () => {
+    const view = aView();
+    const milestones = [
+      { stamp: 3, reward: "10 % off" },
+      { stamp: 8, reward: "Una medialuna" },
+    ];
+    const object = loyaltyObjectOf(ISSUER, { ...view, program: { ...view.program, milestones } });
+    expect(object.textModulesData.map((module) => module.id)).toEqual([
+      "reward",
+      "milestones",
+      "branch",
+    ]);
+    expect(object.textModulesData[1]?.body).toBe("Sello 3: 10 % off\nSello 8: Una medialuna");
   });
 
   it("marks a voided card inactive", () => {
