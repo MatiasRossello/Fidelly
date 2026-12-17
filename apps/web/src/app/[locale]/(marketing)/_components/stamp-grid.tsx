@@ -1,6 +1,6 @@
 "use client";
 
-import { Coffee } from "lucide-react";
+import { Coffee, type LucideIcon } from "lucide-react";
 
 import { cn } from "@fidelly/ui/lib/utils";
 
@@ -14,6 +14,8 @@ type StampGridProps = {
   animateNext?: boolean;
   columns?: 5 | 10;
   size?: "sm" | "md" | "lg";
+  /** Icon on earned stamps (the coffee cup by default). */
+  icon?: LucideIcon;
   className?: string;
 };
 
@@ -23,7 +25,9 @@ const sizeClasses = {
   lg: "size-10 sm:size-12 [&_svg]:size-5 sm:[&_svg]:size-6",
 } as const;
 
-function EarnedStamp({ size }: { size: keyof typeof sizeClasses }) {
+type StampProps = { size: keyof typeof sizeClasses; icon: LucideIcon };
+
+function EarnedStamp({ size, icon: Icon }: StampProps) {
   return (
     <span
       className={cn(
@@ -31,7 +35,7 @@ function EarnedStamp({ size }: { size: keyof typeof sizeClasses }) {
         sizeClasses[size],
       )}
     >
-      <Coffee aria-hidden="true" strokeWidth={2.4} />
+      <Icon aria-hidden="true" strokeWidth={2.4} />
     </span>
   );
 }
@@ -47,7 +51,7 @@ function EmptyStamp({ size }: { size: keyof typeof sizeClasses }) {
   );
 }
 
-function PressedStamp({ size }: { size: keyof typeof sizeClasses }) {
+function PressedStamp({ size, icon }: StampProps) {
   return (
     <span className={cn("relative grid place-items-center", sizeClasses[size])}>
       <EmptyStamp size={size} />
@@ -61,7 +65,7 @@ function PressedStamp({ size }: { size: keyof typeof sizeClasses }) {
         }}
         transition={stampLoopTransition}
       >
-        <EarnedStamp size={size} />
+        <EarnedStamp size={size} icon={icon} />
       </motion.span>
       <motion.span
         aria-hidden="true"
@@ -81,6 +85,7 @@ export function StampGrid({
   animateNext = false,
   columns = 5,
   size = "md",
+  icon = Coffee,
   className,
 }: StampGridProps) {
   // Under prefers-reduced-motion the pressed stamp is hidden with CSS (no hydration mismatch).
@@ -96,8 +101,8 @@ export function StampGrid({
       )}
     >
       {Array.from({ length: total }, (_, index) => {
-        if (index < earned) return <EarnedStamp key={index} size={size} />;
-        if (index === animatedIndex) return <PressedStamp key={index} size={size} />;
+        if (index < earned) return <EarnedStamp key={index} size={size} icon={icon} />;
+        if (index === animatedIndex) return <PressedStamp key={index} size={size} icon={icon} />;
         return <EmptyStamp key={index} size={size} />;
       })}
     </div>
