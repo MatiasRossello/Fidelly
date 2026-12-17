@@ -2,7 +2,8 @@ import type { Metadata } from "next";
 import { getTranslations } from "next-intl/server";
 import type { ReactNode } from "react";
 import { AccountMenu } from "@/components/panel/account-menu";
-import { BottomNav, BrandLink, Sidebar } from "@/components/panel/panel-nav";
+import { MobileHeaderLead } from "@/components/panel/mobile-header-lead";
+import { BottomNav, Sidebar } from "@/components/panel/panel-nav";
 import { requireOwner } from "@/server/auth/guards";
 import { displayNameOf } from "@/server/auth/session";
 
@@ -31,13 +32,13 @@ export default async function PanelLayout({ children }: { children: ReactNode })
       </div>
       <div className="flex min-w-0 flex-1 flex-col">
         <header className="sticky top-0 z-30 flex items-center justify-between border-b border-border/70 bg-surface/95 px-4 py-2.5 backdrop-blur lg:hidden print:hidden">
-          <BrandLink />
+          <MobileHeaderLead />
           <AccountMenu account={account} compact />
         </header>
         <main
           id="contenido"
           tabIndex={-1}
-          className="mx-auto w-full max-w-6xl flex-1 px-4 pt-6 pb-28 outline-none animate-in fade-in duration-200 sm:px-6 lg:px-10 lg:pt-10 lg:pb-12 print:max-w-none print:p-0"
+          className="mx-auto w-full max-w-6xl flex-1 px-4 pt-5 pb-[calc(7.5rem+env(safe-area-inset-bottom))] outline-none animate-in fade-in duration-200 sm:px-6 lg:px-10 lg:pt-10 lg:pb-12 print:max-w-none print:p-0"
         >
           {children}
         </main>

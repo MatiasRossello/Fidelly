@@ -1,7 +1,7 @@
 import { Avatar } from "@fidelly/ui/components/avatar";
 import { Badge } from "@fidelly/ui/components/badge";
 import { Button } from "@fidelly/ui/components/button";
-import { Cake, Gift, History, SlidersHorizontal, Stamp } from "lucide-react";
+import { Cake, Gift, History, QrCode, SlidersHorizontal, Stamp } from "lucide-react";
 import { notFound } from "next/navigation";
 import { getFormatter, getTranslations } from "next-intl/server";
 import { AdjustStampsForm } from "@/components/customers/adjust-stamps-form";
@@ -9,6 +9,7 @@ import { CustomerPrivacy } from "@/components/customers/customer-privacy";
 import { CustomerTags } from "@/components/customers/customer-tags";
 import { ReissuePass } from "@/components/customers/reissue-pass";
 import { BackLink } from "@/components/panel/back-link";
+import { CollapsibleSection } from "@/components/panel/collapsible-section";
 import { EmptyState } from "@/components/panel/empty-state";
 import { Link } from "@/i18n/navigation";
 import { paths } from "@/lib/paths";
@@ -25,20 +26,22 @@ function Section({
   title,
   children,
   tone = "default",
+  className = "",
 }: {
   readonly id: string;
   readonly title: string;
   readonly children: React.ReactNode;
   readonly tone?: "default" | "danger";
+  readonly className?: string;
 }) {
   return (
     <section
       aria-labelledby={id}
-      className={
+      className={`${
         tone === "danger"
           ? "grid gap-3 rounded-2xl border-2 border-dashed border-destructive/40 p-5"
           : "grid gap-4 surface-card p-5"
-      }
+      } ${className}`}
     >
       <h2 id={id} className="text-lg">
         {title}
@@ -117,7 +120,7 @@ export default async function CustomerPage({
       <header className="flex items-center gap-4">
         <Avatar name={`${customer.firstName} ${customer.lastName}`} size="lg" tone="primary" />
         <div className="grid min-w-0 gap-1">
-          <h1 className="truncate text-3xl sm:text-4xl">
+          <h1 className="truncate text-2xl sm:text-4xl">
             {customer.firstName} {customer.lastName}
           </h1>
           <p className="text-muted-foreground">
@@ -127,9 +130,10 @@ export default async function CustomerPage({
         </div>
       </header>
 
-      <div className="grid items-start gap-6 lg:grid-cols-[minmax(0,1fr)_22rem]">
-        <div className="grid gap-6 lg:order-2 lg:sticky lg:top-8">
-          <Section id="customer-card" title={t("card")}>
+      {/* Phones: one column in counter order (card, shortcuts, history, the rest folded). */}
+      <div className="grid items-start gap-4 sm:gap-6 lg:grid-cols-[minmax(0,1fr)_22rem]">
+        <div className="contents lg:sticky lg:top-8 lg:order-2 lg:grid lg:gap-6">
+          <Section id="customer-card" title={t("card")} className="order-1 lg:order-none">
             {card === null ? (
               <p className="text-muted-foreground">{t("noCard")}</p>
             ) : (
@@ -182,19 +186,47 @@ export default async function CustomerPage({
           </Section>
           {card !== null && card.status !== "voided" ? (
             <>
-              <Section id="customer-adjust" title={t("adjustTitle")}>
+              <nav aria-label={t("shortcuts")} className="order-2 grid grid-cols-2 gap-2 lg:hidden">
+                <a
+                  href="#customer-adjust"
+                  className="flex min-h-12 items-center justify-center gap-2 rounded-2xl bg-primary px-3 text-sm font-semibold text-primary-foreground shadow-card active:scale-[0.98]"
+                >
+                  <SlidersHorizontal aria-hidden="true" className="size-4" />
+                  {t("adjustTitle")}
+                </a>
+                <a
+                  href="#customer-reissue"
+                  className="flex min-h-12 items-center justify-center gap-2 rounded-2xl border border-border bg-surface px-3 text-sm font-semibold active:scale-[0.98]"
+                >
+                  <QrCode aria-hidden="true" className="size-4" />
+                  {t("reissueTitle")}
+                </a>
+              </nav>
+              <CollapsibleSection
+                id="customer-adjust"
+                title={t("adjustTitle")}
+                className="order-4 lg:order-none"
+              >
                 <AdjustStampsForm cardId={card.id} />
-              </Section>
-              <Section id="customer-reissue" title={t("reissueTitle")}>
+              </CollapsibleSection>
+              <CollapsibleSection
+                id="customer-reissue"
+                title={t("reissueTitle")}
+                className="order-5 lg:order-none"
+              >
                 <p className="text-sm text-muted-foreground">{t("reissueBody")}</p>
                 <ReissuePass cardId={card.id} />
-              </Section>
+              </CollapsibleSection>
             </>
           ) : null}
         </div>
 
-        <div className="grid gap-6 lg:order-1">
-          <Section id="customer-data" title={t("data")}>
+        <div className="contents lg:order-1 lg:grid lg:gap-6">
+          <CollapsibleSection
+            id="customer-data"
+            title={t("data")}
+            className="order-7 lg:order-none"
+          >
             <dl className="grid gap-1 sm:grid-cols-[auto_1fr] sm:gap-x-8 sm:gap-y-4">
               <dt className="mt-3 text-sm text-muted-foreground first:mt-0 sm:mt-0">
                 {t("email")}
@@ -241,9 +273,9 @@ export default async function CustomerPage({
                     })}
               </dd>
             </dl>
-          </Section>
+          </CollapsibleSection>
 
-          <Section id="customer-tags" title={t("tags")}>
+          <Section id="customer-tags" title={t("tags")} className="order-6 lg:order-none">
             {tags.length === 0 ? (
               <div className="flex flex-wrap items-center gap-3">
                 <p className="text-muted-foreground">{t("noTags")}</p>
@@ -260,7 +292,7 @@ export default async function CustomerPage({
             )}
           </Section>
 
-          <Section id="customer-history" title={t("history")}>
+          <Section id="customer-history" title={t("history")} className="order-3 lg:order-none">
             {customer.history.length === 0 ? (
               <EmptyState icon={History} title={t("historyEmptyTitle")}>
                 {t("historyEmptyBody")}
@@ -313,12 +345,17 @@ export default async function CustomerPage({
               </ol>
             )}
           </Section>
-          <Section id="customer-privacy" title={t("dataTitle")} tone="danger">
+          <CollapsibleSection
+            id="customer-privacy"
+            title={t("dataTitle")}
+            tone="danger"
+            className="order-8 lg:order-none"
+          >
             <CustomerPrivacy
               customerId={customer.id}
               name={`${customer.firstName} ${customer.lastName}`}
             />
-          </Section>
+          </CollapsibleSection>
         </div>
       </div>
     </div>

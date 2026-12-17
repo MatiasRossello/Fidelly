@@ -37,3 +37,16 @@ export function isActive(pathname: string, href: string): boolean {
   if (href === paths.panel) return pathname === href;
   return pathname === href || pathname.startsWith(`${href}/`);
 }
+
+/** Where the phone header's back arrow leads: the page one level up, named by its section. */
+export type BackTarget = { readonly href: string; readonly label: NavKey | "branches" | "program" };
+
+export function backTargetOf(pathname: string): BackTarget | null {
+  if (pathname.startsWith(`${paths.branches}/`)) return { href: paths.branches, label: "branches" };
+  const print = /^(\/panel\/programas\/[^/]+)\/imprimir$/.exec(pathname);
+  if (print?.[1]) return { href: print[1], label: "program" };
+  const section = navItems.find(
+    (item) => item.href !== paths.panel && pathname.startsWith(`${item.href}/`),
+  );
+  return section ? { href: section.href, label: section.key } : null;
+}

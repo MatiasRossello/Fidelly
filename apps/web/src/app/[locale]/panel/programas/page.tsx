@@ -26,7 +26,7 @@ export default async function ProgramsPage() {
   if (branches.length === 0 && programs.length === 0) {
     return (
       <div className="grid gap-6">
-        <h1 className="text-3xl">{section("title")}</h1>
+        <h1 className="text-2xl sm:text-3xl">{section("title")}</h1>
         <EmptyState
           icon={MapPin}
           title={t("noBranchesTitle")}
@@ -68,7 +68,7 @@ export default async function ProgramsPage() {
   return (
     <div className="grid gap-6">
       <div className="flex flex-wrap items-center justify-between gap-3">
-        <h1 className="text-3xl">{section("title")}</h1>
+        <h1 className="text-2xl sm:text-3xl">{section("title")}</h1>
         {branches.length > 0 && programs.length > 0 ? newProgram : null}
       </div>
       {programs.length === 0 ? (
