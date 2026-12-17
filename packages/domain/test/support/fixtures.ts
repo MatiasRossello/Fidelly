@@ -27,6 +27,7 @@ export function aBusiness(overrides: Partial<Business> = {}): Business {
     logoPath: null,
     status: "active",
     category: "cafe",
+    birthday: { enabled: false, text: "", validDays: 7 },
     createdAt: new Date("2026-12-01T12:00:00.000Z"),
     ...overrides,
   };
@@ -91,7 +92,7 @@ export function programInput(overrides: Record<string, unknown> = {}) {
       stampIcon: "coffee",
     },
     proximity: { enabled: false, text: "" },
-    birthday: { enabled: false, text: "", validDays: 7 },
+    milestones: [],
     minMinutesBetweenStamps: 10,
     terms: "",
     ...overrides,

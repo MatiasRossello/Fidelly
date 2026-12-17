@@ -5,6 +5,7 @@ import { domainError, type DomainError } from "../shared/errors";
 import type { DomainEvent } from "../shared/events";
 import { eventIdSchema, type BranchId, type BusinessId, type CardId } from "../shared/ids";
 import { err, ok, type Result } from "../shared/result";
+import { milestoneAt, nextRewardOf, type Milestone } from "../program/program";
 import { publicTokenSchema, type Card, type WalletPlatform } from "./card";
 
 /** One line of a card's history: a scanned stamp, a manual adjustment or a redemption. */
@@ -75,6 +76,10 @@ export interface CardSnapshot {
   readonly cycle: number;
   readonly status: Card["status"];
   readonly minMinutesBetweenStamps: number;
+  /** The next reward ahead of the card, partial or final. */
+  readonly nextReward: Milestone;
+  /** The partial reward this stamp just earned: the counter gives it now. Null otherwise. */
+  readonly milestoneReached: Milestone | null;
   /** Unused, unexpired birthday benefit the counter can redeem (CLAUDE.md §2.4). */
   readonly birthdayBenefit: { readonly text: string; readonly expiresAt: Date } | null;
   /** The benefit this operation redeemed, for the audit log; null otherwise. */
@@ -101,6 +106,7 @@ function snapshotOf(
   target: StampTarget,
   card: Card = target.card,
   redeemedBirthdayBenefitId: string | null = null,
+  milestoneReached: Milestone | null = null,
 ): CardSnapshot {
   const before = target.card;
   const benefit = redeemedBirthdayBenefitId === null ? target.birthdayBenefit : null;
@@ -120,6 +126,8 @@ function snapshotOf(
     cycle: card.cycle,
     status: card.status,
     minMinutesBetweenStamps: target.program.minMinutesBetweenStamps,
+    nextReward: nextRewardOf(target.program, card.stamps),
+    milestoneReached,
   };
 }
 
@@ -222,7 +230,7 @@ export async function addStamp(
       payload: { cardId: card.id, platform: card.platform, stamps: next.stamps },
     },
   });
-  return ok(snapshotOf(target, next));
+  return ok(snapshotOf(target, next, null, milestoneAt(program, next.stamps)));
 }
 
 /** Redeems the reward (explicit confirmation in the UI) and restarts the card. */

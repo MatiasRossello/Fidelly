@@ -1,19 +1,18 @@
 "use client";
 
 import {
+  contrastRatio,
   meetsAA,
   programDetailsSchema,
-  stampIcons,
+  PROXIMITY_TEXT_MAX,
   STAMPS_MAX,
   STAMPS_MIN,
-  PROXIMITY_TEXT_MAX,
-  contrastRatio,
 } from "@fidelly/domain";
 import { Button } from "@fidelly/ui/components/button";
 import { Label } from "@fidelly/ui/components/label";
 import { NativeSelect, NativeSelectOption } from "@fidelly/ui/components/native-select";
 import { Switch } from "@fidelly/ui/components/switch";
-import { Textarea } from "@fidelly/ui/components/textarea";
+import { Gift, MapPin, Palette, ScrollText, Ticket, type LucideIcon } from "lucide-react";
 import { useAction } from "next-safe-action/hooks";
 import { useTranslations } from "next-intl";
 import { useId, useState, type ReactNode, type SubmitEvent } from "react";
@@ -25,62 +24,38 @@ import { programPath } from "@/lib/paths";
 import { createProgramAction, updateProgramAction } from "@/server/actions/programs";
 import { CardPreview } from "./card-preview";
 import { toInput, type BranchOption, type EditorValues } from "./editor-values";
-import { stampIconComponents } from "./stamp-icon";
+import { MilestoneDialog, MilestoneList, type MilestoneTarget } from "./milestones";
+import { StampIconPicker } from "./stamp-icon-picker";
+import { TermsField } from "./terms-field";
 
-function Section({ title, children }: { readonly title: string; readonly children: ReactNode }) {
-  return (
-    <fieldset className="grid gap-4">
-      <legend className="mb-1 text-lg font-semibold">{title}</legend>
-      {children}
-    </fieldset>
-  );
-}
-
-function TextArea({
-  label,
-  hint,
-  value,
-  onChange,
-  maxLength,
-  error,
-  disabled,
+/** One card of the editor: an icon, a title, a line on what it is for, then its fields. */
+function Section({
+  icon: Icon,
+  title,
+  description,
+  children,
 }: {
-  readonly label: string;
-  readonly hint?: string;
-  readonly value: string;
-  readonly onChange: (value: string) => void;
-  readonly maxLength: number;
-  readonly error: string | null;
-  readonly disabled?: boolean;
+  readonly icon: LucideIcon;
+  readonly title: string;
+  readonly description: string;
+  readonly children: ReactNode;
 }) {
   const id = useId();
-  const describedBy = [hint ? `${id}-hint` : "", error ? `${id}-error` : ""].join(" ").trim();
   return (
-    <div className="grid gap-1.5">
-      <Label htmlFor={id}>{label}</Label>
-      <Textarea
-        id={id}
-        value={value}
-        maxLength={maxLength}
-        disabled={disabled}
-        aria-invalid={error ? true : undefined}
-        aria-describedby={describedBy || undefined}
-        onChange={(event) => {
-          onChange(event.target.value);
-        }}
-        className="text-base"
-      />
-      {hint ? (
-        <p id={`${id}-hint`} className="text-sm text-muted-foreground">
-          {hint}
-        </p>
-      ) : null}
-      {error ? (
-        <p id={`${id}-error`} className="text-sm font-medium text-destructive">
-          {error}
-        </p>
-      ) : null}
-    </div>
+    <section aria-labelledby={id} className="grid gap-5 surface-card p-5 sm:p-6">
+      <header className="flex items-start gap-3">
+        <span className="flex size-10 shrink-0 items-center justify-center rounded-xl bg-primary-soft text-primary-soft-foreground">
+          <Icon aria-hidden="true" className="size-5" />
+        </span>
+        <span className="grid gap-0.5">
+          <h2 id={id} className="text-lg">
+            {title}
+          </h2>
+          <span className="text-sm text-muted-foreground">{description}</span>
+        </span>
+      </header>
+      {children}
+    </section>
   );
 }
 
@@ -119,9 +94,23 @@ function Toggle({
   );
 }
 
+function useContrastIssues(design: EditorValues["design"]) {
+  const { backgroundColor, foregroundColor, labelColor } = design;
+  const valid = [backgroundColor, foregroundColor, labelColor].every((color) =>
+    /^#[0-9A-F]{6}$/i.test(color),
+  );
+  if (!valid) return [];
+  return [
+    { key: "text", color: foregroundColor },
+    { key: "labels", color: labelColor },
+  ]
+    .filter((check) => !meetsAA(check.color, backgroundColor))
+    .map((check) => ({ key: check.key, ratio: contrastRatio(check.color, backgroundColor) }));
+}
+
 /**
- * Program editor (CLAUDE.md §2.2 and §7.4): details, card design with a live iPhone/Android
- * preview and an AA contrast check, proximity notice, birthday benefit and rules.
+ * Program editor (CLAUDE.md §2.2 and §7.4): details, rewards with partial rewards picked on the
+ * live preview (ADR 0011), card design with an AA contrast check, proximity notice and rules.
  */
 export function ProgramEditor({
   programId,
@@ -145,10 +134,10 @@ export function ProgramEditor({
   const t = useTranslations("programs.editor");
   const router = useRouter();
   const branchSelectId = useId();
-  const iconGroupId = useId();
   const [values, setValues] = useState(initial);
   const [branchId, setBranchId] = useState(initialBranchId);
   const [issues, setIssues] = useState(new Map<string, string>());
+  const [milestoneTarget, setMilestoneTarget] = useState<MilestoneTarget | null>(null);
   const formRef = useFocusFirstInvalid(issues);
   const create = useAction(createProgramAction, {
     onSuccess: ({ data }) => {
@@ -167,38 +156,21 @@ export function ProgramEditor({
   const error = (path: string, key: string) =>
     hasIssueUnder(issues, path) ? t(`errors.${key}`) : null;
   const set = (patch: Partial<EditorValues>) => {
-    setValues({ ...values, ...patch });
+    setValues((current) => ({ ...current, ...patch }));
   };
   const setDesign = (patch: Partial<EditorValues["design"]>) => {
-    set({ design: { ...values.design, ...patch } });
+    setValues((current) => ({ ...current, design: { ...current.design, ...patch } }));
   };
-
-  const { backgroundColor, foregroundColor, labelColor } = values.design;
-  const colorsValid = [backgroundColor, foregroundColor, labelColor].every((color) =>
-    /^#[0-9A-F]{6}$/i.test(color),
-  );
-  const contrastIssues = colorsValid
-    ? [
-        {
-          key: "text",
-          ok: meetsAA(foregroundColor, backgroundColor),
-          ratio: contrastRatio(foregroundColor, backgroundColor),
-        },
-        {
-          key: "labels",
-          ok: meetsAA(labelColor, backgroundColor),
-          ratio: contrastRatio(labelColor, backgroundColor),
-        },
-      ].filter((check) => !check.ok)
-    : [];
+  const contrastIssues = useContrastIssues(values.design);
   const stamps = Number(values.stampsRequired);
+  const stampsRequired = Number.isInteger(stamps) ? stamps : 0;
 
   return (
-    <div className="grid gap-8 lg:grid-cols-[minmax(0,1fr)_minmax(0,26rem)]">
+    <div className="grid gap-8 lg:grid-cols-[minmax(0,1fr)_minmax(0,24rem)]">
       <form
         ref={formRef}
         noValidate
-        className="grid gap-8"
+        className="grid content-start gap-6"
         onSubmit={(event: SubmitEvent<HTMLFormElement>) => {
           event.preventDefault();
           const input = toInput(values);
@@ -212,8 +184,8 @@ export function ProgramEditor({
         {update.hasSucceeded ? <FormMessage tone="success">{t("saved")}</FormMessage> : null}
         {formError ? <FormMessage tone="error">{formError}</FormMessage> : null}
 
-        <fieldset disabled={readOnly} className="grid gap-8">
-          <Section title={t("detailsTitle")}>
+        <fieldset disabled={readOnly} className="grid gap-6">
+          <Section icon={Ticket} title={t("detailsTitle")} description={t("detailsDescription")}>
             {programId ? null : (
               <div className="grid gap-1.5">
                 <Label htmlFor={branchSelectId}>{t("branch")}</Label>
@@ -244,7 +216,10 @@ export function ProgramEditor({
               }}
               error={error("name", "name")}
             />
-            <div className="grid gap-4 sm:grid-cols-2">
+          </Section>
+
+          <Section icon={Gift} title={t("rewardsTitle")} description={t("rewardsDescription")}>
+            <div className="grid gap-4 sm:grid-cols-[minmax(0,10rem)_minmax(0,1fr)]">
               <Field
                 name="stampsRequired"
                 type="number"
@@ -260,40 +235,42 @@ export function ProgramEditor({
                 error={error("stampsRequired", "stamps")}
               />
               <Field
-                name="minMinutesBetweenStamps"
-                type="number"
-                inputMode="numeric"
-                min={0}
-                max={1440}
-                label={t("minMinutes")}
-                hint={t("minMinutesHint")}
-                value={values.minMinutesBetweenStamps}
+                name="rewardDescription"
+                label={t("reward")}
+                hint={t("rewardHint")}
+                value={values.rewardDescription}
+                maxLength={120}
+                required
                 onChange={(event) => {
-                  set({ minMinutesBetweenStamps: event.target.value });
+                  set({ rewardDescription: event.target.value });
                 }}
-                error={error("minMinutesBetweenStamps", "minMinutes")}
+                error={error("rewardDescription", "reward")}
               />
             </div>
-            <Field
-              name="rewardDescription"
-              label={t("reward")}
-              hint={t("rewardHint")}
-              value={values.rewardDescription}
-              maxLength={120}
-              required
-              onChange={(event) => {
-                set({ rewardDescription: event.target.value });
+            <MilestoneList
+              milestones={values.milestones}
+              stampsRequired={stampsRequired}
+              readOnly={readOnly}
+              error={error("milestones", "milestones")}
+              onEdit={setMilestoneTarget}
+              onChange={(milestones) => {
+                set({ milestones });
               }}
-              error={error("rewardDescription", "reward")}
             />
           </Section>
 
-          <Section title={t("designTitle")}>
+          <Section icon={Palette} title={t("designTitle")} description={t("designDescription")}>
+            <StampIconPicker
+              value={values.design.stampIcon}
+              onChange={(stampIcon) => {
+                setDesign({ stampIcon });
+              }}
+            />
             <div className="grid gap-4 sm:grid-cols-3">
               <ColorField
                 name="backgroundColor"
                 label={t("backgroundColor")}
-                defaultValue={backgroundColor}
+                defaultValue={values.design.backgroundColor}
                 onChange={(color) => {
                   setDesign({ backgroundColor: color });
                 }}
@@ -302,7 +279,7 @@ export function ProgramEditor({
               <ColorField
                 name="foregroundColor"
                 label={t("foregroundColor")}
-                defaultValue={foregroundColor}
+                defaultValue={values.design.foregroundColor}
                 onChange={(color) => {
                   setDesign({ foregroundColor: color });
                 }}
@@ -311,14 +288,14 @@ export function ProgramEditor({
               <ColorField
                 name="labelColor"
                 label={t("labelColor")}
-                defaultValue={labelColor}
+                defaultValue={values.design.labelColor}
                 onChange={(color) => {
                   setDesign({ labelColor: color });
                 }}
                 error={error("design.labelColor", "color")}
               />
             </div>
-            <div aria-live="polite" className="grid gap-2">
+            <div aria-live="polite" className="grid gap-2 empty:hidden">
               {contrastIssues.map((check) => (
                 <p
                   key={check.key}
@@ -328,39 +305,13 @@ export function ProgramEditor({
                 </p>
               ))}
             </div>
-            <div role="radiogroup" aria-labelledby={iconGroupId} className="grid gap-2">
-              <span id={iconGroupId} className="text-sm font-medium">
-                {t("stampIcon")}
-              </span>
-              <div className="flex flex-wrap gap-2">
-                {stampIcons.map((icon) => {
-                  const Icon = stampIconComponents[icon];
-                  const selected = values.design.stampIcon === icon;
-                  return (
-                    <label
-                      key={icon}
-                      className={`flex size-11 cursor-pointer items-center justify-center rounded-lg border has-focus-visible:ring-3 has-focus-visible:ring-ring/50 ${selected ? "border-primary bg-primary-soft text-primary-soft-foreground" : "border-border bg-surface"}`}
-                    >
-                      <input
-                        type="radio"
-                        name="stampIcon"
-                        value={icon}
-                        checked={selected}
-                        onChange={() => {
-                          setDesign({ stampIcon: icon });
-                        }}
-                        className="sr-only"
-                      />
-                      <Icon aria-hidden="true" className="size-5" />
-                      <span className="sr-only">{t(`icons.${icon}`)}</span>
-                    </label>
-                  );
-                })}
-              </div>
-            </div>
           </Section>
 
-          <Section title={t("proximityTitle")}>
+          <Section
+            icon={MapPin}
+            title={t("proximityTitle")}
+            description={t("proximityDescription")}
+          >
             <Toggle
               label={t("proximityEnabled")}
               checked={values.proximity.enabled && locationConfirmed}
@@ -387,60 +338,35 @@ export function ProgramEditor({
             ) : null}
           </Section>
 
-          <Section title={t("birthdayTitle")}>
-            <Toggle
-              label={t("birthdayEnabled")}
-              checked={values.birthday.enabled}
-              description={t("birthdayHint")}
-              onChange={(enabled) => {
-                set({ birthday: { ...values.birthday, enabled } });
+          <Section icon={ScrollText} title={t("rulesTitle")} description={t("rulesDescription")}>
+            <Field
+              name="minMinutesBetweenStamps"
+              type="number"
+              inputMode="numeric"
+              min={0}
+              max={1440}
+              label={t("minMinutes")}
+              hint={t("minMinutesHint")}
+              value={values.minMinutesBetweenStamps}
+              onChange={(event) => {
+                set({ minMinutesBetweenStamps: event.target.value });
               }}
+              error={error("minMinutesBetweenStamps", "minMinutes")}
+              className="sm:max-w-60"
             />
-            {values.birthday.enabled ? (
-              <div className="grid gap-4 sm:grid-cols-[2fr_1fr]">
-                <Field
-                  name="birthdayText"
-                  label={t("birthdayText")}
-                  value={values.birthday.text}
-                  maxLength={120}
-                  onChange={(event) => {
-                    set({ birthday: { ...values.birthday, text: event.target.value } });
-                  }}
-                  error={error("birthday.text", "birthdayText")}
-                />
-                <Field
-                  name="birthdayDays"
-                  type="number"
-                  inputMode="numeric"
-                  min={1}
-                  max={60}
-                  label={t("birthdayDays")}
-                  value={values.birthday.validDays}
-                  onChange={(event) => {
-                    set({ birthday: { ...values.birthday, validDays: event.target.value } });
-                  }}
-                  error={error("birthday.validDays", "birthdayDays")}
-                />
-              </div>
-            ) : null}
-          </Section>
-
-          <Section title={t("termsTitle")}>
-            <TextArea
-              label={t("terms")}
-              hint={t("termsHint")}
+            <TermsField
               value={values.terms}
-              maxLength={2000}
+              readOnly={readOnly}
+              error={error("terms", "terms")}
               onChange={(terms) => {
                 set({ terms });
               }}
-              error={error("terms", "terms")}
             />
           </Section>
         </fieldset>
 
         {readOnly ? null : (
-          <Button type="submit" className="w-fit" disabled={active.isPending}>
+          <Button type="submit" size="lg" className="w-full sm:w-fit" disabled={active.isPending}>
             {programId ? t("save") : t("create")}
           </Button>
         )}
@@ -448,24 +374,45 @@ export function ProgramEditor({
 
       <aside
         aria-labelledby="preview-title"
-        className="grid content-start gap-3 lg:sticky lg:top-6"
+        className="grid content-start gap-3 self-start rounded-3xl bg-primary-soft p-5 text-primary-soft-foreground lg:sticky lg:top-6"
       >
         <h2 id="preview-title" className="text-xl">
           {t("previewTitle")}
         </h2>
-        <p className="text-sm text-muted-foreground">{t("previewHint")}</p>
+        <p className="text-sm">{readOnly ? t("previewHintReadOnly") : t("previewHint")}</p>
         <CardPreview
           data={{
             businessName,
             programName: values.name,
-            stampsRequired: Number.isInteger(stamps) ? stamps : 0,
+            stampsRequired,
             rewardDescription: values.rewardDescription,
+            milestones: values.milestones,
             design: values.design,
             logoUrl,
             coverUrl,
           }}
+          onPickStamp={
+            readOnly
+              ? undefined
+              : (stamp) => {
+                  setMilestoneTarget({ stamp, fixed: true });
+                }
+          }
         />
       </aside>
+
+      <MilestoneDialog
+        target={milestoneTarget}
+        milestones={values.milestones}
+        stampsRequired={stampsRequired}
+        onClose={() => {
+          setMilestoneTarget(null);
+        }}
+        onChange={(milestones) => {
+          set({ milestones });
+          setMilestoneTarget(null);
+        }}
+      />
     </div>
   );
 }

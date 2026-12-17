@@ -1,5 +1,6 @@
 import "server-only";
 import {
+  birthdayBenefitSchema,
   businessCategorySchema,
   businessIdSchema,
   businessNameSchema,
@@ -8,6 +9,7 @@ import {
   err,
   localeSchema,
   ok,
+  type BirthdayBenefitSettings,
   type Business,
   type BusinessId,
   type BusinessSettings,
@@ -35,6 +37,9 @@ const businessColumns = {
   contactPhone: businesses.contactPhone,
   websiteUrl: businesses.websiteUrl,
   instagram: businesses.instagram,
+  birthdayEnabled: businesses.birthdayEnabled,
+  birthdayText: businesses.birthdayText,
+  birthdayValidDays: businesses.birthdayValidDays,
   createdAt: businesses.createdAt,
 };
 
@@ -56,6 +61,11 @@ function toBusiness(row: BusinessRow): Business {
       website: row.websiteUrl,
       instagram: row.instagram,
     },
+    birthday: birthdayBenefitSchema.parse({
+      enabled: row.birthdayEnabled,
+      text: row.birthdayText,
+      validDays: row.birthdayValidDays,
+    }),
     createdAt: row.createdAt,
   };
 }
@@ -101,6 +111,14 @@ export class DrizzleBusinessRepository implements BusinessRepository {
       contactPhone: settings.contact.phone,
       websiteUrl: settings.contact.website,
       instagram: settings.contact.instagram,
+    });
+  }
+
+  async updateBirthdayBenefit(id: BusinessId, birthday: BirthdayBenefitSettings): Promise<void> {
+    await this.updateOwn(id, {
+      birthdayEnabled: birthday.enabled,
+      birthdayText: birthday.text,
+      birthdayValidDays: birthday.validDays,
     });
   }
 

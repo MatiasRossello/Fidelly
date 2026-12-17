@@ -30,7 +30,15 @@ export function passImagePaths(content: {
 } {
   const { design, stampsRequired } = content.program;
   const fingerprint = createHash("sha256")
-    .update(JSON.stringify([design.backgroundColor, design.foregroundColor, stampsRequired]))
+    .update(
+      JSON.stringify([
+        design.backgroundColor,
+        design.foregroundColor,
+        stampsRequired,
+        // Partial rewards change the strip: they get their own folder.
+        content.program.milestones.map((milestone) => milestone.stamp),
+      ]),
+    )
     .digest("hex")
     .slice(0, 16);
   const folder = `${content.program.businessId}/passes/${content.program.id}/${fingerprint}`;
@@ -68,6 +76,7 @@ export class SupabasePassImageStore implements PassImageStore {
         {
           stamps: content.card.stamps,
           stampsRequired,
+          milestones: content.program.milestones.map((milestone) => milestone.stamp),
           backgroundColor: design.backgroundColor,
           foregroundColor: design.foregroundColor,
         },

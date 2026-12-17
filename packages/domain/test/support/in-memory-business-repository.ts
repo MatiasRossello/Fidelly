@@ -1,4 +1,5 @@
 import {
+  type BirthdayBenefitSettings,
   err,
   ok,
   type Business,
@@ -38,6 +39,13 @@ export class InMemoryBusinessRepository implements BusinessRepository {
     this.memberships.set(input.ownerId, input.business);
     this.byId.set(input.business.id, input.business);
     return Promise.resolve(ok(undefined));
+  }
+
+  updateBirthdayBenefit(id: BusinessId, birthday: BirthdayBenefitSettings): Promise<void> {
+    this.writes.push(`birthday:${id}`);
+    const current = this.byId.get(id);
+    if (current) this.byId.set(id, { ...current, birthday });
+    return Promise.resolve();
   }
 
   updateSettings(id: BusinessId, settings: BusinessSettings): Promise<void> {

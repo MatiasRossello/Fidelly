@@ -31,6 +31,7 @@ export default async function NewProgramPage({ searchParams }: Props) {
     name: "",
     stampsRequired: 10,
     rewardDescription: "",
+    milestones: [],
     design: {
       backgroundColor: business.brandPrimary,
       foregroundColor: "#FFFFFF" as ProgramDetails["design"]["foregroundColor"],
@@ -38,9 +39,9 @@ export default async function NewProgramPage({ searchParams }: Props) {
       stampIcon: "stamp",
     },
     proximity: { enabled: false, text: "" },
-    birthday: { enabled: false, text: "", validDays: 7 },
     minMinutesBetweenStamps: DEFAULT_MIN_MINUTES_BETWEEN_STAMPS,
-    terms: "",
+    // A generic text to start from; the owner opens and changes it (ADR 0011).
+    terms: t("editor.defaultTerms"),
   };
   return (
     <div className="grid gap-6">

@@ -1,5 +1,6 @@
 import "server-only";
 import {
+  milestoneListSchema,
   branchIdSchema,
   businessIdSchema,
   cardIdSchema,
@@ -168,6 +169,7 @@ export class DrizzleStampRepository implements StampRepository {
         stampsRequired: programs.stampsRequired,
         rewardDescription: programs.rewardDescription,
         minMinutesBetweenStamps: programs.minMinutesBetweenStamps,
+        milestones: programs.milestones,
         firstName: customers.firstName,
       })
       .from(cards)
@@ -201,6 +203,7 @@ export class DrizzleStampRepository implements StampRepository {
         stampsRequired: row.stampsRequired,
         rewardDescription: row.rewardDescription,
         minMinutesBetweenStamps: row.minMinutesBetweenStamps,
+        milestones: milestoneListSchema.parse(row.milestones),
       },
       // Erased customers keep their card for the statistics, without a name (§2.7).
       customerFirstName: row.firstName ?? "",

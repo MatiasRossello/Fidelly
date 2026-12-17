@@ -67,7 +67,7 @@ describe.skipIf(!configured)("Google Wallet API (demo issuer)", () => {
           stampIcon: "coffee",
         },
         proximity: { enabled: false, text: "" },
-        birthday: { enabled: false, text: "", validDays: 7 },
+        milestones: [],
         minMinutesBetweenStamps: 10,
         terms: "Prueba automática.",
       }),

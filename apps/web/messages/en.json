@@ -119,7 +119,8 @@
       "tag_exists": "You already have a tag with that name.",
       "too_many_tags": "You reached the limit of 100 tags. Delete one you don't use.",
       "invalid_tag": "A tag name needs 1 to 30 characters.",
-      "already_erased": "This customer was already erased."
+      "already_erased": "This customer was already erased.",
+      "invalid_birthday": "Check the birthday benefit."
     },
     "mfaSetup": {
       "title": "Two-step verification",
@@ -231,6 +232,21 @@
         "phone": "Enter a valid phone number (digits, spaces, dashes and parentheses only).",
         "website": "Enter an address that starts with https://",
         "instagram": "Enter a valid username: letters, numbers, dots and underscores."
+      },
+      "birthday": {
+        "title": "Birthday benefit",
+        "description": "The same all year and for all your programs. On the birthday, at 10 a.m., the customer's card shows the benefit and notifies them.",
+        "enabled": "Give a birthday benefit",
+        "text": "Benefit",
+        "textHint": "For example: 50% off on your birthday.",
+        "validDays": "Days to use it",
+        "validDaysHint": "From the birthday on. Between 1 and 60.",
+        "save": "Save benefit",
+        "saved": "The birthday benefit was saved.",
+        "errors": {
+          "text": "Write the benefit (up to 120 characters).",
+          "validDays": "Choose a whole number between 1 and 60."
+        }
       }
     }
   },
@@ -479,7 +495,11 @@
       "program": "Program",
       "rewardPlaceholder": "Reward description",
       "namePlaceholder": "Program name",
-      "logoAlt": "{name} logo"
+      "logoAlt": "{name} logo",
+      "nextReward": "Stamp {stamp}",
+      "stampsGroup": "Card stamps",
+      "pickStamp": "Stamp {stamp}: add a partial reward",
+      "pickStampWith": "Stamp {stamp}: {reward}. Edit partial reward"
     },
     "editor": {
       "detailsTitle": "Program details",
@@ -510,7 +530,17 @@
         "ice_cream": "Ice cream",
         "paw": "Paw",
         "gift": "Gift",
-        "sparkles": "Sparkles"
+        "sparkles": "Sparkles",
+        "croissant": "Croissant",
+        "burger": "Burger",
+        "cupcake": "Cupcake",
+        "donut": "Donut",
+        "beer": "Beer",
+        "nail_polish": "Nail polish",
+        "shirt": "T-shirt",
+        "shopping_bag": "Shopping bag",
+        "flower": "Flower",
+        "dumbbell": "Dumbbell"
       },
       "proximityTitle": "Nearby notice",
       "proximityEnabled": "Notify when the customer walks nearby",
@@ -518,16 +548,11 @@
       "proximityNeedsLocation": "To turn it on, first confirm the branch location on the map (Settings → Branches).",
       "proximityText": "Notice text",
       "proximityTextHint": "{count, plural, one {# character left} other {# characters left}}.",
-      "birthdayTitle": "Birthday benefit",
-      "birthdayEnabled": "Give a birthday benefit",
-      "birthdayHint": "On the birthday, the card shows the benefit and notifies the customer.",
-      "birthdayText": "Benefit",
-      "birthdayDays": "Days valid",
       "termsTitle": "Terms and conditions",
       "terms": "Terms and conditions",
       "termsHint": "Short text shown on the back of the card.",
       "previewTitle": "Preview",
-      "previewHint": "This is how the card will look, with 3 sample stamps.",
+      "previewHint": "This is how the card looks, with 3 sample stamps. Tap a stamp to give it a partial reward.",
       "create": "Create program",
       "save": "Save changes",
       "saved": "Your changes were saved.",
@@ -538,12 +563,48 @@
         "reward": "Describe the reward (2 to 120 characters).",
         "color": "Use a colour in #RRGGBB format.",
         "proximityText": "Enter the notice text (up to 60 characters).",
-        "birthdayText": "Enter the benefit (up to 120 characters).",
-        "birthdayDays": "Choose a whole number between 1 and 60.",
-        "terms": "Up to 2000 characters."
-      }
+        "terms": "Up to 2000 characters.",
+        "milestones": "Check the partial rewards: each on a different stamp, before the last one."
+      },
+      "detailsDescription": "What the program is called and which branch it runs in.",
+      "rewardsTitle": "Rewards",
+      "rewardsDescription": "The final reward and, if you like, rewards along the way so customers come back sooner.",
+      "milestonesTitle": "Partial rewards",
+      "milestonesHint": "Up to {max}. Tap a stamp on the preview or add them here.",
+      "milestonesEmpty": "No partial rewards yet. For example: 10% off on the fifth visit.",
+      "milestoneItem": "Stamp {stamp}",
+      "addMilestone": "Add partial reward",
+      "milestonesFull": "You already have {max} partial rewards, the maximum.",
+      "editMilestone": "Edit the reward of stamp {stamp}",
+      "removeMilestone": "Remove the reward of stamp {stamp}",
+      "milestoneDialog": {
+        "title": "Reward at stamp {stamp}",
+        "closedTitle": "Partial reward",
+        "description": "It is given at the counter when the customer reaches that stamp; the scanner tells you.",
+        "stamp": "Stamp",
+        "stampOption": "Stamp {stamp}",
+        "stampTaken": "Stamp {stamp} (already has a reward)",
+        "reward": "Reward",
+        "rewardHint": "For example: 10% off or a free croissant.",
+        "error": "Describe the reward (2 to 60 characters).",
+        "full": "There are already {max} partial rewards, the maximum.",
+        "save": "Save reward",
+        "remove": "Remove",
+        "cancel": "Cancel"
+      },
+      "designDescription": "The stamp icon and the card colours in the wallet.",
+      "changeIcon": "Tap to change it",
+      "iconsDone": "Done",
+      "proximityDescription": "A notice on the customer's phone when they pass near the branch.",
+      "rulesTitle": "Rules and terms",
+      "rulesDescription": "How often a stamp can be added and the fine print on the back.",
+      "termsEdit": "Tap to edit",
+      "termsEmpty": "No terms yet.",
+      "defaultTerms": "Valid only at this branch. One stamp per visit. Stamps do not expire and cannot be exchanged for money. Rewards are given on reaching the stamp shown and cannot be combined with other offers.",
+      "previewHintReadOnly": "This is how the card looks, with 3 sample stamps."
     },
-    "archivedBranchesTitle": "Programs of archived branches"
+    "archivedBranchesTitle": "Programs of archived branches",
+    "milestonesCount": "{count, plural, one {# partial reward} other {# partial rewards}}"
   },
   "activity": {
     "title": "Activity log",
@@ -580,7 +641,8 @@
         "register": "Business sign-up",
         "rename": "Business renamed",
         "update-settings": "Business details changed",
-        "change-logo": "Business logo changed"
+        "change-logo": "Business logo changed",
+        "update-birthday": "Birthday benefit changed"
       },
       "branch": {
         "create": "Branch created",
@@ -691,7 +753,9 @@
     "birthdayUntil": "Valid until {date}.",
     "birthdayRedeem": "Redeem birthday benefit",
     "birthdayTitle": "Redeem {name}'s birthday benefit?",
-    "birthdayRedeemed": "Birthday benefit redeemed."
+    "birthdayRedeemed": "Birthday benefit redeemed.",
+    "milestoneReached": "Partial reward! Give them: {reward}",
+    "nextMilestone": "Next reward at stamp {stamp}: {reward}"
   },
   "customers": {
     "intro": "People who joined your programs, with their card.",
@@ -827,7 +891,9 @@
       "done": "Downloaded a CSV with {count, plural, =1 {1 customer} other {# customers}}.",
       "hint": "Uses the filters applied. Up to 10,000 customers."
     },
-    "manageTags": "Manage tags"
+    "manageTags": "Manage tags",
+    "birthdayOn": "Birthdays: on",
+    "birthdayOff": "Set up birthdays"
   },
   "passLink": {
     "expiredTitle": "This link no longer works",

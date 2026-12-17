@@ -1,5 +1,5 @@
 import { randomUUID } from "node:crypto";
-import { businessIdSchema, updateBusinessSettings } from "@fidelly/domain";
+import { businessIdSchema, updateBirthdayBenefit, updateBusinessSettings } from "@fidelly/domain";
 import { beforeAll, describe, expect, inject, it } from "vitest";
 import { getDatabase, withRls } from "../../src/client";
 import { DrizzleBusinessRepository } from "../../src/repositories/business-repository";
@@ -49,6 +49,20 @@ describe("business settings against the real database, under RLS", () => {
     await expect(
       asOwner(ownerB, (businesses) => businesses.setLogo(ownerA.business.id, null)),
     ).rejects.toThrow();
+  });
+
+  it("saves the business-wide birthday benefit; another owner cannot", async () => {
+    const birthday = { enabled: true, text: "50 % off en tu cumple", validDays: 10 };
+    const saved = await asOwner(ownerA, (businesses) =>
+      updateBirthdayBenefit({ businesses }, { businessId: ownerA.business.id, birthday }),
+    );
+    expect(saved).toMatchObject({ ok: true, value: { after: birthday } });
+    const reloaded = await asOwner(ownerA, (businesses) => businesses.findById(ownerA.business.id));
+    expect(reloaded?.birthday).toEqual(birthday);
+    const foreign = await asOwner(ownerB, (businesses) =>
+      updateBirthdayBenefit({ businesses }, { businessId: ownerA.business.id, birthday }),
+    );
+    expect(foreign).toEqual({ ok: false, error: { code: "business_not_found" } });
   });
 
   it("rejects a logo path outside the business folder", async () => {

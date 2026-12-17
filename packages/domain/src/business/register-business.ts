@@ -7,6 +7,7 @@ import { err, ok, type Result } from "../shared/result";
 import {
   businessCategorySchema,
   businessNameSchema,
+  DEFAULT_BIRTHDAY_BENEFIT,
   DEFAULT_BRAND_PRIMARY,
   DEFAULT_BRAND_SECONDARY,
   type Business,
@@ -65,6 +66,7 @@ export async function registerBusiness(
     logoPath: null,
     status: "active",
     category: businessCategorySchema.safeParse(input.category).data ?? null,
+    birthday: DEFAULT_BIRTHDAY_BENEFIT,
     createdAt: now,
   };
   const event: BusinessRegistered = {

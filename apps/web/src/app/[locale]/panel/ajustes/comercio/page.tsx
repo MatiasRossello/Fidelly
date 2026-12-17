@@ -1,5 +1,6 @@
 import { settingsOf } from "@fidelly/domain";
 import { getTranslations } from "next-intl/server";
+import { BirthdayForm } from "@/components/settings/birthday-form";
 import { BusinessForm } from "@/components/settings/business-form";
 import { BusinessLogo } from "@/components/settings/business-logo";
 import { requireOwner } from "@/server/auth/guards";
@@ -26,6 +27,17 @@ export default async function BusinessSettingsPage() {
           {t("nameTitle")}
         </h2>
         <BusinessForm settings={settingsOf(business)} />
+      </section>
+      <section
+        id="cumpleanos"
+        aria-labelledby="birthday-title"
+        className="grid gap-3 surface-card p-6"
+      >
+        <h2 id="birthday-title" className="text-xl">
+          {t("birthday.title")}
+        </h2>
+        <p className="text-sm text-muted-foreground">{t("birthday.description")}</p>
+        <BirthdayForm initial={business.birthday} />
       </section>
     </div>
   );

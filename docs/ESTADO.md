@@ -1,6 +1,6 @@
 # Estado del proyecto
 
-Última actualización: 2026-12-16 · Rama de trabajo: `ezequiel` (mejoras en `mejoras-1`)
+Última actualización: 2026-12-16 · Rama de trabajo: `ezequiel` (mejoras en `mejoras-1` y `programas-2`)
 
 ## Fase 0 — Fundaciones y seguridad base
 
@@ -415,6 +415,21 @@ Además: e2e de Campañas, Escáner y ficha con axe en 390, 820 y 1280 px, en cl
 - **Al mover el pin solo se completa la ciudad:** Georef no devuelve la calle de un punto, solo la localidad. Por eso la regla de "conservar el número si la calle es la misma" no aplica.
 - **Rubros:** cafetería, restaurante, panadería, heladería, peluquería o barbería, estética, indumentaria, almacén y otro. Los comercios creados antes quedan sin rubro.
 - **Sucursales que ya existían:** conservan su provincia y su zona horaria.
+
+## Mejoras — segunda tanda: programas (rama `programas-2`)
+
+### Hecho
+
+- **Premios parciales:** hasta 5 por programa, en casilleros intermedios. Se cargan tocando un casillero de la vista previa (o desde la lista del editor), con un diálogo para escribir, cambiar o quitar el premio. Los casilleros con premio se ven en amarillo suave. El Escáner avisa "¡Premio parcial!" en el sello que lo alcanza y muestra el próximo premio. Los pases de Apple y Google los listan, y la tira de Apple marca los pendientes (ADR 0011).
+- **Cumpleaños del comercio:** salió de los programas. Ahora está en Ajustes → Comercio, con un acceso desde Clientes. La migración `20261219120000_partial_rewards` copió el valor del programa activo de cada comercio.
+- **Íconos:** 20 ilustraciones a color propias. El selector se abre recién al tocar el ícono actual.
+- **Términos:** los programas nuevos empiezan con un texto genérico; en el editor se ven como texto y se abren al tocarlos.
+- **Programas más prolijos:** el editor está dividido en tarjetas (Datos, Premios, Diseño, Cercanía, Reglas) y la vista previa va en un panel fijo. La lista muestra cada programa con sus colores, su ícono y cuántos premios parciales tiene.
+
+### Supuestos
+
+- [SUPUESTO] Los premios parciales se entregan en el mostrador cuando el Escáner avisa; no tienen un canje registrado aparte.
+- [SUPUESTO] El beneficio de cumpleaños es uno solo por comercio, igual para todas las sucursales.
 
 ## Cómo correr el proyecto en local
 

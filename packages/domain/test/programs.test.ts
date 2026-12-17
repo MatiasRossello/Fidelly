@@ -4,6 +4,8 @@ import {
   archiveProgram,
   changeProgramImage,
   createProgram,
+  milestoneAt,
+  nextRewardOf,
   duplicateProgram,
   updateProgram,
   type Branch,
@@ -53,6 +55,23 @@ describe("program use cases", () => {
       expect(programs.byId.size).toBe(1);
     });
 
+    it("keeps partial rewards in stamp order", async () => {
+      const result = await createProgram(deps(), {
+        businessId: business.id,
+        branchId: branch.id,
+        details: programInput({
+          milestones: [
+            { stamp: 7, reward: "Una medialuna" },
+            { stamp: 3, reward: " 10 % off " },
+          ],
+        }),
+      });
+      expect(result.ok && result.value.milestones).toEqual([
+        { stamp: 3, reward: "10 % off" },
+        { stamp: 7, reward: "Una medialuna" },
+      ]);
+    });
+
     it.each([
       ["1 stamp", { stampsRequired: 1 }],
       ["31 stamps", { stampsRequired: 31 }],
@@ -61,7 +80,23 @@ describe("program use cases", () => {
         { proximity: { enabled: true, text: "x".repeat(61) } },
       ],
       ["proximity on without text", { proximity: { enabled: true, text: "" } }],
-      ["birthday on without text", { birthday: { enabled: true, text: "", validDays: 7 } }],
+      ["a partial reward at the final stamp", { milestones: [{ stamp: 10, reward: "10 % off" }] }],
+      [
+        "two partial rewards on the same stamp",
+        {
+          milestones: [
+            { stamp: 5, reward: "10 % off" },
+            { stamp: 5, reward: "Una medialuna" },
+          ],
+        },
+      ],
+      ["a partial reward without text", { milestones: [{ stamp: 5, reward: "" }] }],
+      [
+        "more than 5 partial rewards",
+        {
+          milestones: [1, 2, 3, 4, 5, 6].map((stamp) => ({ stamp, reward: "10 % off" })),
+        },
+      ],
       ["a bad stamp icon", { design: { ...programInput().design, stampIcon: "rocket" } }],
     ])("rejects %s", async (_case, overrides) => {
       const result = await createProgram(deps(), {
@@ -321,5 +356,27 @@ describe("program use cases", () => {
       );
       expect(programs.events).toHaveLength(1);
     });
+  });
+});
+
+describe("milestoneAt and nextRewardOf", () => {
+  const program = {
+    stampsRequired: 10,
+    rewardDescription: "Un café gratis",
+    milestones: [
+      { stamp: 3, reward: "10 % off" },
+      { stamp: 6, reward: "Una medialuna" },
+    ],
+  };
+
+  it("finds the partial reward of an exact stamp count", () => {
+    expect(milestoneAt(program, 3)).toEqual({ stamp: 3, reward: "10 % off" });
+    expect(milestoneAt(program, 4)).toBeNull();
+  });
+
+  it("points at the next partial reward, then at the final one", () => {
+    expect(nextRewardOf(program, 0)).toEqual({ stamp: 3, reward: "10 % off" });
+    expect(nextRewardOf(program, 3)).toEqual({ stamp: 6, reward: "Una medialuna" });
+    expect(nextRewardOf(program, 6)).toEqual({ stamp: 10, reward: "Un café gratis" });
   });
 });

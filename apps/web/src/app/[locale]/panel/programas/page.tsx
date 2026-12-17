@@ -1,8 +1,9 @@
 import { Button } from "@fidelly/ui/components/button";
-import { ChevronRight, MapPin, Plus, Stamp } from "lucide-react";
+import { ChevronRight, Gift, MapPin, Plus, Stamp } from "lucide-react";
 import { getTranslations } from "next-intl/server";
 import { EmptyState } from "@/components/panel/empty-state";
 import { sectionMetadata } from "@/components/panel/section-page";
+import { ProgramSwatch } from "@/components/programs/program-swatch";
 import { StatusBadge } from "@/components/programs/status-badge";
 import { Link } from "@/i18n/navigation";
 import { paths, programPath } from "@/lib/paths";
@@ -81,35 +82,48 @@ export default async function ProgramsPage() {
           );
           return (
             <section key={group.id} aria-labelledby={`branch-${group.id}`} className="grid gap-3">
-              <h2 id={`branch-${group.id}`} className="text-xl">
+              <h2 id={`branch-${group.id}`} className="flex items-center gap-2 text-xl">
+                <MapPin aria-hidden="true" className="size-5 text-primary" />
                 {group.name}
               </h2>
               {own.length === 0 ? (
-                <p className="text-sm text-muted-foreground">{t("branchWithoutPrograms")}</p>
+                <p className="rounded-2xl border border-dashed border-border px-5 py-4 text-sm text-muted-foreground">
+                  {t("branchWithoutPrograms")}
+                </p>
               ) : (
-                <ul className="grid gap-3">
+                <ul className="grid gap-3 md:grid-cols-2">
                   {own.map((program) => (
                     <li key={program.id}>
                       <Link
                         href={programPath(program.id)}
-                        className="flex min-h-16 items-center justify-between gap-4 surface-card px-5 py-4 transition-colors hover:bg-primary-soft/50"
+                        className="group flex h-full items-start gap-4 surface-card p-4 transition-[border-color,box-shadow] hover:border-primary hover:shadow-md focus-visible:ring-3 focus-visible:ring-ring/50 focus-visible:outline-none motion-reduce:transition-none"
                       >
-                        <span className="grid gap-1">
-                          <span className="font-medium">{program.name}</span>
+                        <ProgramSwatch
+                          backgroundColor={program.design.backgroundColor}
+                          icon={program.design.stampIcon}
+                        />
+                        <span className="grid min-w-0 flex-1 gap-1.5">
+                          <span className="flex items-start justify-between gap-2">
+                            <span className="font-semibold">{program.name}</span>
+                            <StatusBadge status={program.status} />
+                          </span>
                           <span className="text-sm text-muted-foreground">
                             {t("summary", {
                               stamps: program.stampsRequired,
                               reward: program.rewardDescription,
                             })}
                           </span>
+                          {program.milestones.length > 0 ? (
+                            <span className="flex w-fit items-center gap-1.5 rounded-full bg-accent-soft px-2.5 py-0.5 text-xs font-medium text-accent-soft-foreground">
+                              <Gift aria-hidden="true" className="size-3.5" />
+                              {t("milestonesCount", { count: program.milestones.length })}
+                            </span>
+                          ) : null}
                         </span>
-                        <span className="flex items-center gap-3">
-                          <StatusBadge status={program.status} />
-                          <ChevronRight
-                            aria-hidden="true"
-                            className="size-5 text-muted-foreground"
-                          />
-                        </span>
+                        <ChevronRight
+                          aria-hidden="true"
+                          className="mt-1 size-5 shrink-0 text-muted-foreground transition-transform group-hover:translate-x-0.5 motion-reduce:transition-none"
+                        />
                       </Link>
                     </li>
                   ))}

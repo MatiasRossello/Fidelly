@@ -33,6 +33,7 @@ export const actionErrorCodes = [
   // Business rules (packages/domain), shown as is by the forms.
   "not_found",
   "invalid_settings",
+  "invalid_birthday",
   "invalid_branch",
   "invalid_program",
   "invalid_coordinates",

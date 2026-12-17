@@ -9,10 +9,23 @@ const PADDING = 12;
 // Brand reward colour (CLAUDE.md §7): stamps earned are Butter Yellow with a Deep Plum tick.
 const EARNED = "#FFE08A";
 const TICK = "#241D32";
+// Partial rewards ahead (ADR 0011): a soft butter disc with a small star, so they stand out.
+const MILESTONE_FILL = "#FFF2C9";
 
 function rowsFor(total: number): number {
   if (total <= 10) return 1;
   return total <= 20 ? 2 : 3;
+}
+
+/** Five-pointed star centred on (cx, cy). */
+function starPath(cx: number, cy: number, outer: number): string {
+  const inner = outer * 0.45;
+  const points = Array.from({ length: 10 }, (_, index) => {
+    const radius = index % 2 === 0 ? outer : inner;
+    const angle = -Math.PI / 2 + (index * Math.PI) / 5;
+    return `${(cx + radius * Math.cos(angle)).toFixed(2)} ${(cy + radius * Math.sin(angle)).toFixed(2)}`;
+  });
+  return `M${points.join(" L")} Z`;
 }
 
 /** SVG of the strip in points; sharp rasterises it at the requested density. */
@@ -35,6 +48,12 @@ export function stripSvg(request: StripRequest): string {
       circles.push(
         `<circle cx="${String(cx)}" cy="${String(cy)}" r="${String(radius)}" fill="${EARNED}"/>`,
         `<path d="${tick}" fill="none" stroke="${TICK}" stroke-width="${String(radius * 0.18)}" stroke-linecap="round" stroke-linejoin="round"/>`,
+      );
+    } else if (request.milestones.includes(index + 1)) {
+      const star = starPath(cx, cy, radius * 0.45);
+      circles.push(
+        `<circle cx="${String(cx)}" cy="${String(cy)}" r="${String(radius)}" fill="${MILESTONE_FILL}" stroke="${EARNED}" stroke-width="${String(radius * 0.12)}"/>`,
+        `<path d="${star}" fill="${TICK}" fill-opacity="0.75"/>`,
       );
     } else {
       circles.push(

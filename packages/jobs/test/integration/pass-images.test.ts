@@ -36,7 +36,7 @@ function content(stamps: number, backgroundColor = "#603BC2"): PassContent {
           stampIcon: "coffee",
         },
         proximity: { enabled: false, text: "" },
-        birthday: { enabled: false, text: "", validDays: 7 },
+        milestones: [],
         minMinutesBetweenStamps: 10,
         terms: "",
       }),

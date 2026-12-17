@@ -61,6 +61,7 @@ function seed(
       stampsRequired: 3,
       rewardDescription: program.rewardDescription,
       minMinutesBetweenStamps: 10,
+      milestones: [{ stamp: 1, reward: "10 % off" }],
     },
     customerFirstName: "Ana",
     birthdayBenefit,
@@ -99,6 +100,24 @@ describe("addStamp", () => {
       businessId: business.id,
       payload: { cardId: card.id, platform: "google", stamps: 1 },
     });
+  });
+
+  it("says when the stamp earns a partial reward, and what comes next", async () => {
+    const first = await addStamp(deps, scan());
+    expect(first).toMatchObject({
+      ok: true,
+      value: {
+        stamps: 1,
+        milestoneReached: { stamp: 1, reward: "10 % off" },
+        nextReward: { stamp: 3, reward: program.rewardDescription },
+      },
+    });
+    now = new Date(now.getTime() + 11 * 60_000);
+    const second = await addStamp(deps, scan());
+    expect(second).toMatchObject({ ok: true, value: { stamps: 2, milestoneReached: null } });
+    // Looking the card up later does not announce the partial reward again.
+    const looked = await lookupCard(deps, scan());
+    expect(looked).toMatchObject({ ok: true, value: { milestoneReached: null } });
   });
 
   it("answers a repeated key with the same card and adds nothing (double tap)", async () => {

@@ -70,6 +70,7 @@ test.beforeAll(async ({ browser, isMobile }) => {
   owner = await browser.newContext();
   opened.push(owner);
   const page = await owner.newPage();
+
   await signUpAndConfirm(page, newAccount());
   await page.goto("/panel/ajustes/sucursales/nueva");
   await page.getByLabel("Nombre", { exact: true }).fill("Centro");
@@ -175,6 +176,37 @@ test("the scanner shows the birthday benefit and redeems it once", async () => {
     select redeemed_at is not null as redeemed from public.birthday_benefits
     where card_id = ${card.id}`;
   expect(benefit?.redeemed).toBe(true);
+  await page.close();
+});
+
+test("the birthday benefit is the business's, set in Ajustes → Comercio (ADR 0011)", async () => {
+  const page = await owner.newPage();
+  await trackCsp(page);
+  await open(page, "/panel/clientes");
+  await page.getByRole("link", { name: "Configurar cumpleaños" }).click();
+  await expect(page.getByRole("heading", { name: "Beneficio de cumpleaños" })).toBeVisible();
+
+  await page.getByRole("switch", { name: "Dar un beneficio de cumpleaños" }).click();
+  await page.getByRole("button", { name: "Guardar beneficio" }).click();
+  await expect(page.getByText("Escribí el beneficio (hasta 120 caracteres).")).toBeVisible();
+  await page.getByLabel("Beneficio", { exact: true }).fill("50 % off en tu cumpleaños");
+  await page.getByLabel("Días para usarlo").fill("10");
+  await page.getByRole("button", { name: "Guardar beneficio" }).click();
+  await expect(page.getByText("El beneficio de cumpleaños se guardó.")).toBeVisible();
+  await expect(page.getByRole("button", { name: "Guardar beneficio" })).toBeEnabled();
+  await expectNoAxeViolations(page);
+
+  const [business] = await sql<
+    { birthday_enabled: boolean; birthday_text: string; birthday_valid_days: number }[]
+  >`select birthday_enabled, birthday_text, birthday_valid_days from public.businesses
+    where id = ${businessId}`;
+  expect(business).toEqual({
+    birthday_enabled: true,
+    birthday_text: "50 % off en tu cumpleaños",
+    birthday_valid_days: 10,
+  });
+  await open(page, "/panel/clientes");
+  await expect(page.getByRole("link", { name: "Cumpleaños: activo" })).toBeVisible();
   await page.close();
 });
 

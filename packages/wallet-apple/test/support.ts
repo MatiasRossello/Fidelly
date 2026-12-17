@@ -38,7 +38,7 @@ export function aView(overrides: Partial<PassView> = {}): PassView {
           stampIcon: "coffee",
         },
         proximity: { enabled: true, text: "¡Pasá por tu café!" },
-        birthday: { enabled: false, text: "", validDays: 7 },
+        milestones: [],
         minMinutesBetweenStamps: 10,
         terms: "Válido en la sucursal.",
       }),

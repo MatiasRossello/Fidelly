@@ -149,6 +149,7 @@ async function signedPass(
     strip: {
       stamps: content.card.stamps,
       stampsRequired: content.program.stampsRequired,
+      milestones: content.program.milestones.map((milestone) => milestone.stamp),
       backgroundColor: content.program.design.backgroundColor,
       foregroundColor: content.program.design.foregroundColor,
     },

@@ -1,4 +1,5 @@
 import type { Card, PublicToken } from "../card/card";
+import type { Milestone } from "../program/program";
 import type { BirthdayBenefitRedeemed } from "../birthday/birthday";
 import type { RewardRedeemed, StampAdded, StampEvent, StampsAdjusted } from "../card/stamps";
 import type { BusinessId, CardId } from "../shared/ids";
@@ -12,6 +13,8 @@ export interface StampTarget {
     readonly stampsRequired: number;
     readonly rewardDescription: string;
     readonly minMinutesBetweenStamps: number;
+    /** Partial rewards along the card (ADR 0011). */
+    readonly milestones: readonly Milestone[];
   };
   /** First name only: what the counter needs to greet the customer. */
   readonly customerFirstName: string;

@@ -9,6 +9,7 @@ import {
   text,
   unique,
   uuid,
+  jsonb,
 } from "drizzle-orm/pg-core";
 import { sql } from "drizzle-orm";
 import { businesses, timestamptz } from "./foundation";
@@ -84,9 +85,8 @@ export const programs = pgTable(
     coverPath: text("cover_path"),
     proximityEnabled: boolean("proximity_enabled").notNull().default(false),
     proximityText: text("proximity_text").notNull().default(""),
-    birthdayEnabled: boolean("birthday_enabled").notNull().default(false),
-    birthdayText: text("birthday_text").notNull().default(""),
-    birthdayValidDays: smallint("birthday_valid_days").notNull().default(7),
+    // Partial rewards [{ stamp, reward }]; checked by private.valid_milestones (ADR 0011).
+    milestones: jsonb("milestones").notNull().default([]),
     minMinutesBetweenStamps: smallint("min_minutes_between_stamps").notNull().default(10),
     terms: text("terms").notNull().default(""),
     createdAt: timestamptz("created_at").notNull().defaultNow(),
