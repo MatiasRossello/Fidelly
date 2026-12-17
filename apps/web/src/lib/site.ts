@@ -14,6 +14,11 @@ export const appRoutes = {
   terms: "/terminos",
 } as const;
 
+/** Social profiles shown in the landing footer. */
+export const socialLinks = {
+  instagram: "https://www.instagram.com/fidelly.ar/",
+} as const;
+
 /** Anchors of the landing sections, shared by the navbar and the sections. */
 export const sectionIds = {
   how: "como-funciona",

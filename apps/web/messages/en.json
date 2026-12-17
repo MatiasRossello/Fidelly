@@ -1169,6 +1169,8 @@
     "tagline": "Stamp loyalty cards for shops in Argentina.",
     "product": "Product",
     "legal": "Legal",
+    "social": "Follow us",
+    "instagramHint": "{handle} (opens in a new tab)",
     "privacy": "Privacy policy",
     "terms": "Terms and conditions",
     "rights": "© {year} Fidelly. All rights reserved.",
