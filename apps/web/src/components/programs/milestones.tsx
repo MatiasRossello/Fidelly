@@ -11,9 +11,9 @@ import {
   DialogTitle,
 } from "@fidelly/ui/components/dialog";
 import { Label } from "@fidelly/ui/components/label";
-import { NativeSelect, NativeSelectOption } from "@fidelly/ui/components/native-select";
 import { Gift, Pencil, Plus, Trash2 } from "lucide-react";
 import { useTranslations } from "next-intl";
+import { Choice } from "@/components/choice";
 import { useId, useState, type SubmitEvent } from "react";
 import { Field } from "@/components/form";
 import { withMilestone, withoutMilestone } from "./editor-values";
@@ -232,24 +232,24 @@ function MilestoneForm({
       {target.fixed ? null : (
         <div className="grid gap-1.5">
           <Label htmlFor={selectId}>{t("stamp")}</Label>
-          <NativeSelect
+          <Choice
             id={selectId}
             value={String(stamp)}
-            onChange={(event) => {
-              setStamp(Number(event.target.value));
+            onValueChange={(next) => {
+              setStamp(Number(next));
             }}
-            className="w-full [&_select]:h-11 [&_select]:text-base"
-          >
-            {Array.from({ length: Math.max(stampsRequired - 1, 0) }, (_, index) => {
+            options={Array.from({ length: Math.max(stampsRequired - 1, 0) }, (_, index) => {
               const option = index + 1;
               const taken = option !== target.stamp && milestones.some((m) => m.stamp === option);
-              return (
-                <NativeSelectOption key={option} value={String(option)} disabled={taken}>
-                  {taken ? t("stampTaken", { stamp: option }) : t("stampOption", { stamp: option })}
-                </NativeSelectOption>
-              );
+              return {
+                value: String(option),
+                label: taken
+                  ? t("stampTaken", { stamp: option })
+                  : t("stampOption", { stamp: option }),
+                disabled: taken,
+              };
             })}
-          </NativeSelect>
+          />
         </div>
       )}
       <Field

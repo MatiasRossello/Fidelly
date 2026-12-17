@@ -1,20 +1,13 @@
 "use client";
 
-import {
-  contrastRatio,
-  meetsAA,
-  programDetailsSchema,
-  PROXIMITY_TEXT_MAX,
-  STAMPS_MAX,
-  STAMPS_MIN,
-} from "@fidelly/domain";
+import { programDetailsSchema, PROXIMITY_TEXT_MAX, STAMPS_MAX, STAMPS_MIN } from "@fidelly/domain";
 import { Button } from "@fidelly/ui/components/button";
 import { Label } from "@fidelly/ui/components/label";
-import { NativeSelect, NativeSelectOption } from "@fidelly/ui/components/native-select";
 import { Switch } from "@fidelly/ui/components/switch";
 import { Gift, MapPin, Palette, ScrollText, Ticket, type LucideIcon } from "lucide-react";
 import { useAction } from "next-safe-action/hooks";
 import { useTranslations } from "next-intl";
+import { Choice } from "@/components/choice";
 import { useId, useState, type ReactNode, type SubmitEvent } from "react";
 import { Field, FormMessage, useActionErrors, useFocusFirstInvalid } from "@/components/form";
 import { ColorField } from "@/components/settings/color-field";
@@ -94,23 +87,9 @@ function Toggle({
   );
 }
 
-function useContrastIssues(design: EditorValues["design"]) {
-  const { backgroundColor, foregroundColor, labelColor } = design;
-  const valid = [backgroundColor, foregroundColor, labelColor].every((color) =>
-    /^#[0-9A-F]{6}$/i.test(color),
-  );
-  if (!valid) return [];
-  return [
-    { key: "text", color: foregroundColor },
-    { key: "labels", color: labelColor },
-  ]
-    .filter((check) => !meetsAA(check.color, backgroundColor))
-    .map((check) => ({ key: check.key, ratio: contrastRatio(check.color, backgroundColor) }));
-}
-
 /**
  * Program editor (CLAUDE.md §2.2 and §7.4): details, rewards with partial rewards picked on the
- * live preview (ADR 0011), card design with an AA contrast check, proximity notice and rules.
+ * live preview (ADR 0011), card design, proximity notice and rules.
  */
 export function ProgramEditor({
   programId,
@@ -161,7 +140,6 @@ export function ProgramEditor({
   const setDesign = (patch: Partial<EditorValues["design"]>) => {
     setValues((current) => ({ ...current, design: { ...current.design, ...patch } }));
   };
-  const contrastIssues = useContrastIssues(values.design);
   const stamps = Number(values.stampsRequired);
   const stampsRequired = Number.isInteger(stamps) ? stamps : 0;
 
@@ -189,20 +167,12 @@ export function ProgramEditor({
             {programId ? null : (
               <div className="grid gap-1.5">
                 <Label htmlFor={branchSelectId}>{t("branch")}</Label>
-                <NativeSelect
+                <Choice
                   id={branchSelectId}
                   value={branchId}
-                  onChange={(event) => {
-                    setBranchId(event.target.value);
-                  }}
-                  className="w-full [&_select]:h-11 [&_select]:text-base"
-                >
-                  {branches.map((option) => (
-                    <NativeSelectOption key={option.id} value={option.id}>
-                      {option.name}
-                    </NativeSelectOption>
-                  ))}
-                </NativeSelect>
+                  onValueChange={setBranchId}
+                  options={branches.map((option) => ({ value: option.id, label: option.name }))}
+                />
               </div>
             )}
             <Field
@@ -294,16 +264,6 @@ export function ProgramEditor({
                 }}
                 error={error("design.labelColor", "color")}
               />
-            </div>
-            <div aria-live="polite" className="grid gap-2 empty:hidden">
-              {contrastIssues.map((check) => (
-                <p
-                  key={check.key}
-                  className="rounded-lg border border-border bg-accent-soft px-3 py-2 text-sm text-accent-soft-foreground"
-                >
-                  {t(`contrast.${check.key}`, { ratio: check.ratio.toFixed(1) })}
-                </p>
-              ))}
             </div>
           </Section>
 

@@ -11,6 +11,7 @@ import { randomUUID } from "node:crypto";
 import { newAccount, signUpAndConfirm } from "./support/accounts";
 import { ownClientIp } from "./support/client-ip";
 import { openDatabase } from "./support/database";
+import { choose } from "./support/choose";
 
 /**
  * Fase 3 end to end (FASES.md): at the counter the owner scans a card, adds stamps, completes it
@@ -99,7 +100,7 @@ test.beforeAll(async ({ browser, isMobile }) => {
   await page.getByLabel("Nombre del programa").fill("Dos cafés");
   await page.getByLabel("Premio", { exact: true }).fill("Un café gratis");
   await page.getByLabel("Sellos para el premio").fill("2");
-  await page.getByLabel("Sucursal").selectOption({ label: "Centro" });
+  await choose(page, page.getByLabel("Sucursal"), "Centro");
   // A partial reward at the first stamp: the scanner announces it (ADR 0011).
   await page.getByRole("button", { name: "Sello 1: agregar un premio parcial" }).click();
   await page.getByRole("dialog").getByLabel("Premio", { exact: true }).fill("10 % off");
@@ -143,9 +144,7 @@ async function scan(page: Page, branch: string | null) {
   if (branch !== null) {
     // The scanner restores the last branch once hydrated: choose after that, then check it.
     await page.waitForLoadState("networkidle");
-    const select = page.getByLabel("Sucursal");
-    await select.selectOption({ label: branch });
-    await expect(select.locator("option:checked")).toHaveText(branch);
+    await choose(page, page.getByLabel("Sucursal"), branch);
   }
   await page.getByLabel("Código de la tarjeta").fill(publicToken);
   await page.getByRole("button", { name: "Buscar tarjeta" }).click();

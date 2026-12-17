@@ -4,11 +4,12 @@ import { alert, newAccount, signUpAndConfirm } from "./support/accounts";
 import { openDatabase } from "./support/database";
 import { chooseTheme } from "./support/theme";
 import { violetPng } from "./support/png";
+import { choose } from "./support/choose";
 
 /**
  * Fase 1 end to end (FASES.md): the owner leaves the business ready to operate. Branch with a
  * closed day and split hours (overlap rejected), map pin confirmed with the keyboard, real
- * logo upload, program with live preview and contrast warning, one active program per branch,
+ * logo upload, program with live preview, one active program per branch,
  * duplicate and archive, and every change in the activity log with before and after.
  * One real account, steps in order.
  */
@@ -75,8 +76,6 @@ test("business settings: brand, contact and a real logo upload", async () => {
   await expect(page.getByText("Escribí una dirección que empiece con https://")).toBeVisible();
 
   await page.getByLabel("Sitio web").fill("https://fidelly.example");
-  await page.getByLabel("Color principal").fill("#FFE08A");
-  await expect(page.getByText(/El texto blanco sobre el color principal/)).toBeVisible();
   await page.getByLabel("Color principal").fill("#603BC2");
   await page.getByRole("button", { name: "Guardar cambios" }).click();
   await expect(status("Los cambios se guardaron")).toBeVisible();
@@ -194,7 +193,7 @@ test("map: the owner places the pin, confirms it and it stays fixed; no CSP viol
   await expect(page.locator(".maplibregl-marker")).toHaveCount(1, { timeout: 20_000 });
 });
 
-test("program: live preview, partial rewards, contrast warning, activate, duplicate, archive", async () => {
+test("program: live preview, partial rewards, activate, duplicate, archive", async () => {
   await page.goto("/panel/programas");
   await page.getByRole("link", { name: "Nuevo programa" }).click();
 
@@ -208,10 +207,7 @@ test("program: live preview, partial rewards, contrast warning, activate, duplic
   await expect(page.getByText("Estilo iPhone")).toHaveCount(0);
 
   await page.getByLabel("Color del texto").fill("#FFE08A");
-  await page.getByLabel("Color de fondo").fill("#FFFFFF");
-  await expect(page.getByText(/El texto tiene un contraste de/)).toBeVisible();
   await page.getByLabel("Color de fondo").fill("#241D32");
-  await expect(page.getByText(/El texto tiene un contraste de/)).toBeHidden();
 
   await page.getByRole("switch", { name: "Avisar cuando el cliente pase cerca" }).click();
   await page.getByLabel("Texto del aviso").fill("¡Pasá por tu café!");
@@ -308,7 +304,7 @@ test("activity log: every change with before and after, filtered by entity", asy
   await expect(location.getByRole("rowheader", { name: "location.latitude" })).toBeVisible();
   await expectNoAxeViolations();
 
-  await page.getByLabel("Qué cambió").selectOption("program");
+  await choose(page, page.getByLabel("Qué cambió"), "Programas");
   await page.getByRole("button", { name: "Filtrar" }).click();
   await expect(page).toHaveURL(/entidad=program/);
   await expect(page.getByText("Alta de programa", { exact: true })).toBeVisible();

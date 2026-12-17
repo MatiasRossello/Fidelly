@@ -3,11 +3,11 @@
 import { CAMPAIGN_MESSAGE_MAX } from "@fidelly/domain";
 import { Button } from "@fidelly/ui/components/button";
 import { Label } from "@fidelly/ui/components/label";
-import { NativeSelect, NativeSelectOption } from "@fidelly/ui/components/native-select";
 import { Textarea } from "@fidelly/ui/components/textarea";
 import { Megaphone, Users } from "lucide-react";
 import { useAction } from "next-safe-action/hooks";
 import { useTranslations } from "next-intl";
+import { Choice } from "@/components/choice";
 import { useId, useState } from "react";
 import { ConfirmDialog } from "@/components/confirm-dialog";
 import { FormMessage, useActionErrors } from "@/components/form";
@@ -84,42 +84,32 @@ export function CampaignComposer({
       <div className="grid gap-4 sm:grid-cols-2">
         <div className="grid gap-1.5">
           <Label htmlFor={branchId}>{t("branch")}</Label>
-          <NativeSelect
+          <Choice
             id={branchId}
-            className="w-full"
             value={branch}
-            onChange={(event) => {
+            onValueChange={(next) => {
               changeAudience(() => {
-                setBranch(event.target.value);
+                setBranch(next);
               });
             }}
-          >
-            {branches.map((option) => (
-              <NativeSelectOption key={option.id} value={option.id}>
-                {option.name}
-              </NativeSelectOption>
-            ))}
-          </NativeSelect>
+            options={branches.map((option) => ({ value: option.id, label: option.name }))}
+          />
         </div>
         <div className="grid gap-1.5">
           <Label htmlFor={tagId}>{t("tag")}</Label>
-          <NativeSelect
+          <Choice
             id={tagId}
-            className="w-full"
             value={tag}
-            onChange={(event) => {
+            onValueChange={(next) => {
               changeAudience(() => {
-                setTag(event.target.value);
+                setTag(next);
               });
             }}
-          >
-            <NativeSelectOption value="">{t("allCustomers")}</NativeSelectOption>
-            {tags.map((option) => (
-              <NativeSelectOption key={option.id} value={option.id}>
-                {option.name}
-              </NativeSelectOption>
-            ))}
-          </NativeSelect>
+            options={[
+              { value: "", label: t("allCustomers") },
+              ...tags.map((option) => ({ value: option.id, label: option.name })),
+            ]}
+          />
         </div>
       </div>
 

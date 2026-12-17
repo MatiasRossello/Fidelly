@@ -1,9 +1,9 @@
 import { Button } from "@fidelly/ui/components/button";
 import { Label } from "@fidelly/ui/components/label";
-import { NativeSelect, NativeSelectOption } from "@fidelly/ui/components/native-select";
 import { History } from "lucide-react";
 import { getFormatter, getTranslations } from "next-intl/server";
 import { z } from "zod";
+import { Choice } from "@/components/choice";
 import { EmptyState } from "@/components/panel/empty-state";
 import { SettingsHeader } from "@/components/settings/settings-ui";
 import { Link } from "@/i18n/navigation";
@@ -70,19 +70,15 @@ export default async function ActivityPage({ searchParams }: Props) {
       <form method="get" className="grid gap-4 surface-card p-4 sm:grid-cols-4 sm:items-end">
         <div className="grid gap-1.5">
           <Label htmlFor="activity-entity">{t("filters.entity")}</Label>
-          <NativeSelect
+          <Choice
             id="activity-entity"
             name="entidad"
             defaultValue={filters.entidad ?? ""}
-            className="w-full [&_select]:h-11 [&_select]:text-base"
-          >
-            <NativeSelectOption value="">{t("filters.all")}</NativeSelectOption>
-            {entities.map((entity) => (
-              <NativeSelectOption key={entity} value={entity}>
-                {t(`entities.${entity}`)}
-              </NativeSelectOption>
-            ))}
-          </NativeSelect>
+            options={[
+              { value: "", label: t("filters.all") },
+              ...entities.map((entity) => ({ value: entity, label: t(`entities.${entity}`) })),
+            ]}
+          />
         </div>
         <div className="grid gap-1.5">
           <Label htmlFor="activity-from">{t("filters.from")}</Label>

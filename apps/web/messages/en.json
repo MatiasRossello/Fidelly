@@ -214,7 +214,6 @@
       "brandHint": "New programs start with these colours. You can change them in each program later.",
       "brandPrimary": "Primary colour",
       "brandSecondary": "Secondary colour",
-      "contrastWarning": "White text on the primary colour has a {ratio}:1 contrast, below the recommended minimum (4.5:1). It will be hard to read.",
       "contactTitle": "Contact",
       "email": "Contact email",
       "phone": "Phone",
@@ -327,9 +326,9 @@
       "activityTitle": "Activity log",
       "activityDescription": "Every change made in the panel.",
       "tagsDescription": "Customer groups to filter the list and, later on, campaigns.",
-      "intro": "Everything about {name} in one place: details, branches, security and activity.",
+      "intro": "Everything about {name} in one place: details, branches and security.",
       "groupBusiness": "Your business",
-      "groupSecurity": "Security and activity",
+      "groupSecurity": "Security",
       "groupDevice": "On your computer",
       "installAppDescription": "Open the panel in a window of its own, like any other program."
     }
@@ -545,10 +544,6 @@
       "backgroundColor": "Background colour",
       "foregroundColor": "Text colour",
       "labelColor": "Label colour",
-      "contrast": {
-        "text": "The text has a {ratio}:1 contrast with the background, below the recommended minimum (4.5:1).",
-        "labels": "The labels have a {ratio}:1 contrast with the background, below the recommended minimum (4.5:1)."
-      },
       "stampIcon": "Stamp icon",
       "icons": {
         "stamp": "Stamp",
@@ -912,7 +907,8 @@
         "oldest": "Oldest",
         "name": "Last name",
         "stamps": "Most stamps"
-      }
+      },
+      "more": "More filters"
     },
     "table": {
       "caption": "Customers ({total, plural, =1 {1 result} other {# results}})",
@@ -939,7 +935,8 @@
     },
     "manageTags": "Manage tags",
     "birthdayOn": "Birthdays: on",
-    "birthdayOff": "Set up birthdays"
+    "birthdayOff": "Set up birthdays",
+    "searchPlaceholder": "Name or email"
   },
   "passLink": {
     "expiredTitle": "This link no longer works",

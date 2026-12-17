@@ -11,10 +11,9 @@ import { Badge } from "@fidelly/ui/components/badge";
 import { Button } from "@fidelly/ui/components/button";
 import { Input } from "@fidelly/ui/components/input";
 import { Label } from "@fidelly/ui/components/label";
-import { NativeSelect, NativeSelectOption } from "@fidelly/ui/components/native-select";
-import { Cake, Search, Tag, Users } from "lucide-react";
+import { Cake, ChevronDown, Search, SlidersHorizontal, Tag, Users, X } from "lucide-react";
 import { getFormatter, getTranslations } from "next-intl/server";
-import type { ReactNode } from "react";
+import { Choice, type ChoiceOption } from "@/components/choice";
 import { ExportCustomers } from "@/components/customers/export-customers";
 import { FormMessage } from "@/components/form";
 import { EmptyState } from "@/components/panel/empty-state";
@@ -48,25 +47,23 @@ function queryOf(filters: CustomerFilters, page: number): string {
   return query ? `?${query}` : "";
 }
 
-function Select({
+function Filter({
   id,
   name,
   label,
   value,
-  children,
+  options,
 }: {
   readonly id: string;
   readonly name: string;
   readonly label: string;
   readonly value: string;
-  readonly children: ReactNode;
+  readonly options: readonly ChoiceOption[];
 }) {
   return (
     <div className="grid gap-1.5">
       <Label htmlFor={id}>{label}</Label>
-      <NativeSelect id={id} name={name} defaultValue={value} className="w-full">
-        {children}
-      </NativeSelect>
+      <Choice id={id} name={name} defaultValue={value} options={options} />
     </div>
   );
 }
@@ -94,6 +91,10 @@ export default async function CustomersPage({ searchParams }: Props) {
     filters.tag !== undefined ||
     filters.card !== "any" ||
     filters.consent !== "any";
+  const moreFilters =
+    (filters.card !== "any" ? 1 : 0) +
+    (filters.consent !== "any" ? 1 : 0) +
+    (filters.sort !== "newest" ? 1 : 0);
 
   return (
     <div className="grid gap-6">
@@ -103,13 +104,13 @@ export default async function CustomersPage({ searchParams }: Props) {
         actions={
           <div className="flex flex-wrap gap-2">
             {/* The birthday benefit is the business's, set in Ajustes → Comercio (ADR 0011). */}
-            <Button asChild variant="outline">
+            <Button asChild variant="outline" size="sm">
               <Link href={`${paths.businessSettings}#cumpleanos`}>
                 <Cake aria-hidden="true" />
                 {owner.business.birthday.enabled ? t("birthdayOn") : t("birthdayOff")}
               </Link>
             </Button>
-            <Button asChild variant="outline">
+            <Button asChild variant="outline" size="sm">
               <Link href={paths.tags}>
                 <Tag aria-hidden="true" />
                 {t("manageTags")}
@@ -125,86 +126,104 @@ export default async function CustomersPage({ searchParams }: Props) {
         </div>
       ) : null}
 
-      <form
-        role="search"
-        method="get"
-        className="grid gap-3 surface-card p-4 sm:grid-cols-2 lg:grid-cols-5"
-      >
-        <div className="grid gap-1.5 sm:col-span-2 lg:col-span-5">
-          <Label htmlFor="customer-search">{t("searchLabel")}</Label>
-          <div className="relative">
-            <Search
-              aria-hidden="true"
-              className="pointer-events-none absolute top-1/2 left-3.5 size-4.5 -translate-y-1/2 text-muted-foreground"
-            />
-            <Input
-              id="customer-search"
-              name="q"
-              type="search"
-              defaultValue={filters.q}
-              maxLength={100}
-              className="pl-10"
-            />
+      <form role="search" method="get" className="grid gap-3 surface-card p-3 sm:p-4">
+        <div className="grid grid-cols-2 gap-3 md:grid-cols-[minmax(0,2fr)_minmax(0,1fr)_minmax(0,1fr)_auto] md:items-end">
+          <div className="col-span-2 grid gap-1.5 md:col-span-1">
+            <Label htmlFor="customer-search">{t("searchLabel")}</Label>
+            <div className="relative">
+              <Search
+                aria-hidden="true"
+                className="pointer-events-none absolute top-1/2 left-3.5 size-4.5 -translate-y-1/2 text-muted-foreground"
+              />
+              <Input
+                id="customer-search"
+                name="q"
+                type="search"
+                defaultValue={filters.q}
+                maxLength={100}
+                placeholder={t("searchPlaceholder")}
+                className="pl-10"
+              />
+            </div>
           </div>
-        </div>
-        <Select
-          id="filter-branch"
-          name="branch"
-          label={t("filters.branch")}
-          value={filters.branch ?? ""}
-        >
-          <NativeSelectOption value="">{t("filters.all")}</NativeSelectOption>
-          {branches.map((branch) => (
-            <NativeSelectOption key={branch.id} value={branch.id}>
-              {branch.name}
-            </NativeSelectOption>
-          ))}
-        </Select>
-        <Select id="filter-tag" name="tag" label={t("filters.tag")} value={filters.tag ?? ""}>
-          <NativeSelectOption value="">{t("filters.all")}</NativeSelectOption>
-          {tags.map((tag) => (
-            <NativeSelectOption key={tag.id} value={tag.id}>
-              {tag.name}
-            </NativeSelectOption>
-          ))}
-        </Select>
-        <Select id="filter-card" name="card" label={t("filters.card")} value={filters.card}>
-          {customerCardFilters.map((value) => (
-            <NativeSelectOption key={value} value={value}>
-              {t(`filters.cards.${value}`)}
-            </NativeSelectOption>
-          ))}
-        </Select>
-        <Select
-          id="filter-consent"
-          name="consent"
-          label={t("filters.consent")}
-          value={filters.consent}
-        >
-          {customerConsentFilters.map((value) => (
-            <NativeSelectOption key={value} value={value}>
-              {t(`filters.consents.${value}`)}
-            </NativeSelectOption>
-          ))}
-        </Select>
-        <Select id="filter-sort" name="sort" label={t("filters.sort")} value={filters.sort}>
-          {customerSorts.map((value) => (
-            <NativeSelectOption key={value} value={value}>
-              {t(`filters.sorts.${value}`)}
-            </NativeSelectOption>
-          ))}
-        </Select>
-        <div className="flex flex-wrap items-end gap-2 sm:col-span-2 lg:col-span-5">
-          <Button type="submit" className="h-11">
+          <Filter
+            id="filter-branch"
+            name="branch"
+            label={t("filters.branch")}
+            value={filters.branch ?? ""}
+            options={[
+              { value: "", label: t("filters.all") },
+              ...branches.map((branch) => ({ value: branch.id, label: branch.name })),
+            ]}
+          />
+          <Filter
+            id="filter-tag"
+            name="tag"
+            label={t("filters.tag")}
+            value={filters.tag ?? ""}
+            options={[
+              { value: "", label: t("filters.all") },
+              ...tags.map((tag) => ({ value: tag.id, label: tag.name })),
+            ]}
+          />
+          <Button type="submit" className="col-span-2 h-11 md:col-span-1">
             <Search aria-hidden="true" />
             {t("filters.apply")}
           </Button>
-          {filtered ? (
-            <Button asChild variant="ghost" className="h-11">
-              <Link href={paths.customers}>{t("filters.clear")}</Link>
-            </Button>
-          ) : null}
         </div>
+        <details open={moreFilters > 0} className="group">
+          <summary className="flex w-fit cursor-pointer list-none items-center gap-2 rounded-lg px-2 py-1.5 text-sm font-semibold text-primary hover:bg-primary-soft/60 focus-visible:ring-3 focus-visible:ring-ring/50 focus-visible:outline-none [&::-webkit-details-marker]:hidden">
+            <SlidersHorizontal aria-hidden="true" className="size-4" />
+            {t("filters.more")}
+            {moreFilters > 0 ? (
+              <Badge className="h-5 min-w-5 rounded-full px-1.5">{moreFilters}</Badge>
+            ) : null}
+            <ChevronDown
+              aria-hidden="true"
+              className="size-4 transition-transform group-open:rotate-180"
+            />
+          </summary>
+          <div className="mt-3 grid grid-cols-2 gap-3 border-t border-border pt-3 sm:grid-cols-3">
+            <Filter
+              id="filter-card"
+              name="card"
+              label={t("filters.card")}
+              value={filters.card}
+              options={customerCardFilters.map((value) => ({
+                value,
+                label: t(`filters.cards.${value}`),
+              }))}
+            />
+            <Filter
+              id="filter-consent"
+              name="consent"
+              label={t("filters.consent")}
+              value={filters.consent}
+              options={customerConsentFilters.map((value) => ({
+                value,
+                label: t(`filters.consents.${value}`),
+              }))}
+            />
+            <Filter
+              id="filter-sort"
+              name="sort"
+              label={t("filters.sort")}
+              value={filters.sort}
+              options={customerSorts.map((value) => ({
+                value,
+                label: t(`filters.sorts.${value}`),
+              }))}
+            />
+          </div>
+        </details>
+        {filtered ? (
+          <Button asChild variant="ghost" size="sm" className="w-fit">
+            <Link href={paths.customers}>
+              <X aria-hidden="true" />
+              {t("filters.clear")}
+            </Link>
+          </Button>
+        ) : null}
       </form>
 
       {page.total === 0 ? (

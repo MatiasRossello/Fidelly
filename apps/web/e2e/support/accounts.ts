@@ -1,6 +1,7 @@
 import { expect, type Page } from "@playwright/test";
 import { randomUUID } from "node:crypto";
 import { waitForAuthLink } from "./mailpit";
+import { choose } from "./choose";
 
 /** Random per call: no credentials in the repo, and it meets the policy (upper, lower, digits). */
 export function newPassword(): string {
@@ -22,7 +23,7 @@ export function newAccount(): TestAccount {
 export async function signUpAndConfirm(page: Page, account: TestAccount): Promise<void> {
   await page.goto("/registro");
   await page.getByLabel("Nombre del comercio").fill(account.business);
-  await page.getByLabel("Rubro").selectOption({ label: "Cafetería" });
+  await choose(page, page.getByLabel("Rubro"), "Cafetería");
   await page.getByLabel("Email").fill(account.email);
   await page.getByLabel("Contraseña").fill(account.password);
   await page.getByRole("button", { name: "Crear cuenta" }).click();
