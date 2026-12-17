@@ -46,7 +46,6 @@ export const actionErrorCodes = [
   "image_too_large",
   "image_too_big_dimensions",
   "upload_failed",
-  "geocoder_unavailable",
   // Public customer sign-up.
   "captcha_failed",
   "unsupported_device",

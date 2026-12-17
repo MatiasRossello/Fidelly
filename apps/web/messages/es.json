@@ -109,7 +109,6 @@
       "image_too_large": "La imagen pesa más de 1 MB.",
       "image_too_big_dimensions": "La imagen mide más de 2000 píxeles de lado.",
       "upload_failed": "No pudimos subir la imagen. Probá de nuevo en unos minutos.",
-      "geocoder_unavailable": "El buscador de direcciones no responde. Ubicá el pin a mano en el mapa o escribí las coordenadas.",
       "captcha_failed": "No pudimos verificar que seas una persona. Probá de nuevo.",
       "unsupported_device": "Abrí esta página desde tu celular para guardar la tarjeta.",
       "no_active_program": "Esta sucursal todavía no tiene una tarjeta disponible.",
@@ -332,6 +331,8 @@
       "nameHint": "Por ejemplo: Palermo o Centro.",
       "phone": "Teléfono (opcional)",
       "addressTitle": "Dirección",
+      "nearby": "Aviso de cercanía",
+      "nearbyHint": "Opcional. Si lo activás, ubicás la sucursal en el mapa y la tarjeta avisa al cliente cuando pasa cerca, en horario de atención.",
       "street": "Calle",
       "number": "Número",
       "city": "Ciudad o localidad",
@@ -399,7 +400,7 @@
     },
     "map": {
       "title": "Ubicación en el mapa",
-      "intro": "Las tarjetas avisan al cliente cuando pasa cerca de la sucursal. La ubicación se calcula sola con la dirección; revisá el pin y confirmalo.",
+      "intro": "El pin se ubica solo con la dirección. Revisá que quede en tu local y confirmalo.",
       "confirmed": "Ubicación confirmada",
       "unconfirmed": "Ubicación sin confirmar",
       "found": "Encontramos la dirección. Si el pin no quedó justo en tu local, movelo y después confirmalo.",
@@ -415,7 +416,8 @@
       "attribution": "Mostrar créditos del mapa",
       "waiting": "Escribí la calle, el número y la ciudad: el mapa se ubica solo.",
       "searching": "Buscando la dirección…",
-      "lockedHint": "El pin quedó fijo. Si cambiás la dirección, se vuelve a ubicar y lo confirmás de nuevo."
+      "lockedHint": "El pin quedó fijo. Si cambiás la dirección, se vuelve a ubicar y lo confirmás de nuevo.",
+      "unavailable": "No pudimos buscar la dirección en este momento. Tocá el punto exacto de tu local en el mapa y confirmalo."
     },
     "archive": {
       "title": "Archivar sucursal",

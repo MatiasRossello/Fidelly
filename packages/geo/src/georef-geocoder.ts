@@ -1,4 +1,3 @@
-import "server-only";
 import {
   coordinatesSchema,
   domainError,
@@ -13,7 +12,11 @@ import {
 } from "@fidelly/domain";
 import { z } from "zod";
 
-/** Georef, Argentina's open-data geocoding API (CC BY 4.0, no key). ADR 0006. */
+/**
+ * Georef, Argentina's open-data geocoding API (CC BY 4.0, no key, CORS open). ADR 0006.
+ * No secrets: the panel calls it from the owner's browser, because Georef's CDN refuses many
+ * data-center addresses, Vercel's among them (ADR 0006, 2026-12-16).
+ */
 export const GEOREF_BASE_URL = "https://apis.datos.gob.ar/georef/api/v2.1";
 const TIMEOUT_MS = 5000;
 

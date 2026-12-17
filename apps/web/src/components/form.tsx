@@ -3,7 +3,7 @@
 import { Input } from "@fidelly/ui/components/input";
 import { Label } from "@fidelly/ui/components/label";
 import { useTranslations } from "next-intl";
-import { CircleAlert, CircleCheck, X } from "lucide-react";
+import { CircleAlert, CircleCheck, Info, TriangleAlert, X } from "lucide-react";
 import { useEffect, useId, useRef, useState, type ComponentProps, type ReactNode } from "react";
 
 interface ActionResultLike {
@@ -102,7 +102,7 @@ export function FormMessage({
   tone,
   children,
 }: {
-  readonly tone: "error" | "success" | "info";
+  readonly tone: "error" | "success" | "info" | "warning";
   readonly children: ReactNode;
 }) {
   const t = useTranslations("common");
@@ -125,14 +125,21 @@ export function FormMessage({
     return undefined;
   }, [tone]);
 
-  if (tone === "info") {
+  // Info and warning stand out from the cards they sit on: their own background, border and icon.
+  if (tone === "info" || tone === "warning") {
+    const Icon = tone === "info" ? Info : TriangleAlert;
     return (
-      <p
+      <div
         role="status"
-        className="rounded-lg border border-border bg-surface-elevated px-3 py-2 text-sm text-foreground"
+        className={
+          tone === "info"
+            ? "flex items-start gap-2.5 rounded-lg border border-primary/40 bg-primary-soft px-3 py-2 text-sm font-medium text-primary-soft-foreground"
+            : "flex items-start gap-2.5 rounded-lg border-2 border-accent bg-accent-soft px-3 py-2 text-sm font-semibold text-accent-soft-foreground"
+        }
       >
-        {children}
-      </p>
+        <Icon aria-hidden className="mt-0.5 size-4 shrink-0" />
+        <p>{children}</p>
+      </div>
     );
   }
 

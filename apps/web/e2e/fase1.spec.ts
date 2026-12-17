@@ -135,7 +135,9 @@ test("branch: closed day, split hours and overlap rejected", async () => {
 
   await expect(status("La sucursal se creó")).toBeVisible({ timeout: 15_000 });
   await expect(page.getByRole("heading", { level: 1, name: "Palermo" })).toBeVisible();
-  await expect(page.getByText("Ubicación sin confirmar")).toBeVisible();
+  // The nearby notice is optional and off: no map and no pin asked for.
+  await expect(page.getByRole("switch", { name: "Aviso de cercanía" })).not.toBeChecked();
+  await expect(page.locator(".maplibregl-canvas")).toHaveCount(0);
   const [created] = await sql<{ province: string; timezone: string }[]>`
     select province, timezone from public.branches where business_id = ${businessId}`;
   expect(created).toEqual({ province: "mendoza", timezone: "America/Argentina/Mendoza" });
@@ -156,12 +158,19 @@ test("branch: closed day, split hours and overlap rejected", async () => {
 test("map: the owner places the pin, confirms it and it stays fixed; no CSP violations", async () => {
   await trackCspViolations();
   await page.reload();
+  await page.getByRole("switch", { name: "Aviso de cercanía" }).click();
+  await expect(page.getByText("Ubicación sin confirmar")).toBeVisible();
+  // The browser looks the address up in Georef (ADR 0006). Georef sometimes refuses shared CI
+  // addresses: then the owner is told to place the pin by hand. Either way, no CSP violation.
+  await expect(
+    page.getByText(/Encontramos la dirección|No pudimos buscar la dirección/),
+  ).toBeVisible({ timeout: 20_000 });
   const canvas = page.locator(".maplibregl-canvas");
   await expect(canvas).toBeVisible({ timeout: 20_000 });
   await expect(page.getByLabel("Latitud")).toHaveCount(0);
 
-  // A click puts the pin (the alternative to dragging); it wins over the address lookup.
-  await canvas.click();
+  // A click puts the pin (the alternative to dragging), away from the pin the lookup placed.
+  await canvas.click({ position: { x: 60, y: 60 } });
   await page.getByRole("button", { name: "Confirmar ubicación" }).focus();
   await page.keyboard.press("Enter");
   await expect(page.getByText("Ubicación confirmada", { exact: true })).toBeVisible();

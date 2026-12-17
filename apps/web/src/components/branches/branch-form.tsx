@@ -2,9 +2,10 @@
 
 import { branchDetailsSchema } from "@fidelly/domain";
 import { Button } from "@fidelly/ui/components/button";
+import { Switch } from "@fidelly/ui/components/switch";
 import { useAction } from "next-safe-action/hooks";
 import { useTranslations } from "next-intl";
-import { useState, type SubmitEvent } from "react";
+import { useId, useState, type SubmitEvent } from "react";
 import { Field, FormMessage, useActionErrors, useFocusFirstInvalid } from "@/components/form";
 import { useRouter } from "@/i18n/navigation";
 import { hasIssueUnder, issuesByPath } from "@/lib/issues";
@@ -15,8 +16,8 @@ import type { BranchFormValues } from "./branch-values";
 import { HoursEditor } from "./hours-editor";
 
 /**
- * Create or edit a branch: details, address with its pin on the map, and opening hours
- * (CLAUDE.md §2.1, §2.6). Province and time zone are not asked (SERVICE_REGION): an existing
+ * Create or edit a branch: details, address, opening hours (CLAUDE.md §2.1) and, only if the
+ * owner wants the nearby notice, its pin on the map (§2.6). Without it the branch has no pin. Province and time zone are not asked (SERVICE_REGION): an existing
  * branch keeps its own.
  */
 export function BranchForm({
@@ -30,6 +31,8 @@ export function BranchForm({
   const router = useRouter();
   const [values, setValues] = useState(initial);
   const location = useBranchLocation(initial.location);
+  const [nearby, setNearby] = useState(initial.location !== null);
+  const nearbyId = useId();
   // Look the address up as the owner types; a branch without a pin is looked up right away.
   const [addressEdited, setAddressEdited] = useState(initial.location === null);
   const [issues, setIssues] = useState(new Map<string, string>());
@@ -76,7 +79,7 @@ export function BranchForm({
         // The server parses again (and transforms); send what the owner typed.
         const { name, address, timezone, phone, hours } = values;
         const details = { name, address, timezone, phone, hours };
-        const pin = location.confirmedPin;
+        const pin = nearby ? location.confirmedPin : null;
         if (branchId) update.execute({ branchId, details, location: pin });
         else create.execute({ details, location: pin });
       }}
@@ -153,18 +156,40 @@ export function BranchForm({
             error={error("address.postalCode", "postalCode")}
           />
         </div>
-        <BranchLocation
-          query={values.address}
-          edited={addressEdited}
-          location={location}
-          onCityFound={(city) => {
-            setValues((current) =>
-              current.address.city.trim() === ""
-                ? { ...current, address: { ...current.address, city } }
-                : current,
-            );
-          }}
-        />
+      </fieldset>
+
+      <fieldset className="grid gap-4">
+        <legend className="sr-only">{t("nearby")}</legend>
+        <div className="flex items-start justify-between gap-4 rounded-xl border border-border bg-surface-elevated p-4">
+          <div className="grid gap-1">
+            <span id={`${nearbyId}-label`} className="font-medium">
+              {t("nearby")}
+            </span>
+            <span id={`${nearbyId}-hint`} className="text-sm text-muted-foreground">
+              {t("nearbyHint")}
+            </span>
+          </div>
+          <Switch
+            checked={nearby}
+            aria-labelledby={`${nearbyId}-label`}
+            aria-describedby={`${nearbyId}-hint`}
+            onCheckedChange={setNearby}
+          />
+        </div>
+        {nearby ? (
+          <BranchLocation
+            query={values.address}
+            edited={addressEdited}
+            location={location}
+            onCityFound={(city) => {
+              setValues((current) =>
+                current.address.city.trim() === ""
+                  ? { ...current, address: { ...current.address, city } }
+                  : current,
+              );
+            }}
+          />
+        ) : null}
       </fieldset>
 
       <HoursEditor

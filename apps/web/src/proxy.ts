@@ -1,3 +1,4 @@
+import { GEOREF_BASE_URL } from "@fidelly/geo";
 import createIntlMiddleware from "next-intl/middleware";
 import { NextResponse, type NextRequest } from "next/server";
 import { env } from "@/env";
@@ -12,6 +13,8 @@ const supabaseOrigin = new URL(env.NEXT_PUBLIC_SUPABASE_URL).origin;
 const sentryOrigin = new URL(env.NEXT_PUBLIC_SENTRY_DSN).origin;
 /** Map style, vector tiles, fonts and sprites (OpenFreeMap, ADR 0006). */
 const mapTilesOrigin = "https://tiles.openfreemap.org";
+/** Address lookup from the branch form (Georef, ADR 0006). */
+const geocoderOrigin = new URL(GEOREF_BASE_URL).origin;
 /** Turnstile widget iframe on the customer sign-up (CLAUDE.md §6.4); its script loads with the nonce. */
 const turnstileOrigin = "https://challenges.cloudflare.com";
 const servedOverHttps = new URL(env.NEXT_PUBLIC_APP_URL).protocol === "https:";
@@ -69,7 +72,7 @@ export async function proxy(request: NextRequest) {
     nonce,
     isDevelopment: process.env.NODE_ENV === "development",
     upgradeInsecureRequests: servedOverHttps,
-    connectSources: [supabaseOrigin, sentryOrigin, mapTilesOrigin],
+    connectSources: [supabaseOrigin, sentryOrigin, mapTilesOrigin, geocoderOrigin],
     imageSources: [supabaseOrigin, mapTilesOrigin],
     formActionSources: [supabaseOrigin],
     frameSources: [turnstileOrigin],

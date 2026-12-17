@@ -47,3 +47,14 @@ Los términos de Mapbox solo permiten guardar los resultados con la geocodificac
   - el punto → localidad es `Geocoder.locate`, con Georef `/ubicacion`;
   - el pin queda fijo al confirmarlo.
 - **Sin coordenadas a mano:** se sacaron los campos de latitud y longitud. El clic en el mapa es la alternativa al arrastre (WCAG 2.5.7), y la dirección escrita es la forma de ubicar el pin sin puntero.
+
+## Actualización (2026-12-16): búsqueda desde el navegador y mapa opcional
+
+- **Georef se consulta desde el navegador del dueño**, no desde el servidor.
+  - Motivo: en producción la búsqueda fallaba siempre con "el buscador no responde". Desde una computadora en Argentina, Georef contesta en 0,3 s. La CDN de Georef (Cloudflare) rechaza muchas direcciones IP de centros de datos, como ya pasaba en el CI. El servidor de Vercel corre en uno.
+  - Georef no pide clave y responde con CORS abierto (`Access-Control-Allow-Origin: *`), así que no hay secretos que proteger.
+  - El adaptador `GeorefGeocoder` sigue implementando el puerto `Geocoder` y lo usan los casos de uso `suggestBranchLocation` y `locateBranchPin`, que son TypeScript puro. Se quitaron las server actions que lo envolvían.
+  - `apis.datos.gob.ar` se agrega a `connect-src` en la CSP.
+  - Lo que se manda a Georef es la dirección del comercio, que es pública. No viaja ningún dato del cliente final.
+  - Se pierde el rate limit propio de esas dos acciones; Georef aplica el suyo.
+- **El mapa es opcional:** el formulario de sucursal tiene el interruptor "Aviso de cercanía", apagado por defecto. Solo cuando está prendido se muestran el mapa y la búsqueda. Si se apaga, la sucursal se guarda sin ubicación. Una sucursal que ya tiene ubicación confirmada lo muestra prendido.
