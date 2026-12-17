@@ -1,6 +1,6 @@
 import type { MetadataRoute } from "next";
 
-import { siteUrl } from "@/lib/site";
+import { canonicalUrl } from "@/lib/site";
 
 /** Private areas, sign-in screens and machine endpoints stay out of search engines (Fase 6). */
 const privatePaths = [
@@ -27,6 +27,6 @@ export default function robots(): MetadataRoute.Robots {
       allow: "/",
       disallow: [...privatePaths, ...privatePaths.map((path) => `/en${path}`)],
     },
-    sitemap: `${siteUrl}/sitemap.xml`,
+    sitemap: `${canonicalUrl}/sitemap.xml`,
   };
 }

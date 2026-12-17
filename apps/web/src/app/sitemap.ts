@@ -1,14 +1,14 @@
 import type { MetadataRoute } from "next";
 
-import { siteUrl } from "@/lib/site";
+import { canonicalUrl } from "@/lib/site";
 
 export default function sitemap(): MetadataRoute.Sitemap {
   return [
     {
-      url: siteUrl,
+      url: canonicalUrl,
       changeFrequency: "weekly",
       priority: 1,
-      alternates: { languages: { es: siteUrl, en: `${siteUrl}/en` } },
+      alternates: { languages: { es: canonicalUrl, en: `${canonicalUrl}/en` } },
     },
   ];
 }
