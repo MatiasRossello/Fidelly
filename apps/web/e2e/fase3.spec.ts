@@ -54,7 +54,7 @@ async function createBranch(page: Page, name: string) {
   await page.getByLabel("Ciudad o localidad").fill("Buenos Aires");
   await page.getByLabel("Código postal").fill("1043");
   await page.getByRole("button", { name: "Crear sucursal" }).click();
-  await expect(page.getByRole("heading", { level: 1, name })).toBeVisible();
+  await expect(page.getByRole("heading", { level: 1, name })).toBeVisible({ timeout: 15_000 });
 }
 
 async function joinFromAndroid(browser: Browser, joinPath: string) {

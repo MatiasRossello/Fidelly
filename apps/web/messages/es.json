@@ -28,7 +28,6 @@
     "businessName": "Nombre del comercio",
     "code": "Código de 6 dígitos",
     "passwordHint": "Mínimo 12 caracteres, con mayúsculas, minúsculas y números.",
-    "orContinue": "o",
     "google": "Continuar con Google",
     "signUp": {
       "title": "Creá tu cuenta",
@@ -47,7 +46,8 @@
       "noAccount": "¿No tenés cuenta?",
       "signUp": "Creá una",
       "linkError": "El enlace no es válido o venció. Pedí uno nuevo.",
-      "oauthError": "No pudimos completar el ingreso con Google. Probá de nuevo."
+      "oauthError": "No pudimos completar el ingreso con Google. Probá de nuevo.",
+      "subtitle": "Entrá al panel de tu comercio."
     },
     "mfa": {
       "title": "Verificación en dos pasos",
@@ -127,6 +127,20 @@
       "subtitle": "Activala para continuar. Vas a necesitar una app de autenticación.",
       "continue": "Continuar"
     },
+    "brand": {
+      "headline": "Tus clientes vuelven.",
+      "body": "Tarjetas de sellos en Apple Wallet y Google Wallet. Cada visita suma, y cada premio es un motivo para volver.",
+      "toastTitle": "+1 sello",
+      "toastBody": "Recién, en el mostrador",
+      "cardName": "Café de la esquina",
+      "cardLabel": "Sellos",
+      "cardReward": "Premio: un café gratis",
+      "rewardLabel": "Ya casi",
+      "rewardName": "Café gratis"
+    },
+    "orEmail": "o con tu email",
+    "showPassword": "Ver",
+    "hidePassword": "Ocultar",
     "category": "Rubro",
     "categoryHint": "Lo usamos para adaptar Fidelly a tu tipo de comercio.",
     "categoryPlaceholder": "Elegí un rubro",
@@ -176,7 +190,9 @@
   },
   "panel": {
     "title": "Panel",
-    "welcome": "Hola, {business}"
+    "welcome": "Hola, {business}",
+    "newCampaign": "Nueva campaña",
+    "openScanner": "Abrir escáner"
   },
   "admin": {
     "title": "Superadmin"
@@ -253,7 +269,8 @@
     "summary": {
       "title": "Resumen",
       "emptyTitle": "Todavía no hay actividad",
-      "emptyBody": "Cuando tus clientes se sumen y empiecen a juntar sellos, vas a ver acá las métricas de tu comercio."
+      "emptyBody": "Cuando tus clientes se sumen y empiecen a juntar sellos, vas a ver acá las métricas de tu comercio.",
+      "description": "Cómo vienen tus clientes, sellos y premios."
     },
     "customers": {
       "title": "Clientes",
@@ -804,7 +821,8 @@
       "eraseBody": "Se borran su nombre, email y fecha de nacimiento, y su pase deja de funcionar en el teléfono. Los sellos quedan en las estadísticas sin datos personales. No se puede deshacer.",
       "eraseConfirm": "Sí, borrar",
       "erased": "El cliente fue borrado y su pase se está dando de baja.",
-      "birthdayBenefit": "Beneficio de cumpleaños vigente: {benefit}. Vale hasta el {date}."
+      "birthdayBenefit": "Beneficio de cumpleaños vigente: {benefit}. Vale hasta el {date}.",
+      "stampsLabel": "Sellos"
     },
     "adjust": {
       "delta": "Sellos a sumar o quitar",

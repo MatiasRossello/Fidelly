@@ -77,10 +77,7 @@ export function CampaignComposer({
   };
 
   return (
-    <section
-      aria-labelledby="campaign-compose"
-      className="grid gap-5 rounded-2xl border border-border bg-surface p-5"
-    >
+    <section aria-labelledby="campaign-compose" className="grid gap-5 surface-card p-5">
       <h2 id="campaign-compose" className="text-xl">
         {t("composeTitle")}
       </h2>

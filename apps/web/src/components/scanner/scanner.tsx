@@ -289,10 +289,7 @@ export function Scanner({
         ) : null}
 
         {card ? (
-          <article
-            aria-label={t("resultLabel")}
-            className="grid gap-4 rounded-2xl border border-border bg-surface p-5"
-          >
+          <article aria-label={t("resultLabel")} className="grid gap-4 surface-card p-5">
             <div className="grid gap-1">
               <p className="text-2xl font-extrabold">{name}</p>
               <p className="text-sm text-muted-foreground">{card.programName}</p>

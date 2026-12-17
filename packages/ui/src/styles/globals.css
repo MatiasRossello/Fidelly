@@ -66,6 +66,9 @@
   --device-light: #f8f6fb;
   --device-light-foreground: #1f1b24;
   --radius: 0.75rem;
+  /* Depth without hard borders: a faint plum contact shadow plus a soft violet glow. */
+  --shadow-card: 0 1px 2px rgb(36 29 50 / 0.05), 0 6px 20px -8px rgb(96 59 194 / 0.16);
+  --shadow-raised: 0 2px 4px rgb(36 29 50 / 0.06), 0 16px 40px -12px rgb(96 59 194 / 0.28);
 }
 
 .dark {
@@ -99,6 +102,8 @@
   --input: #9a85e6;
   --ring: #ffe08a;
   --device-frame: #0b0811;
+  --shadow-card: 0 1px 2px rgb(18 8 48 / 0.25), 0 8px 24px -10px rgb(18 8 48 / 0.45);
+  --shadow-raised: 0 2px 6px rgb(18 8 48 / 0.3), 0 18px 44px -12px rgb(18 8 48 / 0.6);
 }
 
 @theme inline {
@@ -154,6 +159,16 @@
   --radius-lg: var(--radius);
   --radius-xl: calc(var(--radius) * 1.4);
   --radius-2xl: calc(var(--radius) * 1.8);
+  --shadow-card: var(--shadow-card);
+  --shadow-raised: var(--shadow-raised);
+}
+
+/* The panel's one surface: a white (or lighter violet) card with a soft shadow. */
+@utility surface-card {
+  border-radius: var(--radius-2xl);
+  border: 1px solid color-mix(in srgb, var(--border) 70%, transparent);
+  background-color: var(--surface);
+  box-shadow: var(--shadow-card);
 }
 
 @layer base {

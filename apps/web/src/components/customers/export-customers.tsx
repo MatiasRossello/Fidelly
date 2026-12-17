@@ -20,11 +20,11 @@ export function ExportCustomers({ filters }: { readonly filters: CustomerFilters
   const { formError } = useActionErrors(exporter.result);
   const count = exporter.result.data?.count;
   return (
-    <div className="grid gap-1.5">
+    <div className="grid justify-items-start gap-1.5 sm:justify-items-end">
       <Button
         type="button"
         variant="outline"
-        className="h-11 w-fit"
+        className="w-fit"
         disabled={exporter.isPending}
         onClick={() => {
           exporter.execute(filters);
@@ -33,7 +33,7 @@ export function ExportCustomers({ filters }: { readonly filters: CustomerFilters
         <Download aria-hidden="true" />
         {exporter.isPending ? t("busy") : t("button")}
       </Button>
-      <p className="text-sm text-muted-foreground">{t("hint")}</p>
+      <p className="text-xs text-muted-foreground">{t("hint")}</p>
       <div aria-live="polite">
         {formError ? <FormMessage tone="error">{formError}</FormMessage> : null}
         {count !== undefined && !exporter.isPending ? (

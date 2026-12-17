@@ -64,10 +64,7 @@ export default async function ActivityPage({ searchParams }: Props) {
       <h1 className="text-3xl">{t("title")}</h1>
       <p className="text-muted-foreground">{t("intro")}</p>
 
-      <form
-        method="get"
-        className="grid gap-4 rounded-2xl border border-border bg-surface p-4 sm:grid-cols-4 sm:items-end"
-      >
+      <form method="get" className="grid gap-4 surface-card p-4 sm:grid-cols-4 sm:items-end">
         <div className="grid gap-1.5">
           <Label htmlFor="activity-entity">{t("filters.entity")}</Label>
           <NativeSelect
@@ -119,10 +116,7 @@ export default async function ActivityPage({ searchParams }: Props) {
           {page.entries.map((entry) => {
             const changes = auditChanges(entry.before, entry.after);
             return (
-              <li
-                key={entry.id}
-                className="grid gap-2 rounded-2xl border border-border bg-surface px-5 py-4"
-              >
+              <li key={entry.id} className="grid gap-2 surface-card px-5 py-4">
                 <div className="flex flex-wrap items-baseline justify-between gap-2">
                   <span className="font-medium">{actionLabel(entry.action)}</span>
                   <time

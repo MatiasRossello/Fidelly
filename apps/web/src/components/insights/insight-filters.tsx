@@ -19,16 +19,11 @@ export async function InsightFilters({
     <form
       method="get"
       aria-label={t("label")}
-      className="grid gap-4 rounded-2xl border border-border bg-surface p-4 sm:grid-cols-[1fr_1fr_auto] sm:items-end"
+      className="grid gap-3 surface-card p-3 sm:grid-cols-[1fr_1fr_auto] sm:items-end sm:p-4"
     >
       <div className="grid gap-1.5">
         <Label htmlFor="insights-period">{t("period")}</Label>
-        <NativeSelect
-          id="insights-period"
-          name="periodo"
-          defaultValue={period}
-          className="w-full [&_select]:h-11 [&_select]:text-base"
-        >
+        <NativeSelect id="insights-period" name="periodo" defaultValue={period} className="w-full">
           {insightPeriods.map((value) => (
             <NativeSelectOption key={value} value={value}>
               {t(`periods.${value}`)}
@@ -42,7 +37,7 @@ export async function InsightFilters({
           id="insights-branch"
           name="sucursal"
           defaultValue={branchId ?? ""}
-          className="w-full [&_select]:h-11 [&_select]:text-base"
+          className="w-full"
         >
           <NativeSelectOption value="">{t("allBranches")}</NativeSelectOption>
           {branches.map((branch) => (
@@ -52,7 +47,7 @@ export async function InsightFilters({
           ))}
         </NativeSelect>
       </div>
-      <Button type="submit" variant="outline" className="h-11">
+      <Button type="submit" variant="secondary" className="h-11 px-6">
         {t("apply")}
       </Button>
     </form>

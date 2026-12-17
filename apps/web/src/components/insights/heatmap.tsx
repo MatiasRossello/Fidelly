@@ -41,7 +41,7 @@ export async function Heatmap({ cells }: { readonly cells: readonly HeatCell[] }
               })}
             </p>
           ) : null}
-          <div className="overflow-x-auto rounded-2xl border border-border bg-surface p-3">
+          <div className="overflow-x-auto surface-card p-3">
             <table className="w-full border-separate border-spacing-0.5 text-xs">
               <caption className="pb-2 text-left text-sm text-muted-foreground">
                 {t("caption")}

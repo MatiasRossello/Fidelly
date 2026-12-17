@@ -28,7 +28,6 @@
     "businessName": "Business name",
     "code": "6-digit code",
     "passwordHint": "At least 12 characters, with upper case, lower case and numbers.",
-    "orContinue": "or",
     "google": "Continue with Google",
     "signUp": {
       "title": "Create your account",
@@ -47,7 +46,8 @@
       "noAccount": "No account yet?",
       "signUp": "Create one",
       "linkError": "The link is invalid or expired. Ask for a new one.",
-      "oauthError": "We couldn't complete the Google sign-in. Please try again."
+      "oauthError": "We couldn't complete the Google sign-in. Please try again.",
+      "subtitle": "Sign in to your business panel."
     },
     "mfa": {
       "title": "Two-step verification",
@@ -127,6 +127,20 @@
       "subtitle": "Turn it on to continue. You will need an authenticator app.",
       "continue": "Continue"
     },
+    "brand": {
+      "headline": "Your customers come back.",
+      "body": "Stamp cards in Apple Wallet and Google Wallet. Every visit counts, and every reward is a reason to return.",
+      "toastTitle": "+1 stamp",
+      "toastBody": "Just now, at the counter",
+      "cardName": "Corner Café",
+      "cardLabel": "Stamps",
+      "cardReward": "Reward: a free coffee",
+      "rewardLabel": "Almost there",
+      "rewardName": "Free coffee"
+    },
+    "orEmail": "or with your email",
+    "showPassword": "Show",
+    "hidePassword": "Hide",
     "category": "Business type",
     "categoryHint": "We use it to tailor Fidelly to your kind of business.",
     "categoryPlaceholder": "Choose a type",
@@ -176,7 +190,9 @@
   },
   "panel": {
     "title": "Panel",
-    "welcome": "Hi, {business}"
+    "welcome": "Hi, {business}",
+    "newCampaign": "New campaign",
+    "openScanner": "Open scanner"
   },
   "admin": {
     "title": "Superadmin"
@@ -253,7 +269,8 @@
     "summary": {
       "title": "Summary",
       "emptyTitle": "No activity yet",
-      "emptyBody": "Once your customers join and start collecting stamps, your business metrics will show up here."
+      "emptyBody": "Once your customers join and start collecting stamps, your business metrics will show up here.",
+      "description": "How your customers, stamps and rewards are doing."
     },
     "customers": {
       "title": "Customers",
@@ -804,7 +821,8 @@
       "eraseBody": "Their name, email and birth date are erased, and their pass stops working on the phone. Stamps stay in the statistics without personal data. This cannot be undone.",
       "eraseConfirm": "Yes, erase",
       "erased": "The customer was erased and their pass is being voided.",
-      "birthdayBenefit": "Birthday benefit available: {benefit}. Valid until {date}."
+      "birthdayBenefit": "Birthday benefit available: {benefit}. Valid until {date}.",
+      "stampsLabel": "Stamps"
     },
     "adjust": {
       "delta": "Stamps to add or remove",

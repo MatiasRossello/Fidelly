@@ -48,7 +48,7 @@ export function TagsManager({ tags }: { readonly tags: readonly Tag[] }) {
       <form
         ref={form}
         onSubmit={onSubmit}
-        className="grid gap-4 rounded-2xl border border-border bg-surface p-4 sm:grid-cols-[1fr_auto] sm:items-end"
+        className="grid gap-4 surface-card p-4 sm:grid-cols-[1fr_auto] sm:items-end"
       >
         <Field
           name="name"

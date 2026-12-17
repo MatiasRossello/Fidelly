@@ -35,7 +35,7 @@ export default async function SettingsPage() {
           <li key={entry.href}>
             <Link
               href={entry.href}
-              className="flex min-h-16 items-center justify-between gap-4 rounded-2xl border border-border bg-surface px-5 py-4 transition-colors hover:bg-primary-soft/50"
+              className="flex min-h-16 items-center justify-between gap-4 surface-card px-5 py-4 transition-colors hover:bg-primary-soft/50"
             >
               <span className="grid gap-0.5">
                 <span className="font-medium">{entry.title}</span>

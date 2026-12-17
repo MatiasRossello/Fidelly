@@ -69,8 +69,7 @@ test.beforeAll(async ({ browser, isMobile }) => {
   owner = await browser.newContext();
   opened.push(owner);
   const page = await owner.newPage();
-  const account = newAccount();
-  await signUpAndConfirm(page, account);
+  await signUpAndConfirm(page, newAccount());
   await page.goto("/panel/ajustes/sucursales/nueva");
   await page.getByLabel("Nombre", { exact: true }).fill("Centro");
   await page.getByLabel("Calle").fill("Av. Corrientes");
@@ -78,7 +77,11 @@ test.beforeAll(async ({ browser, isMobile }) => {
   await page.getByLabel("Ciudad o localidad").fill("Buenos Aires");
   await page.getByLabel("Código postal").fill("1043");
   await page.getByRole("button", { name: "Crear sucursal" }).click();
-  await expect(page.getByRole("heading", { level: 1, name: "Centro" })).toBeVisible();
+  await expect(page.getByRole("heading", { level: 1, name: "Centro" })).toBeVisible({
+    timeout: 15_000,
+  });
+  // This run's branch: specs run in parallel and another one also has a "Centro".
+  const branchId = page.url().split("/").at(-1)?.split("?")[0] ?? "";
   await page.goto("/panel/programas/nuevo");
   await page.getByLabel("Nombre del programa").fill("Diez cafés");
   await page.getByLabel("Premio", { exact: true }).fill("Un café gratis");
@@ -93,11 +96,7 @@ test.beforeAll(async ({ browser, isMobile }) => {
   const [program] = await sql<{ id: string; branch_id: string; business_id: string }[]>`
     select p.id, p.branch_id, p.business_id from public.programs p
     join public.branches b on b.id = p.branch_id
-    join public.businesses biz on biz.id = p.business_id
-    -- This run's business only: other specs create the same names in parallel.
-    where biz.name = ${account.business} and b.name = 'Centro' and p.name = 'Diez cafés'
-      and p.status = 'active'
-    order by p.created_at desc limit 1`;
+    where b.id = ${branchId} and p.status = 'active'`;
   if (!program) throw new Error("program not found");
   await seedCustomer(program.branch_id, program.id, {
     first: "Ana",

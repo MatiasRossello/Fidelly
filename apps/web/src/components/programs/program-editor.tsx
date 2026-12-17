@@ -42,10 +42,7 @@ function Section({
 }) {
   const id = useId();
   return (
-    <section
-      aria-labelledby={id}
-      className="grid gap-5 rounded-2xl border border-border bg-surface p-5 shadow-xs sm:p-6"
-    >
+    <section aria-labelledby={id} className="grid gap-5 surface-card p-5 sm:p-6">
       <header className="flex items-start gap-3">
         <span className="flex size-10 shrink-0 items-center justify-center rounded-xl bg-primary-soft text-primary-soft-foreground">
           <Icon aria-hidden="true" className="size-5" />

@@ -96,7 +96,7 @@ export default async function ProgramsPage() {
                     <li key={program.id}>
                       <Link
                         href={programPath(program.id)}
-                        className="group flex h-full items-start gap-4 rounded-2xl border border-border bg-surface p-4 transition-[border-color,box-shadow] hover:border-primary hover:shadow-md focus-visible:ring-3 focus-visible:ring-ring/50 focus-visible:outline-none motion-reduce:transition-none"
+                        className="group flex h-full items-start gap-4 surface-card p-4 transition-[border-color,box-shadow] hover:border-primary hover:shadow-md focus-visible:ring-3 focus-visible:ring-ring/50 focus-visible:outline-none motion-reduce:transition-none"
                       >
                         <ProgramSwatch
                           backgroundColor={program.design.backgroundColor}

@@ -1,8 +1,7 @@
 import { getTranslations } from "next-intl/server";
 import type { ReactNode } from "react";
-import { BottomNav, Sidebar } from "@/components/panel/panel-nav";
-import { Link } from "@/i18n/navigation";
-import { paths } from "@/lib/paths";
+import { AccountMenu } from "@/components/panel/account-menu";
+import { BottomNav, BrandLink, Sidebar } from "@/components/panel/panel-nav";
 import { requireOwner } from "@/server/auth/guards";
 import { displayNameOf } from "@/server/auth/session";
 
@@ -27,21 +26,20 @@ export default async function PanelLayout({ children }: { children: ReactNode })
         <Sidebar businessName={business.name} account={account} />
       </div>
       <div className="flex min-w-0 flex-1 flex-col">
-        <header className="flex items-center border-b border-border bg-surface px-4 py-3 lg:hidden print:hidden">
-          <Link href={paths.panel} className="font-heading text-lg font-extrabold text-primary">
-            {business.name}
-          </Link>
+        <header className="sticky top-0 z-30 flex items-center justify-between border-b border-border/70 bg-surface/95 px-4 py-2.5 backdrop-blur lg:hidden print:hidden">
+          <BrandLink />
+          <AccountMenu account={account} compact />
         </header>
         <main
           id="contenido"
           tabIndex={-1}
-          className="mx-auto w-full max-w-5xl flex-1 p-4 pb-28 outline-none animate-in fade-in duration-200 sm:p-6 lg:p-8 lg:pb-8"
+          className="mx-auto w-full max-w-6xl flex-1 px-4 pt-6 pb-28 outline-none animate-in fade-in duration-200 sm:px-6 lg:px-10 lg:pt-10 lg:pb-12"
         >
           {children}
         </main>
       </div>
       <div className="contents print:hidden">
-        <BottomNav account={account} />
+        <BottomNav />
       </div>
     </div>
   );
