@@ -21,31 +21,26 @@ import { MilestoneDialog, MilestoneList, type MilestoneTarget } from "./mileston
 import { StampIconPicker } from "./stamp-icon-picker";
 import { TermsField } from "./terms-field";
 
-/** One card of the editor: an icon, a title, a line on what it is for, then its fields. */
+/** One card of the editor: an icon, a title, then its fields. */
 function Section({
   icon: Icon,
   title,
-  description,
   children,
 }: {
   readonly icon: LucideIcon;
   readonly title: string;
-  readonly description: string;
   readonly children: ReactNode;
 }) {
   const id = useId();
   return (
     <section aria-labelledby={id} className="grid gap-5 surface-card p-5 sm:p-6">
-      <header className="flex items-start gap-3">
+      <header className="flex items-center gap-3">
         <span className="flex size-10 shrink-0 items-center justify-center rounded-xl bg-primary-soft text-primary-soft-foreground">
           <Icon aria-hidden="true" className="size-5" />
         </span>
-        <span className="grid gap-0.5">
-          <h2 id={id} className="text-lg">
-            {title}
-          </h2>
-          <span className="text-sm text-muted-foreground">{description}</span>
-        </span>
+        <h2 id={id} className="text-lg">
+          {title}
+        </h2>
       </header>
       {children}
     </section>
@@ -163,7 +158,7 @@ export function ProgramEditor({
         {formError ? <FormMessage tone="error">{formError}</FormMessage> : null}
 
         <fieldset disabled={readOnly} className="grid gap-6">
-          <Section icon={Ticket} title={t("detailsTitle")} description={t("detailsDescription")}>
+          <Section icon={Ticket} title={t("detailsTitle")}>
             {programId ? null : (
               <div className="grid gap-1.5">
                 <Label htmlFor={branchSelectId}>{t("branch")}</Label>
@@ -188,7 +183,7 @@ export function ProgramEditor({
             />
           </Section>
 
-          <Section icon={Gift} title={t("rewardsTitle")} description={t("rewardsDescription")}>
+          <Section icon={Gift} title={t("rewardsTitle")}>
             <div className="grid gap-4 sm:grid-cols-[minmax(0,10rem)_minmax(0,1fr)]">
               <Field
                 name="stampsRequired"
@@ -197,7 +192,6 @@ export function ProgramEditor({
                 min={STAMPS_MIN}
                 max={STAMPS_MAX}
                 label={t("stampsRequired")}
-                hint={t("stampsHint", { min: STAMPS_MIN, max: STAMPS_MAX })}
                 value={values.stampsRequired}
                 onChange={(event) => {
                   set({ stampsRequired: event.target.value });
@@ -207,7 +201,6 @@ export function ProgramEditor({
               <Field
                 name="rewardDescription"
                 label={t("reward")}
-                hint={t("rewardHint")}
                 value={values.rewardDescription}
                 maxLength={120}
                 required
@@ -229,7 +222,7 @@ export function ProgramEditor({
             />
           </Section>
 
-          <Section icon={Palette} title={t("designTitle")} description={t("designDescription")}>
+          <Section icon={Palette} title={t("designTitle")}>
             <StampIconPicker
               value={values.design.stampIcon}
               onChange={(stampIcon) => {
@@ -267,16 +260,12 @@ export function ProgramEditor({
             </div>
           </Section>
 
-          <Section
-            icon={MapPin}
-            title={t("proximityTitle")}
-            description={t("proximityDescription")}
-          >
+          <Section icon={MapPin} title={t("proximityTitle")}>
             <Toggle
               label={t("proximityEnabled")}
               checked={values.proximity.enabled && locationConfirmed}
               disabled={!locationConfirmed}
-              description={locationConfirmed ? t("proximityHint") : t("proximityNeedsLocation")}
+              description={locationConfirmed ? undefined : t("proximityNeedsLocation")}
               onChange={(enabled) => {
                 set({ proximity: { ...values.proximity, enabled } });
               }}
@@ -298,7 +287,7 @@ export function ProgramEditor({
             ) : null}
           </Section>
 
-          <Section icon={ScrollText} title={t("rulesTitle")} description={t("rulesDescription")}>
+          <Section icon={ScrollText} title={t("rulesTitle")}>
             <Field
               name="minMinutesBetweenStamps"
               type="number"
@@ -306,7 +295,6 @@ export function ProgramEditor({
               min={0}
               max={1440}
               label={t("minMinutes")}
-              hint={t("minMinutesHint")}
               value={values.minMinutesBetweenStamps}
               onChange={(event) => {
                 set({ minMinutesBetweenStamps: event.target.value });
@@ -336,10 +324,9 @@ export function ProgramEditor({
         aria-labelledby="preview-title"
         className="grid content-start gap-3 self-start rounded-3xl bg-primary-soft p-5 text-primary-soft-foreground lg:sticky lg:top-6"
       >
-        <h2 id="preview-title" className="text-xl">
+        <h2 id="preview-title" className="sr-only">
           {t("previewTitle")}
         </h2>
-        <p className="text-sm">{readOnly ? t("previewHintReadOnly") : t("previewHint")}</p>
         <CardPreview
           data={{
             businessName,

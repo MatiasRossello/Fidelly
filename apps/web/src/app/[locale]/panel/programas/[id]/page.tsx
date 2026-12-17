@@ -57,7 +57,6 @@ export default async function ProgramPage({ params, searchParams }: Props) {
           <h2 id="signup-title" className="text-xl">
             {signupT("title")}
           </h2>
-          <p className="text-sm text-muted-foreground">{signupT("intro")}</p>
           {program.status === "active" ? null : (
             <FormMessage tone="warning">{signupT("notActive")}</FormMessage>
           )}

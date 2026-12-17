@@ -29,10 +29,7 @@ export default async function CampaignsPage() {
 
   return (
     <div className="grid gap-6">
-      <div className="grid gap-1">
-        <h1 className="text-3xl">{section("title")}</h1>
-        <p className="text-muted-foreground">{t("intro")}</p>
-      </div>
+      <h1 className="text-3xl">{section("title")}</h1>
 
       {branches.length === 0 ? (
         <EmptyState
@@ -47,12 +44,10 @@ export default async function CampaignsPage() {
           {t("noBranchesBody")}
         </EmptyState>
       ) : (
-        <div className="lg:max-w-2xl">
-          <CampaignComposer
-            branches={branches.map((branch) => ({ id: branch.id, name: branch.name }))}
-            tags={tags.map((tag) => ({ id: tag.id, name: tag.name }))}
-          />
-        </div>
+        <CampaignComposer
+          branches={branches.map((branch) => ({ id: branch.id, name: branch.name }))}
+          tags={tags.map((tag) => ({ id: tag.id, name: tag.name }))}
+        />
       )}
 
       <section aria-labelledby="campaign-history" className="grid gap-4">

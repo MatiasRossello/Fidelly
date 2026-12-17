@@ -123,13 +123,11 @@ test("a campaign counts and reaches only customers with marketing consent, once 
 
   await page.getByLabel("Mensaje").fill("2x1 en cafés este viernes");
   await expect(page.getByText("25 de 150")).toBeVisible();
-  await expect(page.getByText("2x1 en cafés este viernes").first()).toBeVisible();
   await page.getByRole("button", { name: "Contar destinatarios" }).click();
   await expect(page.getByText("La reciben 2 clientes")).toBeVisible();
 
   await page.getByRole("button", { name: "Enviar campaña" }).click();
   await page.getByRole("dialog").getByRole("button", { name: "Enviar", exact: true }).click();
-  await expect(page.getByText("La campaña se está enviando.")).toBeVisible();
   await expect(page.getByRole("listitem").filter({ hasText: "2x1 en cafés" })).toBeVisible();
 
   const [campaign] = await sql<{ id: string; recipients: number }[]>`

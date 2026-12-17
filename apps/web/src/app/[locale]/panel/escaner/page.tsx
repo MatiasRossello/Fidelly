@@ -22,10 +22,7 @@ export default async function ScannerPage() {
 
   return (
     <div className="grid gap-6">
-      <div className="grid gap-1">
-        <h1 className="text-3xl">{section("title")}</h1>
-        <p className="text-muted-foreground">{t("intro")}</p>
-      </div>
+      <h1 className="text-3xl">{section("title")}</h1>
       {branches.length === 0 ? (
         <EmptyState
           icon={MapPin}
