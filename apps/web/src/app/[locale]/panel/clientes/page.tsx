@@ -16,6 +16,7 @@ import { getFormatter, getTranslations } from "next-intl/server";
 import { Choice, type ChoiceOption } from "@/components/choice";
 import { ExportCustomers } from "@/components/customers/export-customers";
 import { FormMessage } from "@/components/form";
+import { PendingSubmit } from "@/components/pending-submit";
 import { EmptyState } from "@/components/panel/empty-state";
 import { PageHeader } from "@/components/panel/page-header";
 import { StampProgress } from "@/components/panel/stamp-progress";
@@ -166,10 +167,12 @@ export default async function CustomersPage({ searchParams }: Props) {
               ...tags.map((tag) => ({ value: tag.id, label: tag.name })),
             ]}
           />
-          <Button type="submit" className="col-span-2 h-11 md:col-span-1">
-            <Search aria-hidden="true" />
+          <PendingSubmit
+            className="col-span-2 h-11 md:col-span-1"
+            icon={<Search aria-hidden="true" />}
+          >
             {t("filters.apply")}
-          </Button>
+          </PendingSubmit>
         </div>
         <details open={moreFilters > 0} className="group">
           <summary className="flex w-fit cursor-pointer list-none items-center gap-2 rounded-lg px-2 py-1.5 text-sm font-semibold text-primary hover:bg-primary-soft/60 focus-visible:ring-3 focus-visible:ring-ring/50 focus-visible:outline-none [&::-webkit-details-marker]:hidden">

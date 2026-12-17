@@ -466,14 +466,38 @@
       "print": "Versión para imprimir",
       "fileName": "qr-alta-{branch}",
       "printTitle": "QR para imprimir",
-      "printHeading": "Sumá sellos",
-      "printBody": "Escaneá el código con la cámara de tu celular y guardá la tarjeta en tu wallet.",
       "printNow": "Imprimir"
     },
     "overview": {
       "title": "Tus sucursales en el mapa",
       "missing": "Las sucursales sin ubicación confirmada no aparecen en el mapa.",
       "failed": "No se pudo cargar el mapa."
+    },
+    "poster": {
+      "intro": "Elegí el formato, imprimilo y ponelo en el mostrador o la vidriera: tus clientes escanean y se suman.",
+      "noProgram": "Esta sucursal todavía no tiene un programa activo: el cartel no muestra premio hasta que actives uno.",
+      "format": "Formato",
+      "formats": {
+        "a4": "Cartel A4",
+        "a5": "Cartel A5",
+        "cards": "Tarjetitas"
+      },
+      "ink": "Tinta",
+      "inks": {
+        "color": "Colores de tu marca",
+        "bw": "Blanco y negro"
+      },
+      "downloadQr": "Descargar QR",
+      "pdfHint": "¿Lo querés en PDF? Tocá Imprimir y elegí «Guardar como PDF» como impresora. Para que salgan los colores, activá «Gráficos de fondo».",
+      "headline": "Juntá sellos y ganá",
+      "headlineNoProgram": "Sumate a nuestra tarjeta de sellos",
+      "reward": "{stamps} sellos = {reward}",
+      "stepScan": "Escaneá el código",
+      "stepDetails": "Completá tus datos",
+      "stepWallet": "Guardala en tu wallet",
+      "noCamera": "¿No podés escanear? Entrá a",
+      "cardHint": "Escaneá el QR con tu celular y guardá la tarjeta en tu wallet.",
+      "qrAlt": "Código QR para sumarse a la tarjeta de sellos"
     }
   },
   "programs": {

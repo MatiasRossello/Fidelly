@@ -466,14 +466,38 @@
       "print": "Printable version",
       "fileName": "signup-qr-{branch}",
       "printTitle": "Printable QR",
-      "printHeading": "Collect stamps",
-      "printBody": "Scan the code with your phone camera and save the card in your wallet.",
       "printNow": "Print"
     },
     "overview": {
       "title": "Your branches on the map",
       "missing": "Branches without a confirmed location are not on the map.",
       "failed": "The map could not load."
+    },
+    "poster": {
+      "intro": "Pick a format, print it and put it on the counter or the window: customers scan and join.",
+      "noProgram": "This branch has no active program yet: the poster shows no reward until you activate one.",
+      "format": "Format",
+      "formats": {
+        "a4": "A4 poster",
+        "a5": "A5 poster",
+        "cards": "Small cards"
+      },
+      "ink": "Ink",
+      "inks": {
+        "color": "Your brand colors",
+        "bw": "Black and white"
+      },
+      "downloadQr": "Download QR",
+      "pdfHint": "Want a PDF? Click Print and choose “Save as PDF” as the printer. To keep the colors, turn on “Background graphics”.",
+      "headline": "Collect stamps and win",
+      "headlineNoProgram": "Join our stamp card",
+      "reward": "{stamps} stamps = {reward}",
+      "stepScan": "Scan the code",
+      "stepDetails": "Fill in your details",
+      "stepWallet": "Save it to your wallet",
+      "noCamera": "Can't scan? Go to",
+      "cardHint": "Scan the QR with your phone and save the card to your wallet.",
+      "qrAlt": "QR code to join the stamp card"
     }
   },
   "programs": {

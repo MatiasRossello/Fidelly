@@ -133,7 +133,16 @@ test("the branch page shares the sign-up link, the QR and a printable version", 
   expect((await download).suggestedFilename()).toBe("qr-alta-Centro.svg");
 
   await page.getByRole("link", { name: "Versión para imprimir" }).click();
-  await expect(page.getByRole("heading", { level: 1, name: "Sumá sellos" })).toBeVisible();
+  await expect(page.getByRole("heading", { level: 1, name: "QR para imprimir" })).toBeVisible();
+  await expect(page.getByTestId("signup-poster")).toContainText("Juntá sellos y ganá");
+  await page.getByRole("link", { name: "Tarjetitas" }).click();
+  await expect(page.getByRole("link", { name: "Tarjetitas" })).toHaveAttribute(
+    "aria-current",
+    "true",
+  );
+  await expect(
+    page.getByTestId("signup-poster").getByRole("img", { name: /Código QR/ }),
+  ).toHaveCount(8);
   await expectNoAxeViolations(page);
   await page.close();
 });
