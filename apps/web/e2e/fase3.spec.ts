@@ -93,7 +93,6 @@ test.beforeAll(async ({ browser, isMobile }) => {
   const page = await owner.newPage();
   await signUpAndConfirm(page, newAccount());
   await createBranch(page, "Centro");
-  const joinPath = new URL(await page.getByLabel("Link de alta").inputValue()).pathname;
   await createBranch(page, "Norte");
 
   await page.goto("/panel/programas/nuevo");
@@ -109,6 +108,8 @@ test.beforeAll(async ({ browser, isMobile }) => {
   await page.getByRole("button", { name: "Activar" }).click();
   await page.getByRole("dialog").getByRole("button", { name: "Sí, activar" }).click();
   await expect(page.getByText("Activo", { exact: true })).toBeVisible();
+  // The sign-up link belongs to the program (ADR 0013).
+  const joinPath = new URL(await page.getByLabel("Link de alta").inputValue()).pathname;
   await page.close();
 
   await joinFromAndroid(browser, joinPath);
