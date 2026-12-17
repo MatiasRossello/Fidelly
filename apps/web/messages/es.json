@@ -652,7 +652,7 @@
     "summary": "{stamps} sellos · {reward}",
     "branchLine": "Sucursal: {branch}",
     "archivedBranch": "sucursal archivada",
-    "archivedNotice": "Programa archivado: ya no se puede editar. Para reutilizarlo, duplicalo.",
+    "archivedNotice": "Este programa está archivado: ya no se puede editar. Para reutilizarlo, duplicalo.",
     "branchWithoutPrograms": "Sin programas.",
     "noBranchesTitle": "Primero creá una sucursal",
     "noBranchesBody": "Cada programa pertenece a una sucursal.",

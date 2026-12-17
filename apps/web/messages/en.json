@@ -652,7 +652,7 @@
     "summary": "{stamps} stamps · {reward}",
     "branchLine": "Branch: {branch}",
     "archivedBranch": "archived branch",
-    "archivedNotice": "Archived program: it can no longer be edited. To reuse it, duplicate it.",
+    "archivedNotice": "This program is archived: it can no longer be edited. To reuse it, duplicate it.",
     "branchWithoutPrograms": "No programs.",
     "noBranchesTitle": "Create a branch first",
     "noBranchesBody": "Every program belongs to a branch.",
