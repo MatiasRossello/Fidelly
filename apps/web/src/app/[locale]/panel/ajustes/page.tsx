@@ -2,6 +2,7 @@ import {
   ChevronRight,
   History,
   MapPin,
+  MonitorDown,
   ShieldCheck,
   Store,
   Tags,
@@ -33,6 +34,7 @@ export default async function SettingsPage() {
   const businessT = await getTranslations("settings.business");
   const account = await getTranslations("account");
   const tags = await getTranslations("tags");
+  const app = await getTranslations("settings.app");
   const groups: readonly {
     readonly id: string;
     readonly title: string;
@@ -72,6 +74,18 @@ export default async function SettingsPage() {
           icon: History,
           title: t("activityTitle"),
           description: t("activityDescription"),
+        },
+      ],
+    },
+    {
+      id: "device",
+      title: t("groupDevice"),
+      entries: [
+        {
+          href: paths.installApp,
+          icon: MonitorDown,
+          title: app("title"),
+          description: t("installAppDescription"),
         },
       ],
     },

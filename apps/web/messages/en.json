@@ -249,6 +249,26 @@
       },
       "logoDescription": "The image that identifies your business.",
       "nameDescription": "Name, language, brand colours and contact."
+    },
+    "app": {
+      "title": "Install app",
+      "intro": "From here you can open the panel in a dedicated window on your computer, without tabs or an address bar.",
+      "cardTitle": "Fidelly on your desktop",
+      "cardDescription": "It installs from the browser: no downloads, no app stores.",
+      "benefitWindow": "A window of its own, apart from the browser and your other tabs.",
+      "benefitShortcut": "An icon on the desktop, the start menu or the taskbar.",
+      "benefitUpdates": "Always up to date: it updates itself, just like the website.",
+      "install": "Install Fidelly",
+      "installed": "Done! Fidelly is installed. You'll find it in the start menu or on the desktop.",
+      "standalone": "You're already using Fidelly as an app.",
+      "manualTitle": "How to install it",
+      "steps": {
+        "chromium": "In Chrome or Edge, click the install icon on the right of the address bar. If you don't see it, open the ⋮ menu and choose “Cast, save and share” → “Install page as app”.",
+        "safari": "In Safari, open the File menu and choose “Add to Dock”.",
+        "ios": "In Safari, tap Share and choose “Add to Home Screen”.",
+        "firefox": "Firefox can't install pages as apps. Open the panel in Chrome or Edge to install it.",
+        "other": "Open the panel in Chrome or Edge and look for “Install” in the browser's menu."
+      }
     }
   },
   "nav": {
@@ -309,7 +329,9 @@
       "tagsDescription": "Customer groups to filter the list and, later on, campaigns.",
       "intro": "Everything about {name} in one place: details, branches, security and activity.",
       "groupBusiness": "Your business",
-      "groupSecurity": "Security and activity"
+      "groupSecurity": "Security and activity",
+      "groupDevice": "On your computer",
+      "installAppDescription": "Open the panel in a window of its own, like any other program."
     }
   },
   "state": {
