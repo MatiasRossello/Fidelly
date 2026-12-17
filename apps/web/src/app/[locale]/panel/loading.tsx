@@ -1,21 +1,19 @@
-import { Skeleton } from "@fidelly/ui/components/skeleton";
-import { getTranslations } from "next-intl/server";
+import {
+  ChartSkeleton,
+  FilterBarSkeleton,
+  HeaderSkeleton,
+  LoadingFrame,
+  StatTilesSkeleton,
+} from "@/components/panel/skeletons";
 
-/** Loading state for every panel section while its server data arrives. */
-export default async function PanelLoading() {
-  const t = await getTranslations("state");
+/** Resumen, and any panel page without a loading state of its own. */
+export default function PanelLoading() {
   return (
-    <div className="grid gap-6" aria-busy="true">
-      <p role="status" className="sr-only">
-        {t("loading")}
-      </p>
-      <Skeleton className="h-9 w-48" />
-      <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
-        <Skeleton className="h-28" />
-        <Skeleton className="h-28" />
-        <Skeleton className="h-28" />
-      </div>
-      <Skeleton className="h-64" />
-    </div>
+    <LoadingFrame>
+      <HeaderSkeleton />
+      <FilterBarSkeleton fields={2} />
+      <StatTilesSkeleton />
+      <ChartSkeleton />
+    </LoadingFrame>
   );
 }

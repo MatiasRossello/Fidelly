@@ -1,8 +1,8 @@
 import { insightPeriods, type InsightPeriod } from "@fidelly/domain";
-import { Button } from "@fidelly/ui/components/button";
 import { Label } from "@fidelly/ui/components/label";
 import { getTranslations } from "next-intl/server";
 import { Choice } from "@/components/choice";
+import { PendingSubmit } from "@/components/pending-submit";
 
 /** Period and branch, one row above the numbers (a GET form: the URL keeps the view). */
 export async function InsightFilters({
@@ -42,9 +42,9 @@ export async function InsightFilters({
           ]}
         />
       </div>
-      <Button type="submit" variant="secondary" className="h-11 px-6">
+      <PendingSubmit variant="secondary" className="h-11 px-6">
         {t("apply")}
-      </Button>
+      </PendingSubmit>
     </form>
   );
 }
