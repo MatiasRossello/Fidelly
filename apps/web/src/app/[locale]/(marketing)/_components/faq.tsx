@@ -12,7 +12,8 @@ import { sectionIds } from "@/lib/site";
 import { Reveal } from "./motion-primitives";
 import { SectionHeading } from "./section-heading";
 
-const QUESTIONS = ["app", "location", "lost", "cheating", "data"] as const;
+/** Also read by the home page for its FAQPage structured data. */
+export const faqQuestions = ["app", "location", "lost", "cheating", "data"] as const;
 
 export function Faq() {
   const t = useTranslations("Faq");
@@ -29,7 +30,7 @@ export function Faq() {
           collapsible
           className="mx-auto mt-12 max-w-2xl rounded-3xl border border-border bg-surface px-6 shadow-sm sm:px-8"
         >
-          {QUESTIONS.map((key) => (
+          {faqQuestions.map((key) => (
             <AccordionItem key={key} value={key}>
               <AccordionTrigger>{t(`items.${key}.q`)}</AccordionTrigger>
               <AccordionContent>{t(`items.${key}.a`)}</AccordionContent>

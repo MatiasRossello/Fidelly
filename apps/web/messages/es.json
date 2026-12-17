@@ -1117,9 +1117,8 @@
     "expiredBody": "Los links para agregar el pase duran 10 minutos. Pedile al comercio que te muestre uno nuevo."
   },
   "Metadata": {
-    "title": "Fidelly — Tarjetas de fidelización en Apple y Google Wallet",
-    "description": "Creá la tarjeta de sellos de tu comercio en minutos. Tus clientes la guardan en su celular, suman sellos en cada visita y vuelven por su premio.",
-    "ogAlt": "Fidelly: tarjetas de fidelización por sellos"
+    "title": "Tarjeta de fidelización digital para comercios | Fidelly",
+    "description": "Creá la tarjeta de sellos digital de tu comercio en minutos. Tus clientes la guardan en Apple Wallet o Google Wallet, suman sellos en cada visita y vuelven por su premio. Sin apps."
   },
   "Common": {
     "skipToContent": "Saltar al contenido",
@@ -1323,7 +1322,8 @@
     "instagramHint": "{handle} (se abre en una pestaña nueva)",
     "privacy": "Política de privacidad",
     "terms": "Términos y condiciones",
-    "rights": "© {year} Fidelly. Todos los derechos reservados."
+    "rights": "© {year} Fidelly. Todos los derechos reservados.",
+    "industries": "Rubros"
   },
   "Legal": {
     "draft": "Borrador pendiente de revisión legal",
@@ -1514,5 +1514,193 @@
       "daily_limit": "Esta sucursal ya envió una campaña hoy. Probá mañana.",
       "no_recipients": "Nadie con consentimiento de marketing la recibiría."
     }
+  },
+  "Industries": {
+    "section": {
+      "eyebrow": "Para tu rubro",
+      "title": "Pensado para el comercio de barrio",
+      "subtitle": "Mirá cómo funciona la tarjeta de sellos digital en negocios como el tuyo.",
+      "more": "Ver cómo funciona en {name}"
+    },
+    "breadcrumbHome": "Inicio",
+    "common": {
+      "benefitsEyebrow": "Por qué funciona",
+      "benefitsTitle": "Por qué Fidelly funciona en {name}",
+      "exampleEyebrow": "Un ejemplo",
+      "exampleTitle": "Así se ve tu programa",
+      "exampleStamps": "Sellos para el premio",
+      "exampleReward": "Premio",
+      "faqEyebrow": "Preguntas frecuentes",
+      "faqTitle": "Lo que nos preguntan",
+      "ctaButton": "Crear mi tarjeta",
+      "otherTitle": "Otros rubros"
+    },
+    "items": {
+      "cafeterias": {
+        "name": "cafeterías",
+        "metaTitle": "Tarjeta de sellos digital para cafeterías | Fidelly",
+        "metaDescription": "La clásica tarjeta de \"10 cafés y el próximo gratis\", ahora en el celular de tus clientes. Para cafeterías y panaderías de Argentina, en Apple Wallet y Google Wallet.",
+        "badge": "Para cafeterías y panaderías",
+        "title": "Tarjeta de sellos digital para cafeterías",
+        "subtitle": "Tus clientes de todos los días juntan sellos en el celular y vuelven por su café gratis. Sin cartón que se moja, se pierde o se falsifica.",
+        "benefits": {
+          "a": {
+            "title": "Clientes que vuelven cada mañana",
+            "body": "Un premio cerca es el mejor motivo para elegir tu café y no el de la esquina."
+          },
+          "b": {
+            "title": "Sellar sin frenar la fila",
+            "body": "Escaneás el código del celular desde el mostrador y el sello aparece al instante en la tarjeta."
+          },
+          "c": {
+            "title": "Avisos al pasar por la puerta",
+            "body": "En iPhone, la tarjeta le recuerda al cliente que está cerca de tu cafetería, solo en horario de atención."
+          }
+        },
+        "example": {
+          "program": "10",
+          "reward": "Un café de especialidad gratis",
+          "note": "Podés sumar premios intermedios, como una medialuna en el sello 5."
+        },
+        "faq": {
+          "a": {
+            "q": "¿Mis clientes tienen que bajar una app?",
+            "a": "No. La tarjeta se guarda en Apple Wallet o Google Wallet, que ya vienen en el celular."
+          },
+          "b": {
+            "q": "¿Puedo dar un premio en el medio?",
+            "a": "Sí. Podés sumar hasta 5 premios parciales, por ejemplo una medialuna en el sello 5 y el café gratis en el 10."
+          },
+          "c": {
+            "q": "¿Y si tengo varias sucursales?",
+            "a": "Cada sucursal tiene su propio programa y su propio código para que los clientes se sumen."
+          }
+        }
+      },
+      "peluquerias-y-barberias": {
+        "name": "peluquerías y barberías",
+        "metaTitle": "Tarjeta de fidelización para peluquerías y barberías | Fidelly",
+        "metaDescription": "Premiá a quienes vuelven a cortarse con vos. Tarjeta de sellos digital para peluquerías, barberías y centros de estética, en Apple Wallet y Google Wallet.",
+        "badge": "Para peluquerías, barberías y estética",
+        "title": "Tarjeta de fidelización para peluquerías y barberías",
+        "subtitle": "Cada corte suma un sello en el celular de tu cliente. Al completar la tarjeta, el siguiente corre por tu cuenta, y el cliente no se va a la competencia.",
+        "benefits": {
+          "a": {
+            "title": "Turnos que se repiten",
+            "body": "Una tarjeta a medio completar hace que el próximo corte también sea en tu local."
+          },
+          "b": {
+            "title": "Saludo de cumpleaños",
+            "body": "El día del cumpleaños, la tarjeta muestra un beneficio y le avisa al cliente: ideal para un tratamiento de regalo."
+          },
+          "c": {
+            "title": "Mensajes cuando hay lugar",
+            "body": "Si tenés horarios libres, mandá un mensaje a la tarjeta de quienes aceptaron recibir novedades."
+          }
+        },
+        "example": {
+          "program": "6",
+          "reward": "Un corte gratis",
+          "note": "Podés sumar un premio parcial, como un lavado de regalo en el sello 3."
+        },
+        "faq": {
+          "a": {
+            "q": "¿Sirve para centros de estética y uñas?",
+            "a": "Sí. Cualquier servicio que se repite funciona con sellos: cortes, color, manicura o depilación."
+          },
+          "b": {
+            "q": "¿Cómo sumo un sello?",
+            "a": "Desde el panel, en el celular, abrís el escáner y leés el código de la tarjeta del cliente."
+          },
+          "c": {
+            "q": "¿Se pueden sumar sellos de más?",
+            "a": "No. Cada sello lo suma el dueño escaneando la tarjeta, y hay un tiempo mínimo entre sellos."
+          }
+        }
+      },
+      "restaurantes-y-heladerias": {
+        "name": "restaurantes y heladerías",
+        "metaTitle": "Programa de fidelización para restaurantes y heladerías | Fidelly",
+        "metaDescription": "Un programa de fidelización simple para restaurantes, heladerías y rotiserías: tarjeta de sellos digital en Apple Wallet y Google Wallet, con premios y campañas.",
+        "badge": "Para restaurantes, heladerías y rotiserías",
+        "title": "Programa de fidelización para restaurantes y heladerías",
+        "subtitle": "Convertí la visita de un fin de semana en una costumbre. Tus clientes suman sellos con cada compra y vuelven por el postre, el helado o la comida de regalo.",
+        "benefits": {
+          "a": {
+            "title": "Más visitas por cliente",
+            "body": "Un premio a la vista hace que la próxima salida a comer sea en tu local."
+          },
+          "b": {
+            "title": "Campañas para los días flojos",
+            "body": "Mandá un mensaje a la tarjeta de tus clientes un martes lluvioso o cuando lanzás un sabor nuevo."
+          },
+          "c": {
+            "title": "Estadísticas claras",
+            "body": "Ves cuántos clientes vuelven, qué días vienen más y cuántos premios se canjean."
+          }
+        },
+        "example": {
+          "program": "8",
+          "reward": "Un kilo de helado gratis",
+          "note": "Podés sumar un premio parcial, como un cucurucho en el sello 4."
+        },
+        "faq": {
+          "a": {
+            "q": "¿Funciona para delivery?",
+            "a": "Los sellos se suman escaneando la tarjeta en el local, así que está pensado para la compra en el mostrador."
+          },
+          "b": {
+            "q": "¿Qué datos piden a mis clientes?",
+            "a": "Nombre, email y fecha de nacimiento. La ubicación nunca se pide ni se guarda."
+          },
+          "c": {
+            "q": "¿Puedo mandar promociones?",
+            "a": "Sí, solo a los clientes que aceptaron recibir novedades, con un mensaje por día y por sucursal."
+          }
+        }
+      },
+      "tiendas-y-lavaderos": {
+        "name": "tiendas y lavaderos",
+        "metaTitle": "Tarjeta de puntos digital para tiendas y lavaderos | Fidelly",
+        "metaDescription": "Tarjeta de sellos digital para tiendas, kioscos, lavaderos y comercios de barrio. Tus clientes la guardan en Apple Wallet o Google Wallet y vuelven por su premio.",
+        "badge": "Para tiendas, kioscos y lavaderos",
+        "title": "Tarjeta de puntos digital para tiendas y lavaderos",
+        "subtitle": "Premiá las compras que se repiten. Cada visita suma un sello en el celular de tu cliente y, al completarla, se lleva un premio.",
+        "benefits": {
+          "a": {
+            "title": "Clientes del barrio, fieles",
+            "body": "Una tarjeta en el celular le da al cliente un motivo más para volver a tu negocio."
+          },
+          "b": {
+            "title": "Nada que imprimir",
+            "body": "Sin tarjetas de cartón ni sellos de goma: todo pasa en el celular y en tu panel."
+          },
+          "c": {
+            "title": "Funciona en cualquier celular",
+            "body": "La tarjeta se guarda en Apple Wallet en iPhone y en Google Wallet en Android."
+          }
+        },
+        "example": {
+          "program": "10",
+          "reward": "Un lavado gratis",
+          "note": "Podés sumar un premio parcial, como un 10 % de descuento en el sello 5."
+        },
+        "faq": {
+          "a": {
+            "q": "¿Es una tarjeta de puntos?",
+            "a": "Es una tarjeta de sellos: cada visita o compra suma uno, y al llegar al total el cliente gana el premio."
+          },
+          "b": {
+            "q": "¿Cuánto cuesta?",
+            "a": "El sistema se cobra por sucursal. Estamos terminando de definir los planes: registrate y te avisamos."
+          },
+          "c": {
+            "q": "¿Qué pasa si el cliente cambia de celular?",
+            "a": "Desde la ficha del cliente podés volver a emitir su tarjeta, con los sellos que ya tenía."
+          }
+        }
+      }
+    },
+    "breadcrumbLabel": "Ruta de navegación"
   }
 }

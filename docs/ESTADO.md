@@ -476,6 +476,46 @@ Además:
 - Un superadmin que además es dueño de un comercio usa `/panel` como dueño y `/admin` como operador; las dos áreas están separadas.
 - La actividad global no muestra los valores de antes y después, porque pueden tener datos personales de clientes.
 
+## SEO de la landing (rama `feat/seo`)
+
+### Hecho
+
+- **Páginas por rubro** (`/para/<rubro>`, en es y en): cafeterías, peluquerías y barberías, restaurantes y heladerías, y tiendas y lavaderos. Cada una tiene un título propio con palabras clave, beneficios, un ejemplo de programa, "Cómo funciona", preguntas frecuentes propias y enlaces a los otros rubros. El catálogo está en `src/lib/industries.ts`.
+- **Home:**
+  - título y descripción apuntados a "tarjeta de fidelización digital" y "tarjeta de sellos";
+  - una sección nueva "Para tu rubro";
+  - una columna "Rubros" en el footer.
+- **Datos estructurados (JSON-LD):** `Organization`, `WebSite`, `SoftwareApplication` y `FAQPage` en la home; `BreadcrumbList` y `FAQPage` en cada rubro.
+- **Imagen para compartir** generada por página, a 1200×630, con la fuente de marca (`assets/fonts`, licencia OFL). El proxy ya no intercepta `opengraph-image`, así que se sirve sin redirección.
+- **Hreflang y sitemap:**
+  - hreflang con `x-default` y `og:locale:alternate`;
+  - sitemap con las 10 páginas y sus alternativas de idioma.
+- **Navegación:** desde una página de rubro, los enlaces del navbar y del footer llevan a las secciones de la home.
+- **Guía:** `docs/seo.md`, con Search Console paso a paso y las acciones fuera del código.
+
+### Verificación
+
+- **e2e `seo.spec.ts`:** páginas en los dos idiomas, 404 para un rubro inexistente, JSON-LD, imagen de 1200×630, sitemap, robots, axe en 3 anchos y en claro y oscuro, y sin violaciones de la CSP.
+- **Suite e2e completa:** 126 tests pasaron y ninguno falló.
+- **Lighthouse local** (celular con frenado real / computadora):
+
+  | Página | Celular                | Computadora             |
+  | ------ | ---------------------- | ----------------------- |
+  | Home   | 95 / 100 / 96 / 100    | 99 / 100 / 96 / 100     |
+  | Rubros | 98–99 / 100 / 96 / 100 | 99–100 / 100 / 96 / 100 |
+
+  El 96 en buenas prácticas es por un 429 de Sentry: las corridas locales de hoy agotaron su límite. En producción esa categoría da 100.
+
+### Pendiente
+
+- **Verificar fidelly.com.ar en Search Console** (registro TXT) y enviar el sitemap (`docs/seo.md`).
+- **Acciones fuera del código** (perfil de empresa de Google, enlaces, directorios).
+
+### Supuestos tomados
+
+- Los slugs de los rubros quedan en español también bajo `/en`.
+- El `alt` de las imágenes para compartir es fijo en español: Next arma los datos de la imagen sin el idioma.
+
 ## Mejoras — segunda tanda: programas (rama `programas-2`)
 
 ### Hecho

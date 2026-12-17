@@ -99,6 +99,7 @@ export async function proxy(request: NextRequest) {
 }
 
 export const config = {
-  // Pages and auth route handlers: API routes, Next.js internals and static files are excluded.
-  matcher: ["/((?!api|_next|_vercel|v1|.*\\..*).*)"],
+  // Pages and auth route handlers: API routes, Next.js internals, static files and the share
+  // images (`opengraph-image`, already under their locale, e.g. /es/...) are excluded.
+  matcher: ["/((?!api|_next|_vercel|v1|.*\\..*|.*/opengraph-image).*)"],
 };

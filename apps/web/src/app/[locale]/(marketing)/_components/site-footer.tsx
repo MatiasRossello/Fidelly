@@ -1,20 +1,25 @@
-import { useTranslations } from "next-intl";
+import { useLocale, useTranslations } from "next-intl";
 
 import { Link } from "@/i18n/navigation";
-import { appRoutes, sectionIds, socialLinks } from "@/lib/site";
+import { industries, industryPath } from "@/lib/industries";
+import { appRoutes, sectionHref, sectionIds, socialLinks } from "@/lib/site";
 
 import { BrandLogo } from "./brand-logo";
 
 const linkClass = "rounded text-sm text-muted-foreground transition-colors hover:text-foreground";
 
-export function SiteFooter() {
+/** `onHome` is false on the pages of each business type: section links then go to the home. */
+export function SiteFooter({ onHome = true }: { onHome?: boolean }) {
   const t = useTranslations("Footer");
   const nav = useTranslations("Nav");
+  const industry = useTranslations("Industries.items");
+  const locale = useLocale();
+  const href = (id: string) => sectionHref(id, { onHome, locale });
   const year = new Date().getFullYear();
 
   return (
     <footer className="border-t border-border px-4 py-14 sm:px-8">
-      <div className="mx-auto grid max-w-6xl gap-10 md:grid-cols-[2fr_1fr_1fr_1fr]">
+      <div className="mx-auto grid max-w-6xl gap-10 sm:grid-cols-2 md:grid-cols-[2fr_1fr_1fr_1fr_1fr]">
         <div>
           <BrandLogo />
           <p className="mt-4 max-w-xs text-sm leading-6 text-muted-foreground">{t("tagline")}</p>
@@ -25,20 +30,37 @@ export function SiteFooter() {
           </h2>
           <ul className="mt-4 flex flex-col gap-3">
             <li>
-              <a className={linkClass} href={`#${sectionIds.how}`}>
+              <a className={linkClass} href={href(sectionIds.how)}>
                 {nav("how")}
               </a>
             </li>
             <li>
-              <a className={linkClass} href={`#${sectionIds.features}`}>
+              <a className={linkClass} href={href(sectionIds.features)}>
                 {nav("features")}
               </a>
             </li>
             <li>
-              <a className={linkClass} href={`#${sectionIds.pricing}`}>
+              <a className={linkClass} href={href(sectionIds.pricing)}>
                 {nav("pricing")}
               </a>
             </li>
+          </ul>
+        </nav>
+        <nav aria-labelledby="footer-industries">
+          <h2 id="footer-industries" className="text-sm font-bold">
+            {t("industries")}
+          </h2>
+          <ul className="mt-4 flex flex-col gap-3">
+            {industries.map((item) => (
+              <li key={item}>
+                <Link
+                  className={`${linkClass} inline-block first-letter:uppercase`}
+                  href={industryPath(item)}
+                >
+                  {industry(`${item}.name`)}
+                </Link>
+              </li>
+            ))}
           </ul>
         </nav>
         <nav aria-labelledby="footer-legal">
