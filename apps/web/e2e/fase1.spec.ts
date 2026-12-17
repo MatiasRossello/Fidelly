@@ -184,7 +184,7 @@ test("map: the owner places the pin, confirms it and it stays fixed; no CSP viol
   await expect(page.locator(".maplibregl-marker")).toHaveCount(1, { timeout: 20_000 });
 });
 
-test("program: live preview, contrast warning, activate, duplicate, archive", async () => {
+test("program: live preview, partial rewards, contrast warning, activate, duplicate, archive", async () => {
   await page.goto("/panel/programas");
   await page.getByRole("link", { name: "Nuevo programa" }).click();
 
@@ -205,10 +205,32 @@ test("program: live preview, contrast warning, activate, duplicate, archive", as
 
   await page.getByRole("switch", { name: "Avisar cuando el cliente pase cerca" }).click();
   await page.getByLabel("Texto del aviso").fill("¡Pasá por tu café!");
+  // The icons show only after tapping the current one; a pick closes the list.
+  await expect(page.getByRole("radio", { name: "Café" })).toHaveCount(0);
+  await page.getByRole("button", { name: /Tocá para cambiarlo/ }).click();
   const coffee = page.getByRole("radio", { name: "Café" });
   // The radio is visually hidden; people click its icon (the label).
   await page.locator("label").filter({ has: coffee }).click();
-  await expect(coffee).toBeChecked();
+  await expect(page.getByRole("radiogroup")).toHaveCount(0);
+  await expect(page.getByRole("button", { name: /Café.*Tocá para cambiarlo/ })).toBeVisible();
+
+  // A partial reward picked on the preview: stamp 5 gets 10 % off (ADR 0011).
+  await iphone.getByRole("button", { name: "Sello 5: agregar un premio parcial" }).click();
+  const milestone = page.getByRole("dialog", { name: "Premio en el sello 5" });
+  await milestone.getByLabel("Premio", { exact: true }).fill("10 % off");
+  await milestone.getByRole("button", { name: "Guardar premio" }).click();
+  await expect(milestone).toBeHidden();
+  await expect(page.getByRole("listitem").filter({ hasText: "Sello 5" })).toContainText("10 % off");
+  await expect(
+    iphone.getByRole("button", { name: "Sello 5: 10 % off. Editar premio parcial" }),
+  ).toBeVisible();
+  await expect(page.getByTestId("preview-next-reward")).toContainText("10 % off");
+
+  // Generic terms come filled in; tapping them opens the text to change it.
+  await page.getByRole("button", { name: /Términos y condiciones.*Tocá para editar/ }).click();
+  await expect(page.getByLabel("Términos y condiciones")).toHaveValue(
+    /Válido solo en esta sucursal/,
+  );
   await page.getByRole("button", { name: "Crear programa" }).click();
 
   await expect(status("El programa se creó como borrador")).toBeVisible();
@@ -240,9 +262,12 @@ test("program: live preview, contrast warning, activate, duplicate, archive", as
   await page.getByRole("dialog").getByRole("button", { name: "Sí, archivar" }).click();
   await expect(status("Este programa está archivado")).toBeVisible();
 
-  const programs = await sql<{ name: string; status: string; proximity_enabled: boolean }[]>`
-    select name, status, proximity_enabled from public.programs
+  const programs = await sql<
+    { name: string; status: string; milestones: { stamp: number; reward: string }[] }[]
+  >`
+    select name, status, milestones from public.programs
     where business_id = ${businessId} order by created_at`;
+  expect(programs[0]?.milestones).toEqual([{ stamp: 5, reward: "10 % off" }]);
   expect(programs.map((program) => [program.name, program.status])).toEqual([
     ["Café de la casa", "active"],
     ["Café de la casa (copia)", "archived"],

@@ -63,6 +63,8 @@ function viewOf(snapshot: CardSnapshot): CardView {
     cycle: snapshot.cycle,
     status: snapshot.status,
     minMinutesBetweenStamps: snapshot.minMinutesBetweenStamps,
+    nextReward: snapshot.nextReward,
+    milestoneReached: snapshot.milestoneReached,
     birthdayBenefit:
       snapshot.birthdayBenefit === null
         ? null

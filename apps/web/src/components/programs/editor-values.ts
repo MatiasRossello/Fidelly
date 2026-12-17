@@ -1,10 +1,12 @@
-import type { ProgramDetails, StampIcon } from "@fidelly/domain";
+import type { Milestone, ProgramDetails, StampIcon } from "@fidelly/domain";
 
 /** Pure editor state helpers, usable from server pages (no "use client" here). */
 export interface EditorValues {
   name: string;
   stampsRequired: string;
   rewardDescription: string;
+  /** Partial rewards along the card (ADR 0011), kept sorted by stamp. */
+  milestones: Milestone[];
   design: {
     backgroundColor: string;
     foregroundColor: string;
@@ -12,7 +14,6 @@ export interface EditorValues {
     stampIcon: StampIcon;
   };
   proximity: { enabled: boolean; text: string };
-  birthday: { enabled: boolean; text: string; validDays: string };
   minMinutesBetweenStamps: string;
   terms: string;
 }
@@ -27,9 +28,9 @@ export function editorValuesOf(details: ProgramDetails): EditorValues {
   return {
     ...details,
     stampsRequired: String(details.stampsRequired),
+    milestones: details.milestones.map((milestone) => ({ ...milestone })),
     design: { ...details.design },
     proximity: { ...details.proximity },
-    birthday: { ...details.birthday, validDays: String(details.birthday.validDays) },
     minMinutesBetweenStamps: String(details.minMinutesBetweenStamps),
   };
 }
@@ -40,7 +41,17 @@ export function toInput(values: EditorValues) {
   return {
     ...values,
     stampsRequired: number(values.stampsRequired),
-    birthday: { ...values.birthday, validDays: number(values.birthday.validDays) },
     minMinutesBetweenStamps: number(values.minMinutesBetweenStamps),
   };
+}
+
+/** Sets (or replaces) the partial reward of one stamp, keeping the list in stamp order. */
+export function withMilestone(milestones: readonly Milestone[], next: Milestone): Milestone[] {
+  return [...milestones.filter((milestone) => milestone.stamp !== next.stamp), next].sort(
+    (a, b) => a.stamp - b.stamp,
+  );
+}
+
+export function withoutMilestone(milestones: readonly Milestone[], stamp: number): Milestone[] {
+  return milestones.filter((milestone) => milestone.stamp !== stamp);
 }

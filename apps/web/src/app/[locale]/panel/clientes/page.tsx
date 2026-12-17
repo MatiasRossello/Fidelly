@@ -11,7 +11,7 @@ import { Button } from "@fidelly/ui/components/button";
 import { Input } from "@fidelly/ui/components/input";
 import { Label } from "@fidelly/ui/components/label";
 import { NativeSelect, NativeSelectOption } from "@fidelly/ui/components/native-select";
-import { Search, Tag, Users } from "lucide-react";
+import { Cake, Search, Tag, Users } from "lucide-react";
 import { getFormatter, getTranslations } from "next-intl/server";
 import type { ReactNode } from "react";
 import { ExportCustomers } from "@/components/customers/export-customers";
@@ -104,12 +104,21 @@ export default async function CustomersPage({ searchParams }: Props) {
           <h1 className="text-3xl">{section("title")}</h1>
           <p className="text-muted-foreground">{t("intro")}</p>
         </div>
-        <Button asChild variant="outline">
-          <Link href={paths.tags}>
-            <Tag aria-hidden="true" />
-            {t("manageTags")}
-          </Link>
-        </Button>
+        <div className="flex flex-wrap gap-2">
+          {/* The birthday benefit is the business's, set in Ajustes → Comercio (ADR 0011). */}
+          <Button asChild variant="outline">
+            <Link href={`${paths.businessSettings}#cumpleanos`}>
+              <Cake aria-hidden="true" />
+              {owner.business.birthday.enabled ? t("birthdayOn") : t("birthdayOff")}
+            </Link>
+          </Button>
+          <Button asChild variant="outline">
+            <Link href={paths.tags}>
+              <Tag aria-hidden="true" />
+              {t("manageTags")}
+            </Link>
+          </Button>
+        </div>
       </div>
 
       {params.borrado === "1" ? (

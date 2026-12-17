@@ -59,25 +59,23 @@ export default async function ProgramPage({ params, searchParams }: Props) {
           disabled={archived}
         />
       </section>
-      <section className="rounded-2xl border border-border bg-surface p-6">
-        <ProgramEditor
-          key={`${program.id}-${program.status}`}
-          programId={program.id}
-          branches={[
-            {
-              id: program.branchId,
-              name: branch?.name ?? "",
-              locationConfirmed: branch?.location != null,
-            },
-          ]}
-          initialBranchId={program.branchId}
-          initial={editorValuesOf(program)}
-          businessName={business.name}
-          logoUrl={logoPath ? assetUrl(logoPath) : null}
-          coverUrl={program.images.coverPath ? assetUrl(program.images.coverPath) : null}
-          readOnly={archived}
-        />
-      </section>
+      <ProgramEditor
+        key={`${program.id}-${program.status}`}
+        programId={program.id}
+        branches={[
+          {
+            id: program.branchId,
+            name: branch?.name ?? "",
+            locationConfirmed: branch?.location != null,
+          },
+        ]}
+        initialBranchId={program.branchId}
+        initial={editorValuesOf(program)}
+        businessName={business.name}
+        logoUrl={logoPath ? assetUrl(logoPath) : null}
+        coverUrl={program.images.coverPath ? assetUrl(program.images.coverPath) : null}
+        readOnly={archived}
+      />
     </div>
   );
 }

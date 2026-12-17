@@ -3,7 +3,7 @@
 import { Button } from "@fidelly/ui/components/button";
 import { Label } from "@fidelly/ui/components/label";
 import { NativeSelect, NativeSelectOption } from "@fidelly/ui/components/native-select";
-import { Cake, Camera, CameraOff, Gift, Stamp } from "lucide-react";
+import { Cake, Camera, CameraOff, Gift, Stamp, PartyPopper } from "lucide-react";
 import { useAction } from "next-safe-action/hooks";
 import { useFormatter, useTranslations } from "next-intl";
 import { useEffect, useId, useRef, useState, useSyncExternalStore, type SubmitEvent } from "react";
@@ -272,6 +272,15 @@ export function Scanner({
             {t("stamped", { stamps: card.stamps, required: card.stampsRequired })}
           </FormMessage>
         ) : null}
+        {current?.done === "stamped" && card?.milestoneReached ? (
+          <p
+            className="rounded-xl border-2 border-accent bg-accent px-4 py-3 text-lg font-bold text-accent-foreground"
+            data-testid="milestone-reached"
+          >
+            <PartyPopper aria-hidden="true" className="mr-2 inline size-5 align-text-bottom" />
+            {t("milestoneReached", { reward: card.milestoneReached.reward })}
+          </p>
+        ) : null}
         {current?.done === "redeemed" ? (
           <FormMessage tone="success">{t("redeemed")}</FormMessage>
         ) : null}
@@ -291,6 +300,15 @@ export function Scanner({
             <p className="text-lg">
               {t("progress", { stamps: card.stamps, required: card.stampsRequired })}
             </p>
+            {card.status === "in_progress" && card.nextReward.stamp < card.stampsRequired ? (
+              <p className="flex items-center gap-2 rounded-xl bg-accent-soft px-4 py-2 text-sm text-accent-soft-foreground">
+                <Gift aria-hidden="true" className="size-4 shrink-0" />
+                {t("nextMilestone", {
+                  stamp: card.nextReward.stamp,
+                  reward: card.nextReward.reward,
+                })}
+              </p>
+            ) : null}
             {card.status === "reward_available" ? (
               <p className="rounded-xl bg-accent px-4 py-3 font-semibold text-accent-foreground">
                 <Gift aria-hidden="true" className="mr-2 inline size-5 align-text-bottom" />

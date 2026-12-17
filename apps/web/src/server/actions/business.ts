@@ -2,8 +2,10 @@
 
 import { DrizzleBusinessRepository } from "@fidelly/db";
 import {
+  birthdayBenefitSchema,
   businessSettingsSchema,
   changeBusinessLogo,
+  updateBirthdayBenefit,
   settingsOf,
   updateBusinessSettings,
 } from "@fidelly/domain";
@@ -57,4 +59,22 @@ export const changeBusinessLogoAction = authedAction
       });
     }
     return { logoPath: after.logoPath };
+  });
+
+/**
+ * Ajustes → Comercio → Cumpleaños: the same benefit all year, for every program (CLAUDE.md §2.4,
+ * ADR 0011). Benefits already granted keep the text they had.
+ */
+export const updateBirthdayBenefitAction = authedAction
+  .metadata({ action: "business.update-birthday", audit: { entity: "business" } })
+  .inputSchema(birthdayBenefitSchema)
+  .action(async ({ parsedInput, ctx }) => {
+    const result = await updateBirthdayBenefit(
+      { businesses: new DrizzleBusinessRepository(ctx.tx, ctx.request) },
+      { businessId: ctx.business.id, birthday: parsedInput },
+    );
+    if (!result.ok) failWith(result.error);
+    const { before, after } = result.value;
+    if (before !== after) ctx.recordChange({ entityId: ctx.business.id, before, after });
+    return after;
   });

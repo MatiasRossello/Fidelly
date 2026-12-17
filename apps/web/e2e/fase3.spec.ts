@@ -98,6 +98,10 @@ test.beforeAll(async ({ browser, isMobile }) => {
   await page.getByLabel("Premio", { exact: true }).fill("Un café gratis");
   await page.getByLabel("Sellos para el premio").fill("2");
   await page.getByLabel("Sucursal").selectOption({ label: "Centro" });
+  // A partial reward at the first stamp: the scanner announces it (ADR 0011).
+  await page.getByRole("button", { name: "Sello 1: agregar un premio parcial" }).click();
+  await page.getByRole("dialog").getByLabel("Premio", { exact: true }).fill("10 % off");
+  await page.getByRole("dialog").getByRole("button", { name: "Guardar premio" }).click();
   await page.getByRole("button", { name: "Crear programa" }).click();
   await page.getByRole("button", { name: "Activar" }).click();
   await page.getByRole("dialog").getByRole("button", { name: "Sí, activar" }).click();
@@ -158,10 +162,14 @@ test("scanner: a stamp, a double tap counts once, and the next one is too soon",
   const result = page.getByRole("article", { name: "Tarjeta escaneada" });
   await expect(result).toContainText("Ana");
   await expect(result).toContainText("0 de 2 sellos");
+  await expect(result).toContainText("Próximo premio en el sello 1: 10 % off");
   await expectNoAxeViolations(page);
 
   await page.getByRole("button", { name: "Sumar sello" }).dblclick();
   await expect(page.getByText("Listo: 1 de 2 sellos.")).toBeVisible();
+  await expect(page.getByTestId("milestone-reached")).toHaveText(
+    "¡Premio parcial! Entregale: 10 % off",
+  );
   await expect.poll(cardRow).toMatchObject({ stamps: 1, cycle: 1 });
   const scans = await sql<{ count: number }[]>`
     select count(*)::int as count from public.stamp_events e

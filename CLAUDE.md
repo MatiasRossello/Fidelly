@@ -37,11 +37,11 @@ SaaS multi-comercio de **tarjetas de fidelización por sellos** para comercios d
 - Un programa pertenece a **una sucursal**. Cada sucursal tiene **como máximo 1 programa activo a la vez**. Estados: `draft`, `active`, `archived`.
 - Campos del programa:
   - nombre, cantidad de sellos para el premio (2–30) y descripción del premio;
+  - **premios parciales** opcionales (hasta 5): un premio en un casillero intermedio (por ejemplo, 10 % off en el sello 5). Se eligen tocando los casilleros de la vista previa y se entregan en el mostrador cuando el Escáner avisa (ADR 0011);
   - diseño de la tarjeta: logo, color de fondo, color de texto, color de etiquetas, imagen de portada (opcional) e ícono de sello;
   - texto del aviso de cercanía (máximo 60 caracteres; solo se ve en iPhone);
-  - beneficio de cumpleaños **activable** (on/off), con texto del beneficio y días de vigencia;
   - tiempo mínimo entre sellos de una misma tarjeta (por defecto 10 minutos);
-  - términos y condiciones (texto corto).
+  - términos y condiciones (texto corto; los programas nuevos empiezan con uno genérico).
 - Si se cambia el diseño de un programa activo, el cambio se propaga a todas sus tarjetas (actualización de pases).
 - La cantidad de sellos **no se puede editar** mientras haya tarjetas en curso.
 - **[SUPUESTO]** Si se archiva un programa o se activa otro, las tarjetas en curso siguen vinculadas a su programa hasta completarse. Las altas nuevas van al programa activo.
@@ -55,7 +55,8 @@ SaaS multi-comercio de **tarjetas de fidelización por sellos** para comercios d
 - **Ajuste manual** de sellos (sumar o quitar) desde la ficha del cliente, con **motivo obligatorio**. Queda en la auditoría.
 
 ### 2.4 Cumpleaños
-- Solo si el programa lo tiene activo.
+- Es un ajuste **del comercio**, no de cada programa (ADR 0011): activable (on/off), con texto del beneficio y días de vigencia, el mismo todo el año. Se configura en Ajustes → Comercio.
+- Solo si el comercio lo tiene activo.
 - El día del cumpleaños, a las 10:00 en la zona horaria de la sucursal, se actualiza el pase con el beneficio y una notificación.
 - El beneficio dura los días configurados, se canjea **una sola vez** desde el Escáner y se ve en la ficha del cliente.
 - Los nacidos el 29/02 reciben el beneficio el 28/02 en años no bisiestos.
