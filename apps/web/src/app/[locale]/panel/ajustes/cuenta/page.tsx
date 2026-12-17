@@ -1,6 +1,8 @@
+import { KeyRound, ShieldCheck, Smartphone } from "lucide-react";
 import { getTranslations } from "next-intl/server";
-import { ChangePasswordForm, MfaSettings } from "@/components/auth/account-forms";
 import { redirect } from "next/navigation";
+import { ChangePasswordForm, MfaSettings } from "@/components/auth/account-forms";
+import { SettingsCard, SettingsHeader } from "@/components/settings/settings-ui";
 import { paths, withLocale } from "@/lib/paths";
 import { requireOwner } from "@/server/auth/guards";
 import { listVerifiedFactors } from "@/server/auth/session";
@@ -15,21 +17,21 @@ export default async function AccountPage() {
   const factors = await listVerifiedFactors(supabase);
   if (!factors) redirect(withLocale(locale, paths.login));
   const t = await getTranslations("account");
+  const settings = await getTranslations("sections.settings");
   return (
-    <div className="grid gap-8">
-      <h1 className="text-3xl">{t("title")}</h1>
-      <section aria-labelledby="mfa-title" className="grid gap-3 surface-card p-6">
-        <h2 id="mfa-title" className="text-xl">
-          {t("mfa.title")}
-        </h2>
+    <div className="grid max-w-3xl gap-6">
+      <SettingsHeader
+        icon={ShieldCheck}
+        title={t("title")}
+        description={settings("accountDescription")}
+        backLabel={settings("title")}
+      />
+      <SettingsCard id="mfa" icon={Smartphone} title={t("mfa.title")}>
         <MfaSettings factorId={factors[0]?.id ?? null} sessionIsAal2={claims.aal === "aal2"} />
-      </section>
-      <section aria-labelledby="password-title" className="grid gap-3 surface-card p-6">
-        <h2 id="password-title" className="text-xl">
-          {t("password.title")}
-        </h2>
+      </SettingsCard>
+      <SettingsCard id="password" icon={KeyRound} title={t("password.title")}>
         <ChangePasswordForm />
-      </section>
+      </SettingsCard>
     </div>
   );
 }

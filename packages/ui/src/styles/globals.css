@@ -73,37 +73,38 @@
 
 .dark {
   /*
-   * Inverse theme (CLAUDE.md §7): a deep Fidelly Violet canvas, lighter violet layers on top,
-   * white for the primary role and Butter Yellow for highlights.
+   * Plum-black theme (CLAUDE.md §7, 2026-12-16): near-black plum canvas with slightly lighter
+   * layers; Fidelly Violet, lifted for contrast, only for actions and highlights; Butter Yellow
+   * stays the colour of rewards.
    */
-  --background: #3d2192;
-  --foreground: #ffffff;
-  --surface: #4a2ba6;
-  --surface-elevated: #5735b8;
+  --background: #16131f;
+  --foreground: #f5f3fa;
+  --surface: #201c2c;
+  --surface-elevated: #2a2539;
   --card: var(--surface);
   --card-foreground: var(--foreground);
   --popover: var(--surface-elevated);
   --popover-foreground: var(--foreground);
-  --primary: #ffffff;
-  --primary-foreground: #4a2aa3;
-  --primary-soft: #4a2ba6;
-  --primary-soft-foreground: #eae2ff;
+  --primary: #b7a1f9;
+  --primary-foreground: #16131f;
+  --primary-soft: #2e2747;
+  --primary-soft-foreground: #e6deff;
   --secondary: var(--primary-soft);
   --secondary-foreground: var(--primary-soft-foreground);
   --muted: var(--primary-soft);
-  --muted-foreground: #ddd3ff;
+  --muted-foreground: #b9b1ca;
   --accent: #ffe08a;
   --accent-foreground: #241d32;
-  --accent-soft: #583c91;
-  --accent-soft-foreground: #ffffff;
-  --destructive: #ffd6d1;
-  --destructive-foreground: #3d2192;
-  --border: #6447c4;
-  --input: #9a85e6;
+  --accent-soft: #3a3220;
+  --accent-soft-foreground: #fff2c9;
+  --destructive: #ffb4ab;
+  --destructive-foreground: #16131f;
+  --border: #3a3350;
+  --input: #7a7096;
   --ring: #ffe08a;
   --device-frame: #0b0811;
-  --shadow-card: 0 1px 2px rgb(18 8 48 / 0.25), 0 8px 24px -10px rgb(18 8 48 / 0.45);
-  --shadow-raised: 0 2px 6px rgb(18 8 48 / 0.3), 0 18px 44px -12px rgb(18 8 48 / 0.6);
+  --shadow-card: 0 1px 2px rgb(0 0 0 / 0.3), 0 8px 24px -10px rgb(0 0 0 / 0.55);
+  --shadow-raised: 0 2px 6px rgb(0 0 0 / 0.35), 0 18px 44px -12px rgb(0 0 0 / 0.7);
 }
 
 @theme inline {
@@ -229,4 +230,15 @@
 }
 .dark {
   --spotlight: color-mix(in srgb, var(--primary) 20%, transparent);
+}
+
+/* Panel scanner: the line that sweeps the camera frame (off with reduced motion, above). */
+@keyframes scanner-sweep {
+  0%,
+  100% {
+    top: 12%;
+  }
+  50% {
+    top: 86%;
+  }
 }

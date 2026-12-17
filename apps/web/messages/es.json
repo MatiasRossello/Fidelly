@@ -246,7 +246,9 @@
           "text": "Escribí el beneficio (hasta 120 caracteres).",
           "validDays": "Elegí un número entero entre 1 y 60."
         }
-      }
+      },
+      "logoDescription": "La imagen que identifica a tu comercio.",
+      "nameDescription": "Nombre, idioma, colores de marca y contacto."
     }
   },
   "nav": {
@@ -301,10 +303,13 @@
       "businessDescription": "Nombre y datos del comercio.",
       "accountDescription": "Contraseña y verificación en dos pasos.",
       "branchesTitle": "Sucursales",
-      "branchesDescription": "Direcciones, ubicación en el mapa y horarios.",
+      "branchesDescription": "Direcciones, horarios y aviso de cercanía.",
       "activityTitle": "Registro de actividad",
       "activityDescription": "Todos los cambios hechos en el panel.",
-      "tagsDescription": "Grupos de clientes para filtrar la lista y, más adelante, las campañas."
+      "tagsDescription": "Grupos de clientes para filtrar la lista y, más adelante, las campañas.",
+      "intro": "Todo lo de {name} en un solo lugar: datos, sucursales, seguridad y registro.",
+      "groupBusiness": "Tu comercio",
+      "groupSecurity": "Seguridad y registro"
     }
   },
   "state": {
@@ -319,9 +324,9 @@
   "branches": {
     "title": "Sucursales",
     "new": "Nueva sucursal",
-    "newHint": "Después de crearla vas a poder ubicarla en el mapa.",
+    "newHint": "Completá la dirección y los horarios. El aviso de cercanía es opcional.",
     "detailTitle": "Sucursal",
-    "created": "La sucursal se creó. Ahora confirmá su ubicación en el mapa.",
+    "created": "La sucursal se creó.",
     "emptyTitle": "Todavía no tenés sucursales",
     "emptyBody": "Cada sucursal tiene su dirección, sus horarios y su programa de sellos.",
     "form": {
@@ -417,7 +422,8 @@
       "waiting": "Escribí la calle, el número y la ciudad: el mapa se ubica solo.",
       "searching": "Buscando la dirección…",
       "lockedHint": "El pin quedó fijo. Si cambiás la dirección, se vuelve a ubicar y lo confirmás de nuevo.",
-      "unavailable": "No pudimos buscar la dirección en este momento. Tocá el punto exacto de tu local en el mapa y confirmalo."
+      "unavailable": "No pudimos buscar la dirección en este momento. Tocá el punto exacto de tu local en el mapa y confirmalo.",
+      "previewIntro": "Así queda tu sucursal en el mapa, según la dirección."
     },
     "archive": {
       "title": "Archivar sucursal",
@@ -718,7 +724,7 @@
   "scanner": {
     "intro": "Escaneá el QR de la tarjeta del cliente para sumar un sello o canjear el premio.",
     "branch": "Sucursal",
-    "cameraHeading": "Cámara",
+    "cameraHeading": "Escanear tarjeta",
     "startCamera": "Escanear con la cámara",
     "stopCamera": "Detener la cámara",
     "cameraHint": "Apuntá al QR de la tarjeta en el celular del cliente.",
@@ -757,7 +763,16 @@
     "birthdayTitle": "¿Canjear el beneficio de cumpleaños de {name}?",
     "birthdayRedeemed": "Beneficio de cumpleaños canjeado.",
     "milestoneReached": "¡Premio parcial! Entregale: {reward}",
-    "nextMilestone": "Próximo premio en el sello {stamp}: {reward}"
+    "nextMilestone": "Próximo premio en el sello {stamp}: {reward}",
+    "idleTitle": "Abrí la cámara y apuntá al QR de la tarjeta del cliente.",
+    "or": "o",
+    "scanAnother": "Escanear otra tarjeta",
+    "stepsTitle": "Cómo funciona",
+    "steps": {
+      "one": "Pedile al cliente que abra su tarjeta en el celular.",
+      "two": "Escaneá el QR con la cámara o escribí el código.",
+      "three": "Sumá el sello o canjeá el premio con un toque."
+    }
   },
   "customers": {
     "intro": "Las personas que se sumaron a tus programas, con su tarjeta.",
@@ -1152,7 +1167,6 @@
       }
     },
     "range": "Del {from} al {to}",
-    "timezone": "Horarios en la zona de {zone}.",
     "cards": {
       "customersTotal": "Clientes totales",
       "customersNew": "Clientes nuevos",

@@ -1,10 +1,10 @@
 import { Badge } from "@fidelly/ui/components/badge";
 import { Button } from "@fidelly/ui/components/button";
-import { ChevronRight, MapPin, Plus } from "lucide-react";
+import { ChevronRight, MapPin, Plus, Radar, Store } from "lucide-react";
 import { getTranslations } from "next-intl/server";
 import { BranchesMap } from "@/components/branches/branches-map";
-import { BackLink } from "@/components/panel/back-link";
 import { EmptyState } from "@/components/panel/empty-state";
+import { IconTile, SettingsHeader } from "@/components/settings/settings-ui";
 import { Link } from "@/i18n/navigation";
 import { branchPath, paths } from "@/lib/paths";
 import { requireOwner } from "@/server/auth/guards";
@@ -46,11 +46,13 @@ export default async function BranchesPage() {
   );
   return (
     <div className="grid gap-6">
-      <BackLink href={paths.settings}>{settings("title")}</BackLink>
-      <div className="flex flex-wrap items-center justify-between gap-3">
-        <h1 className="text-3xl">{t("title")}</h1>
-        {branches.length > 0 ? newBranch : null}
-      </div>
+      <SettingsHeader
+        icon={MapPin}
+        title={t("title")}
+        description={settings("branchesDescription")}
+        backLabel={settings("title")}
+        actions={branches.length > 0 ? newBranch : null}
+      />
       {branches.length === 0 ? (
         <EmptyState icon={MapPin} title={t("emptyTitle")} action={newBranch}>
           {t("emptyBody")}
@@ -63,16 +65,20 @@ export default async function BranchesPage() {
               <li key={branch.id}>
                 <Link
                   href={branchPath(branch.id)}
-                  className="flex min-h-16 items-center justify-between gap-4 surface-card px-5 py-4 transition-colors hover:bg-primary-soft/50"
+                  className="group flex min-h-16 items-center gap-4 surface-card px-5 py-4 transition-colors hover:bg-primary-soft/40"
                 >
-                  <span className="grid gap-1">
+                  <IconTile icon={Store} />
+                  <span className="grid min-w-0 grow gap-1">
                     <span className="font-medium">{branch.name}</span>
                     <span className="text-sm text-muted-foreground">{addressOf(branch)}</span>
                   </span>
                   <span className="flex items-center gap-3">
-                    <Badge variant={branch.location ? "default" : "secondary"}>
-                      {branch.location ? t("map.confirmed") : t("map.unconfirmed")}
-                    </Badge>
+                    {branch.location ? (
+                      <Badge variant="secondary">
+                        <Radar aria-hidden="true" />
+                        {t("form.nearby")}
+                      </Badge>
+                    ) : null}
                     <ChevronRight aria-hidden="true" className="size-5 text-muted-foreground" />
                   </span>
                 </Link>

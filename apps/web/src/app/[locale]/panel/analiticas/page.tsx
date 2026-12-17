@@ -50,8 +50,7 @@ export default async function AnalyticsPage({ searchParams }: Props) {
             dateStyle: "medium",
             timeZone: insights.timeZone,
           }),
-        })}{" "}
-        {t("timezone", { zone: insights.timeZone })}
+        })}
       </p>
       {empty ? (
         <EmptyState icon={ChartColumn} title={section("emptyTitle")}>

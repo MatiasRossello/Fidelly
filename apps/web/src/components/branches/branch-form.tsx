@@ -156,10 +156,6 @@ export function BranchForm({
             error={error("address.postalCode", "postalCode")}
           />
         </div>
-      </fieldset>
-
-      <fieldset className="grid gap-4">
-        <legend className="sr-only">{t("nearby")}</legend>
         <div className="flex items-start justify-between gap-4 rounded-xl border border-border bg-surface-elevated p-4">
           <div className="grid gap-1">
             <span id={`${nearbyId}-label`} className="font-medium">
@@ -176,20 +172,19 @@ export function BranchForm({
             onCheckedChange={setNearby}
           />
         </div>
-        {nearby ? (
-          <BranchLocation
-            query={values.address}
-            edited={addressEdited}
-            location={location}
-            onCityFound={(city) => {
-              setValues((current) =>
-                current.address.city.trim() === ""
-                  ? { ...current, address: { ...current.address, city } }
-                  : current,
-              );
-            }}
-          />
-        ) : null}
+        <BranchLocation
+          nearby={nearby}
+          query={values.address}
+          edited={addressEdited}
+          location={location}
+          onCityFound={(city) => {
+            setValues((current) =>
+              current.address.city.trim() === ""
+                ? { ...current, address: { ...current.address, city } }
+                : current,
+            );
+          }}
+        />
       </fieldset>
 
       <HoursEditor
