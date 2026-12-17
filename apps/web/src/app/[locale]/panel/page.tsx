@@ -1,5 +1,5 @@
 import { Button } from "@fidelly/ui/components/button";
-import { CalendarRange, ChartColumn, LayoutDashboard, Megaphone, ScanLine } from "lucide-react";
+import { CalendarRange, ChartColumn, LayoutDashboard, ScanLine } from "lucide-react";
 import { getFormatter, getTranslations } from "next-intl/server";
 import { InsightFilterBar } from "@/components/insights/insight-filter-bar";
 import { MainChart } from "@/components/insights/main-chart";
@@ -43,12 +43,6 @@ export default async function SummaryPage({ searchParams }: Props) {
         description={section("description")}
         actions={
           <>
-            <Button asChild variant="outline">
-              <Link href={paths.campaigns}>
-                <Megaphone aria-hidden="true" />
-                {panel("newCampaign")}
-              </Link>
-            </Button>
             {/* On phones the scanner is the raised button of the bottom bar. */}
             <Button asChild className="hidden sm:inline-flex">
               <Link href={paths.scanner}>
