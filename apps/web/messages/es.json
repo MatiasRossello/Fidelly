@@ -1468,6 +1468,7 @@
     "sendTitle": "¿Enviar la campaña?",
     "sendBody": "{count, plural, one {La recibe # cliente} other {La reciben # clientes}}.",
     "sendConfirm": "Enviar",
+    "sent": "La campaña se está enviando.",
     "historyTitle": "Historial",
     "historyEmptyTitle": "Todavía no enviaste campañas",
     "historyEmptyBody": "Las campañas que envíes aparecen acá con su fecha y su alcance.",

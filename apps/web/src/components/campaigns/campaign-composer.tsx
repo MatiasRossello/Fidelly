@@ -141,6 +141,7 @@ export function CampaignComposer({
         {answer?.ok === false ? (
           <FormMessage tone="error">{t(`errors.${answer.code}`)}</FormMessage>
         ) : null}
+        {sent ? <FormMessage tone="success">{t("sent")}</FormMessage> : null}
         {recipients !== null && !sent ? (
           <p className="flex items-center gap-2 font-semibold">
             <Users aria-hidden="true" className="size-5" />
