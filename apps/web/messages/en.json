@@ -1529,11 +1529,30 @@
       "exampleEyebrow": "An example",
       "exampleTitle": "What your program looks like",
       "exampleStamps": "Stamps for the reward",
-      "exampleReward": "Reward",
       "faqEyebrow": "FAQ",
       "faqTitle": "What people ask us",
       "ctaButton": "Create my card",
-      "otherTitle": "Other businesses"
+      "otherTitle": "Other businesses",
+      "secondaryCta": "See how it works",
+      "highlights": {
+        "noApp": "No apps or paper cards",
+        "phones": "iPhone and Android",
+        "minutes": "Ready in minutes"
+      },
+      "stageLabel": "Example of {business}'s stamp card saved on a phone",
+      "passStamps": "Stamps",
+      "passReward": "Reward",
+      "passMember": "Customer",
+      "passScan": "Show this code at the counter",
+      "toastTitle": "+1 stamp",
+      "toastBody": "{count} more to your reward",
+      "nearbyTitle": "{business} is nearby",
+      "nearbyBody": "Drop by for your next stamp",
+      "exampleSubtitle": "You choose how many stamps it takes, the reward and, if you like, rewards along the way.",
+      "exampleStamp": "Stamp {number}",
+      "examplePartial": "Partial reward at stamp {number}",
+      "exampleFinal": "Final reward at stamp {number}",
+      "exampleStampsCount": "{count} stamps"
     },
     "items": {
       "cafeterias": {
@@ -1558,9 +1577,9 @@
           }
         },
         "example": {
-          "program": "10",
           "reward": "A free specialty coffee",
-          "note": "You can add rewards along the way, like a pastry at stamp 5."
+          "note": "You can add rewards along the way, like a pastry at stamp 5.",
+          "partial": "A free pastry"
         },
         "faq": {
           "a": {
@@ -1575,6 +1594,11 @@
             "q": "What if I have several branches?",
             "a": "Each branch has its own program and its own code for customers to join."
           }
+        },
+        "pass": {
+          "business": "Café Luna",
+          "branch": "Palermo",
+          "member": "Sofía M."
         }
       },
       "peluquerias-y-barberias": {
@@ -1599,9 +1623,9 @@
           }
         },
         "example": {
-          "program": "6",
           "reward": "A free haircut",
-          "note": "You can add a partial reward, like a free wash at stamp 3."
+          "note": "You can add a partial reward, like a free wash at stamp 3.",
+          "partial": "A free wash"
         },
         "faq": {
           "a": {
@@ -1616,6 +1640,11 @@
             "q": "Can extra stamps be added?",
             "a": "No. Every stamp is added by the owner scanning the card, with a minimum time between stamps."
           }
+        },
+        "pass": {
+          "business": "Don Tito Barbershop",
+          "branch": "Villa Crespo",
+          "member": "Sofía M."
         }
       },
       "restaurantes-y-heladerias": {
@@ -1640,9 +1669,9 @@
           }
         },
         "example": {
-          "program": "8",
           "reward": "A free kilo of ice cream",
-          "note": "You can add a partial reward, like a cone at stamp 4."
+          "note": "You can add a partial reward, like a cone at stamp 4.",
+          "partial": "A free cone"
         },
         "faq": {
           "a": {
@@ -1657,6 +1686,11 @@
             "q": "Can I send promotions?",
             "a": "Yes, only to customers who agreed to receive news, with one message per day per branch."
           }
+        },
+        "pass": {
+          "business": "Polo Ice Cream",
+          "branch": "Belgrano",
+          "member": "Sofía M."
         }
       },
       "tiendas-y-lavaderos": {
@@ -1681,9 +1715,9 @@
           }
         },
         "example": {
-          "program": "10",
           "reward": "A free wash",
-          "note": "You can add a partial reward, like 10% off at stamp 5."
+          "note": "You can add a partial reward, like 10% off at stamp 5.",
+          "partial": "10% off"
         },
         "faq": {
           "a": {
@@ -1698,6 +1732,11 @@
             "q": "What if a customer changes phones?",
             "a": "From the customer's page you can reissue their card, with the stamps they already had."
           }
+        },
+        "pass": {
+          "business": "Burbuja Laundromat",
+          "branch": "Caballito",
+          "member": "Sofía M."
         }
       }
     },

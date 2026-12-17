@@ -1529,11 +1529,30 @@
       "exampleEyebrow": "Un ejemplo",
       "exampleTitle": "Así se ve tu programa",
       "exampleStamps": "Sellos para el premio",
-      "exampleReward": "Premio",
       "faqEyebrow": "Preguntas frecuentes",
       "faqTitle": "Lo que nos preguntan",
       "ctaButton": "Crear mi tarjeta",
-      "otherTitle": "Otros rubros"
+      "otherTitle": "Otros rubros",
+      "secondaryCta": "Ver cómo funciona",
+      "highlights": {
+        "noApp": "Sin apps ni cartón",
+        "phones": "iPhone y Android",
+        "minutes": "Listo en minutos"
+      },
+      "stageLabel": "Ejemplo de la tarjeta de sellos de {business} guardada en el celular",
+      "passStamps": "Sellos",
+      "passReward": "Premio",
+      "passMember": "Cliente",
+      "passScan": "Mostrá este código en el mostrador",
+      "toastTitle": "+1 sello",
+      "toastBody": "Te faltan {count} para tu premio",
+      "nearbyTitle": "{business} está cerca",
+      "nearbyBody": "Pasá a sumar tu próximo sello",
+      "exampleSubtitle": "Elegís cuántos sellos hacen falta, el premio y, si querés, premios en el camino.",
+      "exampleStamp": "Sello {number}",
+      "examplePartial": "Premio intermedio en el sello {number}",
+      "exampleFinal": "Premio final en el sello {number}",
+      "exampleStampsCount": "{count} sellos"
     },
     "items": {
       "cafeterias": {
@@ -1558,9 +1577,9 @@
           }
         },
         "example": {
-          "program": "10",
           "reward": "Un café de especialidad gratis",
-          "note": "Podés sumar premios intermedios, como una medialuna en el sello 5."
+          "note": "Podés sumar premios intermedios, como una medialuna en el sello 5.",
+          "partial": "Una medialuna de regalo"
         },
         "faq": {
           "a": {
@@ -1575,6 +1594,11 @@
             "q": "¿Y si tengo varias sucursales?",
             "a": "Cada sucursal tiene su propio programa y su propio código para que los clientes se sumen."
           }
+        },
+        "pass": {
+          "business": "Café Luna",
+          "branch": "Palermo",
+          "member": "Sofía M."
         }
       },
       "peluquerias-y-barberias": {
@@ -1599,9 +1623,9 @@
           }
         },
         "example": {
-          "program": "6",
           "reward": "Un corte gratis",
-          "note": "Podés sumar un premio parcial, como un lavado de regalo en el sello 3."
+          "note": "Podés sumar un premio parcial, como un lavado de regalo en el sello 3.",
+          "partial": "Un lavado de regalo"
         },
         "faq": {
           "a": {
@@ -1616,6 +1640,11 @@
             "q": "¿Se pueden sumar sellos de más?",
             "a": "No. Cada sello lo suma el dueño escaneando la tarjeta, y hay un tiempo mínimo entre sellos."
           }
+        },
+        "pass": {
+          "business": "Barbería Don Tito",
+          "branch": "Villa Crespo",
+          "member": "Sofía M."
         }
       },
       "restaurantes-y-heladerias": {
@@ -1640,9 +1669,9 @@
           }
         },
         "example": {
-          "program": "8",
           "reward": "Un kilo de helado gratis",
-          "note": "Podés sumar un premio parcial, como un cucurucho en el sello 4."
+          "note": "Podés sumar un premio parcial, como un cucurucho en el sello 4.",
+          "partial": "Un cucurucho de regalo"
         },
         "faq": {
           "a": {
@@ -1657,6 +1686,11 @@
             "q": "¿Puedo mandar promociones?",
             "a": "Sí, solo a los clientes que aceptaron recibir novedades, con un mensaje por día y por sucursal."
           }
+        },
+        "pass": {
+          "business": "Heladería Polo",
+          "branch": "Belgrano",
+          "member": "Sofía M."
         }
       },
       "tiendas-y-lavaderos": {
@@ -1681,9 +1715,9 @@
           }
         },
         "example": {
-          "program": "10",
           "reward": "Un lavado gratis",
-          "note": "Podés sumar un premio parcial, como un 10 % de descuento en el sello 5."
+          "note": "Podés sumar un premio parcial, como un 10 % de descuento en el sello 5.",
+          "partial": "10 % de descuento"
         },
         "faq": {
           "a": {
@@ -1698,6 +1732,11 @@
             "q": "¿Qué pasa si el cliente cambia de celular?",
             "a": "Desde la ficha del cliente podés volver a emitir su tarjeta, con los sellos que ya tenía."
           }
+        },
+        "pass": {
+          "business": "Lavadero Burbuja",
+          "branch": "Caballito",
+          "member": "Sofía M."
         }
       }
     },

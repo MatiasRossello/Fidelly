@@ -2,7 +2,8 @@ import { Coffee, IceCreamCone, Scissors, Store, type LucideIcon } from "lucide-r
 
 import type { Industry } from "@/lib/industries";
 
-const ICONS: Record<Industry, LucideIcon> = {
+/** Stamp and badge icon of each business type. */
+export const industryIcons: Record<Industry, LucideIcon> = {
   cafeterias: Coffee,
   "peluquerias-y-barberias": Scissors,
   "restaurantes-y-heladerias": IceCreamCone,
@@ -10,6 +11,6 @@ const ICONS: Record<Industry, LucideIcon> = {
 };
 
 export function IndustryIcon({ industry, className }: { industry: Industry; className?: string }) {
-  const Icon = ICONS[industry];
+  const Icon = industryIcons[industry];
   return <Icon className={className} aria-hidden="true" />;
 }
