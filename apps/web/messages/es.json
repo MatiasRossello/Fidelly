@@ -439,7 +439,7 @@
     "customers": {
       "title": "Clientes",
       "emptyTitle": "Todavía no tenés clientes",
-      "emptyBody": "Tus clientes aparecen acá cuando se suman con el QR o el enlace de una sucursal."
+      "emptyBody": "Tus clientes aparecen acá cuando se suman con el QR o el enlace de un programa."
     },
     "analytics": {
       "title": "Analíticas",
@@ -601,14 +601,15 @@
     "signup": {
       "title": "Alta de clientes",
       "intro": "Compartí este link o poné el QR en el mostrador: tus clientes se suman y guardan la tarjeta en su wallet.",
-      "qrAlt": "Código QR para sumarse a la tarjeta de esta sucursal",
+      "qrAlt": "Código QR para sumarse a la tarjeta de este programa",
       "linkLabel": "Link de alta",
       "copy": "Copiar link",
       "copied": "Link copiado.",
       "downloadPng": "Descargar PNG",
       "downloadSvg": "Descargar SVG",
       "print": "Versión para imprimir",
-      "fileName": "qr-alta-{branch}",
+      "fileName": "qr-alta-{program}",
+      "notActive": "Este programa todavía no está activo: el QR muestra un aviso hasta que lo actives.",
       "printTitle": "QR para imprimir",
       "printNow": "Imprimir"
     },
@@ -619,7 +620,7 @@
     },
     "poster": {
       "intro": "Elegí el formato, imprimilo y ponelo en el mostrador o la vidriera: tus clientes escanean y se suman.",
-      "noProgram": "Esta sucursal todavía no tiene un programa activo: el cartel no muestra premio hasta que actives uno.",
+      "notActive": "Este programa todavía no está activo: el QR muestra un aviso hasta que lo actives.",
       "format": "Formato",
       "formats": {
         "a4": "Cartel A4",
@@ -979,7 +980,7 @@
     "progress": "{stamps}/{required}",
     "reward": "Premio",
     "emptyTitle": "Todavía no hay clientes",
-    "emptyBody": "Compartí el link o el QR de alta de tu sucursal para que se sumen.",
+    "emptyBody": "Compartí el link o el QR de alta de tu programa para que se sumen.",
     "emptyAction": "Ver sucursales",
     "noResultsTitle": "Sin resultados",
     "noResultsBody": "Nadie coincide con «{search}».",

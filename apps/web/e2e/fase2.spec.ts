@@ -27,6 +27,7 @@ const account = newAccount();
 let owner: BrowserContext;
 let joinPath = "";
 let branchId = "";
+let programId = "";
 
 const android = devices["Pixel 7"];
 const iphone = devices["iPhone 15"];
@@ -55,6 +56,7 @@ test.beforeAll(async ({ browser }) => {
   await page.getByRole("button", { name: "Activar" }).click();
   await page.getByRole("dialog").getByRole("button", { name: "Sí, activar" }).click();
   await expect(page.getByText("Activo", { exact: true })).toBeVisible();
+  programId = page.url().split("/").at(-1)?.split("?")[0] ?? "";
   await page.close();
 });
 
@@ -112,9 +114,9 @@ async function cardsOf(email: string) {
     where u.email = ${email} and c.branch_id = ${branchId}`;
 }
 
-test("the branch page shares the sign-up link, the QR and a printable version", async () => {
+test("the program page shares the sign-up link, the QR and a printable version", async () => {
   const page = await owner.newPage();
-  await page.goto(`/panel/ajustes/sucursales/${branchId}`);
+  await page.goto(`/panel/programas/${programId}`);
   const link = await page.getByLabel("Link de alta").inputValue();
   expect(link).toMatch(/\/unirse\/[a-z2-7]{10}$/);
   joinPath = new URL(link).pathname;
@@ -125,12 +127,12 @@ test("the branch page shares the sign-up link, the QR and a printable version", 
     where o.bucket_id = 'brand-assets' and b.id = ${branchId}`;
   expect(strips[0]?.count).toBe(1);
   await expect(
-    page.getByAltText("Código QR para sumarse a la tarjeta de esta sucursal"),
+    page.getByAltText("Código QR para sumarse a la tarjeta de este programa"),
   ).toBeVisible();
 
   const download = page.waitForEvent("download");
   await page.getByRole("button", { name: "Descargar SVG" }).click();
-  expect((await download).suggestedFilename()).toBe("qr-alta-Centro.svg");
+  expect((await download).suggestedFilename()).toBe("qr-alta-Café de la casa.svg");
 
   await page.getByRole("link", { name: "Versión para imprimir" }).click();
   await expect(page.getByRole("heading", { level: 1, name: "QR para imprimir" })).toBeVisible();

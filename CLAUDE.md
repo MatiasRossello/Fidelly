@@ -78,7 +78,7 @@ SaaS multi-comercio de **tarjetas de fidelización por sellos** para comercios d
 - Beacons: **fuera de alcance**.
 
 ### 2.7 Clientes
-- **Alta** por QR o link de la sucursal. Datos: nombre, apellido, email, fecha de nacimiento; aceptación de la política de privacidad (obligatoria) y consentimiento de marketing (opcional, en una casilla aparte, desmarcada por defecto).
+- **Alta** por QR o link del programa (cada programa tiene el suyo; ADR 0013). Datos: nombre, apellido, email, fecha de nacimiento; aceptación de la política de privacidad (obligatoria) y consentimiento de marketing (opcional, en una casilla aparte, desmarcada por defecto).
 - El email es único por sucursal. **Si ya existe**, la respuesta es idéntica a la de un alta nueva ("Revisá tu wallet") y **no se emite otro pase**. Así no se revela si alguien es cliente. Si el cliente perdió su pase, el dueño puede **reemitirlo desde la ficha**: se muestra un QR en la pantalla del local para que el cliente lo escanee.
 - **Detección de plataforma:** iOS → botón "Agregar a Apple Wallet"; Android → "Agregar a Google Wallet"; computadora → QR para abrir el link en el celular.
 - **Apple sin configurar** (falta el certificado): el botón muestra "Apple Wallet disponible pronto" (feature flag).
@@ -114,7 +114,7 @@ Beacons · app nativa · varios usuarios o roles por comercio (pero el modelo s�
 | Apple Wallet | Generación de `.pkpass` (por ejemplo `passkit-generator`) + web service propio + APNs por HTTP/2 |
 | Google Wallet | REST API de Google Wallet (Loyalty Class/Object) + JWT "Save to Google Wallet" (`google-auth-library`) |
 | Escaneo de QR | API `BarcodeDetector` con fallback a `@zxing/browser` |
-| Imágenes y QR | `sharp` (imagen *strip* de sellos del pase) y `qrcode` (QR de alta de cada sucursal) |
+| Imágenes y QR | `sharp` (imagen *strip* de sellos del pase) y `qrcode` (QR de alta de cada programa) |
 | Tests | Vitest (unitarios e integración), Playwright (e2e) + `@axe-core/playwright`, pgTAP (políticas RLS) |
 | Calidad de código | ESLint (`typescript-eslint`, `eslint-plugin-boundaries`), Prettier, husky + lint-staged + gitleaks |
 | Observabilidad | Sentry 11 (con filtrado de datos personales y `dataCollection` apagado, ADR 0005) |

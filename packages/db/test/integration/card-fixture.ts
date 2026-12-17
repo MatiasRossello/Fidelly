@@ -16,7 +16,7 @@ import {
   DrizzleProgramRepository,
   DrizzleProgramUsage,
 } from "../../src/repositories/program-repository";
-import { branches } from "../../src/schema";
+import { programs } from "../../src/schema";
 import { ownerWithBusiness } from "./helpers";
 
 export const clock = { now: () => new Date() };
@@ -97,7 +97,7 @@ export async function businessWithActiveProgram(database: Database, name: string
   if (!active.ok) throw new Error(active.error.code);
   const program: Program = active.value.after;
   const [row] = await asOwner(database, owner, (tx) =>
-    tx.select({ joinCode: branches.joinCode }).from(branches).where(eq(branches.id, branch.id)),
+    tx.select({ joinCode: programs.joinCode }).from(programs).where(eq(programs.id, program.id)),
   );
   return { owner, branch, program, joinCode: row?.joinCode ?? "" };
 }

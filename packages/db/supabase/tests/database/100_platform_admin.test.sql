@@ -16,11 +16,11 @@ select gen_random_uuid() as a \gset card_
 select tests.authenticate_as(:'user_a');
 insert into public.branches (id, business_id, name, street, street_number, city, province, postal_code)
 values (:'branch_a', :'business_a', 'Centro', 'Corrientes', '1234', 'CABA', 'caba', 'C1043AAZ');
-select join_code as join from public.branches where id = :'branch_a' \gset branch_
 insert into public.programs (id, business_id, branch_id, name, stamps_required, reward_description,
   background_color, foreground_color, label_color, stamp_icon, status, activated_at)
 values (:'program_a', :'business_a', :'branch_a', 'Café', 3, 'Un café', '#603BC2', '#FFFFFF',
   '#FFE08A', 'coffee', 'active', now());
+select join_code as join from public.programs where id = :'program_a' \gset branch_
 
 select tests.as_anon();
 select public.enroll_customer(

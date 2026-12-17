@@ -101,9 +101,12 @@ test.beforeAll(async ({ browser }) => {
     timeout: 15_000,
   });
   const [branch] = await sql<{ business_id: string; join_code: string }[]>`
-    select b.business_id, b.join_code from public.branches b
+    select b.business_id, p.join_code from public.branches b
     join public.businesses bu on bu.id = b.business_id
-    where bu.name = ${owner.business}`;
+    join public.programs p on p.branch_id = b.id
+    where bu.name = ${owner.business}
+    order by (p.status = 'active') desc
+    limit 1`;
   businessId = branch?.business_id ?? "";
   joinCode = branch?.join_code ?? "";
 
