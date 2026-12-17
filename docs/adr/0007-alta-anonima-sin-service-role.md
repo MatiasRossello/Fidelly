@@ -23,7 +23,7 @@ En la Fase 2 el cliente final se suma desde el QR o el link de la sucursal (`CLA
     - Si el email ya existe en la sucursal, devuelve `existing` (`on conflict do nothing` sobre el índice único) y no escribe nada.
     - Si el programa dejó de estar activo, falla con `FL002`. El repositorio lo traduce en `program_unavailable`.
 - **Las reglas viven en el dominio:** validación del formulario, edad plausible, versiones de los textos aceptados y token público (`enrollCustomer`). Las funciones SQL solo garantizan la atomicidad, la unicidad y la pertenencia programa ↔ sucursal ↔ comercio. Esto último también lo aseguran las FK compuestas de `cards`.
-- **El link de alta usa `branches.join_code`**, no el id de la sucursal: 10 caracteres base32 aleatorios (50 bits), generados por la base y únicos.
+- **El link de alta usa `programs.join_code`** (desde el ADR 0013; antes `branches.join_code`), no el id: 10 caracteres base32 aleatorios (50 bits), generados por la base y únicos.
 - **Misma respuesta para email nuevo y existente:** la decide una sola función del dominio, `presentEnrollment` ([SUPUESTO], decisión del 2026-12-15).
 
 ## Consecuencias

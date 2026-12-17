@@ -3,7 +3,7 @@ import { archiveProgram, findSignupBranch, type Branch, type Program } from "@fi
 import { eq, sql } from "drizzle-orm";
 import { beforeAll, describe, expect, inject, it } from "vitest";
 import { getDatabase, withAnon, type Transaction } from "../../src/client";
-import { branchJoinCode } from "../../src/queries/join-code";
+import { programJoinCode } from "../../src/queries/join-code";
 import { DrizzleEnrollmentRepository } from "../../src/repositories/enrollment-repository";
 import { DrizzleProgramUsage } from "../../src/repositories/program-repository";
 import { cards, customers } from "../../src/schema";
@@ -95,8 +95,8 @@ describe("anonymous sign-up against the real database (ADR 0007)", () => {
     expect(await asOwner(other, usage)).toBe(false);
   });
 
-  it("gives the join code to the branch owner only", async () => {
-    expect(await asOwner(owner, (tx) => branchJoinCode(tx, branch.id))).toBe(joinCode);
-    expect(await asOwner(other, (tx) => branchJoinCode(tx, branch.id))).toBeNull();
+  it("gives the program join code to the program owner only", async () => {
+    expect(await asOwner(owner, (tx) => programJoinCode(tx, program.id))).toBe(joinCode);
+    expect(await asOwner(other, (tx) => programJoinCode(tx, program.id))).toBeNull();
   });
 });

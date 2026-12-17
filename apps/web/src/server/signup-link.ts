@@ -1,6 +1,6 @@
 import "server-only";
-import type { BranchId, Locale } from "@fidelly/domain";
-import { branchJoinCode, withRls } from "@fidelly/db";
+import type { Locale, ProgramId } from "@fidelly/domain";
+import { programJoinCode, withRls } from "@fidelly/db";
 import QRCode from "qrcode";
 import { env } from "@/env";
 import { joinPath, withLocale } from "@/lib/paths";
@@ -15,15 +15,15 @@ export interface SignupLink {
 }
 
 /**
- * The branch's public sign-up link and its QR (CLAUDE.md §2.7). In Spanish, the default
+ * The program's public sign-up link and its QR (CLAUDE.md §2.7). In Spanish, the default
  * language, the link has no prefix; the page follows the visitor's language from there.
  */
 export async function signupLinkOf(
   owner: Owner,
-  branchId: BranchId,
+  programId: ProgramId,
   locale: Locale,
 ): Promise<SignupLink | null> {
-  const joinCode = await withRls(database(), owner.claims, (tx) => branchJoinCode(tx, branchId));
+  const joinCode = await withRls(database(), owner.claims, (tx) => programJoinCode(tx, programId));
   if (joinCode === null) return null;
   const url = new URL(withLocale(locale, joinPath(joinCode)), env.NEXT_PUBLIC_APP_URL).toString();
   const options = { margin: 2, errorCorrectionLevel: "M" as const };

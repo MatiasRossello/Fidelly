@@ -15,9 +15,9 @@ import { BackLink } from "@/components/panel/back-link";
 import { PageHeader } from "@/components/panel/page-header";
 import { Link } from "@/i18n/navigation";
 import { assetUrl } from "@/lib/assets";
-import { branchPath, branchPrintPath } from "@/lib/paths";
+import { programPath, programPrintPath } from "@/lib/paths";
 import { requireOwner } from "@/server/auth/guards";
-import { loadBranch, loadPrograms } from "@/server/panel-data";
+import { loadBranch, loadProgram } from "@/server/panel-data";
 import { signupLinkOf } from "@/server/signup-link";
 
 interface Props {
@@ -78,23 +78,20 @@ function Segmented<T extends string>({
 /** Sign-up poster to print or save as PDF and put on the counter (CLAUDE.md §2.7). */
 export default async function PrintSignupPage({ params, searchParams }: Props) {
   const owner = await requireOwner();
-  const branch = await loadBranch(owner, (await params).id);
-  if (!branch) notFound();
-  const [signup, programs, query] = await Promise.all([
-    signupLinkOf(owner, branch.id, localeSchema.parse(await getLocale())),
-    loadPrograms(owner),
+  const program = await loadProgram(owner, (await params).id);
+  if (!program || program.status === "archived") notFound();
+  const [signup, branch, query] = await Promise.all([
+    signupLinkOf(owner, program.id, localeSchema.parse(await getLocale())),
+    loadBranch(owner, program.branchId),
     searchParams,
   ]);
-  if (!signup) notFound();
+  if (!signup || !branch) notFound();
   const t = await getTranslations("branches.poster");
   const signupT = await getTranslations("branches.signup");
   const format = pick<PosterFormat>(posterFormats, query.formato, "a4");
   const ink = pick<PosterInk>(posterInks, query.tinta, "color");
-  const program = programs.find(
-    (candidate) => candidate.branchId === branch.id && candidate.status === "active",
-  );
   const hrefOf = (next: { formato?: PosterFormat; tinta?: PosterInk }) =>
-    `${branchPrintPath(branch.id)}?${new URLSearchParams({
+    `${programPrintPath(program.id)}?${new URLSearchParams({
       formato: next.formato ?? format,
       tinta: next.tinta ?? ink,
     }).toString()}`;
@@ -102,9 +99,11 @@ export default async function PrintSignupPage({ params, searchParams }: Props) {
   return (
     <div className="grid gap-6 print:block">
       <div className="grid gap-6 print:hidden">
-        <BackLink href={branchPath(branch.id)}>{branch.name}</BackLink>
+        <BackLink href={programPath(program.id)}>{program.name}</BackLink>
         <PageHeader title={signupT("printTitle")} description={t("intro")} />
-        {program ? null : <FormMessage tone="warning">{t("noProgram")}</FormMessage>}
+        {program.status === "active" ? null : (
+          <FormMessage tone="warning">{t("notActive")}</FormMessage>
+        )}
         <div className="flex flex-wrap items-end gap-x-6 gap-y-4">
           <Segmented
             label={t("format")}
@@ -125,7 +124,7 @@ export default async function PrintSignupPage({ params, searchParams }: Props) {
           <div className="flex flex-wrap gap-2 sm:ml-auto">
             <a
               href={signup.png}
-              download={`${signupT("fileName", { branch: branch.name })}.png`}
+              download={`${signupT("fileName", { program: program.name })}.png`}
               className="inline-flex h-11 items-center gap-2 rounded-full border border-border bg-surface px-4 text-sm font-semibold hover:bg-primary-soft/60 focus-visible:ring-3 focus-visible:ring-ring/50 focus-visible:outline-none"
             >
               <Download aria-hidden="true" className="size-4" />
@@ -144,9 +143,7 @@ export default async function PrintSignupPage({ params, searchParams }: Props) {
           branchName: branch.name,
           logoUrl: owner.business.logoPath ? assetUrl(owner.business.logoPath) : null,
           brandPrimary: owner.business.brandPrimary,
-          program: program
-            ? { stampsRequired: program.stampsRequired, reward: program.rewardDescription }
-            : null,
+          program: { stampsRequired: program.stampsRequired, reward: program.rewardDescription },
           qrPng: signup.png,
           url: signup.url,
         }}
