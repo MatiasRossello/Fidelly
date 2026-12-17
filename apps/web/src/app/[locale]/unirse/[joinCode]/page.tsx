@@ -1,5 +1,6 @@
 import { DrizzleEnrollmentRepository, withAnon } from "@fidelly/db";
 import { findSignupBranch, localeSchema } from "@fidelly/domain";
+import { Gift, MapPin } from "lucide-react";
 import { getLocale, getTranslations } from "next-intl/server";
 import { headers } from "next/headers";
 import { notFound } from "next/navigation";
@@ -45,64 +46,108 @@ export default async function JoinPage({ params }: PageProps) {
   const businessLogo = signup.business.logoPath ? assetUrl(signup.business.logoPath) : null;
 
   return (
-    <div className="flex min-h-dvh items-start justify-center px-4 py-8 sm:items-center">
-      <main className="grid w-full max-w-md gap-6 surface-card p-6 shadow-sm sm:p-8">
-        <header className="flex items-center gap-3">
+    <div className="min-h-dvh bg-background">
+      <div className="bg-primary px-4 pt-10 pb-24 text-primary-foreground dark:bg-primary-soft dark:text-primary-soft-foreground">
+        <header className="mx-auto grid max-w-md justify-items-center gap-3 text-center">
           {businessLogo ? (
             // eslint-disable-next-line @next/next/no-img-element
             <img
               src={businessLogo}
               alt=""
-              className="size-12 rounded-lg border border-border object-contain"
+              className="size-20 rounded-2xl bg-white object-contain p-1.5 shadow-lg ring-4 ring-white/20"
             />
-          ) : null}
-          <div className="grid">
-            <p className="text-sm text-muted-foreground">{signup.branch.name}</p>
-            <h1 className="text-2xl">{signup.business.name}</h1>
+          ) : (
+            <span
+              aria-hidden="true"
+              className="grid size-20 place-items-center rounded-2xl bg-white/15 text-3xl font-extrabold ring-4 ring-white/10"
+            >
+              {signup.business.name.charAt(0).toUpperCase()}
+            </span>
+          )}
+          <div className="grid gap-1">
+            <h1 className="text-3xl text-balance">{signup.business.name}</h1>
+            <p className="flex items-center justify-center gap-1.5 text-sm opacity-85">
+              <MapPin aria-hidden="true" className="size-4" />
+              {signup.branch.name}
+            </p>
           </div>
         </header>
+      </div>
+
+      <main className="mx-auto -mt-16 grid max-w-md gap-4 px-4 pb-10">
         {program === null ? (
-          <p role="status">{t("noProgram")}</p>
+          <p role="status" className="surface-card p-6 text-center">
+            {t("noProgram")}
+          </p>
         ) : (
           <>
             <section
               aria-labelledby="program-title"
-              className="grid gap-1 rounded-xl bg-primary-soft p-4 text-primary-soft-foreground"
+              className="grid gap-4 surface-card p-5 shadow-[var(--shadow-raised)]"
             >
-              <h2 id="program-title" className="text-lg">
-                {program.name}
-              </h2>
-              <p>
-                {t("reward", {
-                  stamps: program.stampsRequired,
-                  reward: program.rewardDescription,
-                })}
-              </p>
-            </section>
-            {platform === null ? (
-              <DesktopNotice joinCode={joinCode} />
-            ) : (
-              <>
-                <noscript>
-                  <p className="rounded-lg border border-border bg-surface-elevated px-3 py-2 text-sm">
-                    {t("noScript")}
+              <div className="flex items-start gap-3">
+                <span
+                  aria-hidden="true"
+                  className="grid size-11 shrink-0 place-items-center rounded-xl bg-accent text-accent-foreground"
+                >
+                  <Gift className="size-5" />
+                </span>
+                <div className="grid gap-0.5">
+                  <h2 id="program-title" className="text-lg">
+                    {program.name}
+                  </h2>
+                  <p className="text-sm text-muted-foreground">
+                    {t("reward", {
+                      stamps: program.stampsRequired,
+                      reward: program.rewardDescription,
+                    })}
                   </p>
-                </noscript>
-                <script
-                  id={TURNSTILE_SCRIPT_ID}
-                  src={TURNSTILE_SCRIPT_URL}
-                  async
-                  defer
-                  nonce={nonce}
-                />
-                <JoinForm
-                  joinCode={joinCode}
-                  platform={platform}
-                  turnstileSiteKey={env.NEXT_PUBLIC_TURNSTILE_SITE_KEY}
-                  appleAvailable={appleWalletAvailable()}
-                />
-              </>
-            )}
+                </div>
+              </div>
+              <ol aria-hidden="true" className="grid grid-cols-10 gap-1.5">
+                {Array.from({ length: program.stampsRequired }, (_, index) =>
+                  index + 1 === program.stampsRequired ? (
+                    <li
+                      key={index}
+                      className="grid aspect-square place-items-center rounded-full bg-accent text-accent-foreground"
+                    >
+                      <Gift className="size-3.5" />
+                    </li>
+                  ) : (
+                    <li
+                      key={index}
+                      className="aspect-square rounded-full border-2 border-dashed border-border bg-surface"
+                    />
+                  ),
+                )}
+              </ol>
+            </section>
+            <div className="grid gap-4 surface-card p-5">
+              {platform === null ? (
+                <DesktopNotice joinCode={joinCode} />
+              ) : (
+                <>
+                  <noscript>
+                    <p className="rounded-lg border border-border bg-surface-elevated px-3 py-2 text-sm">
+                      {t("noScript")}
+                    </p>
+                  </noscript>
+                  <script
+                    id={TURNSTILE_SCRIPT_ID}
+                    src={TURNSTILE_SCRIPT_URL}
+                    async
+                    defer
+                    nonce={nonce}
+                  />
+                  <JoinForm
+                    joinCode={joinCode}
+                    platform={platform}
+                    turnstileSiteKey={env.NEXT_PUBLIC_TURNSTILE_SITE_KEY}
+                    appleAvailable={appleWalletAvailable()}
+                  />
+                </>
+              )}
+            </div>
           </>
         )}
       </main>

@@ -702,7 +702,7 @@
     "title": "Join {business}",
     "notFound": "Page not found",
     "noProgram": "This branch does not have a stamp card yet. Please try again later.",
-    "reward": "Collect {stamps} stamps and get: {reward}",
+    "reward": "Collect {stamps} stamps and get {reward}.",
     "firstName": "First name",
     "lastName": "Last name",
     "email": "Email",
@@ -719,7 +719,14 @@
     "appleSoon": "Apple Wallet coming soon.",
     "desktop": "Scan this code with your phone camera to join and save the card in your wallet.",
     "desktopQrAlt": "QR code with the link to this page",
-    "noScript": "You need JavaScript turned on to join: we use it to check that you are a person."
+    "noScript": "You need JavaScript turned on to join: we use it to check that you are a person.",
+    "day": "Day",
+    "month": "Month",
+    "year": "Year",
+    "birthDateHint": "We use it to greet you on your birthday.",
+    "formTitle": "Your details",
+    "formIntro": "Fill them in once and the card stays on your phone.",
+    "safe": "We never ask for passwords or payment details."
   },
   "scanner": {
     "intro": "Scan the customer's card QR to add a stamp or redeem the reward.",
