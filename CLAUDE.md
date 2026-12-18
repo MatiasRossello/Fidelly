@@ -52,7 +52,7 @@ SaaS multi-comercio de **tarjetas de fidelización por sellos** para comercios d
 - **Sumar un sello:** solo el dueño autenticado, escaneando el QR de la tarjeta desde la pantalla **Escáner**, en una sucursal propia. Suma +1 por escaneo. Validaciones: la tarjeta es de esa sucursal, se respeta el tiempo mínimo entre sellos y el escaneo trae una clave de idempotencia.
 - Al llegar a N sellos, la tarjeta pasa a "premio disponible". **Canje:** desde el Escáner, con confirmación explícita.
 - **[SUPUESTO] Después del canje:** se cierra el ciclo y la misma tarjeta vuelve a 0 sellos (`cycle + 1`). Motivo: **un pase no se puede borrar del teléfono a distancia**. Solo se puede invalidar (Apple `voided`, Google `state`). Reiniciar evita que el cliente tenga que volver a agregarla. Si el negocio decide "borrar" (invalidar), tiene que ser un cambio de una sola función.
-- **Ajuste manual** de sellos (sumar o quitar) desde la ficha del cliente, con **motivo obligatorio**. Queda en la auditoría.
+- **Ajuste manual** de sellos (sumar o quitar) desde la ficha del cliente, con botones − y +. El motivo es opcional (si no hay, se guarda «Ajuste manual»). Queda en la auditoría.
 
 ### 2.4 Cumpleaños
 - Es un ajuste **del comercio**, no de cada programa (ADR 0011): activable (on/off), con texto del beneficio y días de vigencia, el mismo todo el año. Se configura en Ajustes → Comercio.

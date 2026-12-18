@@ -48,15 +48,16 @@ export function InsightFilterBar({
       role="group"
       aria-label={t("label")}
       aria-busy={pending}
-      className="flex flex-wrap items-end gap-2 sm:gap-3"
+      className="flex items-center gap-2"
     >
-      <div className="grid min-w-0 flex-1 gap-1.5 sm:max-w-64">
-        <Label htmlFor="insights-period" className="sr-only sm:not-sr-only">
+      <div className="min-w-0 flex-1 sm:w-44 sm:flex-none">
+        <Label htmlFor="insights-period" className="sr-only">
           {t("period")}
         </Label>
         <Choice
           id="insights-period"
           defaultValue={period}
+          className="h-10 rounded-full bg-surface"
           onValueChange={(value) => {
             apply("periodo", value);
           }}
@@ -64,13 +65,14 @@ export function InsightFilterBar({
         />
       </div>
       {branches.length > 1 ? (
-        <div className="grid min-w-0 flex-1 gap-1.5 sm:max-w-64">
-          <Label htmlFor="insights-branch" className="sr-only sm:not-sr-only">
+        <div className="min-w-0 flex-1 sm:w-44 sm:flex-none">
+          <Label htmlFor="insights-branch" className="sr-only">
             {t("branch")}
           </Label>
           <Choice
             id="insights-branch"
             defaultValue={branchId ?? ""}
+            className="h-10 rounded-full bg-surface"
             onValueChange={(value) => {
               apply("sucursal", value);
             }}
@@ -84,7 +86,7 @@ export function InsightFilterBar({
       {pending ? (
         <LoaderCircle
           aria-hidden="true"
-          className="mb-3 size-5 shrink-0 animate-spin text-primary motion-reduce:animate-none"
+          className="size-5 shrink-0 animate-spin text-primary motion-reduce:animate-none"
         />
       ) : null}
     </div>

@@ -66,7 +66,7 @@ function StampGrid({
       className="grid gap-1.5"
     >
       {stampRows(total).map((count, row, rowsList) => (
-        <div key={row} className="flex gap-1.5">
+        <div key={row} className="flex justify-center gap-1.5">
           {Array.from({ length: count }, (_, column) => {
             const stamp = rowsList.slice(0, row).reduce((sum, size) => sum + size, 0) + column + 1;
             const reward = rewards.get(stamp);

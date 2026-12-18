@@ -18,6 +18,7 @@ export function BarChart({
   startLabel,
   endLabel,
   heightClass = "h-32",
+  fill = false,
 }: {
   readonly bars: readonly Bar[];
   readonly label: string;
@@ -25,14 +26,16 @@ export function BarChart({
   readonly endLabel: string;
   /** Tailwind height of the plot area. */
   readonly heightClass?: string;
+  /** Grow to the height the parent gives (the Resumen's full-screen chart). */
+  readonly fill?: boolean;
 }) {
   const max = Math.max(1, ...bars.map((bar) => bar.value));
   return (
-    <figure className="grid gap-1">
+    <figure className={fill ? "flex min-h-0 flex-1 flex-col gap-1" : "grid gap-1"}>
       <div
         role="img"
         aria-label={label}
-        className={`flex ${heightClass} items-end gap-0.5 border-b border-border`}
+        className={`flex ${fill ? "min-h-48 flex-1" : heightClass} items-end gap-0.5 border-b border-border`}
       >
         {bars.map((bar) => {
           const height = (bar.value / max) * 100;
