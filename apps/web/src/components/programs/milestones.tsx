@@ -11,7 +11,7 @@ import {
   DialogTitle,
 } from "@fidelly/ui/components/dialog";
 import { Label } from "@fidelly/ui/components/label";
-import { Gift, Pencil, Plus, Trash2 } from "lucide-react";
+import { Gift, Pencil, Trash2 } from "lucide-react";
 import { useTranslations } from "next-intl";
 import { Choice } from "@/components/choice";
 import { useId, useState, type SubmitEvent } from "react";
@@ -26,27 +26,18 @@ export interface MilestoneTarget {
 
 const REWARD_MIN = 2;
 
-/** First stamp without a partial reward, before the final one; null when there is none. */
-function firstFreeStamp(milestones: readonly Milestone[], stampsRequired: number) {
-  const taken = new Set(milestones.map((milestone) => milestone.stamp));
-  for (let stamp = 1; stamp < stampsRequired; stamp += 1) if (!taken.has(stamp)) return stamp;
-  return null;
-}
-
 /**
- * Partial rewards of the program (ADR 0011), as a list that works without the preview: each one
- * can be edited or removed, and new ones added up to the maximum.
+ * Partial rewards of the program (ADR 0011). They are added by tapping a box of the preview;
+ * this list shows the ones set, to change or remove each.
  */
 export function MilestoneList({
   milestones,
-  stampsRequired,
   readOnly,
   error,
   onEdit,
   onChange,
 }: {
   readonly milestones: readonly Milestone[];
-  readonly stampsRequired: number;
   readonly readOnly: boolean;
   readonly error: string | null;
   readonly onEdit: (target: MilestoneTarget) => void;
@@ -54,81 +45,56 @@ export function MilestoneList({
 }) {
   const t = useTranslations("programs.editor");
   const titleId = useId();
-  const free = firstFreeStamp(milestones, stampsRequired);
-  const full = milestones.length >= MILESTONES_MAX;
   return (
     <div className="grid gap-3" role="group" aria-labelledby={titleId}>
       <span id={titleId} className="text-sm font-medium">
         {t("milestonesTitle")}
       </span>
-      {milestones.length === 0 ? null : (
-        <ul className="grid gap-2">
-          {milestones.map((milestone) => (
-            <li
-              key={milestone.stamp}
-              className="flex items-center gap-3 rounded-xl border border-accent bg-accent-soft px-3 py-2 text-accent-soft-foreground"
-            >
-              <span className="flex size-9 shrink-0 items-center justify-center rounded-full bg-accent text-accent-foreground">
-                <Gift aria-hidden="true" className="size-4" />
-              </span>
-              <span className="grid min-w-0 flex-1">
-                <span className="text-xs font-semibold uppercase">
-                  {t("milestoneItem", { stamp: milestone.stamp })}
-                </span>
-                <span className="truncate text-sm">{milestone.reward}</span>
-              </span>
-              {readOnly ? null : (
-                <>
-                  <Button
-                    type="button"
-                    variant="ghost"
-                    size="icon"
-                    aria-label={t("editMilestone", { stamp: milestone.stamp })}
-                    onClick={() => {
-                      onEdit({ stamp: milestone.stamp, fixed: false });
-                    }}
-                  >
-                    <Pencil aria-hidden="true" />
-                  </Button>
-                  <Button
-                    type="button"
-                    variant="ghost"
-                    size="icon"
-                    aria-label={t("removeMilestone", { stamp: milestone.stamp })}
-                    onClick={() => {
-                      onChange(withoutMilestone(milestones, milestone.stamp));
-                    }}
-                  >
-                    <Trash2 aria-hidden="true" />
-                  </Button>
-                </>
-              )}
-            </li>
-          ))}
-        </ul>
-      )}
-      {error ? <p className="text-sm font-medium text-destructive">{error}</p> : null}
-      {readOnly ? null : (
-        <div className="grid gap-1">
-          <Button
-            type="button"
-            variant="outline"
-            className="w-fit"
-            disabled={full || free === null}
-            onClick={() => {
-              if (free !== null) onEdit({ stamp: free, fixed: false });
-            }}
+      <ul className="grid gap-2">
+        {milestones.map((milestone) => (
+          <li
+            key={milestone.stamp}
+            className="flex items-center gap-3 rounded-xl border border-accent bg-accent-soft px-3 py-2 text-accent-soft-foreground"
           >
-            <Plus aria-hidden="true" />
-            {t("addMilestone")}
-          </Button>
-          {full ? (
-            <p className="text-sm text-muted-foreground">
-              {t("milestonesFull", { max: MILESTONES_MAX })}
-            </p>
-          ) : null}
-        </div>
-      )}
+            <span className="flex size-9 shrink-0 items-center justify-center rounded-full bg-accent text-accent-foreground">
+              <Gift aria-hidden="true" className="size-4" />
+            </span>
+            <span className="grid min-w-0 flex-1">
+              <span className="text-xs font-semibold uppercase">
+                {t("milestoneItem", { stamp: milestone.stamp })}
+              </span>
+              <span className="truncate text-sm">{milestone.reward}</span>
+            </span>
+            {readOnly ? null : (
+              <>
+                <Button
+                  type="button"
+                  variant="ghost"
+                  size="icon"
+                  aria-label={t("editMilestone", { stamp: milestone.stamp })}
+                  onClick={() => {
+                    onEdit({ stamp: milestone.stamp, fixed: false });
+                  }}
+                >
+                  <Pencil aria-hidden="true" />
+                </Button>
+                <Button
+                  type="button"
+                  variant="ghost"
+                  size="icon"
+                  aria-label={t("removeMilestone", { stamp: milestone.stamp })}
+                  onClick={() => {
+                    onChange(withoutMilestone(milestones, milestone.stamp));
+                  }}
+                >
+                  <Trash2 aria-hidden="true" />
+                </Button>
+              </>
+            )}
+          </li>
+        ))}
+      </ul>
+      {error ? <p className="text-sm font-medium text-destructive">{error}</p> : null}
     </div>
   );
 }

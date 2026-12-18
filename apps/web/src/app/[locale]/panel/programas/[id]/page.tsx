@@ -4,7 +4,7 @@ import { notFound } from "next/navigation";
 import { SignupLinkPanel } from "@/components/branches/signup-link";
 import { FormMessage } from "@/components/form";
 import { BackLink } from "@/components/panel/back-link";
-import { ProgramActions } from "@/components/programs/program-actions";
+import { ActivateButton, ProgramActions } from "@/components/programs/program-actions";
 import { editorValuesOf } from "@/components/programs/editor-values";
 import { ProgramEditor } from "@/components/programs/program-editor";
 import { ProgramImages } from "@/components/programs/program-images";
@@ -42,44 +42,18 @@ export default async function ProgramPage({ params, searchParams }: Props) {
   return (
     <div className="grid gap-6">
       <BackLink href={paths.programs}>{t("backToList")}</BackLink>
-      <div className="flex flex-wrap items-center gap-3">
-        <h1 className="text-2xl sm:text-3xl">{program.name}</h1>
-        <StatusBadge status={program.status} />
-      </div>
-      <p className="text-muted-foreground">
-        {t("branchLine", { branch: branch?.name ?? t("archivedBranch") })}
-      </p>
+      <header className="flex items-start justify-between gap-3">
+        <div className="grid min-w-0 gap-1.5">
+          <h1 className="text-2xl break-words sm:text-3xl">{program.name}</h1>
+          <p className="flex flex-wrap items-center gap-2 text-sm text-muted-foreground">
+            <StatusBadge status={program.status} />
+            {branch?.name ?? t("archivedBranch")}
+          </p>
+        </div>
+        <ProgramActions programId={program.id} name={program.name} status={program.status} />
+      </header>
       {created ? <FormMessage tone="success">{t("created")}</FormMessage> : null}
       {archived ? <FormMessage tone="info">{t("archivedNotice")}</FormMessage> : null}
-      <ProgramActions programId={program.id} name={program.name} status={program.status} />
-      {signup ? (
-        <section aria-labelledby="signup-title" className="grid gap-3 surface-card p-6">
-          <h2 id="signup-title" className="text-xl">
-            {signupT("title")}
-          </h2>
-          {program.status === "active" ? null : (
-            <FormMessage tone="warning">{signupT("notActive")}</FormMessage>
-          )}
-          <SignupLinkPanel
-            url={signup.url}
-            png={signup.png}
-            svg={signup.svg}
-            fileName={signupT("fileName", { program: program.name })}
-            printHref={programPrintPath(program.id)}
-          />
-        </section>
-      ) : null}
-      <section aria-labelledby="images-title" className="grid gap-3 surface-card p-6">
-        <h2 id="images-title" className="text-xl">
-          {t("images.title")}
-        </h2>
-        <ProgramImages
-          programId={program.id}
-          logoUrl={program.images.logoPath ? assetUrl(program.images.logoPath) : null}
-          coverUrl={program.images.coverPath ? assetUrl(program.images.coverPath) : null}
-          disabled={archived}
-        />
-      </section>
       <ProgramEditor
         key={`${program.id}-${program.status}`}
         programId={program.id}
@@ -96,6 +70,35 @@ export default async function ProgramPage({ params, searchParams }: Props) {
         logoUrl={logoPath ? assetUrl(logoPath) : null}
         coverUrl={program.images.coverPath ? assetUrl(program.images.coverPath) : null}
         readOnly={archived}
+        images={
+          archived ? undefined : (
+            <ProgramImages
+              programId={program.id}
+              logoUrl={program.images.logoPath ? assetUrl(program.images.logoPath) : null}
+              coverUrl={program.images.coverPath ? assetUrl(program.images.coverPath) : null}
+              disabled={false}
+            />
+          )
+        }
+        share={
+          signup ? (
+            <SignupLinkPanel
+              url={signup.url}
+              png={signup.png}
+              svg={signup.svg}
+              fileName={signupT("fileName", { program: program.name })}
+              printHref={programPrintPath(program.id)}
+              notice={
+                program.status === "active" ? undefined : (
+                  <div className="grid w-full justify-items-center gap-3 rounded-2xl bg-accent-soft p-4 text-center text-accent-soft-foreground">
+                    <p className="text-sm font-medium">{signupT("notActive")}</p>
+                    <ActivateButton programId={program.id} name={program.name} />
+                  </div>
+                )
+              }
+            />
+          ) : undefined
+        }
       />
     </div>
   );

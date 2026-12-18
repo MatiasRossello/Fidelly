@@ -117,6 +117,7 @@ async function cardsOf(email: string) {
 test("the program page shares the sign-up link, the QR and a printable version", async () => {
   const page = await owner.newPage();
   await page.goto(`/panel/programas/${programId}`);
+  await page.getByRole("tab", { name: "Compartir" }).click();
   const link = await page.getByLabel("Link de alta").inputValue();
   expect(link).toMatch(/\/unirse\/[a-z2-7]{10}$/);
   joinPath = new URL(link).pathname;
@@ -131,10 +132,11 @@ test("the program page shares the sign-up link, the QR and a printable version",
   ).toBeVisible();
 
   const download = page.waitForEvent("download");
-  await page.getByRole("button", { name: "Descargar SVG" }).click();
+  await page.getByRole("button", { name: "Descargar" }).click();
+  await page.getByRole("menuitem", { name: "Vector SVG" }).click();
   expect((await download).suggestedFilename()).toBe("qr-alta-Café de la casa.svg");
 
-  await page.getByRole("link", { name: "Versión para imprimir" }).click();
+  await page.getByRole("link", { name: "Imprimir" }).click();
   await expect(page.getByRole("heading", { level: 1, name: "QR para imprimir" })).toBeVisible();
   await expect(page.getByTestId("signup-poster")).toContainText("Juntá sellos y ganá");
   await page.getByRole("link", { name: "Tarjetitas" }).click();

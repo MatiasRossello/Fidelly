@@ -1,16 +1,16 @@
 "use client";
 
-import { programDetailsSchema, PROXIMITY_TEXT_MAX, STAMPS_MAX, STAMPS_MIN } from "@fidelly/domain";
+import { programDetailsSchema, PROXIMITY_TEXT_MAX } from "@fidelly/domain";
 import { Button } from "@fidelly/ui/components/button";
 import { Label } from "@fidelly/ui/components/label";
 import { Switch } from "@fidelly/ui/components/switch";
-import { Gift, MapPin, Palette, ScrollText, Ticket, type LucideIcon } from "lucide-react";
+import { IdCard, QrCode, SlidersHorizontal } from "lucide-react";
 import { useAction } from "next-safe-action/hooks";
+import { useSearchParams } from "next/navigation";
 import { useTranslations } from "next-intl";
 import { Choice } from "@/components/choice";
-import { useId, useState, type ReactNode, type SubmitEvent } from "react";
+import { useEffect, useId, useRef, useState, type ReactNode, type SubmitEvent } from "react";
 import { Field, FormMessage, useActionErrors, useFocusFirstInvalid } from "@/components/form";
-import { ColorField } from "@/components/settings/color-field";
 import { useRouter } from "@/i18n/navigation";
 import { hasIssueUnder, issuesByPath } from "@/lib/issues";
 import { programPath } from "@/lib/paths";
@@ -18,30 +18,24 @@ import { createProgramAction, updateProgramAction } from "@/server/actions/progr
 import { CardPreview } from "./card-preview";
 import { toInput, type BranchOption, type EditorValues } from "./editor-values";
 import { MilestoneDialog, MilestoneList, type MilestoneTarget } from "./milestones";
+import { programViewOf, showProgramView, type ProgramView } from "./program-views";
 import { StampIconPicker } from "./stamp-icon-picker";
+import { StampStepper } from "./stamp-stepper";
+import { StylePicker } from "./style-picker";
 import { TermsField } from "./terms-field";
+import { panelId, tabId, ViewTabs, type ViewTab } from "./view-tabs";
 
-/** One card of the editor: an icon, a title, then its fields. */
-function Section({
-  icon: Icon,
-  title,
-  children,
-}: {
-  readonly icon: LucideIcon;
-  readonly title: string;
-  readonly children: ReactNode;
-}) {
+const FORM_ID = "program-form";
+/** Fields that live in the "Opciones" tab; any other error belongs to "Tarjeta". */
+const OPTION_FIELDS = ["proximity", "minMinutesBetweenStamps", "terms"];
+
+function Group({ title, children }: { readonly title: string; readonly children: ReactNode }) {
   const id = useId();
   return (
-    <section aria-labelledby={id} className="grid gap-5 surface-card p-5 sm:p-6">
-      <header className="flex items-center gap-3">
-        <span className="flex size-10 shrink-0 items-center justify-center rounded-xl bg-primary-soft text-primary-soft-foreground">
-          <Icon aria-hidden="true" className="size-5" />
-        </span>
-        <h2 id={id} className="text-lg">
-          {title}
-        </h2>
-      </header>
+    <section aria-labelledby={id} className="grid gap-4">
+      <h2 id={id} className="text-base font-extrabold">
+        {title}
+      </h2>
       {children}
     </section>
   );
@@ -58,7 +52,7 @@ function Toggle({
   readonly checked: boolean;
   readonly disabled?: boolean;
   readonly onChange: (checked: boolean) => void;
-  readonly description?: string;
+  readonly description: string;
 }) {
   const id = useId();
   return (
@@ -69,22 +63,48 @@ function Toggle({
           checked={checked}
           disabled={disabled}
           onCheckedChange={onChange}
-          aria-describedby={description ? `${id}-description` : undefined}
+          aria-describedby={`${id}-description`}
         />
         <Label htmlFor={id}>{label}</Label>
       </div>
-      {description ? (
-        <p id={`${id}-description`} className="text-sm text-muted-foreground">
-          {description}
-        </p>
-      ) : null}
+      <p id={`${id}-description`} className="text-sm text-muted-foreground">
+        {description}
+      </p>
     </div>
   );
 }
 
 /**
- * Program editor (CLAUDE.md §2.2 and §7.4): details, rewards with partial rewards picked on the
- * live preview (ADR 0011), card design, proximity notice and rules.
+ * A tab's panel. Hidden panels stay mounted, so what was typed in one is kept in the others.
+ */
+function Panel({
+  view,
+  current,
+  className,
+  children,
+}: {
+  readonly view: ProgramView;
+  readonly current: ProgramView;
+  readonly className?: string;
+  readonly children: ReactNode;
+}) {
+  return (
+    <div
+      role="tabpanel"
+      id={panelId(view)}
+      aria-labelledby={tabId(view)}
+      hidden={view !== current}
+      className={className}
+    >
+      {children}
+    </div>
+  );
+}
+
+/**
+ * Program editor (CLAUDE.md §2.2 and §7.4), in tabs: "Tarjeta" (the card, edited while looking
+ * at it), "Compartir" (the sign-up QR) and "Opciones" (what is rarely changed). Partial rewards
+ * are picked on the live preview (ADR 0011). A bar to save shows only when something changed.
  */
 export function ProgramEditor({
   programId,
@@ -95,6 +115,8 @@ export function ProgramEditor({
   logoUrl,
   coverUrl,
   readOnly,
+  share,
+  images,
 }: {
   readonly programId: string | null;
   readonly branches: readonly BranchOption[];
@@ -104,14 +126,22 @@ export function ProgramEditor({
   readonly logoUrl: string | null;
   readonly coverUrl: string | null;
   readonly readOnly: boolean;
+  /** The "Compartir" tab; left out for a program not created yet or archived. */
+  readonly share?: ReactNode;
+  /** Logo and cover tiles; left out for a program not created yet. */
+  readonly images?: ReactNode;
 }) {
   const t = useTranslations("programs.editor");
   const router = useRouter();
   const branchSelectId = useId();
+  const requested = programViewOf(useSearchParams().get("vista"));
   const [values, setValues] = useState(initial);
+  const [baseline, setBaseline] = useState(initial);
   const [branchId, setBranchId] = useState(initialBranchId);
   const [issues, setIssues] = useState(new Map<string, string>());
   const [milestoneTarget, setMilestoneTarget] = useState<MilestoneTarget | null>(null);
+  const [colorsVersion, setColorsVersion] = useState(0);
+  const submitted = useRef(initial);
   const formRef = useFocusFirstInvalid(issues);
   const create = useAction(createProgramAction, {
     onSuccess: ({ data }) => {
@@ -120,11 +150,34 @@ export function ProgramEditor({
   });
   const update = useAction(updateProgramAction, {
     onSuccess: () => {
+      setBaseline(submitted.current);
       router.refresh();
     },
   });
   const active = programId ? update : create;
   const { formError } = useActionErrors(active.result);
+  const isNew = programId === null;
+  const dirty = JSON.stringify(values) !== JSON.stringify(baseline);
+
+  const tabs: ViewTab[] = [
+    { id: "tarjeta", label: t("tabs.card"), icon: IdCard },
+    ...(share ? [{ id: "compartir" as const, label: t("tabs.share"), icon: QrCode }] : []),
+    { id: "opciones", label: t("tabs.options"), icon: SlidersHorizontal },
+  ];
+  const view = tabs.some((tab) => tab.id === requested) ? requested : "tarjeta";
+
+  // Leaving the page with changes not saved asks first (reload, closing the tab).
+  useEffect(() => {
+    if (!dirty || isNew) return;
+    const warn = (event: BeforeUnloadEvent) => {
+      event.preventDefault();
+    };
+    window.addEventListener("beforeunload", warn);
+    return () => {
+      window.removeEventListener("beforeunload", warn);
+    };
+  }, [dirty, isNew]);
+
   const branch = branches.find((option) => option.id === branchId);
   const locationConfirmed = branch?.locationConfirmed ?? false;
   const error = (path: string, key: string) =>
@@ -132,75 +185,103 @@ export function ProgramEditor({
   const set = (patch: Partial<EditorValues>) => {
     setValues((current) => ({ ...current, ...patch }));
   };
-  const setDesign = (patch: Partial<EditorValues["design"]>) => {
-    setValues((current) => ({ ...current, design: { ...current.design, ...patch } }));
-  };
   const stamps = Number(values.stampsRequired);
   const stampsRequired = Number.isInteger(stamps) ? stamps : 0;
 
   return (
-    <div className="grid gap-8 lg:grid-cols-[minmax(0,1fr)_minmax(0,24rem)]">
+    <div className="grid gap-6">
+      <ViewTabs label={t("tabs.label")} tabs={tabs} value={view} onChange={showProgramView} />
+
       <form
+        id={FORM_ID}
         ref={formRef}
         noValidate
-        className="grid content-start gap-6"
+        className="contents"
         onSubmit={(event: SubmitEvent<HTMLFormElement>) => {
           event.preventDefault();
           const input = toInput(values);
           const parsed = programDetailsSchema.safeParse(input);
-          setIssues(parsed.success ? new Map() : issuesByPath(parsed.error));
-          if (!parsed.success) return;
+          const found = parsed.success ? new Map<string, string>() : issuesByPath(parsed.error);
+          setIssues(found);
+          if (!parsed.success) {
+            // Show the tab with the first mistake, so it can be focused and fixed.
+            const onCard = [...found.keys()].some(
+              (key) => !OPTION_FIELDS.some((field) => key.startsWith(field)),
+            );
+            showProgramView(onCard ? "tarjeta" : "opciones");
+            return;
+          }
+          submitted.current = values;
           if (programId) update.execute({ programId, details: input });
           else create.execute({ branchId, details: input });
         }}
       >
-        {update.hasSucceeded ? <FormMessage tone="success">{t("saved")}</FormMessage> : null}
-        {formError ? <FormMessage tone="error">{formError}</FormMessage> : null}
-
-        <fieldset disabled={readOnly} className="grid gap-6">
-          <Section icon={Ticket} title={t("detailsTitle")}>
-            {programId ? null : (
-              <div className="grid gap-1.5">
-                <Label htmlFor={branchSelectId}>{t("branch")}</Label>
-                <Choice
-                  id={branchSelectId}
-                  value={branchId}
-                  onValueChange={setBranchId}
-                  options={branches.map((option) => ({ value: option.id, label: option.name }))}
-                />
-              </div>
-            )}
-            <Field
-              name="name"
-              label={t("name")}
-              value={values.name}
-              maxLength={60}
-              required
-              onChange={(event) => {
-                set({ name: event.target.value });
+        <Panel
+          view="tarjeta"
+          current={view}
+          className="grid items-start gap-8 lg:grid-cols-[minmax(0,22rem)_minmax(0,1fr)]"
+        >
+          <aside
+            aria-labelledby="preview-title"
+            className="grid gap-3 rounded-3xl bg-primary-soft p-4 text-primary-soft-foreground sm:p-5 lg:sticky lg:top-6"
+          >
+            <h2 id="preview-title" className="sr-only">
+              {t("previewTitle")}
+            </h2>
+            <CardPreview
+              data={{
+                businessName,
+                programName: values.name,
+                stampsRequired,
+                rewardDescription: values.rewardDescription,
+                milestones: values.milestones,
+                design: values.design,
+                logoUrl,
+                coverUrl,
               }}
-              error={error("name", "name")}
+              onPickStamp={
+                readOnly
+                  ? undefined
+                  : (stamp) => {
+                      setMilestoneTarget({ stamp, fixed: true });
+                    }
+              }
             />
-          </Section>
+            {readOnly ? null : <p className="text-center text-sm">{t("previewHint")}</p>}
+          </aside>
 
-          <Section icon={Gift} title={t("rewardsTitle")}>
-            <div className="grid gap-4 sm:grid-cols-[minmax(0,10rem)_minmax(0,1fr)]">
+          <fieldset
+            disabled={readOnly}
+            className="grid min-w-0 gap-8 [&_input]:scroll-mb-44 [&_textarea]:scroll-mb-44"
+          >
+            <div className="grid gap-5">
+              {isNew ? (
+                <div className="grid gap-1.5">
+                  <Label htmlFor={branchSelectId}>{t("branch")}</Label>
+                  <Choice
+                    id={branchSelectId}
+                    value={branchId}
+                    onValueChange={setBranchId}
+                    options={branches.map((option) => ({ value: option.id, label: option.name }))}
+                  />
+                </div>
+              ) : null}
               <Field
-                name="stampsRequired"
-                type="number"
-                inputMode="numeric"
-                min={STAMPS_MIN}
-                max={STAMPS_MAX}
-                label={t("stampsRequired")}
-                value={values.stampsRequired}
+                name="name"
+                label={t("name")}
+                placeholder={t("namePlaceholder")}
+                value={values.name}
+                maxLength={60}
+                required
                 onChange={(event) => {
-                  set({ stampsRequired: event.target.value });
+                  set({ name: event.target.value });
                 }}
-                error={error("stampsRequired", "stamps")}
+                error={error("name", "name")}
               />
               <Field
                 name="rewardDescription"
                 label={t("reward")}
+                placeholder={t("rewardPlaceholder")}
                 value={values.rewardDescription}
                 maxLength={120}
                 required
@@ -209,144 +290,134 @@ export function ProgramEditor({
                 }}
                 error={error("rewardDescription", "reward")}
               />
+              <StampStepper
+                value={values.stampsRequired}
+                disabled={readOnly}
+                error={error("stampsRequired", "stamps")}
+                onChange={(stampsRequired) => {
+                  set({ stampsRequired });
+                }}
+              />
+              {values.milestones.length > 0 || hasIssueUnder(issues, "milestones") ? (
+                <MilestoneList
+                  milestones={values.milestones}
+                  readOnly={readOnly}
+                  error={error("milestones", "milestones")}
+                  onEdit={setMilestoneTarget}
+                  onChange={(milestones) => {
+                    set({ milestones });
+                  }}
+                />
+              ) : null}
             </div>
-            <MilestoneList
-              milestones={values.milestones}
-              stampsRequired={stampsRequired}
-              readOnly={readOnly}
-              error={error("milestones", "milestones")}
-              onEdit={setMilestoneTarget}
-              onChange={(milestones) => {
-                set({ milestones });
-              }}
-            />
-          </Section>
 
-          <Section icon={Palette} title={t("designTitle")}>
-            <StampIconPicker
-              value={values.design.stampIcon}
-              onChange={(stampIcon) => {
-                setDesign({ stampIcon });
-              }}
-            />
-            <div className="grid gap-4 sm:grid-cols-3">
-              <ColorField
-                name="backgroundColor"
-                label={t("backgroundColor")}
-                defaultValue={values.design.backgroundColor}
-                onChange={(color) => {
-                  setDesign({ backgroundColor: color });
+            <Group title={t("styleTitle")}>
+              <StylePicker
+                design={values.design}
+                version={colorsVersion}
+                errors={{
+                  backgroundColor: error("design.backgroundColor", "color"),
+                  foregroundColor: error("design.foregroundColor", "color"),
+                  labelColor: error("design.labelColor", "color"),
                 }}
-                error={error("design.backgroundColor", "color")}
-              />
-              <ColorField
-                name="foregroundColor"
-                label={t("foregroundColor")}
-                defaultValue={values.design.foregroundColor}
-                onChange={(color) => {
-                  setDesign({ foregroundColor: color });
+                onChange={(patch, fromSet) => {
+                  setValues((current) => ({ ...current, design: { ...current.design, ...patch } }));
+                  if (fromSet) setColorsVersion((version) => version + 1);
                 }}
-                error={error("design.foregroundColor", "color")}
               />
-              <ColorField
-                name="labelColor"
-                label={t("labelColor")}
-                defaultValue={values.design.labelColor}
-                onChange={(color) => {
-                  setDesign({ labelColor: color });
+              <StampIconPicker
+                value={values.design.stampIcon}
+                onChange={(stampIcon) => {
+                  setValues((current) => ({
+                    ...current,
+                    design: { ...current.design, stampIcon },
+                  }));
                 }}
-                error={error("design.labelColor", "color")}
               />
-            </div>
-          </Section>
+              {images}
+            </Group>
+          </fieldset>
+        </Panel>
 
-          <Section icon={MapPin} title={t("proximityTitle")}>
-            <Toggle
-              label={t("proximityEnabled")}
-              checked={values.proximity.enabled && locationConfirmed}
-              disabled={!locationConfirmed}
-              description={locationConfirmed ? undefined : t("proximityNeedsLocation")}
-              onChange={(enabled) => {
-                set({ proximity: { ...values.proximity, enabled } });
-              }}
-            />
-            {values.proximity.enabled && locationConfirmed ? (
+        <Panel view="opciones" current={view}>
+          <fieldset
+            disabled={readOnly}
+            className="grid max-w-2xl gap-8 [&_input]:scroll-mb-44 [&_textarea]:scroll-mb-44"
+          >
+            <Group title={t("proximityTitle")}>
+              <Toggle
+                label={t("proximityEnabled")}
+                checked={values.proximity.enabled && locationConfirmed}
+                disabled={!locationConfirmed}
+                description={locationConfirmed ? t("proximityHint") : t("proximityNeedsLocation")}
+                onChange={(enabled) => {
+                  set({ proximity: { ...values.proximity, enabled } });
+                }}
+              />
+              {values.proximity.enabled && locationConfirmed ? (
+                <Field
+                  name="proximityText"
+                  label={t("proximityText")}
+                  hint={t("proximityTextHint", {
+                    count: PROXIMITY_TEXT_MAX - values.proximity.text.length,
+                  })}
+                  value={values.proximity.text}
+                  maxLength={PROXIMITY_TEXT_MAX}
+                  onChange={(event) => {
+                    set({ proximity: { ...values.proximity, text: event.target.value } });
+                  }}
+                  error={error("proximity", "proximityText")}
+                />
+              ) : null}
+            </Group>
+            <Group title={t("rulesTitle")}>
               <Field
-                name="proximityText"
-                label={t("proximityText")}
-                hint={t("proximityTextHint", {
-                  count: PROXIMITY_TEXT_MAX - values.proximity.text.length,
-                })}
-                value={values.proximity.text}
-                maxLength={PROXIMITY_TEXT_MAX}
+                name="minMinutesBetweenStamps"
+                type="number"
+                inputMode="numeric"
+                min={0}
+                max={1440}
+                label={t("minMinutes")}
+                hint={t("minMinutesHint")}
+                value={values.minMinutesBetweenStamps}
                 onChange={(event) => {
-                  set({ proximity: { ...values.proximity, text: event.target.value } });
+                  set({ minMinutesBetweenStamps: event.target.value });
                 }}
-                error={error("proximity", "proximityText")}
+                error={error("minMinutesBetweenStamps", "minMinutes")}
+                className="sm:max-w-60"
               />
-            ) : null}
-          </Section>
-
-          <Section icon={ScrollText} title={t("rulesTitle")}>
-            <Field
-              name="minMinutesBetweenStamps"
-              type="number"
-              inputMode="numeric"
-              min={0}
-              max={1440}
-              label={t("minMinutes")}
-              value={values.minMinutesBetweenStamps}
-              onChange={(event) => {
-                set({ minMinutesBetweenStamps: event.target.value });
-              }}
-              error={error("minMinutesBetweenStamps", "minMinutes")}
-              className="sm:max-w-60"
-            />
-            <TermsField
-              value={values.terms}
-              readOnly={readOnly}
-              error={error("terms", "terms")}
-              onChange={(terms) => {
-                set({ terms });
-              }}
-            />
-          </Section>
-        </fieldset>
-
-        {readOnly ? null : (
-          <Button type="submit" size="lg" className="w-full sm:w-fit" disabled={active.isPending}>
-            {programId ? t("save") : t("create")}
-          </Button>
-        )}
+              <TermsField
+                value={values.terms}
+                readOnly={readOnly}
+                error={error("terms", "terms")}
+                onChange={(terms) => {
+                  set({ terms });
+                }}
+              />
+            </Group>
+          </fieldset>
+        </Panel>
       </form>
 
-      <aside
-        aria-labelledby="preview-title"
-        className="grid content-start gap-3 self-start rounded-3xl bg-primary-soft p-5 text-primary-soft-foreground lg:sticky lg:top-6"
-      >
-        <h2 id="preview-title" className="sr-only">
-          {t("previewTitle")}
-        </h2>
-        <CardPreview
-          data={{
-            businessName,
-            programName: values.name,
-            stampsRequired,
-            rewardDescription: values.rewardDescription,
-            milestones: values.milestones,
-            design: values.design,
-            logoUrl,
-            coverUrl,
-          }}
-          onPickStamp={
-            readOnly
-              ? undefined
-              : (stamp) => {
-                  setMilestoneTarget({ stamp, fixed: true });
-                }
-          }
-        />
-      </aside>
+      {share ? (
+        <Panel view="compartir" current={view}>
+          {share}
+        </Panel>
+      ) : null}
+
+      <SaveBar
+        isNew={isNew}
+        readOnly={readOnly}
+        dirty={dirty}
+        pending={active.isPending}
+        saved={update.hasSucceeded && !dirty}
+        error={formError}
+        onDiscard={() => {
+          setValues(baseline);
+          setIssues(new Map());
+          setColorsVersion((version) => version + 1);
+        }}
+      />
 
       <MilestoneDialog
         target={milestoneTarget}
@@ -360,6 +431,75 @@ export function ProgramEditor({
           setMilestoneTarget(null);
         }}
       />
+    </div>
+  );
+}
+
+/**
+ * Sticks to the bottom of the screen (over the phone's tab bar): "Crear programa" for a new
+ * one; for one that exists, only while there are changes, with "Descartar" next to it.
+ */
+function SaveBar({
+  isNew,
+  readOnly,
+  dirty,
+  pending,
+  saved,
+  error,
+  onDiscard,
+}: {
+  readonly isNew: boolean;
+  readonly readOnly: boolean;
+  readonly dirty: boolean;
+  readonly pending: boolean;
+  readonly saved: boolean;
+  readonly error: string | null;
+  readonly onDiscard: () => void;
+}) {
+  const t = useTranslations("programs.editor");
+  const show = isNew || dirty;
+  if (readOnly || !(show || saved || error)) return null;
+  return (
+    <div className="pointer-events-none sticky bottom-[calc(5.5rem+env(safe-area-inset-bottom))] z-20 grid justify-items-center gap-2 lg:bottom-6">
+      {error ? (
+        <div className="pointer-events-auto w-full max-w-xl">
+          <FormMessage tone="error">{error}</FormMessage>
+        </div>
+      ) : null}
+      {saved ? (
+        <div className="pointer-events-auto">
+          <FormMessage tone="success">{t("saved")}</FormMessage>
+        </div>
+      ) : null}
+      {show ? (
+        <div className="pointer-events-auto flex w-full max-w-xl items-center gap-2 rounded-2xl border border-border bg-surface-elevated p-2 shadow-raised animate-in fade-in slide-in-from-bottom-2 duration-200 motion-reduce:animate-none">
+          {isNew ? null : (
+            <>
+              <span className="hidden flex-1 pl-2 text-sm font-medium text-muted-foreground sm:block">
+                {t("unsaved")}
+              </span>
+              <Button
+                type="button"
+                variant="ghost"
+                className="flex-1 sm:flex-none"
+                disabled={pending}
+                onClick={onDiscard}
+              >
+                {t("discard")}
+              </Button>
+            </>
+          )}
+          <Button
+            type="submit"
+            form={FORM_ID}
+            size="lg"
+            className={isNew ? "w-full" : "flex-1 sm:flex-none"}
+            disabled={pending}
+          >
+            {isNew ? t("create") : t("save")}
+          </Button>
+        </div>
+      ) : null}
     </div>
   );
 }
