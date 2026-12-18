@@ -464,18 +464,9 @@
     },
     "settings": {
       "title": "Ajustes",
-      "businessDescription": "Nombre y datos del comercio.",
-      "accountDescription": "Contraseña y verificación en dos pasos.",
       "branchesTitle": "Sucursales",
-      "branchesDescription": "Direcciones, horarios y aviso de cercanía.",
       "activityTitle": "Registro de actividad",
-      "activityDescription": "Todos los cambios hechos en el panel.",
-      "tagsDescription": "Grupos de clientes para filtrar la lista y, más adelante, las campañas.",
-      "intro": "Todo lo de {name} en un solo lugar: datos, sucursales y seguridad.",
-      "groupBusiness": "Tu comercio",
-      "groupSecurity": "Seguridad",
-      "groupDevice": "En tu computadora",
-      "installAppDescription": "Abrí el panel en una ventana propia, como un programa más."
+      "activityDescription": "Todos los cambios hechos en el panel."
     }
   },
   "state": {
@@ -1400,7 +1391,6 @@
   },
   "tags": {
     "title": "Etiquetas",
-    "intro": "Agrupá a tus clientes (por ejemplo, «Vecinos» o «VIP») para filtrarlos y, más adelante, mandarles campañas.",
     "name": "Nombre de la etiqueta",
     "create": "Crear",
     "created": "Etiqueta creada.",
@@ -1521,6 +1511,25 @@
       "tag_not_found": "Esa etiqueta ya no existe.",
       "daily_limit": "Esta sucursal ya envió una campaña hoy. Probá mañana.",
       "no_recipients": "Nadie con consentimiento de marketing la recibiría."
+    },
+    "templatesLabel": "Plantillas",
+    "templates": {
+      "twoForOne": {
+        "label": "2x1",
+        "text": "Hoy 2x1 en todo el local. ¡Te esperamos!"
+      },
+      "missYou": {
+        "label": "Te extrañamos",
+        "text": "¡Te extrañamos! Pasá esta semana y sumá tu sello."
+      },
+      "newItem": {
+        "label": "Novedad",
+        "text": "Tenemos una novedad en el local. ¡Vení a probarla!"
+      },
+      "today": {
+        "label": "Solo hoy",
+        "text": "Solo hoy: sello doble en tu tarjeta. ¡Te esperamos!"
+      }
     }
   },
   "Industries": {

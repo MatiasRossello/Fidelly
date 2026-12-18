@@ -49,7 +49,6 @@ export default async function BranchesPage() {
       <SettingsHeader
         icon={MapPin}
         title={t("title")}
-        description={settings("branchesDescription")}
         backLabel={settings("title")}
         actions={branches.length > 0 ? newBranch : null}
       />

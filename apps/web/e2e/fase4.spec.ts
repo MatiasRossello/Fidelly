@@ -190,10 +190,10 @@ test("tags: create one, tag a customer, filter the table by tag and consent", as
   await trackCsp(page);
   await open(page, "/panel/ajustes/etiquetas");
   await page.getByLabel("Nombre de la etiqueta").fill("VIP");
-  await page.getByRole("button", { name: "Crear etiqueta" }).click();
-  await expect(page.getByText("Etiqueta creada.")).toBeVisible();
+  await page.getByRole("button", { name: "Crear", exact: true }).click();
+  await expect(page.getByRole("list", { name: "Tus etiquetas" }).getByText("VIP")).toBeVisible();
   await page.getByLabel("Nombre de la etiqueta").fill("vip");
-  await page.getByRole("button", { name: "Crear etiqueta" }).click();
+  await page.getByRole("button", { name: "Crear", exact: true }).click();
   await expect(page.getByText("Ya tenés una etiqueta con ese nombre.")).toBeVisible();
 
   await open(page, `/panel/clientes/${customers[0]?.id ?? ""}`);

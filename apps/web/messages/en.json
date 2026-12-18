@@ -464,18 +464,9 @@
     },
     "settings": {
       "title": "Settings",
-      "businessDescription": "Business name and details.",
-      "accountDescription": "Password and two-step verification.",
       "branchesTitle": "Branches",
-      "branchesDescription": "Addresses, opening hours and nearby notice.",
       "activityTitle": "Activity log",
-      "activityDescription": "Every change made in the panel.",
-      "tagsDescription": "Customer groups to filter the list and, later on, campaigns.",
-      "intro": "Everything about {name} in one place: details, branches and security.",
-      "groupBusiness": "Your business",
-      "groupSecurity": "Security",
-      "groupDevice": "On your computer",
-      "installAppDescription": "Open the panel in a window of its own, like any other program."
+      "activityDescription": "Every change made in the panel."
     }
   },
   "state": {
@@ -1400,7 +1391,6 @@
   },
   "tags": {
     "title": "Tags",
-    "intro": "Group your customers (for example \"Neighbours\" or \"VIP\") to filter them and, later on, to send them campaigns.",
     "name": "Tag name",
     "create": "Create",
     "created": "Tag created.",
@@ -1521,6 +1511,25 @@
       "tag_not_found": "That tag no longer exists.",
       "daily_limit": "This branch already sent a campaign today. Try tomorrow.",
       "no_recipients": "Nobody with marketing consent would receive it."
+    },
+    "templatesLabel": "Templates",
+    "templates": {
+      "twoForOne": {
+        "label": "2-for-1",
+        "text": "Today 2-for-1 on everything. See you here!"
+      },
+      "missYou": {
+        "label": "We miss you",
+        "text": "We miss you! Stop by this week and get your stamp."
+      },
+      "newItem": {
+        "label": "What's new",
+        "text": "We have something new in store. Come try it!"
+      },
+      "today": {
+        "label": "Today only",
+        "text": "Today only: double stamps on your card. See you here!"
+      }
     }
   },
   "Industries": {
