@@ -1,6 +1,6 @@
 "use client";
 
-import { programDetailsSchema, PROXIMITY_TEXT_MAX } from "@fidelly/domain";
+import { programDetailsSchema, PROXIMITY_TEXT_MAX, type LogoStyle } from "@fidelly/domain";
 import { Button } from "@fidelly/ui/components/button";
 import { Label } from "@fidelly/ui/components/label";
 import { Switch } from "@fidelly/ui/components/switch";
@@ -117,6 +117,7 @@ export function ProgramEditor({
   readOnly,
   share,
   images,
+  logoStyle = null,
 }: {
   readonly programId: string | null;
   readonly branches: readonly BranchOption[];
@@ -130,6 +131,8 @@ export function ProgramEditor({
   readonly share?: ReactNode;
   /** Logo and cover tiles; left out for a program not created yet. */
   readonly images?: ReactNode;
+  /** The "Del logo" colours (ADR 0014); null when there is no logo to read. */
+  readonly logoStyle?: LogoStyle | null;
 }) {
   const t = useTranslations("programs.editor");
   const router = useRouter();
@@ -314,11 +317,13 @@ export function ProgramEditor({
             <Group title={t("styleTitle")}>
               <StylePicker
                 design={values.design}
+                logoStyle={logoStyle}
                 version={colorsVersion}
                 errors={{
                   backgroundColor: error("design.backgroundColor", "color"),
                   foregroundColor: error("design.foregroundColor", "color"),
                   labelColor: error("design.labelColor", "color"),
+                  gradient: error("design.gradient", "color"),
                 }}
                 onChange={(patch, fromSet) => {
                   setValues((current) => ({ ...current, design: { ...current.design, ...patch } }));

@@ -12,6 +12,7 @@ import { StatusBadge } from "@/components/programs/status-badge";
 import { assetUrl } from "@/lib/assets";
 import { paths, programPrintPath } from "@/lib/paths";
 import { requireOwner } from "@/server/auth/guards";
+import { logoStyleOf } from "@/server/logo-style";
 import { loadBranch, loadProgram } from "@/server/panel-data";
 import { signupLinkOf } from "@/server/signup-link";
 
@@ -39,6 +40,7 @@ export default async function ProgramPage({ params, searchParams }: Props) {
     : await signupLinkOf(owner, program.id, localeSchema.parse(await getLocale()));
   const { business } = owner;
   const logoPath = program.images.logoPath ?? business.logoPath;
+  const logoStyle = archived ? null : await logoStyleOf(logoPath);
   return (
     <div className="grid gap-6">
       <BackLink href={paths.programs}>{t("backToList")}</BackLink>
@@ -70,6 +72,7 @@ export default async function ProgramPage({ params, searchParams }: Props) {
         logoUrl={logoPath ? assetUrl(logoPath) : null}
         coverUrl={program.images.coverPath ? assetUrl(program.images.coverPath) : null}
         readOnly={archived}
+        logoStyle={logoStyle}
         images={
           archived ? undefined : (
             <ProgramImages

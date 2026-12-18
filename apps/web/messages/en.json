@@ -790,6 +790,7 @@
       "colors": "Colours",
       "styleTitle": "Style",
       "styles": {
+        "logo": "From logo",
         "violet": "Violet",
         "plum": "Plum",
         "butter": "Butter",
@@ -805,7 +806,10 @@
         "options": "Options"
       },
       "unsaved": "Unsaved changes",
-      "discard": "Discard"
+      "discard": "Discard",
+      "gradient": "Gradient behind the stamps",
+      "gradientFrom": "From",
+      "gradientTo": "To"
     },
     "archivedBranchesTitle": "Programs of archived branches",
     "milestonesCount": "{count, plural, one {# partial reward} other {# partial rewards}}"

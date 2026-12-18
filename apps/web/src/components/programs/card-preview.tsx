@@ -23,6 +23,7 @@ export interface PreviewData {
     readonly foregroundColor: string;
     readonly labelColor: string;
     readonly stampIcon: StampIconKey;
+    readonly gradient: { readonly from: string; readonly to: string } | null;
   };
   readonly logoUrl: string | null;
   readonly coverUrl: string | null;
@@ -160,6 +161,12 @@ export function CardPreview({
   const background = safeColor(data.design.backgroundColor, "#603BC2");
   const foreground = safeColor(data.design.foregroundColor, "#FFFFFF");
   const label = safeColor(data.design.labelColor, "#FFE08A");
+  const gradient = data.design.gradient
+    ? {
+        from: safeColor(data.design.gradient.from, background),
+        to: safeColor(data.design.gradient.to, background),
+      }
+    : null;
   const progress = `${SAMPLE_STAMPS}/${data.stampsRequired}`;
   const logoAlt = t("logoAlt", { name: data.businessName });
   const next = nextRewardOf(
@@ -194,7 +201,18 @@ export function CardPreview({
           // eslint-disable-next-line @next/next/no-img-element
           <img src={data.coverUrl} alt="" className="h-20 w-full rounded-lg object-cover" />
         ) : null}
-        <StampGrid data={data} color={foreground} onPickStamp={onPickStamp} />
+        {gradient ? (
+          // The stamp strip with its gradient, as the wallet draws it (ADR 0014).
+          <div
+            className="-mx-1 rounded-xl p-3"
+            style={{ backgroundImage: `linear-gradient(135deg, ${gradient.from}, ${gradient.to})` }}
+            data-testid="preview-strip"
+          >
+            <StampGrid data={data} color={foreground} onPickStamp={onPickStamp} />
+          </div>
+        ) : (
+          <StampGrid data={data} color={foreground} onPickStamp={onPickStamp} />
+        )}
         <div className="grid gap-0.5">
           <span className="text-[0.65rem] font-semibold uppercase" style={{ color: label }}>
             {t("reward")}

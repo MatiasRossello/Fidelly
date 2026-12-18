@@ -62,7 +62,12 @@ export function stripSvg(request: StripRequest): string {
       );
     }
   }
-  return `<svg xmlns="http://www.w3.org/2000/svg" width="${String(WIDTH)}" height="${String(HEIGHT)}" viewBox="0 0 ${String(WIDTH)} ${String(HEIGHT)}"><rect width="100%" height="100%" fill="${request.backgroundColor}"/>${circles.join("")}</svg>`;
+  // A diagonal blend when the program has a gradient (ADR 0014); the plain colour otherwise.
+  const gradient = request.gradient
+    ? `<defs><linearGradient id="g" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="${request.gradient.from}"/><stop offset="1" stop-color="${request.gradient.to}"/></linearGradient></defs>`
+    : "";
+  const fill = request.gradient ? "url(#g)" : request.backgroundColor;
+  return `<svg xmlns="http://www.w3.org/2000/svg" width="${String(WIDTH)}" height="${String(HEIGHT)}" viewBox="0 0 ${String(WIDTH)} ${String(HEIGHT)}">${gradient}<rect width="100%" height="100%" fill="${fill}"/>${circles.join("")}</svg>`;
 }
 
 /** StripRenderer with sharp: no text, so no fonts are needed on the server. */

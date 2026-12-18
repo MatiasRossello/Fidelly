@@ -76,6 +76,9 @@ export const programs = pgTable(
     foregroundColor: text("foreground_color").notNull(),
     labelColor: text("label_color").notNull(),
     stampIcon: text("stamp_icon").notNull(),
+    // Stamp strip gradient, both ends or none (migration 20261222120000, ADR 0014).
+    gradientFrom: text("gradient_from"),
+    gradientTo: text("gradient_to"),
     logoPath: text("logo_path"),
     coverPath: text("cover_path"),
     proximityEnabled: boolean("proximity_enabled").notNull().default(false),

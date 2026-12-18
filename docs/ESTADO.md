@@ -531,6 +531,19 @@ Además:
 - [SUPUESTO] Los premios parciales se entregan en el mostrador cuando el Escáner avisa; no tienen un canje registrado aparte.
 - [SUPUESTO] El beneficio de cumpleaños es uno solo por comercio, igual para todas las sucursales.
 
+## Mejoras — estilo "Del logo" (rama `feat/logo-style`, ADR 0014)
+
+### Hecho
+
+- **Estilo "Del logo":** si el comercio tiene logo, se leen sus colores y se arma la tarjeta: el fondo con el color principal (con contraste AA) y la franja de sellos con un degradé hacia el segundo color. Es la opción por defecto de los programas nuevos.
+- **Degradé en la franja de sellos** (strip de Apple y hero de Google), con migración `20261222120000_program_gradient.sql`. En "Personalizado" se puede activar el degradé y elegir sus dos colores.
+- **Vista previa:** muestra la franja con el degradé.
+
+### Supuestos
+
+- Los programas existentes no cambian de estilo (decisión del usuario).
+- Wallets: el fondo sigue siendo un solo color, porque Apple y Google no admiten degradé; el degradé va en la franja de sellos.
+
 ## Cómo correr el proyecto en local
 
 Requisitos: Node 24, pnpm 12, Docker Desktop, la CLI de Supabase y gitleaks.

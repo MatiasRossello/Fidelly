@@ -40,11 +40,19 @@ export const stampIcons = [
 ] as const;
 export type StampIcon = (typeof stampIcons)[number];
 
+/**
+ * Gradient of the stamp strip (ADR 0014). Wallets paint the card background in one colour;
+ * the strip is an image we draw, so it can blend two.
+ */
+export const cardGradientSchema = z.object({ from: hexColorSchema, to: hexColorSchema });
+export type CardGradient = z.infer<typeof cardGradientSchema>;
+
 export const programDesignSchema = z.object({
   backgroundColor: hexColorSchema,
   foregroundColor: hexColorSchema,
   labelColor: hexColorSchema,
   stampIcon: z.enum(stampIcons),
+  gradient: cardGradientSchema.nullable().default(null),
 });
 export type ProgramDesign = z.infer<typeof programDesignSchema>;
 

@@ -4,6 +4,7 @@ export { applePassToken, authTokenMatches, hashAuthToken, passAuthToken } from "
 export { manifestOf, passFiles, type PassFiles } from "./bundle";
 export { buildPassJson, passJsonSchema, type PassIdentity, type PassJson } from "./pass-json";
 export { appleCertificatesSchema, signPass, type AppleCertificates } from "./sign";
+export { logoPixels } from "./logo-pixels";
 export { placeholderLogo, SharpStripRenderer, stripSvg } from "./strip";
 export {
   issuePass,
