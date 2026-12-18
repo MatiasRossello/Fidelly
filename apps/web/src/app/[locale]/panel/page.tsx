@@ -1,5 +1,5 @@
 import { Button } from "@fidelly/ui/components/button";
-import { ChartColumn, LayoutDashboard, ScanLine } from "lucide-react";
+import { LayoutDashboard, ScanLine } from "lucide-react";
 import { getFormatter, getTranslations } from "next-intl/server";
 import { InsightFilterBar } from "@/components/insights/insight-filter-bar";
 import { MainChart } from "@/components/insights/main-chart";
@@ -36,7 +36,7 @@ export default async function SummaryPage({ searchParams }: Props) {
   }).toString();
 
   return (
-    <div className="grid gap-6">
+    <div className="flex flex-col gap-4 lg:min-h-[calc(100dvh-5.5rem)]">
       <PageHeader
         title={panel("welcome", { business: owner.business.name })}
         description={t("range", {
@@ -51,6 +51,11 @@ export default async function SummaryPage({ searchParams }: Props) {
         })}
         actions={
           <>
+            <InsightFilterBar
+              period={scope.period}
+              branchId={insights.branch?.id ?? null}
+              branches={insights.branches.map((branch) => ({ id: branch.id, name: branch.name }))}
+            />
             {/* On phones the scanner is the raised button of the bottom bar. */}
             <Button asChild className="hidden sm:inline-flex">
               <Link href={paths.scanner}>
@@ -60,11 +65,6 @@ export default async function SummaryPage({ searchParams }: Props) {
             </Button>
           </>
         }
-      />
-      <InsightFilterBar
-        period={scope.period}
-        branchId={insights.branch?.id ?? null}
-        branches={insights.branches.map((branch) => ({ id: branch.id, name: branch.name }))}
       />
       {empty ? (
         <EmptyState
@@ -81,13 +81,11 @@ export default async function SummaryPage({ searchParams }: Props) {
       ) : (
         <>
           <SummaryCards summary={insights.summary} />
-          <MainChart series={insights.series} bucket={insights.range.bucket} />
-          <Button asChild variant="ghost" className="w-fit text-primary">
-            <Link href={`${paths.analytics}?${query}`}>
-              <ChartColumn aria-hidden="true" />
-              {t("analyticsLink")}
-            </Link>
-          </Button>
+          <MainChart
+            series={insights.series}
+            bucket={insights.range.bucket}
+            analyticsHref={`${paths.analytics}?${query}`}
+          />
         </>
       )}
     </div>

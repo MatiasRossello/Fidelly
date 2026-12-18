@@ -17,6 +17,7 @@ import { useState, type ReactNode } from "react";
 /** Explicit confirmation before an irreversible action (archive, activate). */
 export function ConfirmDialog({
   trigger,
+  triggerLabel,
   title,
   description,
   confirmLabel,
@@ -27,13 +28,15 @@ export function ConfirmDialog({
   onConfirm,
   children,
 }: {
-  readonly trigger: string;
+  readonly trigger: ReactNode;
+  /** Accessible name when the trigger is only an icon. */
+  readonly triggerLabel?: string;
   readonly title: string;
   readonly description: string;
   readonly confirmLabel: string;
   readonly destructive?: boolean;
   /** Defaults to outline (destructive for destructive actions). */
-  readonly triggerVariant?: "default" | "outline" | "destructive";
+  readonly triggerVariant?: "default" | "outline" | "destructive" | "ghost";
   readonly triggerClassName?: string;
   readonly pending: boolean;
   readonly onConfirm: () => void;
@@ -48,6 +51,7 @@ export function ConfirmDialog({
           type="button"
           variant={triggerVariant ?? (destructive ? "destructive" : "outline")}
           className={triggerClassName}
+          aria-label={triggerLabel}
           disabled={pending}
         >
           {trigger}

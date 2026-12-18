@@ -2,7 +2,7 @@
 
 import { useAction } from "next-safe-action/hooks";
 import { useTranslations } from "next-intl";
-import { useId, useOptimistic, useTransition } from "react";
+import { useOptimistic, useTransition } from "react";
 import { FormMessage, useActionErrors } from "@/components/form";
 import { useRouter } from "@/i18n/navigation";
 import { setCustomerTagAction } from "@/server/actions/customers";
@@ -24,7 +24,6 @@ export function CustomerTags({
 }) {
   const t = useTranslations("customers.profile");
   const router = useRouter();
-  const hintId = useId();
   const [, startTransition] = useTransition();
   const [checked, setChecked] = useOptimistic(
     new Set(selected),
@@ -43,15 +42,12 @@ export function CustomerTags({
   const { formError } = useActionErrors(tagger.result);
 
   return (
-    <fieldset className="grid gap-3" aria-describedby={hintId}>
+    <fieldset className="grid gap-3">
       <legend className="sr-only">{t("tags")}</legend>
-      <p id={hintId} className="text-sm text-muted-foreground">
-        {t("tagsHint")}
-      </p>
       <ul className="flex flex-wrap gap-2">
         {tags.map((tag) => (
           <li key={tag.id}>
-            <label className="flex min-h-11 cursor-pointer items-center gap-2 rounded-full border border-border px-4 has-checked:border-primary has-checked:bg-primary-soft has-focus-visible:ring-2 has-focus-visible:ring-ring">
+            <label className="flex min-h-10 cursor-pointer items-center gap-2 rounded-full border border-border px-3.5 text-sm has-checked:border-primary has-checked:bg-primary-soft has-focus-visible:ring-2 has-focus-visible:ring-ring">
               <input
                 type="checkbox"
                 className="size-4 accent-primary"

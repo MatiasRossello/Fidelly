@@ -8,6 +8,7 @@ import {
   cardIdSchema,
   idempotencyKeySchema,
   lookupCard,
+  MANUAL_ADJUSTMENT_REASON,
   redeemBirthdayBenefit,
   redeemReward,
   reissuePass,
@@ -146,7 +147,7 @@ export const redeemBirthdayAction = authedAction
     return answerOf(result);
   });
 
-/** Manual adjustment from the customer page, with a mandatory reason (CLAUDE.md §2.3). */
+/** Manual adjustment from the customer page; the reason is optional (CLAUDE.md §2.3). */
 export const adjustStampsAction = authedAction
   .metadata({ action: "card.adjust", audit: { entity: "card" } })
   .inputSchema(
@@ -154,10 +155,11 @@ export const adjustStampsAction = authedAction
       cardId: cardIdSchema,
       idempotencyKey: idempotencyKeySchema,
       delta: z.coerce.number().int(),
-      reason: z.string().max(500),
+      reason: z.string().max(200).optional(),
     }),
   )
-  .action(async ({ parsedInput: { cardId, idempotencyKey, delta, reason }, ctx }) => {
+  .action(async ({ parsedInput: { cardId, idempotencyKey, delta, reason: given }, ctx }) => {
+    const reason = given?.trim() || MANUAL_ADJUSTMENT_REASON;
     const result = await adjustStamps(stampDeps(ctx), {
       businessId: ctx.business.id,
       cardId,
@@ -169,7 +171,7 @@ export const adjustStampsAction = authedAction
       ctx.recordChange({
         entityId: cardId,
         before: changedFrom,
-        after: { stamps, cycle, status, reason: reason.trim() },
+        after: { stamps, cycle, status, reason },
       });
       nudgeOutbox("card");
     }

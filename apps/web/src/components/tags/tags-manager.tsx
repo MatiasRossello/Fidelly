@@ -2,13 +2,14 @@
 
 import { TAG_NAME_MAX } from "@fidelly/domain";
 import { Button } from "@fidelly/ui/components/button";
-import { Tag as TagIcon } from "lucide-react";
+import { Input } from "@fidelly/ui/components/input";
+import { Label } from "@fidelly/ui/components/label";
+import { Plus, Tag as TagIcon, X } from "lucide-react";
 import { useAction } from "next-safe-action/hooks";
 import { useTranslations } from "next-intl";
-import { useRef, type SubmitEvent } from "react";
+import { useId, useRef, type SubmitEvent } from "react";
 import { ConfirmDialog } from "@/components/confirm-dialog";
-import { Field, FormMessage, formValue, useActionErrors } from "@/components/form";
-import { EmptyState } from "@/components/panel/empty-state";
+import { FormMessage, formValue, useActionErrors } from "@/components/form";
 import { useRouter } from "@/i18n/navigation";
 import { createTagAction, deleteTagAction } from "@/server/actions/customers";
 
@@ -17,11 +18,12 @@ interface Tag {
   readonly name: string;
 }
 
-/** Create and delete the business's tags (CLAUDE.md §2.7). */
+/** Create and delete the business's tags (CLAUDE.md §2.7): one row to add, chips to remove. */
 export function TagsManager({ tags }: { readonly tags: readonly Tag[] }) {
   const t = useTranslations("tags");
   const errors = useTranslations("auth.errors");
   const router = useRouter();
+  const nameId = useId();
   const form = useRef<HTMLFormElement>(null);
   const creator = useAction(createTagAction, {
     onSuccess: () => {
@@ -44,51 +46,58 @@ export function TagsManager({ tags }: { readonly tags: readonly Tag[] }) {
   };
 
   return (
-    <div className="grid gap-6">
-      <form
-        ref={form}
-        onSubmit={onSubmit}
-        className="grid gap-4 surface-card p-4 sm:grid-cols-[1fr_auto] sm:items-end"
-      >
-        <Field
+    <div className="grid gap-5 surface-card p-5">
+      <form ref={form} onSubmit={onSubmit} className="flex items-center gap-2">
+        <Label htmlFor={nameId} className="sr-only">
+          {t("name")}
+        </Label>
+        <Input
+          id={nameId}
           name="name"
           required
           maxLength={TAG_NAME_MAX}
           autoComplete="off"
-          label={t("name")}
-          hint={t("nameHint")}
-          error={nameError}
+          placeholder={t("name")}
+          aria-invalid={nameError ? true : undefined}
+          className="h-11 min-w-0 flex-1 rounded-full px-4 text-base"
         />
-        <Button type="submit" className="h-11" disabled={creator.isPending}>
+        <Button type="submit" className="h-11 rounded-full px-5" disabled={creator.isPending}>
+          <Plus aria-hidden="true" />
           {t("create")}
         </Button>
-        <div aria-live="polite" className="sm:col-span-2">
-          {createErrors.formError ? (
-            <FormMessage tone="error">{createErrors.formError}</FormMessage>
-          ) : null}
-          {creator.hasSucceeded ? <FormMessage tone="success">{t("created")}</FormMessage> : null}
-        </div>
       </form>
+      <div aria-live="polite">
+        {nameError ? <FormMessage tone="error">{nameError}</FormMessage> : null}
+        {createErrors.formError ? (
+          <FormMessage tone="error">{createErrors.formError}</FormMessage>
+        ) : null}
+        {deleteErrors.formError ? (
+          <FormMessage tone="error">{deleteErrors.formError}</FormMessage>
+        ) : null}
+      </div>
 
       {tags.length === 0 ? (
-        <EmptyState icon={TagIcon} title={t("emptyTitle")}>
-          {t("emptyBody")}
-        </EmptyState>
+        <p className="flex items-center gap-2 text-muted-foreground">
+          <TagIcon aria-hidden="true" className="size-4" />
+          {t("emptyTitle")}
+        </p>
       ) : (
-        <ul className="grid gap-2" aria-label={t("listLabel")}>
+        <ul className="flex flex-wrap gap-2" aria-label={t("listLabel")}>
           {tags.map((tag) => (
             <li
               key={tag.id}
-              className="flex min-h-14 items-center justify-between gap-3 rounded-xl border border-border bg-surface px-4 py-2"
+              className="flex h-10 items-center gap-1 rounded-full bg-primary-soft pr-1 pl-4 font-semibold text-primary-soft-foreground"
             >
-              <span className="font-semibold">{tag.name}</span>
+              {tag.name}
               <ConfirmDialog
-                trigger={t("delete", { name: tag.name })}
+                trigger={<X aria-hidden="true" className="size-4" />}
+                triggerLabel={t("delete", { name: tag.name })}
                 title={t("deleteTitle", { name: tag.name })}
                 description={t("deleteBody")}
                 confirmLabel={t("deleteConfirm")}
                 destructive
-                triggerVariant="outline"
+                triggerVariant="ghost"
+                triggerClassName="size-8 rounded-full p-0 text-muted-foreground hover:bg-destructive/10 hover:text-destructive"
                 pending={deleter.isPending}
                 onConfirm={() => {
                   deleter.execute({ tagId: tag.id });
@@ -98,12 +107,6 @@ export function TagsManager({ tags }: { readonly tags: readonly Tag[] }) {
           ))}
         </ul>
       )}
-      <div aria-live="polite">
-        {deleteErrors.formError ? (
-          <FormMessage tone="error">{deleteErrors.formError}</FormMessage>
-        ) : null}
-        {deleter.hasSucceeded ? <FormMessage tone="success">{t("deleted")}</FormMessage> : null}
-      </div>
     </div>
   );
 }

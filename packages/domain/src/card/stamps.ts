@@ -310,7 +310,10 @@ export async function redeemBirthdayBenefit(
   return ok(snapshotOf(target, card, benefit.id));
 }
 
-/** Manual adjustment from the customer page, with a mandatory reason (CLAUDE.md §2.3). */
+/** What a manual adjustment records when the owner gives no reason (the DB needs 3+ chars). */
+export const MANUAL_ADJUSTMENT_REASON = "Ajuste manual";
+
+/** Manual adjustment from the customer page (CLAUDE.md §2.3). */
 export async function adjustStamps(
   deps: StampDeps,
   input: {
