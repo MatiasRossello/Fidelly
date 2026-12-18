@@ -1,6 +1,6 @@
 "use client";
 
-import { contrastRatio } from "@fidelly/domain";
+import { contrastRatio, stampRows } from "@fidelly/domain";
 import { Skeleton } from "@fidelly/ui/components/skeleton";
 import { Gift, ScanLine, UserRound, Wallet } from "lucide-react";
 import { useTranslations } from "next-intl";
@@ -95,24 +95,29 @@ function Poster({ data, ink }: { readonly data: PosterData; readonly ink: Poster
           </p>
         ) : null}
         {stamps > 0 ? (
-          <ol aria-hidden="true" className="flex flex-wrap justify-center gap-[1.6cqw]">
-            {Array.from({ length: stamps }, (_, index) =>
-              index === stamps - 1 ? (
-                <li
-                  key={index}
-                  className={`grid size-[6cqw] place-items-center rounded-full ${bw ? "border-[0.4cqw] border-black" : ""}`}
-                  style={{ backgroundColor: palette.reward, color: palette.rewardText }}
-                >
-                  <Gift className="size-[3.4cqw]" />
-                </li>
-              ) : (
-                <li
-                  key={index}
-                  className="size-[6cqw] rounded-full border-[0.45cqw] border-dashed border-[#9a93a8]"
-                />
-              ),
-            )}
-          </ol>
+          <div aria-hidden="true" className="grid justify-items-center gap-[1.6cqw]">
+            {stampRows(stamps).map((count, row, rowsList) => (
+              <div key={row} className="flex gap-[1.6cqw]">
+                {Array.from({ length: count }, (_, column) => {
+                  const last = row === rowsList.length - 1 && column === count - 1;
+                  return last ? (
+                    <span
+                      key={column}
+                      className={`grid size-[6cqw] place-items-center rounded-full ${bw ? "border-[0.4cqw] border-black" : ""}`}
+                      style={{ backgroundColor: palette.reward, color: palette.rewardText }}
+                    >
+                      <Gift className="size-[3.4cqw]" />
+                    </span>
+                  ) : (
+                    <span
+                      key={column}
+                      className="size-[6cqw] rounded-full border-[0.45cqw] border-dashed border-[#9a93a8]"
+                    />
+                  );
+                })}
+              </div>
+            ))}
+          </div>
         ) : null}
         {/* eslint-disable-next-line @next/next/no-img-element */}
         <img

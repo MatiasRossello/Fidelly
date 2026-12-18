@@ -1,6 +1,11 @@
 "use client";
 
-import { nextRewardOf, type Milestone, type StampIcon as StampIconKey } from "@fidelly/domain";
+import {
+  nextRewardOf,
+  stampRows,
+  type Milestone,
+  type StampIcon as StampIconKey,
+} from "@fidelly/domain";
 import { Skeleton } from "@fidelly/ui/components/skeleton";
 import { Gift, QrCode, Trophy } from "lucide-react";
 import { useTranslations } from "next-intl";
@@ -58,61 +63,67 @@ function StampGrid({
       role={onPickStamp ? "group" : undefined}
       aria-label={onPickStamp ? t("stampsGroup") : undefined}
       aria-hidden={onPickStamp ? undefined : true}
-      className="flex flex-wrap gap-1.5"
+      className="grid gap-1.5"
     >
-      {Array.from({ length: total }, (_, index) => {
-        const stamp = index + 1;
-        const reward = rewards.get(stamp);
-        const earned = stamp <= SAMPLE_STAMPS;
-        const final = stamp === total;
-        const className = circleClass(earned, reward !== undefined, final);
-        const content = earned ? (
-          <StampIcon icon={data.design.stampIcon} className="size-5" />
-        ) : reward !== undefined ? (
-          <Gift aria-hidden="true" className="size-4" />
-        ) : final ? (
-          <Trophy aria-hidden="true" className="size-4" />
-        ) : null;
-        const badge =
-          earned && reward !== undefined ? (
-            <span
-              aria-hidden="true"
-              className="absolute -top-1 -right-1 size-3 rounded-full border-2 border-accent bg-accent-soft"
-            />
-          ) : null;
-        if (!onPickStamp || final) {
-          return (
-            <span
-              key={stamp}
-              className={className}
-              style={earned || reward !== undefined || final ? undefined : { borderColor: color }}
-              aria-hidden="true"
-            >
-              {content}
-              {badge}
-            </span>
-          );
-        }
-        return (
-          <button
-            key={stamp}
-            type="button"
-            onClick={() => {
-              onPickStamp(stamp);
-            }}
-            aria-label={
-              reward === undefined
-                ? t("pickStamp", { stamp })
-                : t("pickStampWith", { stamp, reward })
+      {stampRows(total).map((count, row, rowsList) => (
+        <div key={row} className="flex gap-1.5">
+          {Array.from({ length: count }, (_, column) => {
+            const stamp = rowsList.slice(0, row).reduce((sum, size) => sum + size, 0) + column + 1;
+            const reward = rewards.get(stamp);
+            const earned = stamp <= SAMPLE_STAMPS;
+            const final = stamp === total;
+            const className = circleClass(earned, reward !== undefined, final);
+            const content = earned ? (
+              <StampIcon icon={data.design.stampIcon} className="size-5" />
+            ) : reward !== undefined ? (
+              <Gift aria-hidden="true" className="size-4" />
+            ) : final ? (
+              <Trophy aria-hidden="true" className="size-4" />
+            ) : null;
+            const badge =
+              earned && reward !== undefined ? (
+                <span
+                  aria-hidden="true"
+                  className="absolute -top-1 -right-1 size-3 rounded-full border-2 border-accent bg-accent-soft"
+                />
+              ) : null;
+            if (!onPickStamp || final) {
+              return (
+                <span
+                  key={stamp}
+                  className={className}
+                  style={
+                    earned || reward !== undefined || final ? undefined : { borderColor: color }
+                  }
+                  aria-hidden="true"
+                >
+                  {content}
+                  {badge}
+                </span>
+              );
             }
-            className={`${className} cursor-pointer outline-none transition-transform hover:scale-110 focus-visible:ring-3 focus-visible:ring-accent motion-reduce:transition-none motion-reduce:hover:scale-100`}
-            style={earned || reward !== undefined ? undefined : { borderColor: color }}
-          >
-            {content}
-            {badge}
-          </button>
-        );
-      })}
+            return (
+              <button
+                key={stamp}
+                type="button"
+                onClick={() => {
+                  onPickStamp(stamp);
+                }}
+                aria-label={
+                  reward === undefined
+                    ? t("pickStamp", { stamp })
+                    : t("pickStampWith", { stamp, reward })
+                }
+                className={`${className} cursor-pointer outline-none transition-transform hover:scale-110 focus-visible:ring-3 focus-visible:ring-accent motion-reduce:transition-none motion-reduce:hover:scale-100`}
+                style={earned || reward !== undefined ? undefined : { borderColor: color }}
+              >
+                {content}
+                {badge}
+              </button>
+            );
+          })}
+        </div>
+      ))}
     </div>
   );
 }

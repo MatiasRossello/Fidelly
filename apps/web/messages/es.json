@@ -345,7 +345,6 @@
       "title": "Comercio",
       "logoTitle": "Logo",
       "logo": "Logo del comercio",
-      "logoHint": "PNG cuadrado, hasta 1 MB y 2000 píxeles de lado. Se usa en las tarjetas si el programa no tiene logo propio.",
       "nameTitle": "Datos del comercio",
       "identityTitle": "Identidad",
       "name": "Nombre del comercio",
@@ -390,7 +389,6 @@
           "validDays": "Elegí un número entero entre 1 y 60."
         }
       },
-      "logoDescription": "La imagen que identifica a tu comercio.",
       "nameDescription": "Nombre, idioma, colores de marca y contacto."
     },
     "app": {
@@ -452,7 +450,7 @@
     "programs": {
       "title": "Programas",
       "emptyTitle": "Todavía no creaste programas",
-      "emptyBody": "Un programa define cuántos sellos hacen falta para el premio y cómo se ve la tarjeta."
+      "emptyBody": "Creá tu primer programa de sellos."
     },
     "scanner": {
       "title": "Escáner",
@@ -603,7 +601,6 @@
     },
     "signup": {
       "title": "Alta de clientes",
-      "intro": "Compartí este link o poné el QR en el mostrador: tus clientes se suman y guardan la tarjeta en su wallet.",
       "qrAlt": "Código QR para sumarse a la tarjeta de este programa",
       "linkLabel": "Link de alta",
       "copy": "Copiar link",
@@ -624,7 +621,7 @@
     },
     "poster": {
       "intro": "Elegí el formato, imprimilo y ponelo en el mostrador o la vidriera: tus clientes escanean y se suman.",
-      "notActive": "Este programa todavía no está activo: el QR muestra un aviso hasta que lo actives.",
+      "notActive": "Todavía no está activo: el QR avisa que no hay tarjeta hasta que lo actives.",
       "format": "Formato",
       "formats": {
         "a4": "Cartel A4",
@@ -657,10 +654,10 @@
     "summary": "{stamps} sellos · {reward}",
     "branchLine": "Sucursal: {branch}",
     "archivedBranch": "sucursal archivada",
-    "archivedNotice": "Este programa está archivado: ya no se puede editar ni activar. Si querés reutilizarlo, duplicalo.",
-    "branchWithoutPrograms": "Esta sucursal todavía no tiene programas.",
+    "archivedNotice": "Este programa está archivado: ya no se puede editar. Para reutilizarlo, duplicalo.",
+    "branchWithoutPrograms": "Sin programas.",
     "noBranchesTitle": "Primero creá una sucursal",
-    "noBranchesBody": "Cada programa pertenece a una sucursal. Creá la primera para empezar.",
+    "noBranchesBody": "Cada programa pertenece a una sucursal.",
     "noBranchesAction": "Crear sucursal",
     "status": {
       "draft": "Borrador",
@@ -670,11 +667,11 @@
     "actions": {
       "activate": "Activar",
       "activateTitle": "¿Activar {name}?",
-      "activateBody": "Los clientes nuevos de esta sucursal se van a sumar a este programa. Cada sucursal puede tener un solo programa activo.",
+      "activateBody": "Los clientes nuevos se van a sumar a este programa.",
       "activateConfirm": "Sí, activar",
       "archive": "Archivar",
       "archiveTitle": "¿Archivar {name}?",
-      "archiveBody": "No se puede deshacer. Las tarjetas en curso siguen funcionando hasta completarse, pero no se suman clientes nuevos.",
+      "archiveBody": "No se puede deshacer.",
       "archiveConfirm": "Sí, archivar",
       "duplicate": "Duplicar",
       "copyName": "{name} (copia)",
@@ -713,7 +710,6 @@
       "name": "Nombre del programa",
       "stampsRequired": "Sellos para el premio",
       "minMinutes": "Minutos mínimos entre sellos",
-      "minMinutesHint": "Evita sumar dos sellos seguidos por error. Recomendado: 10.",
       "reward": "Premio",
       "backgroundColor": "Color de fondo",
       "foregroundColor": "Color del texto",
@@ -743,14 +739,11 @@
       },
       "proximityTitle": "Aviso de cercanía",
       "proximityEnabled": "Avisar cuando el cliente pase cerca",
-      "proximityHint": "La wallet del cliente detecta la cercanía; nunca recibimos su ubicación. El texto solo se ve en iPhone.",
       "proximityNeedsLocation": "Para activarlo, primero confirmá la ubicación de la sucursal en el mapa (Ajustes → Sucursales).",
       "proximityText": "Texto del aviso",
       "proximityTextHint": "{count, plural, one {Queda # carácter} other {Quedan # caracteres}}.",
       "terms": "Términos y condiciones",
-      "termsHint": "Texto corto que se ve al dorso de la tarjeta.",
       "previewTitle": "Vista previa",
-      "previewHint": "Tocá un casillero para sumar un premio en el camino.",
       "create": "Crear programa",
       "save": "Guardar cambios",
       "saved": "Los cambios se guardaron.",
@@ -771,7 +764,7 @@
       "milestoneDialog": {
         "title": "Premio en el sello {stamp}",
         "closedTitle": "Premio parcial",
-        "description": "Se entrega en el mostrador cuando el cliente llega a ese sello; el escáner te avisa.",
+        "description": "El escáner te avisa cuando el cliente llega a este sello.",
         "stamp": "Sello",
         "stampOption": "Sello {stamp}",
         "stampTaken": "Sello {stamp} (ya tiene premio)",
@@ -789,6 +782,7 @@
       "termsEdit": "Tocá para editar",
       "termsEmpty": "Sin términos todavía.",
       "defaultTerms": "Válido solo en esta sucursal. Se suma un sello por visita. Los sellos no vencen y no se canjean por dinero. Los premios se entregan al llegar al sello indicado y no son acumulables con otras promociones.",
+      "previewHint": "Tocá un casillero para sumar un premio en el camino.",
       "namePlaceholder": "Ej.: Diez cafés",
       "rewardPlaceholder": "Ej.: un café gratis",
       "stampsLess": "Un sello menos",
@@ -936,7 +930,6 @@
     "unavailable": "Esta tarjeta no está disponible por ahora. Volvé a intentarlo más adelante."
   },
   "scanner": {
-    "intro": "Escaneá el QR de la tarjeta del cliente para sumar un sello o canjear el premio.",
     "branch": "Sucursal",
     "cameraHeading": "Escanear tarjeta",
     "startCamera": "Escanear con la cámara",
@@ -945,7 +938,6 @@
     "cameraError": "No pudimos abrir la cámara. Revisá el permiso del navegador o escribí el código.",
     "codeForm": "Buscar una tarjeta por su código",
     "codeLabel": "Código de la tarjeta",
-    "codeHint": "Lo escribe un lector conectado o lo podés pegar.",
     "lookup": "Buscar tarjeta",
     "resultLabel": "Tarjeta escaneada",
     "anonymous": "Cliente",
@@ -978,15 +970,9 @@
     "birthdayRedeemed": "Beneficio de cumpleaños canjeado.",
     "milestoneReached": "¡Premio parcial! Entregale: {reward}",
     "nextMilestone": "Próximo premio en el sello {stamp}: {reward}",
-    "idleTitle": "Abrí la cámara y apuntá al QR de la tarjeta del cliente.",
+    "idleTitle": "Cámara apagada",
     "or": "o",
-    "scanAnother": "Escanear otra tarjeta",
-    "stepsTitle": "Cómo funciona",
-    "steps": {
-      "one": "Pedile al cliente que abra su tarjeta en el celular.",
-      "two": "Escaneá el QR con la cámara o escribí el código.",
-      "three": "Sumá el sello o canjeá el premio con un toque."
-    }
+    "scanAnother": "Escanear otra tarjeta"
   },
   "customers": {
     "intro": "Las personas que se sumaron a tus programas, con su tarjeta.",
@@ -1058,11 +1044,11 @@
     },
     "adjust": {
       "delta": "Sellos a sumar o quitar",
-      "deltaHint": "Usá un número negativo para quitar (por ejemplo, −1).",
       "reason": "Motivo",
-      "reasonHint": "Obligatorio. Queda en el registro de actividad.",
       "submit": "Guardar ajuste",
-      "saved": "Ajuste guardado: {stamps} de {required} sellos."
+      "saved": "Ajuste guardado: {stamps} de {required} sellos.",
+      "less": "Quitar un sello",
+      "more": "Sumar un sello"
     },
     "reissue": {
       "google": "Para Android",
@@ -1121,8 +1107,7 @@
     "export": {
       "button": "Exportar CSV",
       "busy": "Exportando…",
-      "done": "Se descargó un CSV con {count, plural, =1 {1 cliente} other {# clientes}}.",
-      "hint": "Incluye los filtros aplicados. Hasta 10.000 clientes."
+      "done": "Se descargó un CSV con {count, plural, =1 {1 cliente} other {# clientes}}."
     },
     "manageTags": "Administrar etiquetas",
     "birthdayOn": "Cumpleaños: activo",
@@ -1429,7 +1414,7 @@
         "12m": "Últimos 12 meses"
       }
     },
-    "range": "Del {from} al {to}",
+    "range": "{from} – {to}",
     "cards": {
       "customersTotal": "Clientes totales",
       "customersNew": "Clientes nuevos",
@@ -1497,25 +1482,19 @@
     }
   },
   "campaigns": {
-    "intro": "Mandá un mensaje a los clientes de una sucursal que aceptaron recibir novedades. Les llega en la tarjeta de su wallet.",
     "composeTitle": "Nueva campaña",
     "branch": "Sucursal",
     "tag": "Etiqueta (opcional)",
     "allCustomers": "Todos los clientes",
     "message": "Mensaje",
-    "messageHint": "Hasta 150 caracteres.",
     "counter": "{count} de 150",
-    "preview": "Vista previa",
-    "previewHeader": "Novedades",
     "recipients": "{count, plural, =0 {Nadie la recibiría} one {La recibe # cliente} other {La reciben # clientes}}",
-    "recipientsHint": "Solo clientes con consentimiento de marketing y la tarjeta en su wallet.",
     "count": "Contar destinatarios",
     "send": "Enviar campaña",
     "sendTitle": "¿Enviar la campaña?",
-    "sendBody": "{count, plural, one {La recibe # cliente} other {La reciben # clientes}}. Podés enviar una por sucursal por día.",
+    "sendBody": "{count, plural, one {La recibe # cliente} other {La reciben # clientes}}.",
     "sendConfirm": "Enviar",
     "sent": "La campaña se está enviando.",
-    "limitHint": "Google muestra hasta 3 avisos por tarjeta por día: pasado ese límite, el mensaje llega a la tarjeta sin aviso.",
     "historyTitle": "Historial",
     "historyEmptyTitle": "Todavía no enviaste campañas",
     "historyEmptyBody": "Las campañas que envíes aparecen acá con su fecha y su alcance.",

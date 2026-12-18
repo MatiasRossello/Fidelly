@@ -66,15 +66,12 @@ export function TermsField({
         autoFocus={editing}
         rows={6}
         aria-invalid={error ? true : undefined}
-        aria-describedby={`${id}-hint${error ? ` ${id}-error` : ""}`}
+        aria-describedby={error ? `${id}-error` : undefined}
         onChange={(event) => {
           onChange(event.target.value);
         }}
         className="text-base"
       />
-      <p id={`${id}-hint`} className="text-sm text-muted-foreground">
-        {t("termsHint")}
-      </p>
       {error ? (
         <p id={`${id}-error`} className="text-sm font-medium text-destructive">
           {error}

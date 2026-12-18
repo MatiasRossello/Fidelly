@@ -157,6 +157,20 @@ describe("progress strip", () => {
     );
   });
 
+  it("never draws more than five stamps in a row", () => {
+    const rowsOf = (stampsRequired: number) =>
+      new Set(
+        [
+          ...stripSvg({ ...strip, stampsRequired, stamps: 0, milestones: [] }).matchAll(
+            /cy="([\d.]+)"/g,
+          ),
+        ].map((match) => match[1]),
+      ).size;
+    expect(rowsOf(5)).toBe(1);
+    expect(rowsOf(10)).toBe(2);
+    expect(rowsOf(30)).toBe(6);
+  });
+
   it("marks the stamps with a partial reward still ahead", () => {
     const svg = stripSvg({ ...strip, milestones: [3, 9] });
     expect(svg.match(/<circle/g)).toHaveLength(10);

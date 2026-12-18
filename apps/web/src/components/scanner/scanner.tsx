@@ -1,5 +1,6 @@
 "use client";
 
+import { stampRows } from "@fidelly/domain";
 import { Button } from "@fidelly/ui/components/button";
 import { Label } from "@fidelly/ui/components/label";
 import {
@@ -90,7 +91,8 @@ export function Scanner({
     : (branches[0]?.id ?? "");
   const branchSelectId = useId();
   const [current, setCurrent] = useState<Current | null>(null);
-  const [cameraOn, setCameraOn] = useState(false);
+  // The camera opens as soon as the screen does; a counter scans all day.
+  const [cameraOn, setCameraOn] = useState(true);
   const [cameraFailed, setCameraFailed] = useState(false);
   const videoRef = useRef<HTMLVideoElement>(null);
 
@@ -309,7 +311,6 @@ export function Scanner({
               {t("lookup")}
             </Button>
           </div>
-          <p className="text-xs text-muted-foreground">{t("codeHint")}</p>
         </form>
       </section>
 
@@ -456,23 +457,6 @@ export function Scanner({
               {t("scanAnother")}
             </Button>
           </article>
-        ) : current === null ? (
-          <div className="grid gap-4 rounded-2xl border-2 border-dashed border-border p-6">
-            <p className="font-semibold">{t("stepsTitle")}</p>
-            <ol className="grid gap-3">
-              {(["one", "two", "three"] as const).map((step, index) => (
-                <li key={step} className="flex items-start gap-3 text-sm">
-                  <span
-                    aria-hidden="true"
-                    className="grid size-7 shrink-0 place-items-center rounded-full bg-primary-soft text-sm font-bold text-primary"
-                  >
-                    {index + 1}
-                  </span>
-                  <span className="pt-1">{t(`steps.${step}`)}</span>
-                </li>
-              ))}
-            </ol>
-          </div>
         ) : null}
       </div>
     </div>
@@ -507,27 +491,32 @@ function StampDots({
   readonly nextRewardAt: number | null;
 }) {
   return (
-    <ol aria-hidden="true" className="flex flex-wrap gap-1.5">
-      {Array.from({ length: required }, (_, index) => {
-        const position = index + 1;
-        const earned = position <= stamps;
-        const reward = !earned && position === nextRewardAt;
-        return (
-          <li
-            key={position}
-            className={
-              earned
-                ? "grid size-8 place-items-center rounded-full bg-accent text-accent-foreground"
-                : reward
-                  ? "grid size-8 place-items-center rounded-full border-2 border-dashed border-accent text-accent-soft-foreground bg-accent-soft"
-                  : "grid size-8 place-items-center rounded-full border-2 border-border bg-surface"
-            }
-          >
-            {earned ? <Check className="size-4" strokeWidth={3} /> : null}
-            {reward ? <Gift className="size-4" /> : null}
-          </li>
-        );
-      })}
-    </ol>
+    <div aria-hidden="true" className="grid gap-1.5">
+      {stampRows(required).map((count, row, rowsList) => (
+        <ol key={row} className="flex gap-1.5">
+          {Array.from({ length: count }, (_, column) => {
+            const position =
+              rowsList.slice(0, row).reduce((sum, size) => sum + size, 0) + column + 1;
+            const earned = position <= stamps;
+            const reward = !earned && position === nextRewardAt;
+            return (
+              <li
+                key={position}
+                className={
+                  earned
+                    ? "grid size-8 place-items-center rounded-full bg-accent text-accent-foreground"
+                    : reward
+                      ? "grid size-8 place-items-center rounded-full border-2 border-dashed border-accent text-accent-soft-foreground bg-accent-soft"
+                      : "grid size-8 place-items-center rounded-full border-2 border-border bg-surface"
+                }
+              >
+                {earned ? <Check className="size-4" strokeWidth={3} /> : null}
+                {reward ? <Gift className="size-4" /> : null}
+              </li>
+            );
+          })}
+        </ol>
+      ))}
+    </div>
   );
 }

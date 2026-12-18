@@ -361,7 +361,7 @@ export default async function CustomersPage({ searchParams }: Props) {
                   return (
                     <tr
                       key={customer.id}
-                      className="border-t border-border/70 transition-colors hover:bg-primary-soft/40"
+                      className="relative border-t border-border/70 transition-colors hover:bg-primary-soft/40"
                     >
                       <th scope="row" className="px-4 py-3 text-left font-semibold">
                         <span className="flex items-center gap-3">
@@ -370,7 +370,7 @@ export default async function CustomersPage({ searchParams }: Props) {
                             <Link
                               href={customerPath(customer.id)}
                               aria-label={t("table.open", { name })}
-                              className="truncate underline-offset-4 hover:text-primary hover:underline"
+                              className="truncate after:absolute after:inset-0 after:content-[''] focus-visible:outline-none focus-visible:after:ring-2 focus-visible:after:ring-ring focus-visible:after:ring-inset"
                             >
                               {name}
                             </Link>
