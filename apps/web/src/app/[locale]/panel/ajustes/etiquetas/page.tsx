@@ -18,12 +18,7 @@ export default async function TagsPage() {
   const settings = await getTranslations("sections.settings");
   return (
     <div className="grid max-w-3xl gap-6">
-      <SettingsHeader
-        icon={Tags}
-        title={t("title")}
-        description={t("intro")}
-        backLabel={settings("title")}
-      />
+      <SettingsHeader icon={Tags} title={t("title")} backLabel={settings("title")} />
       <TagsManager tags={tags.map((tag) => ({ id: tag.id, name: tag.name }))} />
     </div>
   );

@@ -20,12 +20,7 @@ export default async function AccountPage() {
   const settings = await getTranslations("sections.settings");
   return (
     <div className="grid max-w-3xl gap-6">
-      <SettingsHeader
-        icon={ShieldCheck}
-        title={t("title")}
-        description={settings("accountDescription")}
-        backLabel={settings("title")}
-      />
+      <SettingsHeader icon={ShieldCheck} title={t("title")} backLabel={settings("title")} />
       <SettingsCard id="mfa" icon={Smartphone} title={t("mfa.title")}>
         <MfaSettings factorId={factors[0]?.id ?? null} sessionIsAal2={claims.aal === "aal2"} />
       </SettingsCard>
