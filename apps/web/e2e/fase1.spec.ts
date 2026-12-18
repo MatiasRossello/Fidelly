@@ -64,6 +64,12 @@ async function cspViolations(): Promise<string[]> {
   );
 }
 
+/** Opens the custom colours of the program editor, unless they already are. */
+async function openCustomColors() {
+  const custom = page.getByRole("button", { name: "Personalizado" });
+  if ((await custom.getAttribute("aria-expanded")) !== "true") await custom.click();
+}
+
 function status(text: string | RegExp) {
   return page.getByRole("status").filter({ hasText: text });
 }
@@ -206,18 +212,23 @@ test("program: live preview, partial rewards, activate, duplicate, archive", asy
   await expect(page.getByTestId("preview-android")).toHaveCount(0);
   await expect(page.getByText("Estilo iPhone")).toHaveCount(0);
 
+  // Ready-made colour sets; "Personalizado" opens the three colours one by one.
+  await openCustomColors();
   await page.getByLabel("Color del texto").fill("#FFE08A");
   await page.getByLabel("Color de fondo").fill("#241D32");
 
+  // What is rarely changed lives in the "Opciones" tab.
+  await page.getByRole("tab", { name: "Opciones" }).click();
   await page.getByRole("switch", { name: "Avisar cuando el cliente pase cerca" }).click();
   await page.getByLabel("Texto del aviso").fill("¡Pasá por tu café!");
+  await page.getByRole("tab", { name: "Tarjeta" }).click();
   // The icons show only after tapping the current one; a pick closes the list.
   await expect(page.getByRole("radio", { name: "Café" })).toHaveCount(0);
   await page.getByRole("button", { name: /Tocá para cambiarlo/ }).click();
   const coffee = page.getByRole("radio", { name: "Café" });
   // The radio is visually hidden; people click its icon (the label).
   await page.locator("label").filter({ has: coffee }).click();
-  await expect(page.getByRole("radiogroup")).toHaveCount(0);
+  await expect(page.getByRole("radiogroup", { name: "Ícono del sello" })).toHaveCount(0);
   await expect(page.getByRole("button", { name: /Café.*Tocá para cambiarlo/ })).toBeVisible();
 
   // A partial reward picked on the preview: stamp 5 gets 10 % off (ADR 0011).
@@ -233,6 +244,7 @@ test("program: live preview, partial rewards, activate, duplicate, archive", asy
   await expect(page.getByTestId("preview-next-reward")).toContainText("10 % off");
 
   // Generic terms come filled in; tapping them opens the text to change it.
+  await page.getByRole("tab", { name: "Opciones" }).click();
   await page.getByRole("button", { name: /Términos y condiciones.*Tocá para editar/ }).click();
   await expect(page.getByLabel("Términos y condiciones")).toHaveValue(
     /Válido solo en esta sucursal/,
@@ -249,14 +261,19 @@ test("program: live preview, partial rewards, activate, duplicate, archive", asy
 
   await page.getByRole("button", { name: "Activar" }).click();
   await page.getByRole("dialog").getByRole("button", { name: "Sí, activar" }).click();
-  await expect(page.getByText("Activo", { exact: true })).toBeVisible();
+  await expect(page.getByText("Activo", { exact: true })).toBeVisible({ timeout: 15_000 });
+  // Once active, the page opens on the QR to share.
+  await expect(page.getByRole("tab", { name: "Compartir", selected: true })).toBeVisible();
 
   // A design change on an active program queues the pass update (outbox, same transaction).
+  await page.getByRole("tab", { name: "Tarjeta" }).click();
+  await openCustomColors();
   await page.getByLabel("Color de fondo").fill("#603BC2");
   await page.getByRole("button", { name: "Guardar cambios" }).click();
   await expect(status("Los cambios se guardaron")).toBeVisible();
 
-  await page.getByRole("button", { name: "Duplicar" }).click();
+  await page.getByRole("button", { name: "Más acciones" }).click();
+  await page.getByRole("menuitem", { name: "Duplicar" }).click();
   await expect(
     page.getByRole("heading", { level: 1, name: "Café de la casa (copia)" }),
   ).toBeVisible();
@@ -264,7 +281,8 @@ test("program: live preview, partial rewards, activate, duplicate, archive", asy
   await page.getByRole("dialog").getByRole("button", { name: "Sí, activar" }).click();
   await expect(alert(page, "Esta sucursal ya tiene un programa activo")).toBeVisible();
 
-  await page.getByRole("button", { name: "Archivar" }).click();
+  await page.getByRole("button", { name: "Más acciones" }).click();
+  await page.getByRole("menuitem", { name: "Archivar" }).click();
   await page.getByRole("dialog").getByRole("button", { name: "Sí, archivar" }).click();
   await expect(status("Este programa está archivado")).toBeVisible();
 

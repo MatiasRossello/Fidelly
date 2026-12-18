@@ -26,8 +26,11 @@ export function ConfirmDialog({
   pending,
   onConfirm,
   children,
+  open: controlledOpen,
+  onOpenChange,
 }: {
-  readonly trigger: string;
+  /** The button that opens it; leave it out to open it from elsewhere (a menu) with `open`. */
+  readonly trigger?: string;
   readonly title: string;
   readonly description: string;
   readonly confirmLabel: string;
@@ -38,21 +41,30 @@ export function ConfirmDialog({
   readonly pending: boolean;
   readonly onConfirm: () => void;
   readonly children?: ReactNode;
+  readonly open?: boolean;
+  readonly onOpenChange?: (open: boolean) => void;
 }) {
   const t = useTranslations("common");
-  const [open, setOpen] = useState(false);
+  const [ownOpen, setOwnOpen] = useState(false);
+  const open = controlledOpen ?? ownOpen;
+  const setOpen = (next: boolean) => {
+    setOwnOpen(next);
+    onOpenChange?.(next);
+  };
   return (
     <Dialog open={open} onOpenChange={setOpen}>
-      <DialogTrigger asChild>
-        <Button
-          type="button"
-          variant={triggerVariant ?? (destructive ? "destructive" : "outline")}
-          className={triggerClassName}
-          disabled={pending}
-        >
-          {trigger}
-        </Button>
-      </DialogTrigger>
+      {trigger === undefined ? null : (
+        <DialogTrigger asChild>
+          <Button
+            type="button"
+            variant={triggerVariant ?? (destructive ? "destructive" : "outline")}
+            className={triggerClassName}
+            disabled={pending}
+          >
+            {trigger}
+          </Button>
+        </DialogTrigger>
+      )}
       <DialogContent closeLabel={t("close")}>
         <DialogHeader>
           <DialogTitle>{title}</DialogTitle>

@@ -608,13 +608,14 @@
       "linkLabel": "Link de alta",
       "copy": "Copiar link",
       "copied": "Link copiado.",
-      "downloadPng": "Descargar PNG",
-      "downloadSvg": "Descargar SVG",
-      "print": "Versión para imprimir",
+      "downloadPng": "Imagen PNG",
+      "downloadSvg": "Vector SVG (imprenta)",
+      "print": "Imprimir",
       "fileName": "qr-alta-{program}",
-      "notActive": "Este programa todavía no está activo: el QR muestra un aviso hasta que lo actives.",
+      "notActive": "Activá el programa para que este QR funcione.",
       "printTitle": "QR para imprimir",
-      "printNow": "Imprimir"
+      "printNow": "Imprimir",
+      "download": "Descargar"
     },
     "overview": {
       "title": "Tus sucursales en el mapa",
@@ -650,7 +651,6 @@
   },
   "programs": {
     "new": "Nuevo programa",
-    "newHint": "El programa se crea como borrador. Cuando esté listo, activalo para que los clientes puedan sumarse.",
     "backToList": "Programas",
     "detailTitle": "Programa",
     "created": "El programa se creó como borrador.",
@@ -677,18 +677,24 @@
       "archiveBody": "No se puede deshacer. Las tarjetas en curso siguen funcionando hasta completarse, pero no se suman clientes nuevos.",
       "archiveConfirm": "Sí, archivar",
       "duplicate": "Duplicar",
-      "copyName": "{name} (copia)"
+      "copyName": "{name} (copia)",
+      "share": "Compartir",
+      "more": "Más acciones"
     },
     "images": {
-      "title": "Imágenes de la tarjeta",
       "logo": {
-        "label": "Logo del programa",
-        "hint": "PNG, hasta 1 MB. Si no subís uno, se usa el logo del comercio."
+        "short": "Logo",
+        "add": "Agregar logo",
+        "change": "Cambiar logo",
+        "remove": "Quitar logo"
       },
       "cover": {
-        "label": "Imagen de portada (opcional)",
-        "hint": "PNG apaisado, hasta 1 MB. Se ve en la tarjeta de Android y en la vista previa."
-      }
+        "short": "Portada",
+        "add": "Agregar portada",
+        "change": "Cambiar portada",
+        "remove": "Quitar portada"
+      },
+      "hint": "PNG, hasta 1 MB. Sin logo propio, se usa el del comercio."
     },
     "preview": {
       "stamps": "Sellos",
@@ -703,16 +709,12 @@
       "pickStampWith": "Sello {stamp}: {reward}. Editar premio parcial"
     },
     "editor": {
-      "detailsTitle": "Datos del programa",
       "branch": "Sucursal",
       "name": "Nombre del programa",
       "stampsRequired": "Sellos para el premio",
-      "stampsHint": "Entre {min} y {max}.",
       "minMinutes": "Minutos mínimos entre sellos",
       "minMinutesHint": "Evita sumar dos sellos seguidos por error. Recomendado: 10.",
       "reward": "Premio",
-      "rewardHint": "Por ejemplo: un café gratis.",
-      "designTitle": "Diseño de la tarjeta",
       "backgroundColor": "Color de fondo",
       "foregroundColor": "Color del texto",
       "labelColor": "Color de las etiquetas",
@@ -745,11 +747,10 @@
       "proximityNeedsLocation": "Para activarlo, primero confirmá la ubicación de la sucursal en el mapa (Ajustes → Sucursales).",
       "proximityText": "Texto del aviso",
       "proximityTextHint": "{count, plural, one {Queda # carácter} other {Quedan # caracteres}}.",
-      "termsTitle": "Términos y condiciones",
       "terms": "Términos y condiciones",
       "termsHint": "Texto corto que se ve al dorso de la tarjeta.",
       "previewTitle": "Vista previa",
-      "previewHint": "Así se ve la tarjeta, con 3 sellos de ejemplo. Tocá un casillero para ponerle un premio parcial.",
+      "previewHint": "Tocá un casillero para sumar un premio en el camino.",
       "create": "Crear programa",
       "save": "Guardar cambios",
       "saved": "Los cambios se guardaron.",
@@ -763,15 +764,8 @@
         "terms": "Hasta 2000 caracteres.",
         "milestones": "Revisá los premios parciales: cada uno en un sello distinto y antes del último."
       },
-      "detailsDescription": "Cómo se llama el programa y en qué sucursal funciona.",
-      "rewardsTitle": "Premios",
-      "rewardsDescription": "El premio final y, si querés, premios en el camino para que el cliente vuelva antes.",
-      "milestonesTitle": "Premios parciales",
-      "milestonesHint": "Hasta {max}. Tocá un casillero en la vista previa o agregalos desde acá.",
-      "milestonesEmpty": "Todavía no hay premios parciales. Por ejemplo: 10 % off en la quinta visita.",
+      "milestonesTitle": "Premios en el camino",
       "milestoneItem": "Sello {stamp}",
-      "addMilestone": "Agregar premio parcial",
-      "milestonesFull": "Ya tenés {max} premios parciales, el máximo.",
       "editMilestone": "Editar el premio del sello {stamp}",
       "removeMilestone": "Quitar el premio del sello {stamp}",
       "milestoneDialog": {
@@ -789,16 +783,35 @@
         "remove": "Quitar",
         "cancel": "Cancelar"
       },
-      "designDescription": "El ícono del sello y los colores de la tarjeta en la wallet.",
       "changeIcon": "Tocá para cambiarlo",
       "iconsDone": "Listo",
-      "proximityDescription": "Un aviso en el teléfono del cliente cuando pasa cerca de la sucursal.",
       "rulesTitle": "Reglas y condiciones",
-      "rulesDescription": "Cada cuánto se puede sumar un sello y la letra chica del dorso.",
       "termsEdit": "Tocá para editar",
       "termsEmpty": "Sin términos todavía.",
       "defaultTerms": "Válido solo en esta sucursal. Se suma un sello por visita. Los sellos no vencen y no se canjean por dinero. Los premios se entregan al llegar al sello indicado y no son acumulables con otras promociones.",
-      "previewHintReadOnly": "Así se ve la tarjeta, con 3 sellos de ejemplo."
+      "namePlaceholder": "Ej.: Diez cafés",
+      "rewardPlaceholder": "Ej.: un café gratis",
+      "stampsLess": "Un sello menos",
+      "stampsMore": "Un sello más",
+      "colors": "Colores",
+      "styleTitle": "Estilo",
+      "styles": {
+        "violet": "Violeta",
+        "plum": "Ciruela",
+        "butter": "Manteca",
+        "cream": "Crema",
+        "forest": "Bosque",
+        "ocean": "Océano",
+        "custom": "Personalizado"
+      },
+      "tabs": {
+        "label": "Secciones del programa",
+        "card": "Tarjeta",
+        "share": "Compartir",
+        "options": "Opciones"
+      },
+      "unsaved": "Cambios sin guardar",
+      "discard": "Descartar"
     },
     "archivedBranchesTitle": "Programas de sucursales archivadas",
     "milestonesCount": "{count, plural, one {# premio parcial} other {# premios parciales}}"

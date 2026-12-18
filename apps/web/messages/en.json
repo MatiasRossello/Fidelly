@@ -608,13 +608,14 @@
       "linkLabel": "Sign-up link",
       "copy": "Copy link",
       "copied": "Link copied.",
-      "downloadPng": "Download PNG",
-      "downloadSvg": "Download SVG",
-      "print": "Printable version",
+      "downloadPng": "PNG image",
+      "downloadSvg": "SVG vector (print shop)",
+      "print": "Print",
       "fileName": "signup-qr-{program}",
-      "notActive": "This program is not active yet: the QR shows a notice until you activate it.",
+      "notActive": "Activate the program so this QR works.",
       "printTitle": "Printable QR",
-      "printNow": "Print"
+      "printNow": "Print",
+      "download": "Download"
     },
     "overview": {
       "title": "Your branches on the map",
@@ -650,7 +651,6 @@
   },
   "programs": {
     "new": "New program",
-    "newHint": "The program starts as a draft. When it's ready, activate it so customers can join.",
     "backToList": "Programs",
     "detailTitle": "Program",
     "created": "The program was created as a draft.",
@@ -677,18 +677,24 @@
       "archiveBody": "This can't be undone. Cards in progress keep working until they're complete, but no new customers join.",
       "archiveConfirm": "Yes, archive",
       "duplicate": "Duplicate",
-      "copyName": "{name} (copy)"
+      "copyName": "{name} (copy)",
+      "share": "Share",
+      "more": "More actions"
     },
     "images": {
-      "title": "Card images",
       "logo": {
-        "label": "Program logo",
-        "hint": "PNG, up to 1 MB. Without one, the business logo is used."
+        "short": "Logo",
+        "add": "Add logo",
+        "change": "Change logo",
+        "remove": "Remove logo"
       },
       "cover": {
-        "label": "Cover image (optional)",
-        "hint": "Landscape PNG, up to 1 MB. Shown on the Android card and in the preview."
-      }
+        "short": "Cover",
+        "add": "Add cover",
+        "change": "Change cover",
+        "remove": "Remove cover"
+      },
+      "hint": "PNG, up to 1 MB. Without its own logo, the business logo is used."
     },
     "preview": {
       "stamps": "Stamps",
@@ -703,16 +709,12 @@
       "pickStampWith": "Stamp {stamp}: {reward}. Edit partial reward"
     },
     "editor": {
-      "detailsTitle": "Program details",
       "branch": "Branch",
       "name": "Program name",
       "stampsRequired": "Stamps for the reward",
-      "stampsHint": "Between {min} and {max}.",
       "minMinutes": "Minimum minutes between stamps",
       "minMinutesHint": "Avoids adding two stamps in a row by mistake. Recommended: 10.",
       "reward": "Reward",
-      "rewardHint": "For example: a free coffee.",
-      "designTitle": "Card design",
       "backgroundColor": "Background colour",
       "foregroundColor": "Text colour",
       "labelColor": "Label colour",
@@ -745,11 +747,10 @@
       "proximityNeedsLocation": "To turn it on, first confirm the branch location on the map (Settings → Branches).",
       "proximityText": "Notice text",
       "proximityTextHint": "{count, plural, one {# character left} other {# characters left}}.",
-      "termsTitle": "Terms and conditions",
       "terms": "Terms and conditions",
       "termsHint": "Short text shown on the back of the card.",
       "previewTitle": "Preview",
-      "previewHint": "This is how the card looks, with 3 sample stamps. Tap a stamp to give it a partial reward.",
+      "previewHint": "Tap a box to add a reward along the way.",
       "create": "Create program",
       "save": "Save changes",
       "saved": "Your changes were saved.",
@@ -763,15 +764,8 @@
         "terms": "Up to 2000 characters.",
         "milestones": "Check the partial rewards: each on a different stamp, before the last one."
       },
-      "detailsDescription": "What the program is called and which branch it runs in.",
-      "rewardsTitle": "Rewards",
-      "rewardsDescription": "The final reward and, if you like, rewards along the way so customers come back sooner.",
-      "milestonesTitle": "Partial rewards",
-      "milestonesHint": "Up to {max}. Tap a stamp on the preview or add them here.",
-      "milestonesEmpty": "No partial rewards yet. For example: 10% off on the fifth visit.",
+      "milestonesTitle": "Rewards along the way",
       "milestoneItem": "Stamp {stamp}",
-      "addMilestone": "Add partial reward",
-      "milestonesFull": "You already have {max} partial rewards, the maximum.",
       "editMilestone": "Edit the reward of stamp {stamp}",
       "removeMilestone": "Remove the reward of stamp {stamp}",
       "milestoneDialog": {
@@ -789,16 +783,35 @@
         "remove": "Remove",
         "cancel": "Cancel"
       },
-      "designDescription": "The stamp icon and the card colours in the wallet.",
       "changeIcon": "Tap to change it",
       "iconsDone": "Done",
-      "proximityDescription": "A notice on the customer's phone when they pass near the branch.",
       "rulesTitle": "Rules and terms",
-      "rulesDescription": "How often a stamp can be added and the fine print on the back.",
       "termsEdit": "Tap to edit",
       "termsEmpty": "No terms yet.",
       "defaultTerms": "Valid only at this branch. One stamp per visit. Stamps do not expire and cannot be exchanged for money. Rewards are given on reaching the stamp shown and cannot be combined with other offers.",
-      "previewHintReadOnly": "This is how the card looks, with 3 sample stamps."
+      "namePlaceholder": "E.g. Ten coffees",
+      "rewardPlaceholder": "E.g. a free coffee",
+      "stampsLess": "One stamp less",
+      "stampsMore": "One stamp more",
+      "colors": "Colours",
+      "styleTitle": "Style",
+      "styles": {
+        "violet": "Violet",
+        "plum": "Plum",
+        "butter": "Butter",
+        "cream": "Cream",
+        "forest": "Forest",
+        "ocean": "Ocean",
+        "custom": "Custom"
+      },
+      "tabs": {
+        "label": "Program sections",
+        "card": "Card",
+        "share": "Share",
+        "options": "Options"
+      },
+      "unsaved": "Unsaved changes",
+      "discard": "Discard"
     },
     "archivedBranchesTitle": "Programs of archived branches",
     "milestonesCount": "{count, plural, one {# partial reward} other {# partial rewards}}"
