@@ -39,6 +39,8 @@ export async function preparePassImages(ctx: AuthedContext, program: Program): P
         milestones: program.milestones.map((milestone) => milestone.stamp),
         backgroundColor,
         foregroundColor,
+        gradient: program.design.gradient,
+        stampIcon: program.design.stampIcon,
       },
       3,
     );

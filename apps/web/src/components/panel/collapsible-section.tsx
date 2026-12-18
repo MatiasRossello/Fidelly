@@ -1,16 +1,8 @@
 "use client";
 
 import { ChevronDown } from "lucide-react";
-import { useEffect, useState, useSyncExternalStore, type ReactNode } from "react";
-
-const DESKTOP = "(min-width: 64rem)";
-function subscribeDesktop(onChange: () => void) {
-  const query = window.matchMedia(DESKTOP);
-  query.addEventListener("change", onChange);
-  return () => {
-    query.removeEventListener("change", onChange);
-  };
-}
+import { useEffect, useState, type ReactNode } from "react";
+import { useDesktop } from "@/components/use-desktop";
 
 /**
  * A panel card whose body folds on phones (tap the title) and always shows from lg up. A link
@@ -31,11 +23,7 @@ export function CollapsibleSection({
 }) {
   const [open, setOpen] = useState(false);
   // From lg up the body always shows, so the title is a plain heading, not a toggle.
-  const desktop = useSyncExternalStore(
-    subscribeDesktop,
-    () => window.matchMedia(DESKTOP).matches,
-    () => false,
-  );
+  const desktop = useDesktop();
   useEffect(() => {
     const openOnHash = () => {
       if (window.location.hash === `#${id}`) setOpen(true);

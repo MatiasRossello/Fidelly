@@ -148,6 +148,20 @@ describe("pass.json of a store card", () => {
 });
 
 describe("progress strip", () => {
+  it("paints the background plain, or blended when the program has a gradient (ADR 0014)", () => {
+    expect(stripSvg(strip)).not.toContain("linearGradient");
+    const blended = stripSvg({
+      ...strip,
+      gradient: {
+        from: hexColorSchema.parse("#603BC2"),
+        to: hexColorSchema.parse("#1D4E89"),
+      },
+    });
+    expect(blended).toContain('<stop offset="0" stop-color="#603BC2"/>');
+    expect(blended).toContain('<stop offset="1" stop-color="#1D4E89"/>');
+    expect(blended).toContain('fill="url(#g)"');
+  });
+
   it("draws one circle per stamp and fills as many as earned", () => {
     const svg = stripSvg(strip);
     expect(svg.match(/<circle/g)).toHaveLength(10);

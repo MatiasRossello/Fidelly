@@ -152,6 +152,8 @@ async function signedPass(
       milestones: content.program.milestones.map((milestone) => milestone.stamp),
       backgroundColor: content.program.design.backgroundColor,
       foregroundColor: content.program.design.foregroundColor,
+      gradient: content.program.design.gradient,
+      stampIcon: content.program.design.stampIcon,
     },
     renderer: deps.renderer,
   });

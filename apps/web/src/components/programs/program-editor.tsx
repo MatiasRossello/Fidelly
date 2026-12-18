@@ -1,10 +1,18 @@
 "use client";
 
-import { programDetailsSchema, PROXIMITY_TEXT_MAX } from "@fidelly/domain";
+import { programDetailsSchema, PROXIMITY_TEXT_MAX, type LogoStyle } from "@fidelly/domain";
 import { Button } from "@fidelly/ui/components/button";
 import { Label } from "@fidelly/ui/components/label";
 import { Switch } from "@fidelly/ui/components/switch";
-import { IdCard, QrCode, SlidersHorizontal } from "lucide-react";
+import {
+  FileText,
+  IdCard,
+  Image as ImageIcon,
+  MapPin,
+  QrCode,
+  SlidersHorizontal,
+  Timer,
+} from "lucide-react";
 import { useAction } from "next-safe-action/hooks";
 import { useSearchParams } from "next/navigation";
 import { useTranslations } from "next-intl";
@@ -18,6 +26,8 @@ import { createProgramAction, updateProgramAction } from "@/server/actions/progr
 import { CardPreview } from "./card-preview";
 import { toInput, type BranchOption, type EditorValues } from "./editor-values";
 import { MilestoneDialog, MilestoneList, type MilestoneTarget } from "./milestones";
+import { OptionsList } from "./options-list";
+import { CoverEditor, PassLogoEditor, type ProgramImagesInput } from "./program-images";
 import { programViewOf, showProgramView, type ProgramView } from "./program-views";
 import { StampIconPicker } from "./stamp-icon-picker";
 import { StampStepper } from "./stamp-stepper";
@@ -28,17 +38,17 @@ import { panelId, tabId, ViewTabs, type ViewTab } from "./view-tabs";
 const FORM_ID = "program-form";
 /** Fields that live in the "Opciones" tab; any other error belongs to "Tarjeta". */
 const OPTION_FIELDS = ["proximity", "minMinutesBetweenStamps", "terms"];
+/** The "Opciones" row each of those fields lives in. */
+const OPTION_ROWS: Record<string, string> = {
+  proximity: "proximity",
+  minMinutesBetweenStamps: "rules",
+  terms: "terms",
+};
 
-function Group({ title, children }: { readonly title: string; readonly children: ReactNode }) {
-  const id = useId();
-  return (
-    <section aria-labelledby={id} className="grid gap-4">
-      <h2 id={id} className="text-base font-extrabold">
-        {title}
-      </h2>
-      {children}
-    </section>
-  );
+function optionWithIssue(issues: ReadonlyMap<string, string>): string | null {
+  const key = [...issues.keys()].find((path) => OPTION_FIELDS.some((f) => path.startsWith(f)));
+  const field = OPTION_FIELDS.find((f) => key?.startsWith(f));
+  return field ? (OPTION_ROWS[field] ?? null) : null;
 }
 
 function Toggle({
@@ -102,9 +112,10 @@ function Panel({
 }
 
 /**
- * Program editor (CLAUDE.md §2.2 and §7.4), in tabs: "Tarjeta" (the card, edited while looking
- * at it), "Compartir" (the sign-up QR) and "Opciones" (what is rarely changed). Partial rewards
- * are picked on the live preview (ADR 0011). A bar to save shows only when something changed.
+ * Program editor (CLAUDE.md §2.2 and §7.4), in tabs: "Tarjeta" (the pass in an iPhone, edited by
+ * tapping it: logo, reward and partial rewards on the stamps, ADR 0011; the rest in short rows
+ * beside it), "Compartir" (the sign-up QR) and "Opciones" (rarely changed settings, one sheet
+ * each). A bar to save shows only when something changed.
  */
 export function ProgramEditor({
   programId,
@@ -113,25 +124,30 @@ export function ProgramEditor({
   initial,
   businessName,
   logoUrl,
-  coverUrl,
   readOnly,
   share,
   images,
+  logoStyle = null,
 }: {
   readonly programId: string | null;
   readonly branches: readonly BranchOption[];
   readonly initialBranchId: string;
   readonly initial: EditorValues;
   readonly businessName: string;
+  /** What the pass shows: the program's logo or else the business one. */
   readonly logoUrl: string | null;
-  readonly coverUrl: string | null;
   readonly readOnly: boolean;
   /** The "Compartir" tab; left out for a program not created yet or archived. */
   readonly share?: ReactNode;
-  /** Logo and cover tiles; left out for a program not created yet. */
-  readonly images?: ReactNode;
+  /** The program's own images; left out for a program not created yet or archived. */
+  readonly images?: ProgramImagesInput;
+  /** The "Del logo" colours (ADR 0014); null when there is no logo to read. */
+  readonly logoStyle?: LogoStyle | null;
 }) {
   const t = useTranslations("programs.editor");
+  const o = useTranslations("programs.editor.options");
+  const rewardErrorId = useId();
+  const [openOption, setOpenOption] = useState<string | null>(null);
   const router = useRouter();
   const branchSelectId = useId();
   const requested = programViewOf(useSearchParams().get("vista"));
@@ -185,6 +201,7 @@ export function ProgramEditor({
   const set = (patch: Partial<EditorValues>) => {
     setValues((current) => ({ ...current, ...patch }));
   };
+  const rewardError = error("rewardDescription", "reward");
   const stamps = Number(values.stampsRequired);
   const stampsRequired = Number.isInteger(stamps) ? stamps : 0;
 
@@ -209,6 +226,7 @@ export function ProgramEditor({
               (key) => !OPTION_FIELDS.some((field) => key.startsWith(field)),
             );
             showProgramView(onCard ? "tarjeta" : "opciones");
+            if (!onCard) setOpenOption(optionWithIssue(found));
             return;
           }
           submitted.current = values;
@@ -219,26 +237,42 @@ export function ProgramEditor({
         <Panel
           view="tarjeta"
           current={view}
-          className="grid items-start gap-8 lg:grid-cols-[minmax(0,22rem)_minmax(0,1fr)]"
+          className="grid grid-cols-[minmax(0,1fr)] items-start gap-8 lg:grid-cols-[auto_minmax(0,1fr)] lg:gap-12"
         >
-          <aside
-            aria-labelledby="preview-title"
-            className="grid gap-3 rounded-3xl bg-primary-soft p-4 text-primary-soft-foreground sm:p-5 lg:sticky lg:top-6"
-          >
+          <aside aria-labelledby="preview-title" className="grid gap-3 lg:sticky lg:top-6">
             <h2 id="preview-title" className="sr-only">
               {t("previewTitle")}
             </h2>
             <CardPreview
               data={{
                 businessName,
-                programName: values.name,
                 stampsRequired,
                 rewardDescription: values.rewardDescription,
                 milestones: values.milestones,
                 design: values.design,
                 logoUrl,
-                coverUrl,
               }}
+              logo={
+                images ? (
+                  <PassLogoEditor
+                    images={images}
+                    logoUrl={logoUrl}
+                    alt={t("logoAlt", { name: businessName })}
+                  />
+                ) : undefined
+              }
+              reward={
+                readOnly
+                  ? undefined
+                  : {
+                      placeholder: t("rewardPlaceholder"),
+                      invalid: rewardError !== null,
+                      describedBy: rewardError ? rewardErrorId : undefined,
+                      onChange: (rewardDescription) => {
+                        set({ rewardDescription });
+                      },
+                    }
+              }
               onPickStamp={
                 readOnly
                   ? undefined
@@ -247,155 +281,190 @@ export function ProgramEditor({
                     }
               }
             />
-            {readOnly ? null : <p className="text-center text-sm">{t("previewHint")}</p>}
+            {rewardError ? (
+              <p id={rewardErrorId} className="text-center text-sm font-medium text-destructive">
+                {rewardError}
+              </p>
+            ) : null}
+            {readOnly ? null : (
+              <p className="text-center text-sm text-muted-foreground">{t("previewHint")}</p>
+            )}
           </aside>
 
           <fieldset
             disabled={readOnly}
-            className="grid min-w-0 gap-8 [&_input]:scroll-mb-44 [&_textarea]:scroll-mb-44"
+            className="grid min-w-0 content-start gap-6 [&_input]:scroll-mb-44 [&_textarea]:scroll-mb-44"
           >
-            <div className="grid gap-5">
-              {isNew ? (
-                <div className="grid gap-1.5">
-                  <Label htmlFor={branchSelectId}>{t("branch")}</Label>
-                  <Choice
-                    id={branchSelectId}
-                    value={branchId}
-                    onValueChange={setBranchId}
-                    options={branches.map((option) => ({ value: option.id, label: option.name }))}
-                  />
-                </div>
-              ) : null}
-              <Field
-                name="name"
-                label={t("name")}
-                placeholder={t("namePlaceholder")}
-                value={values.name}
-                maxLength={60}
-                required
-                onChange={(event) => {
-                  set({ name: event.target.value });
-                }}
-                error={error("name", "name")}
-              />
-              <Field
-                name="rewardDescription"
-                label={t("reward")}
-                placeholder={t("rewardPlaceholder")}
-                value={values.rewardDescription}
-                maxLength={120}
-                required
-                onChange={(event) => {
-                  set({ rewardDescription: event.target.value });
-                }}
-                error={error("rewardDescription", "reward")}
-              />
-              <StampStepper
-                value={values.stampsRequired}
-                disabled={readOnly}
-                error={error("stampsRequired", "stamps")}
-                onChange={(stampsRequired) => {
-                  set({ stampsRequired });
-                }}
-              />
-              {values.milestones.length > 0 || hasIssueUnder(issues, "milestones") ? (
-                <MilestoneList
-                  milestones={values.milestones}
-                  readOnly={readOnly}
-                  error={error("milestones", "milestones")}
-                  onEdit={setMilestoneTarget}
-                  onChange={(milestones) => {
-                    set({ milestones });
-                  }}
+            {isNew ? (
+              <div className="grid gap-1.5">
+                <Label htmlFor={branchSelectId}>{t("branch")}</Label>
+                <Choice
+                  id={branchSelectId}
+                  value={branchId}
+                  onValueChange={setBranchId}
+                  options={branches.map((option) => ({ value: option.id, label: option.name }))}
                 />
-              ) : null}
-            </div>
-
-            <Group title={t("styleTitle")}>
-              <StylePicker
-                design={values.design}
-                version={colorsVersion}
-                errors={{
-                  backgroundColor: error("design.backgroundColor", "color"),
-                  foregroundColor: error("design.foregroundColor", "color"),
-                  labelColor: error("design.labelColor", "color"),
-                }}
-                onChange={(patch, fromSet) => {
-                  setValues((current) => ({ ...current, design: { ...current.design, ...patch } }));
-                  if (fromSet) setColorsVersion((version) => version + 1);
+              </div>
+            ) : null}
+            <Field
+              name="name"
+              label={t("name")}
+              hint={t("nameHint")}
+              placeholder={t("namePlaceholder")}
+              value={values.name}
+              maxLength={60}
+              required
+              onChange={(event) => {
+                set({ name: event.target.value });
+              }}
+              error={error("name", "name")}
+            />
+            <StampStepper
+              value={values.stampsRequired}
+              disabled={readOnly}
+              error={error("stampsRequired", "stamps")}
+              onChange={(stampsRequired) => {
+                set({ stampsRequired });
+              }}
+            />
+            {values.milestones.length > 0 || hasIssueUnder(issues, "milestones") ? (
+              <MilestoneList
+                milestones={values.milestones}
+                readOnly={readOnly}
+                error={error("milestones", "milestones")}
+                onEdit={setMilestoneTarget}
+                onChange={(milestones) => {
+                  set({ milestones });
                 }}
               />
-              <StampIconPicker
-                value={values.design.stampIcon}
-                onChange={(stampIcon) => {
-                  setValues((current) => ({
-                    ...current,
-                    design: { ...current.design, stampIcon },
-                  }));
-                }}
-              />
-              {images}
-            </Group>
+            ) : null}
+            <StylePicker
+              design={values.design}
+              logoStyle={logoStyle}
+              version={colorsVersion}
+              errors={{
+                backgroundColor: error("design.backgroundColor", "color"),
+                foregroundColor: error("design.foregroundColor", "color"),
+                labelColor: error("design.labelColor", "color"),
+                gradient: error("design.gradient", "color"),
+              }}
+              onChange={(patch, fromSet) => {
+                setValues((current) => ({ ...current, design: { ...current.design, ...patch } }));
+                if (fromSet) setColorsVersion((version) => version + 1);
+              }}
+            />
+            <StampIconPicker
+              value={values.design.stampIcon}
+              onChange={(stampIcon) => {
+                setValues((current) => ({
+                  ...current,
+                  design: { ...current.design, stampIcon },
+                }));
+              }}
+            />
           </fieldset>
         </Panel>
 
         <Panel view="opciones" current={view}>
-          <fieldset
-            disabled={readOnly}
-            className="grid max-w-2xl gap-8 [&_input]:scroll-mb-44 [&_textarea]:scroll-mb-44"
-          >
-            <Group title={t("proximityTitle")}>
-              <Toggle
-                label={t("proximityEnabled")}
-                checked={values.proximity.enabled && locationConfirmed}
-                disabled={!locationConfirmed}
-                description={locationConfirmed ? t("proximityHint") : t("proximityNeedsLocation")}
-                onChange={(enabled) => {
-                  set({ proximity: { ...values.proximity, enabled } });
-                }}
-              />
-              {values.proximity.enabled && locationConfirmed ? (
-                <Field
-                  name="proximityText"
-                  label={t("proximityText")}
-                  hint={t("proximityTextHint", {
-                    count: PROXIMITY_TEXT_MAX - values.proximity.text.length,
-                  })}
-                  value={values.proximity.text}
-                  maxLength={PROXIMITY_TEXT_MAX}
-                  onChange={(event) => {
-                    set({ proximity: { ...values.proximity, text: event.target.value } });
-                  }}
-                  error={error("proximity", "proximityText")}
-                />
-              ) : null}
-            </Group>
-            <Group title={t("rulesTitle")}>
-              <Field
-                name="minMinutesBetweenStamps"
-                type="number"
-                inputMode="numeric"
-                min={0}
-                max={1440}
-                label={t("minMinutes")}
-                hint={t("minMinutesHint")}
-                value={values.minMinutesBetweenStamps}
-                onChange={(event) => {
-                  set({ minMinutesBetweenStamps: event.target.value });
-                }}
-                error={error("minMinutesBetweenStamps", "minMinutes")}
-                className="sm:max-w-60"
-              />
-              <TermsField
-                value={values.terms}
-                readOnly={readOnly}
-                error={error("terms", "terms")}
-                onChange={(terms) => {
-                  set({ terms });
-                }}
-              />
-            </Group>
-          </fieldset>
+          <OptionsList
+            readOnly={readOnly}
+            open={openOption}
+            onOpenChange={setOpenOption}
+            items={[
+              {
+                id: "proximity",
+                icon: MapPin,
+                title: o("proximity"),
+                summary:
+                  values.proximity.enabled && locationConfirmed
+                    ? `${o("on")} · ${values.proximity.text}`
+                    : o("off"),
+                error: error("proximity", "proximityText"),
+                content: (
+                  <>
+                    <Toggle
+                      label={t("proximityEnabled")}
+                      checked={values.proximity.enabled && locationConfirmed}
+                      disabled={!locationConfirmed}
+                      description={
+                        locationConfirmed ? t("proximityHint") : t("proximityNeedsLocation")
+                      }
+                      onChange={(enabled) => {
+                        set({ proximity: { ...values.proximity, enabled } });
+                      }}
+                    />
+                    {values.proximity.enabled && locationConfirmed ? (
+                      <Field
+                        name="proximityText"
+                        label={t("proximityText")}
+                        hint={t("proximityTextHint", {
+                          count: PROXIMITY_TEXT_MAX - values.proximity.text.length,
+                        })}
+                        value={values.proximity.text}
+                        maxLength={PROXIMITY_TEXT_MAX}
+                        onChange={(event) => {
+                          set({ proximity: { ...values.proximity, text: event.target.value } });
+                        }}
+                        error={error("proximity", "proximityText")}
+                      />
+                    ) : null}
+                  </>
+                ),
+              },
+              {
+                id: "rules",
+                icon: Timer,
+                title: o("rules"),
+                summary: o("minutes", { count: Number(values.minMinutesBetweenStamps) || 0 }),
+                error: error("minMinutesBetweenStamps", "minMinutes"),
+                content: (
+                  <Field
+                    name="minMinutesBetweenStamps"
+                    type="number"
+                    inputMode="numeric"
+                    min={0}
+                    max={1440}
+                    label={t("minMinutes")}
+                    hint={t("minMinutesHint")}
+                    value={values.minMinutesBetweenStamps}
+                    onChange={(event) => {
+                      set({ minMinutesBetweenStamps: event.target.value });
+                    }}
+                    error={error("minMinutesBetweenStamps", "minMinutes")}
+                  />
+                ),
+              },
+              {
+                id: "terms",
+                icon: FileText,
+                title: o("terms"),
+                summary: values.terms.trim().split("\n")[0] || t("termsEmpty"),
+                error: error("terms", "terms"),
+                content: (
+                  <TermsField
+                    value={values.terms}
+                    readOnly={readOnly}
+                    error={error("terms", "terms")}
+                    onChange={(terms) => {
+                      set({ terms });
+                    }}
+                  />
+                ),
+              },
+              ...(images
+                ? [
+                    {
+                      id: "cover",
+                      icon: ImageIcon,
+                      title: o("cover"),
+                      summary: images.coverUrl ? o("coverSome") : o("coverNone"),
+                      error: null,
+                      content: <CoverEditor images={images} />,
+                    },
+                  ]
+                : []),
+            ]}
+          />
         </Panel>
       </form>
 

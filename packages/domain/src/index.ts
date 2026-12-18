@@ -16,6 +16,7 @@ export * from "./branch/presence";
 export * from "./branch/branch";
 export * from "./branch/branch-use-cases";
 export * from "./program/program";
+export * from "./program/logo-palette";
 export * from "./program/program-use-cases";
 export * from "./ports/business-repository";
 export * from "./ports/branch-repository";

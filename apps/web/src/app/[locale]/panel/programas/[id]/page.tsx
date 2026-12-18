@@ -7,11 +7,11 @@ import { BackLink } from "@/components/panel/back-link";
 import { ActivateButton, ProgramActions } from "@/components/programs/program-actions";
 import { editorValuesOf } from "@/components/programs/editor-values";
 import { ProgramEditor } from "@/components/programs/program-editor";
-import { ProgramImages } from "@/components/programs/program-images";
 import { StatusBadge } from "@/components/programs/status-badge";
 import { assetUrl } from "@/lib/assets";
 import { paths, programPrintPath } from "@/lib/paths";
 import { requireOwner } from "@/server/auth/guards";
+import { logoStyleOf } from "@/server/logo-style";
 import { loadBranch, loadProgram } from "@/server/panel-data";
 import { signupLinkOf } from "@/server/signup-link";
 
@@ -39,6 +39,7 @@ export default async function ProgramPage({ params, searchParams }: Props) {
     : await signupLinkOf(owner, program.id, localeSchema.parse(await getLocale()));
   const { business } = owner;
   const logoPath = program.images.logoPath ?? business.logoPath;
+  const logoStyle = archived ? null : await logoStyleOf(logoPath);
   return (
     <div className="grid gap-6">
       <BackLink href={paths.programs}>{t("backToList")}</BackLink>
@@ -68,17 +69,16 @@ export default async function ProgramPage({ params, searchParams }: Props) {
         initial={editorValuesOf(program)}
         businessName={business.name}
         logoUrl={logoPath ? assetUrl(logoPath) : null}
-        coverUrl={program.images.coverPath ? assetUrl(program.images.coverPath) : null}
         readOnly={archived}
+        logoStyle={logoStyle}
         images={
-          archived ? undefined : (
-            <ProgramImages
-              programId={program.id}
-              logoUrl={program.images.logoPath ? assetUrl(program.images.logoPath) : null}
-              coverUrl={program.images.coverPath ? assetUrl(program.images.coverPath) : null}
-              disabled={false}
-            />
-          )
+          archived
+            ? undefined
+            : {
+                programId: program.id,
+                ownLogoUrl: program.images.logoPath ? assetUrl(program.images.logoPath) : null,
+                coverUrl: program.images.coverPath ? assetUrl(program.images.coverPath) : null,
+              }
         }
         share={
           signup ? (

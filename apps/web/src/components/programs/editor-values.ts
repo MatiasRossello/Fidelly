@@ -12,6 +12,8 @@ export interface EditorValues {
     foregroundColor: string;
     labelColor: string;
     stampIcon: StampIcon;
+    /** Stamp strip gradient (ADR 0014); null paints it in the background colour. */
+    gradient: { from: string; to: string } | null;
   };
   proximity: { enabled: boolean; text: string };
   minMinutesBetweenStamps: string;
@@ -29,7 +31,10 @@ export function editorValuesOf(details: ProgramDetails): EditorValues {
     ...details,
     stampsRequired: String(details.stampsRequired),
     milestones: details.milestones.map((milestone) => ({ ...milestone })),
-    design: { ...details.design },
+    design: {
+      ...details.design,
+      gradient: details.design.gradient ? { ...details.design.gradient } : null,
+    },
     proximity: { ...details.proximity },
     minMinutesBetweenStamps: String(details.minMinutesBetweenStamps),
   };

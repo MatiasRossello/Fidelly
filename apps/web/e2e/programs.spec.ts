@@ -69,6 +69,12 @@ test("the stamp counter and a colour set change the preview; the save bar comes 
   await page.locator("label").filter({ has: plum }).click();
   await expect(plum).toBeChecked();
   await expect(preview()).toHaveCSS("background-color", "rgb(36, 29, 50)");
+  // Nothing wider than the screen: the colours and icons scroll sideways inside their rows.
+  expect(
+    await page.evaluate(
+      () => document.documentElement.scrollWidth - document.documentElement.clientWidth,
+    ),
+  ).toBeLessThanOrEqual(0);
   await saveBar().click();
   await expect(
     page.getByRole("status").filter({ hasText: "Los cambios se guardaron" }),
@@ -90,9 +96,39 @@ test("the tabs work with the keyboard and stay in the URL", async () => {
   await expect(page.getByRole("tab", { name: "Opciones", selected: true })).toBeVisible();
   await page.reload();
   await expect(page.getByRole("tab", { name: "Opciones", selected: true })).toBeVisible();
-  await expect(
-    page.getByRole("switch", { name: "Avisar cuando el cliente pase cerca" }),
-  ).toBeVisible();
+  await expect(page.getByRole("button", { name: /Tiempo entre sellos/ })).toContainText("10 min");
+});
+
+test("the reward is typed on the card and the stamps open the partial reward", async () => {
+  await page.goto(programUrl);
+  const reward = preview().getByLabel("Premio", { exact: true });
+  await reward.fill("Una medialuna");
+  await reward.press("Enter");
+  await expect(reward).not.toBeFocused();
+  await expect(saveBar()).toBeVisible();
+  await preview().getByRole("button", { name: "Sello 4: agregar un premio parcial" }).click();
+  await expect(page.getByRole("dialog", { name: "Premio en el sello 4" })).toBeVisible();
+  await page.keyboard.press("Escape");
+  await page.getByRole("button", { name: "Descartar" }).click();
+  await expect(reward).toHaveValue("Un café gratis");
+});
+
+test("each option opens in its sheet; a mistake there opens it on save", async () => {
+  await page.goto(`${programUrl}?vista=opciones`);
+  await page.getByRole("button", { name: /Tiempo entre sellos/ }).click();
+  const sheet = page.getByRole("dialog", { name: "Tiempo entre sellos" });
+  await sheet.getByLabel("Minutos mínimos entre sellos").fill("5000");
+  await sheet.getByRole("button", { name: "Listo" }).click();
+  await expect(sheet).toBeHidden();
+  await saveBar().click();
+  await expect(sheet).toBeVisible();
+  await expect(sheet.getByLabel("Minutos mínimos entre sellos")).toHaveAttribute(
+    "aria-invalid",
+    "true",
+  );
+  await sheet.getByRole("button", { name: "Listo" }).click();
+  await page.getByRole("button", { name: "Descartar" }).click();
+  await expect(page.getByRole("button", { name: /Tiempo entre sellos/ })).toContainText("10 min");
 });
 
 test("every tab passes axe, in light and dark", async () => {

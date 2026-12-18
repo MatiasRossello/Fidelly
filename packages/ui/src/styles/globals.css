@@ -173,12 +173,20 @@
 }
 
 @layer base {
+  @media (min-width: 64rem) {
+    html {
+      scroll-padding-block: 1rem;
+    }
+  }
   * {
     @apply border-border;
   }
   html {
     color-scheme: light;
     -webkit-text-size-adjust: 100%;
+    /* On phones the panel has a sticky header and a tab bar: what is scrolled to or focused
+       stays clear of both (WCAG 2.4.11). */
+    scroll-padding-block: 4.5rem 6.5rem;
     /* Phones: no grey flash on tap; the elements show their own pressed state. */
     -webkit-tap-highlight-color: transparent;
   }

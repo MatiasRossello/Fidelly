@@ -34,6 +34,8 @@ export function toProgram(row: ProgramRow): Program {
       foregroundColor: row.foregroundColor,
       labelColor: row.labelColor,
       stampIcon: row.stampIcon,
+      gradient:
+        row.gradientFrom && row.gradientTo ? { from: row.gradientFrom, to: row.gradientTo } : null,
     },
     proximity: { enabled: row.proximityEnabled, text: row.proximityText },
     milestones: row.milestones,
@@ -63,6 +65,8 @@ function rowOf(program: Program) {
     foregroundColor: program.design.foregroundColor,
     labelColor: program.design.labelColor,
     stampIcon: program.design.stampIcon,
+    gradientFrom: program.design.gradient?.from ?? null,
+    gradientTo: program.design.gradient?.to ?? null,
     logoPath: program.images.logoPath,
     coverPath: program.images.coverPath,
     proximityEnabled: program.proximity.enabled,

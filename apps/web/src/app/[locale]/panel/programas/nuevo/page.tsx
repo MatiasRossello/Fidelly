@@ -7,6 +7,7 @@ import { ProgramEditor } from "@/components/programs/program-editor";
 import { assetUrl } from "@/lib/assets";
 import { paths, withLocale } from "@/lib/paths";
 import { requireOwner } from "@/server/auth/guards";
+import { logoStyleOf } from "@/server/logo-style";
 import { loadBranches } from "@/server/panel-data";
 
 interface Props {
@@ -26,18 +27,23 @@ export default async function NewProgramPage({ searchParams }: Props) {
   const requested = (await searchParams).sucursal;
   const initialBranch = branches.find((branch) => branch.id === requested) ?? branches[0];
   const { business } = owner;
-  // New programs start from the brand colours (Ajustes → Comercio).
+  // With a logo, new programs start from its colours ("Del logo", ADR 0014); otherwise from
+  // the brand colours (Ajustes → Comercio).
+  const logoStyle = await logoStyleOf(business.logoPath);
   const defaults: ProgramDetails = {
     name: "",
     stampsRequired: 10,
     rewardDescription: "",
     milestones: [],
-    design: {
-      backgroundColor: business.brandPrimary,
-      foregroundColor: "#FFFFFF" as ProgramDetails["design"]["foregroundColor"],
-      labelColor: business.brandSecondary,
-      stampIcon: "stamp",
-    },
+    design: logoStyle
+      ? { ...logoStyle, stampIcon: "stamp" }
+      : {
+          backgroundColor: business.brandPrimary,
+          foregroundColor: "#FFFFFF" as ProgramDetails["design"]["foregroundColor"],
+          labelColor: business.brandSecondary,
+          stampIcon: "stamp",
+          gradient: null,
+        },
     proximity: { enabled: false, text: "" },
     minMinutesBetweenStamps: DEFAULT_MIN_MINUTES_BETWEEN_STAMPS,
     // A generic text to start from; the owner opens and changes it (ADR 0011).
@@ -58,8 +64,8 @@ export default async function NewProgramPage({ searchParams }: Props) {
         initial={editorValuesOf(defaults)}
         businessName={business.name}
         logoUrl={business.logoPath ? assetUrl(business.logoPath) : null}
-        coverUrl={null}
         readOnly={false}
+        logoStyle={logoStyle}
       />
     </div>
   );
