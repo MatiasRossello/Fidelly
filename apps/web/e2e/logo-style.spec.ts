@@ -54,17 +54,23 @@ const strip = () => page.getByTestId("preview-strip");
 test("a new program starts from the logo's colours, with a gradient strip", async () => {
   await page.goto("/panel/programas/nuevo");
   await expect(fromLogo()).toBeChecked();
-  await expect(strip()).toHaveCSS("background-image", /linear-gradient/);
+  await expect(strip()).toHaveAttribute("data-gradient", /^#[0-9A-F]{6} #[0-9A-F]{6}$/);
   if (OUT) await page.screenshot({ path: `${OUT}/logo-new.png`, fullPage: true });
+  // Nothing wider than the screen (the side-scrolling rows stay inside).
+  expect(
+    await page.evaluate(
+      () => document.documentElement.scrollWidth - document.documentElement.clientWidth,
+    ),
+  ).toBeLessThanOrEqual(0);
 
   // A ready-made set takes the gradient away; "Del logo" brings it back.
   await page
     .locator("label")
     .filter({ has: page.getByRole("radio", { name: "Violeta" }) })
     .click();
-  await expect(strip()).toHaveCount(0);
+  await expect(strip()).not.toHaveAttribute("data-gradient", /.+/);
   await page.locator("label").filter({ has: fromLogo() }).click();
-  await expect(strip()).toBeVisible();
+  await expect(strip()).toHaveAttribute("data-gradient", /.+/);
 
   await page.getByLabel("Nombre del programa").fill("Diez cafés");
   await page.getByLabel("Premio", { exact: true }).fill("Un café gratis");
@@ -73,7 +79,7 @@ test("a new program starts from the logo's colours, with a gradient strip", asyn
   await expect(page).toHaveURL(/creado=1/, { timeout: 30_000 });
   await page.reload();
   await expect(fromLogo()).toBeChecked();
-  await expect(strip()).toBeVisible();
+  await expect(strip()).toHaveAttribute("data-gradient", /.+/);
 });
 
 test("the gradient can be changed by hand", async () => {
@@ -84,7 +90,19 @@ test("the gradient can be changed by hand", async () => {
   await page.getByRole("button", { name: "Guardar cambios" }).click();
   await expect(page.getByRole("button", { name: "Guardar cambios" })).toHaveCount(0);
   await page.reload();
-  await expect(strip()).toHaveCSS("background-image", /rgb\(31, 77, 58\)/);
+  await expect(strip()).toHaveAttribute("data-gradient", / #1F4D3A$/);
+  if (OUT) {
+    await page.screenshot({
+      path: `${OUT}/edit-card-${test.info().project.name}.png`,
+      fullPage: true,
+    });
+    await page.getByRole("tab", { name: "Opciones" }).click();
+    await page.screenshot({ path: `${OUT}/edit-options-${test.info().project.name}.png` });
+    await page.getByRole("button", { name: /Tiempo entre sellos/ }).click();
+    await page.screenshot({ path: `${OUT}/edit-sheet-${test.info().project.name}.png` });
+    await page.keyboard.press("Escape");
+    await page.getByRole("tab", { name: "Tarjeta" }).click();
+  }
 });
 
 test("the style picker passes axe, in light and dark", async () => {

@@ -206,8 +206,9 @@ test("program: live preview, partial rewards, activate, duplicate, archive", asy
   await page.getByLabel("Nombre del programa").fill("Café de la casa");
   await page.getByLabel("Premio", { exact: true }).fill("Un café gratis");
   const iphone = page.getByTestId("preview-iphone");
-  await expect(iphone).toContainText("Café de la casa");
-  await expect(iphone).toContainText("Un café gratis");
+  // The reward is typed right on the card; the program name is not on its front (as in Wallet).
+  await expect(iphone.getByLabel("Premio", { exact: true })).toHaveValue("Un café gratis");
+  await expect(iphone).not.toContainText("Café de la casa");
   // One preview only, iPhone style, without a caption naming the style.
   await expect(page.getByTestId("preview-android")).toHaveCount(0);
   await expect(page.getByText("Estilo iPhone")).toHaveCount(0);
@@ -217,19 +218,20 @@ test("program: live preview, partial rewards, activate, duplicate, archive", asy
   await page.getByLabel("Color del texto").fill("#FFE08A");
   await page.getByLabel("Color de fondo").fill("#241D32");
 
-  // What is rarely changed lives in the "Opciones" tab.
+  // What is rarely changed lives in the "Opciones" tab, one sheet per row.
   await page.getByRole("tab", { name: "Opciones" }).click();
+  await page.getByRole("button", { name: /Aviso de cercanía/ }).click();
   await page.getByRole("switch", { name: "Avisar cuando el cliente pase cerca" }).click();
   await page.getByLabel("Texto del aviso").fill("¡Pasá por tu café!");
+  await page.getByRole("button", { name: "Listo" }).click();
+  await expect(page.getByRole("button", { name: /Aviso de cercanía/ })).toContainText(
+    "¡Pasá por tu café!",
+  );
   await page.getByRole("tab", { name: "Tarjeta" }).click();
-  // The icons show only after tapping the current one; a pick closes the list.
-  await expect(page.getByRole("radio", { name: "Café" })).toHaveCount(0);
-  await page.getByRole("button", { name: /Tocá para cambiarlo/ }).click();
+  // Every icon is in view; the radio is visually hidden, people click its icon (the label).
   const coffee = page.getByRole("radio", { name: "Café" });
-  // The radio is visually hidden; people click its icon (the label).
   await page.locator("label").filter({ has: coffee }).click();
-  await expect(page.getByRole("radiogroup", { name: "Ícono del sello" })).toHaveCount(0);
-  await expect(page.getByRole("button", { name: /Café.*Tocá para cambiarlo/ })).toBeVisible();
+  await expect(coffee).toBeChecked();
 
   // A partial reward picked on the preview: stamp 5 gets 10 % off (ADR 0011).
   await iphone.getByRole("button", { name: "Sello 5: agregar un premio parcial" }).click();
@@ -243,12 +245,13 @@ test("program: live preview, partial rewards, activate, duplicate, archive", asy
   ).toBeVisible();
   await expect(page.getByTestId("preview-next-reward")).toContainText("10 % off");
 
-  // Generic terms come filled in; tapping them opens the text to change it.
+  // Generic terms come filled in; their row opens the text to change it.
   await page.getByRole("tab", { name: "Opciones" }).click();
-  await page.getByRole("button", { name: /Términos y condiciones.*Tocá para editar/ }).click();
-  await expect(page.getByLabel("Términos y condiciones")).toHaveValue(
+  await page.getByRole("button", { name: /Términos y condiciones/ }).click();
+  await expect(page.getByRole("textbox", { name: "Términos y condiciones" })).toHaveValue(
     /Válido solo en esta sucursal/,
   );
+  await page.getByRole("button", { name: "Listo" }).click();
   await page.getByRole("button", { name: "Crear programa" }).click();
 
   await expect(status("El programa se creó como borrador")).toBeVisible();

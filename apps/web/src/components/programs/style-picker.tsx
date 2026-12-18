@@ -75,7 +75,7 @@ function Option({
 }) {
   return (
     <label
-      className={`grid cursor-pointer gap-1.5 rounded-xl border-2 p-1.5 text-center text-xs font-semibold transition-colors has-focus-visible:ring-3 has-focus-visible:ring-ring/50 ${
+      className={`grid w-[4.5rem] shrink-0 snap-start cursor-pointer gap-1.5 rounded-xl border-2 p-1.5 text-center text-xs font-semibold transition-colors has-focus-visible:ring-3 has-focus-visible:ring-ring/50 ${
         checked ? "border-primary bg-primary-soft" : "border-transparent hover:bg-primary-soft/60"
       }`}
     >
@@ -120,17 +120,17 @@ export function StylePicker({
   const [openCustom, setOpenCustom] = useState(custom);
   const open = openCustom || hasError;
   return (
-    <div className="grid gap-3">
+    <div className="grid min-w-0 gap-2">
       <span id={labelId} className="text-sm font-medium">
         {t("colors")}
       </span>
       <div
         role="radiogroup"
         aria-labelledby={labelId}
-        className="grid grid-cols-4 gap-2 sm:grid-cols-8"
+        className="relative -mx-1 flex snap-x gap-1.5 overflow-x-auto lg:flex-wrap lg:overflow-visible px-1 pt-2 pb-1 [scrollbar-width:thin]"
       >
         {logoStyle ? (
-          <div className="relative grid">
+          <div className="relative grid shrink-0">
             <Option
               name="cardStyle"
               label={t("styles.logo")}
@@ -142,7 +142,7 @@ export function StylePicker({
             />
             <Sparkles
               aria-hidden="true"
-              className="pointer-events-none absolute -top-1.5 -right-1.5 size-4 rounded-full bg-accent p-0.5 text-accent-foreground"
+              className="pointer-events-none absolute -top-1 -right-1 size-4 rounded-full bg-accent p-0.5 text-accent-foreground"
             />
           </div>
         ) : null}
@@ -178,7 +178,7 @@ export function StylePicker({
           onClick={() => {
             setOpenCustom(!openCustom);
           }}
-          className={`grid cursor-pointer justify-items-center gap-1.5 rounded-xl border-2 p-1.5 text-xs font-semibold outline-none transition-colors focus-visible:ring-3 focus-visible:ring-ring/50 ${
+          className={`grid w-[5.5rem] shrink-0 snap-start cursor-pointer justify-items-center gap-1.5 rounded-xl border-2 p-1.5 text-xs font-semibold outline-none transition-colors focus-visible:ring-3 focus-visible:ring-ring/50 ${
             custom
               ? "border-primary bg-primary-soft"
               : "border-transparent hover:bg-primary-soft/60"

@@ -153,6 +153,7 @@ async function signedPass(
       backgroundColor: content.program.design.backgroundColor,
       foregroundColor: content.program.design.foregroundColor,
       gradient: content.program.design.gradient,
+      stampIcon: content.program.design.stampIcon,
     },
     renderer: deps.renderer,
   });

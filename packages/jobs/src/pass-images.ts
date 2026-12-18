@@ -39,6 +39,8 @@ export function passImagePaths(content: {
         content.program.milestones.map((milestone) => milestone.stamp),
         // Only programs with a gradient add it, so existing image folders stay the same.
         ...(design.gradient ? [design.gradient.from, design.gradient.to] : []),
+        // Earned stamps show the program's icon.
+        design.stampIcon,
       ]),
     )
     .digest("hex")
@@ -82,6 +84,7 @@ export class SupabasePassImageStore implements PassImageStore {
           backgroundColor: design.backgroundColor,
           foregroundColor: design.foregroundColor,
           gradient: design.gradient,
+          stampIcon: design.stampIcon,
         },
         3,
       ),

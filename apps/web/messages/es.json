@@ -680,30 +680,28 @@
     },
     "images": {
       "logo": {
-        "short": "Logo",
         "add": "Agregar logo",
         "change": "Cambiar logo",
         "remove": "Quitar logo"
       },
       "cover": {
-        "short": "Portada",
         "add": "Agregar portada",
         "change": "Cambiar portada",
         "remove": "Quitar portada"
       },
-      "hint": "PNG, hasta 1 MB. Sin logo propio, se usa el del comercio."
+      "coverHint": "Solo se ve en Google Wallet. PNG, hasta 1 MB."
     },
     "preview": {
       "stamps": "Sellos",
       "reward": "Premio",
-      "program": "Programa",
       "rewardPlaceholder": "Descripción del premio",
-      "namePlaceholder": "Nombre del programa",
       "logoAlt": "Logo de {name}",
       "nextReward": "Sello {stamp}",
       "stampsGroup": "Casilleros de la tarjeta",
       "pickStamp": "Sello {stamp}: agregar un premio parcial",
-      "pickStampWith": "Sello {stamp}: {reward}. Editar premio parcial"
+      "pickStampWith": "Sello {stamp}: {reward}. Editar premio parcial",
+      "holder": "Cliente",
+      "holderSample": "Ana Pérez"
     },
     "editor": {
       "branch": "Sucursal",
@@ -776,13 +774,10 @@
         "remove": "Quitar",
         "cancel": "Cancelar"
       },
-      "changeIcon": "Tocá para cambiarlo",
-      "iconsDone": "Listo",
       "rulesTitle": "Reglas y condiciones",
-      "termsEdit": "Tocá para editar",
       "termsEmpty": "Sin términos todavía.",
       "defaultTerms": "Válido solo en esta sucursal. Se suma un sello por visita. Los sellos no vencen y no se canjean por dinero. Los premios se entregan al llegar al sello indicado y no son acumulables con otras promociones.",
-      "previewHint": "Tocá un casillero para sumar un premio en el camino.",
+      "previewHint": "Tocá la tarjeta para editarla",
       "namePlaceholder": "Ej.: Diez cafés",
       "rewardPlaceholder": "Ej.: un café gratis",
       "stampsLess": "Un sello menos",
@@ -809,7 +804,23 @@
       "discard": "Descartar",
       "gradient": "Degradé en los sellos",
       "gradientFrom": "Desde",
-      "gradientTo": "Hasta"
+      "gradientTo": "Hasta",
+      "options": {
+        "on": "Activado",
+        "off": "Desactivado",
+        "minutes": "{count} min",
+        "cover": "Portada para Android",
+        "coverNone": "Sin imagen",
+        "coverSome": "Con imagen",
+        "done": "Listo",
+        "proximity": "Aviso de cercanía",
+        "rules": "Tiempo entre sellos",
+        "terms": "Términos y condiciones"
+      },
+      "nameHint": "No se ve en la tarjeta: es para vos y aparece en Wallet como descripción.",
+      "logoAlt": "Logo de {name}",
+      "minMinutesHint": "Así un mismo cliente no suma dos sellos seguidos. Con 0 no hay espera.",
+      "proximityHint": "El iPhone muestra el aviso cuando el cliente pasa cerca del local, solo en horario de atención."
     },
     "archivedBranchesTitle": "Programas de sucursales archivadas",
     "milestonesCount": "{count, plural, one {# premio parcial} other {# premios parciales}}"

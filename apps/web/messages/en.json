@@ -680,30 +680,28 @@
     },
     "images": {
       "logo": {
-        "short": "Logo",
         "add": "Add logo",
         "change": "Change logo",
         "remove": "Remove logo"
       },
       "cover": {
-        "short": "Cover",
         "add": "Add cover",
         "change": "Change cover",
         "remove": "Remove cover"
       },
-      "hint": "PNG, up to 1 MB. Without its own logo, the business logo is used."
+      "coverHint": "Only shown in Google Wallet. PNG, up to 1 MB."
     },
     "preview": {
       "stamps": "Stamps",
       "reward": "Reward",
-      "program": "Program",
       "rewardPlaceholder": "Reward description",
-      "namePlaceholder": "Program name",
       "logoAlt": "{name} logo",
       "nextReward": "Stamp {stamp}",
       "stampsGroup": "Card stamps",
       "pickStamp": "Stamp {stamp}: add a partial reward",
-      "pickStampWith": "Stamp {stamp}: {reward}. Edit partial reward"
+      "pickStampWith": "Stamp {stamp}: {reward}. Edit partial reward",
+      "holder": "Customer",
+      "holderSample": "Ana Pérez"
     },
     "editor": {
       "branch": "Branch",
@@ -776,13 +774,10 @@
         "remove": "Remove",
         "cancel": "Cancel"
       },
-      "changeIcon": "Tap to change it",
-      "iconsDone": "Done",
       "rulesTitle": "Rules and terms",
-      "termsEdit": "Tap to edit",
       "termsEmpty": "No terms yet.",
       "defaultTerms": "Valid only at this branch. One stamp per visit. Stamps do not expire and cannot be exchanged for money. Rewards are given on reaching the stamp shown and cannot be combined with other offers.",
-      "previewHint": "Tap a box to add a reward along the way.",
+      "previewHint": "Tap the card to edit it",
       "namePlaceholder": "E.g. Ten coffees",
       "rewardPlaceholder": "E.g. a free coffee",
       "stampsLess": "One stamp less",
@@ -809,7 +804,23 @@
       "discard": "Discard",
       "gradient": "Gradient behind the stamps",
       "gradientFrom": "From",
-      "gradientTo": "To"
+      "gradientTo": "To",
+      "options": {
+        "on": "On",
+        "off": "Off",
+        "minutes": "{count} min",
+        "cover": "Cover for Android",
+        "coverNone": "No image",
+        "coverSome": "Image set",
+        "done": "Done",
+        "proximity": "Nearby notice",
+        "rules": "Time between stamps",
+        "terms": "Terms and conditions"
+      },
+      "nameHint": "Not shown on the card: it is for you and Wallet uses it as the description.",
+      "logoAlt": "{name} logo",
+      "minMinutesHint": "So the same customer does not get two stamps in a row. 0 means no wait.",
+      "proximityHint": "iPhone shows the notice when the customer is near the shop, only during opening hours."
     },
     "archivedBranchesTitle": "Programs of archived branches",
     "milestonesCount": "{count, plural, one {# partial reward} other {# partial rewards}}"

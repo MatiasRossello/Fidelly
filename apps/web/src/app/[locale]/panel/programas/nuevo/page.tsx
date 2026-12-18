@@ -64,7 +64,6 @@ export default async function NewProgramPage({ searchParams }: Props) {
         initial={editorValuesOf(defaults)}
         businessName={business.name}
         logoUrl={business.logoPath ? assetUrl(business.logoPath) : null}
-        coverUrl={null}
         readOnly={false}
         logoStyle={logoStyle}
       />

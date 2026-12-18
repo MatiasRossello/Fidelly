@@ -1,20 +1,25 @@
 "use client";
 
+import { nextRewardOf, type Milestone, type StampIcon as StampIconKey } from "@fidelly/domain";
 import {
-  nextRewardOf,
-  stampRows,
-  type Milestone,
-  type StampIcon as StampIconKey,
-} from "@fidelly/domain";
+  EARNED,
+  iconBox,
+  MILESTONE_FILL,
+  starPath,
+  STRIP_HEIGHT,
+  STRIP_WIDTH,
+  stripLayout,
+  type StripStamp,
+} from "@fidelly/wallet-apple/strip-layout";
 import { Skeleton } from "@fidelly/ui/components/skeleton";
-import { Gift, QrCode, Trophy } from "lucide-react";
+import { BatteryFull, Ellipsis, Pencil, QrCode, Signal, Wifi } from "lucide-react";
 import { useTranslations } from "next-intl";
+import { useId, type ReactNode } from "react";
 import { useHydrated } from "@/components/use-hydrated";
-import { StampIcon } from "./stamp-icon";
+import { stampMarkup } from "./stamp-icon";
 
 export interface PreviewData {
   readonly businessName: string;
-  readonly programName: string;
   readonly stampsRequired: number;
   readonly rewardDescription: string;
   readonly milestones: readonly Milestone[];
@@ -26,137 +31,345 @@ export interface PreviewData {
     readonly gradient: { readonly from: string; readonly to: string } | null;
   };
   readonly logoUrl: string | null;
-  readonly coverUrl: string | null;
+}
+
+/** The reward typed right on the card. */
+export interface RewardEditor {
+  readonly onChange: (value: string) => void;
+  readonly placeholder: string;
+  readonly invalid: boolean;
+  readonly describedBy: string | undefined;
 }
 
 /** Stamps shown as already earned in the preview. */
 const SAMPLE_STAMPS = 3;
 const VALID_HEX = /^#[0-9A-F]{6}$/i;
+// The strip's star is Deep Plum on butter, as the server draws it.
+const INK = "#241D32";
 
 function safeColor(value: string, fallback: string) {
   return VALID_HEX.test(value) ? value : fallback;
 }
 
-function circleClass(earned: boolean, milestone: boolean, final: boolean) {
-  const base = "relative flex size-8 items-center justify-center rounded-full";
-  if (earned) return `${base} bg-accent text-accent-foreground`;
-  // Rewards ahead (partial or final) wear the butter tones: the colour of the reward (§7).
-  if (milestone) return `${base} border-2 border-accent bg-accent-soft text-accent-soft-foreground`;
-  if (final)
-    return `${base} border-2 border-dashed border-accent bg-accent-soft/80 text-accent-soft-foreground`;
-  return `${base} border`;
+const percent = (value: number, of: number) => `${String((value / of) * 100)}%`;
+
+/** One stamp of the strip, drawn as the pass server draws it (strip-layout.ts). */
+function StripStampShape({
+  stamp,
+  icon,
+  foreground,
+}: {
+  readonly stamp: StripStamp;
+  readonly icon: StampIconKey;
+  readonly foreground: string;
+}) {
+  const { cx, cy, radius } = stamp;
+  if (stamp.kind === "earned") {
+    const box = iconBox(stamp);
+    return (
+      <>
+        <circle cx={cx} cy={cy} r={radius} fill={EARNED} />
+        <svg
+          x={box.x}
+          y={box.y}
+          width={box.size}
+          height={box.size}
+          viewBox="0 0 32 32"
+          dangerouslySetInnerHTML={stampMarkup(icon)}
+        />
+      </>
+    );
+  }
+  if (stamp.kind === "milestone") {
+    return (
+      <>
+        <circle
+          cx={cx}
+          cy={cy}
+          r={radius}
+          fill={MILESTONE_FILL}
+          stroke={EARNED}
+          strokeWidth={radius * 0.12}
+        />
+        <path d={starPath(cx, cy, radius * 0.45)} fill={INK} fillOpacity={0.75} />
+      </>
+    );
+  }
+  return (
+    <circle
+      cx={cx}
+      cy={cy}
+      r={radius * 0.92}
+      fill="none"
+      stroke={foreground}
+      strokeOpacity={0.6}
+      strokeWidth={radius * 0.12}
+    />
+  );
 }
 
-function StampGrid({
+/**
+ * The stamp strip, edge to edge at Apple's 375 × 144 proportion and with the same drawing the
+ * server makes, so the preview is the real pass. Stamps before the last are buttons to set a
+ * partial reward when `onPickStamp` is given.
+ */
+function Strip({
   data,
-  color,
+  background,
+  foreground,
+  gradient,
   onPickStamp,
 }: {
   readonly data: PreviewData;
-  readonly color: string;
+  readonly background: string;
+  readonly foreground: string;
+  readonly gradient: { readonly from: string; readonly to: string } | null;
   readonly onPickStamp: ((stamp: number) => void) | undefined;
 }) {
   const t = useTranslations("programs.preview");
+  const gradientId = `strip-${useId().replace(/[^a-zA-Z0-9_-]/g, "")}`;
   const total = Math.min(Math.max(data.stampsRequired, 0), 30);
+  const stamps =
+    total > 0
+      ? stripLayout({
+          stamps: SAMPLE_STAMPS,
+          stampsRequired: total,
+          milestones: data.milestones.map((milestone) => milestone.stamp),
+        })
+      : [];
   const rewards = new Map(data.milestones.map((milestone) => [milestone.stamp, milestone.reward]));
   return (
     <div
-      role={onPickStamp ? "group" : undefined}
-      aria-label={onPickStamp ? t("stampsGroup") : undefined}
-      aria-hidden={onPickStamp ? undefined : true}
-      className="grid gap-1.5"
+      className="relative"
+      data-testid="preview-strip"
+      data-gradient={gradient ? `${gradient.from} ${gradient.to}` : undefined}
     >
-      {stampRows(total).map((count, row, rowsList) => (
-        <div key={row} className="flex justify-center gap-1.5">
-          {Array.from({ length: count }, (_, column) => {
-            const stamp = rowsList.slice(0, row).reduce((sum, size) => sum + size, 0) + column + 1;
-            const reward = rewards.get(stamp);
-            const earned = stamp <= SAMPLE_STAMPS;
-            const final = stamp === total;
-            const className = circleClass(earned, reward !== undefined, final);
-            const content = earned ? (
-              <StampIcon icon={data.design.stampIcon} className="size-5" />
-            ) : reward !== undefined ? (
-              <Gift aria-hidden="true" className="size-4" />
-            ) : final ? (
-              <Trophy aria-hidden="true" className="size-4" />
-            ) : null;
-            const badge =
-              earned && reward !== undefined ? (
-                <span
-                  aria-hidden="true"
-                  className="absolute -top-1 -right-1 size-3 rounded-full border-2 border-accent bg-accent-soft"
-                />
-              ) : null;
-            if (!onPickStamp || final) {
+      <svg
+        viewBox={`0 0 ${String(STRIP_WIDTH)} ${String(STRIP_HEIGHT)}`}
+        aria-hidden="true"
+        className="block w-full"
+      >
+        {gradient ? (
+          <defs>
+            <linearGradient id={gradientId} x1="0" y1="0" x2="1" y2="1">
+              <stop offset="0" stopColor={gradient.from} />
+              <stop offset="1" stopColor={gradient.to} />
+            </linearGradient>
+          </defs>
+        ) : null}
+        <rect
+          width={STRIP_WIDTH}
+          height={STRIP_HEIGHT}
+          fill={gradient ? `url(#${gradientId})` : background}
+        />
+        {stamps.map((stamp) => (
+          <StripStampShape
+            key={stamp.stamp}
+            stamp={stamp}
+            icon={data.design.stampIcon}
+            foreground={foreground}
+          />
+        ))}
+      </svg>
+      {onPickStamp ? (
+        <div role="group" aria-label={t("stampsGroup")} className="absolute inset-0">
+          {stamps
+            .filter((stamp) => stamp.stamp < total)
+            .map((stamp) => {
+              const reward = rewards.get(stamp.stamp);
               return (
-                <span
-                  key={stamp}
-                  className={className}
-                  style={
-                    earned || reward !== undefined || final ? undefined : { borderColor: color }
+                <button
+                  key={stamp.stamp}
+                  type="button"
+                  onClick={() => {
+                    onPickStamp(stamp.stamp);
+                  }}
+                  aria-label={
+                    reward === undefined
+                      ? t("pickStamp", { stamp: stamp.stamp })
+                      : t("pickStampWith", { stamp: stamp.stamp, reward })
                   }
-                  aria-hidden="true"
-                >
-                  {content}
-                  {badge}
-                </span>
+                  className="absolute -translate-x-1/2 -translate-y-1/2 cursor-pointer rounded-full ring-current/70 outline-none transition-shadow hover:ring-2 focus-visible:ring-3 motion-reduce:transition-none"
+                  style={{
+                    left: percent(stamp.cx, STRIP_WIDTH),
+                    top: percent(stamp.cy, STRIP_HEIGHT),
+                    width: percent(stamp.radius * 2, STRIP_WIDTH),
+                    height: percent(stamp.radius * 2, STRIP_HEIGHT),
+                  }}
+                />
               );
-            }
-            return (
-              <button
-                key={stamp}
-                type="button"
-                onClick={() => {
-                  onPickStamp(stamp);
-                }}
-                aria-label={
-                  reward === undefined
-                    ? t("pickStamp", { stamp })
-                    : t("pickStampWith", { stamp, reward })
-                }
-                className={`${className} cursor-pointer outline-none transition-transform hover:scale-110 focus-visible:ring-3 focus-visible:ring-accent motion-reduce:transition-none motion-reduce:hover:scale-100`}
-                style={earned || reward !== undefined ? undefined : { borderColor: color }}
-              >
-                {content}
-                {badge}
-              </button>
-            );
-          })}
+            })}
         </div>
-      ))}
+      ) : null}
     </div>
   );
 }
 
-function Logo({ url, label }: { readonly url: string | null; readonly label: string }) {
-  if (!url) return <span className="size-8 rounded-md bg-white/20" aria-hidden="true" />;
-  // eslint-disable-next-line @next/next/no-img-element
-  return <img src={url} alt={label} className="size-8 rounded-md object-contain" />;
+/** A pass field: small label in the label colour over its value. */
+function PassField({
+  label,
+  color,
+  align = "left",
+  fixed = false,
+  children,
+}: {
+  readonly label: string;
+  readonly color: string;
+  readonly align?: "left" | "right";
+  /** Keeps its width; the business name next to it is cut instead. */
+  readonly fixed?: boolean;
+  readonly children: ReactNode;
+}) {
+  return (
+    <div
+      className={`grid gap-0.5 ${fixed ? "shrink-0" : "min-w-0"} ${align === "right" ? "text-right" : ""}`}
+    >
+      <span
+        className="truncate text-[0.62rem] font-semibold tracking-wide uppercase"
+        style={{ color }}
+      >
+        {label}
+      </span>
+      {children}
+    </div>
+  );
+}
+
+function RewardInput({
+  value,
+  editor,
+  label,
+}: {
+  readonly value: string;
+  readonly editor: RewardEditor;
+  readonly label: string;
+}) {
+  return (
+    <span className="relative flex items-center">
+      <input
+        name="rewardDescription"
+        aria-label={label}
+        aria-invalid={editor.invalid || undefined}
+        aria-describedby={editor.describedBy}
+        value={value}
+        maxLength={120}
+        required
+        placeholder={editor.placeholder}
+        onChange={(event) => {
+          editor.onChange(event.target.value);
+        }}
+        onKeyDown={(event) => {
+          if (event.key === "Enter") {
+            event.preventDefault();
+            event.currentTarget.blur();
+          }
+        }}
+        className={`-ml-1 w-full min-w-0 truncate rounded-md bg-transparent py-0.5 pr-5 pl-1 text-sm outline-1 outline-current/45 outline-dashed transition-[outline-color] placeholder:text-current placeholder:opacity-60 hover:outline-current focus:outline-2 focus:outline-current focus:outline-solid ${
+          editor.invalid ? "outline-2 outline-solid" : ""
+        }`}
+      />
+      <Pencil
+        aria-hidden="true"
+        className="pointer-events-none absolute right-1 size-3 opacity-70"
+      />
+    </span>
+  );
+}
+
+function StatusIcons() {
+  return (
+    <span className="flex items-center gap-1">
+      <Signal className="size-3.5" strokeWidth={2.6} />
+      <Wifi className="size-3.5" strokeWidth={2.6} />
+      <BatteryFull className="size-4" strokeWidth={2.2} />
+    </span>
+  );
+}
+
+const PHONE_SIZE = "w-[18.5rem] sm:w-[20rem] aspect-[70.6/146.6]";
+
+/**
+ * An iPhone 15 Pro (real proportions) open on the pass in Apple Wallet, with other saved passes
+ * stacked at the bottom. Decoration only: the pass inside carries the content.
+ */
+function PhoneFrame({ children }: { readonly children: ReactNode }) {
+  const t = useTranslations("Wallets.device");
+  return (
+    <div className="relative mx-auto w-fit">
+      <span
+        aria-hidden="true"
+        className="absolute top-[18%] -left-[3px] h-7 w-[4px] rounded-l bg-device-metal"
+      />
+      <span
+        aria-hidden="true"
+        className="absolute top-[26%] -left-[3px] h-12 w-[4px] rounded-l bg-device-metal"
+      />
+      <span
+        aria-hidden="true"
+        className="absolute top-[29%] -right-[3px] h-20 w-[4px] rounded-r bg-device-metal"
+      />
+      <div
+        className={`relative ${PHONE_SIZE} rounded-[3rem] bg-device-metal p-[3px] shadow-[0_40px_80px_-30px_rgb(36_29_50/0.6)]`}
+      >
+        <div className="h-full rounded-[2.85rem] bg-device-bezel p-[7px]">
+          <div className="relative flex h-full flex-col overflow-hidden rounded-[2.45rem] bg-device font-[system-ui] text-device-foreground">
+            <div
+              aria-hidden="true"
+              className="flex items-center justify-between px-7 pt-3.5 text-[0.72rem] font-semibold"
+            >
+              <span>{t("time")}</span>
+              <StatusIcons />
+            </div>
+            <span
+              aria-hidden="true"
+              className="absolute top-2.5 left-1/2 h-[1.75rem] w-[32%] -translate-x-1/2 rounded-full bg-device-bezel"
+            />
+            <div aria-hidden="true" className="flex items-center justify-between px-4 pt-5">
+              <span className="text-[0.8rem] font-semibold">{t("done")}</span>
+              <span className="grid size-6 place-items-center rounded-full bg-device-foreground/15">
+                <Ellipsis className="size-4" />
+              </span>
+            </div>
+            <div className="relative z-10 px-3 pt-4">{children}</div>
+            <div aria-hidden="true" className="absolute inset-x-3 -bottom-10 flex flex-col">
+              <div className="h-16 rounded-2xl bg-accent" />
+              <div className="-mt-12 h-16 rounded-2xl bg-primary-soft shadow-[0_-3px_8px_rgb(0_0_0/0.35)]" />
+              <div className="-mt-12 h-16 rounded-2xl bg-device-matte shadow-[0_-3px_8px_rgb(0_0_0/0.35)]" />
+            </div>
+            <span
+              aria-hidden="true"
+              className="absolute bottom-2 left-1/2 z-10 h-[5px] w-28 -translate-x-1/2 rounded-full bg-device-foreground/80"
+            />
+          </div>
+        </div>
+      </div>
+    </div>
+  );
 }
 
 /**
- * Live preview of the pass in the iPhone (storeCard) style, the one that shows the most of the
- * design; Android draws the same colours and texts. Purely
- * visual: the real passes are built in Fase 2. Colours go in inline styles, so it renders
- * after hydration only (strict CSP blocks server-rendered style attributes).
+ * Live preview of the pass as Apple Wallet shows it (storeCard), field by field as pass-json.ts
+ * builds it. Colours go in inline styles, so it renders after hydration only (strict CSP blocks
+ * server-rendered style attributes). With `logo`, `reward` and `onPickStamp` it is also the
+ * editor: the logo, the reward and the stamps are changed by tapping them.
  */
 export function CardPreview({
   data,
+  logo,
+  reward,
   onPickStamp,
 }: {
   readonly data: PreviewData;
+  /** Replaces the logo, to change it in place. */
+  readonly logo?: ReactNode;
+  readonly reward?: RewardEditor;
   /** When given, every stamp before the last is a button to set its partial reward. */
   readonly onPickStamp?: (stamp: number) => void;
 }) {
   const t = useTranslations("programs.preview");
   const hydrated = useHydrated();
   if (!hydrated) {
-    return (
-      <div className="mx-auto w-full max-w-sm">
-        <Skeleton className="h-96 rounded-2xl" />
-      </div>
-    );
+    return <Skeleton className={`mx-auto ${PHONE_SIZE} rounded-[3rem]`} />;
   }
   const background = safeColor(data.design.backgroundColor, "#603BC2");
   const foreground = safeColor(data.design.foregroundColor, "#FFFFFF");
@@ -167,8 +380,6 @@ export function CardPreview({
         to: safeColor(data.design.gradient.to, background),
       }
     : null;
-  const progress = `${SAMPLE_STAMPS}/${data.stampsRequired}`;
-  const logoAlt = t("logoAlt", { name: data.businessName });
   const next = nextRewardOf(
     {
       stampsRequired: data.stampsRequired,
@@ -177,66 +388,71 @@ export function CardPreview({
     },
     SAMPLE_STAMPS,
   );
+  const logoAlt = t("logoAlt", { name: data.businessName });
 
   return (
-    <div className="mx-auto w-full max-w-sm">
+    <PhoneFrame>
       <div
-        className="grid gap-4 rounded-2xl p-4 shadow-lg ring-1 ring-black/5"
+        className="overflow-hidden rounded-xl shadow-[0_6px_18px_rgb(0_0_0/0.45)]"
         style={{ backgroundColor: background, color: foreground }}
         data-testid="preview-iphone"
       >
-        <div className="flex items-center justify-between gap-2">
-          <span className="flex items-center gap-2">
-            <Logo url={data.logoUrl} label={logoAlt} />
-            <span className="text-sm font-semibold">{data.businessName}</span>
+        <div className="flex min-h-14 items-center justify-between gap-2 px-3 py-2">
+          <span className="flex min-w-0 items-center gap-2">
+            {logo ??
+              (data.logoUrl ? (
+                // Remote PNG from the public brand-assets bucket; next/image adds nothing here.
+                // eslint-disable-next-line @next/next/no-img-element
+                <img
+                  src={data.logoUrl}
+                  alt={logoAlt}
+                  className="h-9 w-auto max-w-24 object-contain"
+                />
+              ) : null)}
+            <span className="truncate text-[0.95rem] font-semibold">{data.businessName}</span>
           </span>
-          <span className="text-right">
-            <span className="block text-[0.65rem] font-semibold uppercase" style={{ color: label }}>
-              {t("stamps")}
+          <PassField label={t("stamps")} color={label} align="right" fixed>
+            <span className="text-lg leading-tight font-medium">
+              {SAMPLE_STAMPS}/{data.stampsRequired}
             </span>
-            <span className="text-lg font-semibold">{progress}</span>
-          </span>
+          </PassField>
         </div>
-        {data.coverUrl ? (
-          // eslint-disable-next-line @next/next/no-img-element
-          <img src={data.coverUrl} alt="" className="h-20 w-full rounded-lg object-cover" />
-        ) : null}
-        {gradient ? (
-          // The stamp strip with its gradient, as the wallet draws it (ADR 0014).
-          <div
-            className="-mx-1 rounded-xl p-3"
-            style={{ backgroundImage: `linear-gradient(135deg, ${gradient.from}, ${gradient.to})` }}
-            data-testid="preview-strip"
-          >
-            <StampGrid data={data} color={foreground} onPickStamp={onPickStamp} />
+        <Strip
+          data={data}
+          background={background}
+          foreground={foreground}
+          gradient={gradient}
+          onPickStamp={onPickStamp}
+        />
+        <div className="flex items-start gap-3 px-3 pt-2.5 pb-1">
+          <div className="min-w-0 flex-1">
+            <PassField label={t("reward")} color={label}>
+              {reward ? (
+                <RewardInput value={data.rewardDescription} editor={reward} label={t("reward")} />
+              ) : (
+                <span className="truncate text-sm">
+                  {data.rewardDescription || t("rewardPlaceholder")}
+                </span>
+              )}
+            </PassField>
           </div>
-        ) : (
-          <StampGrid data={data} color={foreground} onPickStamp={onPickStamp} />
-        )}
-        <div className="grid gap-0.5">
-          <span className="text-[0.65rem] font-semibold uppercase" style={{ color: label }}>
-            {t("reward")}
-          </span>
-          <span className="text-sm">{data.rewardDescription || t("rewardPlaceholder")}</span>
+          {next.stamp < data.stampsRequired ? (
+            <div className="max-w-[35%]" data-testid="preview-next-reward">
+              <PassField label={t("nextReward", { stamp: next.stamp })} color={label}>
+                <span className="block truncate text-sm">{next.reward}</span>
+              </PassField>
+            </div>
+          ) : null}
+          <PassField label={t("holder")} color={label} align="right">
+            <span className="truncate text-sm whitespace-nowrap">{t("holderSample")}</span>
+          </PassField>
         </div>
-        {next.stamp < data.stampsRequired ? (
-          <div className="grid gap-0.5" data-testid="preview-next-reward">
-            <span className="text-[0.65rem] font-semibold uppercase" style={{ color: label }}>
-              {t("nextReward", { stamp: next.stamp })}
-            </span>
-            <span className="text-sm">{next.reward}</span>
-          </div>
-        ) : null}
-        <div className="grid gap-0.5">
-          <span className="text-[0.65rem] font-semibold uppercase" style={{ color: label }}>
-            {t("program")}
+        <div className="grid justify-items-center px-3 pt-3 pb-4">
+          <span className="grid size-28 place-items-center rounded-md bg-white text-black">
+            <QrCode aria-hidden="true" className="size-24" strokeWidth={1.25} />
           </span>
-          <span className="text-sm font-semibold">{data.programName || t("namePlaceholder")}</span>
-        </div>
-        <div className="mx-auto flex size-28 items-center justify-center rounded-lg bg-white text-black">
-          <QrCode aria-hidden="true" className="size-20" />
         </div>
       </div>
-    </div>
+    </PhoneFrame>
   );
 }
