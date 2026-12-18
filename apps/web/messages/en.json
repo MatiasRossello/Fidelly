@@ -1023,7 +1023,6 @@
         "redeem": "Reward redeemed"
       },
       "tags": "Tags",
-      "tagsHint": "Tick the ones that apply. Changes are saved right away.",
       "noTags": "You haven't created any tags yet.",
       "createTags": "Create tags",
       "tagSaved": "Tags updated.",
@@ -1044,7 +1043,6 @@
     },
     "adjust": {
       "delta": "Stamps to add or remove",
-      "reason": "Reason",
       "submit": "Save adjustment",
       "saved": "Adjustment saved: {stamps} of {required} stamps.",
       "less": "Remove a stamp",
@@ -1389,8 +1387,7 @@
     "title": "Tags",
     "intro": "Group your customers (for example \"Neighbours\" or \"VIP\") to filter them and, later on, to send them campaigns.",
     "name": "Tag name",
-    "nameHint": "Up to 30 characters.",
-    "create": "Create tag",
+    "create": "Create",
     "created": "Tag created.",
     "listLabel": "Your tags",
     "delete": "Delete {name}",

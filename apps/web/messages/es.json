@@ -1023,7 +1023,6 @@
         "redeem": "Premio canjeado"
       },
       "tags": "Etiquetas",
-      "tagsHint": "Marcá las que correspondan. Los cambios se guardan al instante.",
       "noTags": "Todavía no creaste etiquetas.",
       "createTags": "Crear etiquetas",
       "tagSaved": "Etiquetas actualizadas.",
@@ -1044,7 +1043,6 @@
     },
     "adjust": {
       "delta": "Sellos a sumar o quitar",
-      "reason": "Motivo",
       "submit": "Guardar ajuste",
       "saved": "Ajuste guardado: {stamps} de {required} sellos.",
       "less": "Quitar un sello",
@@ -1389,8 +1387,7 @@
     "title": "Etiquetas",
     "intro": "Agrupá a tus clientes (por ejemplo, «Vecinos» o «VIP») para filtrarlos y, más adelante, mandarles campañas.",
     "name": "Nombre de la etiqueta",
-    "nameHint": "Hasta 30 caracteres.",
-    "create": "Crear etiqueta",
+    "create": "Crear",
     "created": "Etiqueta creada.",
     "listLabel": "Tus etiquetas",
     "delete": "Borrar {name}",
