@@ -44,6 +44,7 @@ export function CampaignComposer({
   const [message, setMessage] = useState("");
   const [answer, setAnswer] = useState<CampaignAnswer | null>(null);
   const [sent, setSent] = useState(false);
+  const templates = ["twoForOne", "missYou", "newItem", "today"] as const;
 
   const count = useAction(countRecipientsAction, {
     onSuccess: ({ data }) => {
@@ -117,6 +118,22 @@ export function CampaignComposer({
 
       <div className="grid gap-1.5">
         <Label htmlFor={messageId}>{t("message")}</Label>
+        <ul className="flex flex-wrap gap-2" aria-label={t("templatesLabel")}>
+          {templates.map((key) => (
+            <li key={key}>
+              <button
+                type="button"
+                className="min-h-9 rounded-full border border-border bg-surface px-3.5 text-sm font-medium transition-colors hover:bg-primary-soft focus-visible:ring-3 focus-visible:ring-ring/50 focus-visible:outline-none"
+                onClick={() => {
+                  setMessage(t(`templates.${key}.text`));
+                  setSent(false);
+                }}
+              >
+                {t(`templates.${key}.label`)}
+              </button>
+            </li>
+          ))}
+        </ul>
         <Textarea
           id={messageId}
           maxLength={CAMPAIGN_MESSAGE_MAX}
