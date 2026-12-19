@@ -1023,7 +1023,9 @@
       "redeem": "If the card is full or it is their birthday, the button to redeem the reward shows up."
     },
     "permissionTip": "So it stops asking every time, choose “Allow on every visit” (Chrome) or, in Safari, Website settings → Camera → Allow. Installing Fidelly as an app also remembers it.",
-    "cameraBlocked": "The camera is blocked for this site. Tap the lock or camera icon in the address bar, choose “Allow” and try again. Meanwhile, you can type the code."
+    "cameraBlocked": "The camera is blocked for this site. Tap the lock or camera icon in the address bar, choose “Allow” and try again. Meanwhile, you can type the code.",
+    "closeCamera": "Close the camera",
+    "typeCode": "Type the card code"
   },
   "customers": {
     "intro": "People who joined your programs, with their card.",

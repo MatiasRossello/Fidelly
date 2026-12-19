@@ -3,18 +3,22 @@
 import { stampRows } from "@fidelly/domain";
 import { Button } from "@fidelly/ui/components/button";
 import { Label } from "@fidelly/ui/components/label";
+import { cn } from "@fidelly/ui/lib/utils";
 import {
   Cake,
   Camera,
   CameraOff,
   Check,
+  ChevronRight,
   Gift,
+  Keyboard,
   PartyPopper,
   QrCode,
   RotateCcw,
   ScanLine,
   Search,
   Stamp,
+  X,
 } from "lucide-react";
 import { useAction } from "next-safe-action/hooks";
 import { useFormatter, useTranslations } from "next-intl";
@@ -23,6 +27,7 @@ import { Choice } from "@/components/choice";
 import { ConfirmDialog } from "@/components/confirm-dialog";
 import { Field, FormMessage, formValue, useActionErrors } from "@/components/form";
 import { startCamera } from "@/components/scanner/camera";
+import { useDesktop } from "@/components/use-desktop";
 import {
   addStampAction,
   lookupCardAction,
@@ -96,6 +101,19 @@ export function Scanner({
   const [cameraFailed, setCameraFailed] = useState(false);
   const cameraPermission = useCameraPermission();
   const videoRef = useRef<HTMLVideoElement>(null);
+  const codeFormRef = useRef<HTMLFormElement>(null);
+  const desktop = useDesktop();
+  const branchName =
+    branches.length > 1 ? (branches.find((branch) => branch.id === branchId)?.name ?? null) : null;
+  // While the camera covers a phone's screen, the page behind it does not scroll.
+  const fullScreen = cameraOn && !desktop;
+  useEffect(() => {
+    if (!fullScreen) return;
+    document.documentElement.classList.add("overflow-hidden");
+    return () => {
+      document.documentElement.classList.remove("overflow-hidden");
+    };
+  }, [fullScreen]);
 
   const lookup = useAction(lookupCardAction, {
     onSuccess: ({ data, input }) => {
@@ -177,6 +195,9 @@ export function Scanner({
         else stop = stopCamera;
       })
       .catch(() => {
+        // A start that was already cancelled (the screen closed or the camera restarted)
+        // fails on its own; only the current one may turn the camera off.
+        if (cancelled) return;
         setCameraFailed(true);
         setCameraOn(false);
       });
@@ -237,7 +258,15 @@ export function Scanner({
           ) : null}
         </div>
 
-        <div className="relative aspect-square w-full overflow-hidden rounded-2xl bg-device-frame sm:aspect-[4/3] lg:aspect-square">
+        {/* On phones the open camera takes the whole screen, like a payments app; on
+            computers it stays in its box. The same <video> is kept, only its frame changes. */}
+        <div
+          className={cn(
+            "relative aspect-square w-full overflow-hidden rounded-2xl bg-device-frame sm:aspect-[4/3] lg:aspect-square",
+            cameraOn &&
+              "max-lg:fixed max-lg:inset-0 max-lg:z-[60] max-lg:aspect-auto max-lg:rounded-none max-lg:bg-black",
+          )}
+        >
           <video
             ref={videoRef}
             className={cameraOn ? "size-full object-cover" : "hidden"}
@@ -247,10 +276,53 @@ export function Scanner({
           {cameraOn ? (
             <>
               <ScanFrame />
-              <p className="absolute inset-x-0 bottom-20 px-4 text-center text-sm font-medium text-white drop-shadow">
+              {/* Phone, full screen: close at the top, hint and manual code at the bottom. */}
+              <div className="absolute inset-x-0 top-0 flex items-center justify-between gap-3 px-4 pt-[calc(1rem+env(safe-area-inset-top))] lg:hidden">
+                <button
+                  type="button"
+                  aria-label={t("closeCamera")}
+                  className="grid size-11 place-items-center rounded-full bg-black/45 text-white outline-none backdrop-blur focus-visible:ring-3 focus-visible:ring-white/70"
+                  onClick={() => {
+                    setCameraOn(false);
+                  }}
+                >
+                  <X aria-hidden="true" className="size-5" />
+                </button>
+                {branchName ? (
+                  <span className="truncate rounded-full bg-black/45 px-3 py-1.5 text-sm font-semibold text-white backdrop-blur">
+                    {branchName}
+                  </span>
+                ) : null}
+                <span aria-hidden="true" className="size-11" />
+              </div>
+              <div className="absolute inset-x-0 bottom-0 grid gap-4 px-4 pb-[calc(1.5rem+env(safe-area-inset-bottom))] lg:hidden">
+                <p className="text-center text-base font-semibold text-white drop-shadow">
+                  {t("cameraHint")}
+                </p>
+                <button
+                  type="button"
+                  className="flex min-h-16 w-full items-center gap-3 rounded-full bg-surface px-3 py-2 text-left text-foreground shadow-raised outline-none focus-visible:ring-3 focus-visible:ring-ring/60"
+                  onClick={() => {
+                    setCameraOn(false);
+                    // Wait for the camera to close, then put the cursor in the code field.
+                    setTimeout(() => {
+                      const field = codeFormRef.current?.elements.namedItem("code");
+                      if (field instanceof HTMLInputElement) field.focus();
+                    }, 0);
+                  }}
+                >
+                  <span className="grid size-11 shrink-0 place-items-center rounded-full bg-primary-soft text-primary">
+                    <Keyboard aria-hidden="true" className="size-5" />
+                  </span>
+                  <span className="grow font-semibold">{t("typeCode")}</span>
+                  <ChevronRight aria-hidden="true" className="size-5 text-muted-foreground" />
+                </button>
+              </div>
+              {/* Computer: the box keeps its own hint and stop button. */}
+              <p className="absolute inset-x-0 bottom-20 hidden px-4 text-center text-sm font-medium text-white drop-shadow lg:block">
                 {t("cameraHint")}
               </p>
-              <div className="absolute inset-x-0 bottom-4 flex justify-center">
+              <div className="absolute inset-x-0 bottom-4 hidden justify-center lg:flex">
                 <Button
                   type="button"
                   variant="secondary"
@@ -305,7 +377,12 @@ export function Scanner({
           <span className="h-px grow bg-border" />
         </div>
 
-        <form onSubmit={onSubmit} className="grid gap-2" aria-label={t("codeForm")}>
+        <form
+          ref={codeFormRef}
+          onSubmit={onSubmit}
+          className="grid gap-2"
+          aria-label={t("codeForm")}
+        >
           <div className="flex items-end gap-2">
             <div className="min-w-0 grow">
               <Field
@@ -499,12 +576,18 @@ export function Scanner({
 function ScanFrame() {
   const corner = "absolute size-12 border-accent";
   return (
-    <div aria-hidden="true" className="pointer-events-none absolute inset-[14%]">
-      <span className={`${corner} top-0 left-0 rounded-tl-2xl border-t-4 border-l-4`} />
-      <span className={`${corner} top-0 right-0 rounded-tr-2xl border-t-4 border-r-4`} />
-      <span className={`${corner} bottom-0 left-0 rounded-bl-2xl border-b-4 border-l-4`} />
-      <span className={`${corner} right-0 bottom-0 rounded-br-2xl border-r-4 border-b-4`} />
-      <span className="absolute inset-x-3 h-0.5 rounded-full bg-accent shadow-[0_0_12px_2px_var(--accent)] motion-safe:animate-[scanner-sweep_2.4s_ease-in-out_infinite]" />
+    <div
+      aria-hidden="true"
+      className="pointer-events-none absolute inset-0 grid place-items-center"
+    >
+      {/* A square that fits the box or the phone screen; outside it, the image is dimmed. */}
+      <div className="relative aspect-square w-[72%] max-w-80 rounded-3xl shadow-[0_0_0_100vmax_rgb(0_0_0/0.35)]">
+        <span className={`${corner} top-0 left-0 rounded-tl-3xl border-t-4 border-l-4`} />
+        <span className={`${corner} top-0 right-0 rounded-tr-3xl border-t-4 border-r-4`} />
+        <span className={`${corner} bottom-0 left-0 rounded-bl-3xl border-b-4 border-l-4`} />
+        <span className={`${corner} right-0 bottom-0 rounded-br-3xl border-r-4 border-b-4`} />
+        <span className="absolute inset-x-3 h-0.5 rounded-full bg-accent shadow-[0_0_12px_2px_var(--accent)] motion-safe:animate-[scanner-sweep_2.4s_ease-in-out_infinite]" />
+      </div>
     </div>
   );
 }

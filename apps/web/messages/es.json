@@ -1023,7 +1023,9 @@
       "redeem": "Si completó la tarjeta o cumple años, aparece el botón para canjear el premio."
     },
     "permissionTip": "Para que no te pida permiso cada vez que entrás, elegí «Permitir en cada visita» (Chrome) o, en Safari, Ajustes del sitio → Cámara → Permitir. Si instalás Fidelly como app, también lo recuerda.",
-    "cameraBlocked": "La cámara está bloqueada para este sitio. Tocá el candado o el ícono de la cámara en la barra de direcciones, elegí «Permitir» y volvé a intentar. Mientras tanto, podés escribir el código."
+    "cameraBlocked": "La cámara está bloqueada para este sitio. Tocá el candado o el ícono de la cámara en la barra de direcciones, elegí «Permitir» y volvé a intentar. Mientras tanto, podés escribir el código.",
+    "closeCamera": "Cerrar la cámara",
+    "typeCode": "Escribir el código de la tarjeta"
   },
   "customers": {
     "intro": "Las personas que se sumaron a tus programas, con su tarjeta.",
