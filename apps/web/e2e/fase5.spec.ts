@@ -5,6 +5,7 @@ import { newAccount, signUpAndConfirm } from "./support/accounts";
 import { openDatabase } from "./support/database";
 import { chooseTheme } from "./support/theme";
 import { choose } from "./support/choose";
+import { rewardField } from "./support/program-form";
 
 /**
  * Fase 5 end to end (FASES.md): a campaign reaches only customers with marketing consent and
@@ -87,7 +88,7 @@ test.beforeAll(async ({ browser, isMobile }) => {
   const branchId = page.url().split("/").at(-1)?.split("?")[0] ?? "";
   await page.goto("/panel/programas/nuevo");
   await page.getByLabel("Nombre del programa").fill("Diez cafés");
-  await page.getByLabel("Premio", { exact: true }).fill("Un café gratis");
+  await rewardField(page).fill("Un café gratis");
   await page.getByLabel("Sellos para el premio").fill("10");
   await choose(page, page.getByLabel("Sucursal"), "Centro");
   await page.getByRole("button", { name: "Crear programa" }).click();
@@ -123,10 +124,10 @@ test("a campaign counts and reaches only customers with marketing consent, once 
 
   await page.getByLabel("Mensaje").fill("2x1 en cafés este viernes");
   await expect(page.getByText("25 de 150")).toBeVisible();
-  await page.getByRole("button", { name: "Contar destinatarios" }).click();
+  // The recipients are counted on their own as soon as the screen opens.
   await expect(page.getByText("La reciben 2 clientes")).toBeVisible();
 
-  await page.getByRole("button", { name: "Enviar campaña" }).click();
+  await page.getByRole("button", { name: "Enviar a 2 clientes" }).click();
   await page.getByRole("dialog").getByRole("button", { name: "Enviar", exact: true }).click();
   await expect(page.getByText("La campaña se está enviando.")).toBeVisible();
   await expect(page.getByRole("listitem").filter({ hasText: "2x1 en cafés" })).toBeVisible();
@@ -141,8 +142,7 @@ test("a campaign counts and reaches only customers with marketing consent, once 
 
   // Same branch, same day: refused (CLAUDE.md §2.5).
   await page.getByLabel("Mensaje").fill("Otra promo");
-  await page.getByRole("button", { name: "Contar destinatarios" }).click();
-  await page.getByRole("button", { name: "Enviar campaña" }).click();
+  await page.getByRole("button", { name: "Enviar a 2 clientes" }).click();
   await page.getByRole("dialog").getByRole("button", { name: "Enviar", exact: true }).click();
   await expect(
     page.getByText("Esta sucursal ya envió una campaña hoy. Probá mañana."),

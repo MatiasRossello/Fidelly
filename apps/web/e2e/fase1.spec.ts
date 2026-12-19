@@ -5,6 +5,7 @@ import { openDatabase } from "./support/database";
 import { chooseTheme } from "./support/theme";
 import { violetPng } from "./support/png";
 import { choose } from "./support/choose";
+import { rewardField } from "./support/program-form";
 
 /**
  * Fase 1 end to end (FASES.md): the owner leaves the business ready to operate. Branch with a
@@ -78,12 +79,12 @@ test("business settings: brand, contact and a real logo upload", async () => {
   await page.goto("/panel/ajustes/comercio");
   await page.getByLabel("Teléfono").fill("+54 11 4444-5555");
   await page.getByLabel("Sitio web").fill("http://inseguro.example");
-  await page.getByRole("button", { name: "Guardar cambios" }).click();
+  await page.getByRole("button", { name: "Guardar datos del comercio" }).click();
   await expect(page.getByText("Escribí una dirección que empiece con https://")).toBeVisible();
 
   await page.getByLabel("Sitio web").fill("https://fidelly.example");
   await page.getByLabel("Color principal").fill("#603BC2");
-  await page.getByRole("button", { name: "Guardar cambios" }).click();
+  await page.getByRole("button", { name: "Guardar datos del comercio" }).click();
   await expect(status("Los cambios se guardaron")).toBeVisible();
 
   await page.getByLabel("Logo del comercio").setInputFiles({
@@ -204,7 +205,7 @@ test("program: live preview, partial rewards, activate, duplicate, archive", asy
   await page.getByRole("link", { name: "Nuevo programa" }).click();
 
   await page.getByLabel("Nombre del programa").fill("Café de la casa");
-  await page.getByLabel("Premio", { exact: true }).fill("Un café gratis");
+  await rewardField(page).fill("Un café gratis");
   const iphone = page.getByTestId("preview-iphone");
   // The reward is typed right on the card; the program name is not on its front (as in Wallet).
   await expect(iphone.getByLabel("Premio", { exact: true })).toHaveValue("Un café gratis");
@@ -325,8 +326,8 @@ test("activity log: every change with before and after, filtered by entity", asy
   await expect(location.getByRole("rowheader", { name: "location.latitude" })).toBeVisible();
   await expectNoAxeViolations();
 
+  // The filter applies on its own, without reloading the page.
   await choose(page, page.getByLabel("Qué cambió"), "Programas");
-  await page.getByRole("button", { name: "Filtrar" }).click();
   await expect(page).toHaveURL(/entidad=program/);
   await expect(page.getByText("Alta de programa", { exact: true })).toBeVisible();
   await expect(page.getByText("Alta de sucursal", { exact: true })).toBeHidden();

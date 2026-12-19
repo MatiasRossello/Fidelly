@@ -4,6 +4,7 @@ import { newAccount, signUpAndConfirm } from "./support/accounts";
 import { choose } from "./support/choose";
 import { twoColourPng } from "./support/png";
 import { chooseTheme } from "./support/theme";
+import { rewardField } from "./support/program-form";
 
 /**
  * The "Del logo" card style (ADR 0014): with a logo, a new program starts from its colours and
@@ -73,7 +74,7 @@ test("a new program starts from the logo's colours, with a gradient strip", asyn
   await expect(strip()).toHaveAttribute("data-gradient", /.+/);
 
   await page.getByLabel("Nombre del programa").fill("Diez cafés");
-  await page.getByLabel("Premio", { exact: true }).fill("Un café gratis");
+  await rewardField(page).fill("Un café gratis");
   await choose(page, page.getByLabel("Sucursal"), "Centro");
   await page.getByRole("button", { name: "Crear programa" }).click();
   await expect(page).toHaveURL(/creado=1/, { timeout: 30_000 });

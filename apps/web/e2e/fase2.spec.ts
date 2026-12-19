@@ -13,6 +13,7 @@ import { TEST_PASS_TYPE } from "./support/apple";
 import { ownClientIp } from "./support/client-ip";
 import { openDatabase } from "./support/database";
 import { chooseTheme } from "./support/theme";
+import { rewardField } from "./support/program-form";
 
 /**
  * Fase 2 end to end (FASES.md): the owner shares the branch's link and QR, a customer joins from
@@ -51,7 +52,7 @@ test.beforeAll(async ({ browser }) => {
 
   await page.goto("/panel/programas/nuevo");
   await page.getByLabel("Nombre del programa").fill("Café de la casa");
-  await page.getByLabel("Premio", { exact: true }).fill("Un café gratis");
+  await rewardField(page).fill("Un café gratis");
   await page.getByRole("button", { name: "Crear programa" }).click();
   await page.getByRole("button", { name: "Activar" }).click();
   await page.getByRole("dialog").getByRole("button", { name: "Sí, activar" }).click();
@@ -104,7 +105,10 @@ async function fillAndSend(page: Page, email: string) {
   await expect(page.locator('input[name="cf-turnstile-response"]')).not.toHaveValue("", {
     timeout: 20_000,
   });
-  await page.getByRole("button", { name: "Obtener mi tarjeta" }).click();
+  // Pressed with the keyboard, not clicked: in Chromium posing as an iPhone, the Turnstile
+  // widget shows a browser-mismatch error and grows while the click lands, so the click hits
+  // its frame instead of the button. A real iPhone never shows that error.
+  await page.getByRole("button", { name: "Obtener mi tarjeta" }).press("Enter");
 }
 
 async function cardsOf(email: string) {

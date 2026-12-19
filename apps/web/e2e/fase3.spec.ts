@@ -12,6 +12,7 @@ import { newAccount, signUpAndConfirm } from "./support/accounts";
 import { ownClientIp } from "./support/client-ip";
 import { openDatabase } from "./support/database";
 import { choose } from "./support/choose";
+import { rewardField } from "./support/program-form";
 
 /**
  * Fase 3 end to end (FASES.md): at the counter the owner scans a card, adds stamps, completes it
@@ -97,7 +98,7 @@ test.beforeAll(async ({ browser, isMobile }) => {
 
   await page.goto("/panel/programas/nuevo");
   await page.getByLabel("Nombre del programa").fill("Dos cafés");
-  await page.getByLabel("Premio", { exact: true }).fill("Un café gratis");
+  await rewardField(page).fill("Un café gratis");
   await page.getByLabel("Sellos para el premio").fill("2");
   await choose(page, page.getByLabel("Sucursal"), "Centro");
   // A partial reward at the first stamp: the scanner announces it (ADR 0011).
@@ -204,7 +205,7 @@ test("customer page: manual adjustment with a reason completes the card", async 
   await trackCsp(page);
   await page.goto("/panel/clientes");
   await page.getByLabel("Buscar por nombre o email").fill(email.toUpperCase());
-  await page.getByRole("button", { name: "Aplicar" }).click();
+  await page.getByRole("button", { name: "Buscar" }).click();
   await page.getByRole("link", { name: /Ana Pérez/ }).click();
   await expect(page).toHaveURL(new RegExp(`/panel/clientes/${customerId}$`));
   await expect(page.getByRole("heading", { level: 1, name: "Ana Pérez" })).toBeVisible();

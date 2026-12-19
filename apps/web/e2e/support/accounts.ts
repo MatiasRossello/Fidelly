@@ -2,6 +2,7 @@ import { expect, type Page } from "@playwright/test";
 import { randomUUID } from "node:crypto";
 import { waitForAuthLink } from "./mailpit";
 import { choose } from "./choose";
+import { ownClientIp } from "./client-ip";
 
 /** Random per call: no credentials in the repo, and it meets the policy (upper, lower, digits). */
 export function newPassword(): string {
@@ -21,6 +22,9 @@ export function newAccount(): TestAccount {
 
 /** Real sign-up: form → confirmation email in Mailpit → link → business created → panel. */
 export async function signUpAndConfirm(page: Page, account: TestAccount): Promise<void> {
+  // Each new owner looks like their own visitor: the suite signs up more accounts than the
+  // per-IP limit of sign-ups and confirmation links allows from one address in 10 minutes.
+  await page.setExtraHTTPHeaders(ownClientIp());
   await page.goto("/registro");
   await page.getByLabel("Nombre del comercio").fill(account.business);
   await choose(page, page.getByLabel("Rubro"), "Cafetería");

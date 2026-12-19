@@ -4,7 +4,7 @@ import { Button } from "@fidelly/ui/components/button";
 import { Label } from "@fidelly/ui/components/label";
 import { Upload } from "lucide-react";
 import { useTranslations } from "next-intl";
-import { useId, useRef, useState } from "react";
+import { useEffect, useId, useRef, useState } from "react";
 import { FormMessage } from "@/components/form";
 
 /**
@@ -47,6 +47,20 @@ export function ImageUpload({
     setLocalError(null);
     onUpload(file);
   };
+  // A file picked before the page finished loading fired its change before React listened:
+  // upload it once React takes over, instead of losing it.
+  const acceptRef = useRef(accept);
+  useEffect(() => {
+    acceptRef.current = accept;
+  });
+  useEffect(() => {
+    const field = input.current;
+    const early = field?.files?.[0];
+    if (field && early) {
+      acceptRef.current(early);
+      field.value = "";
+    }
+  }, []);
   return (
     <div className="grid gap-3">
       <div className="flex flex-wrap items-center gap-4">

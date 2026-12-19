@@ -3,6 +3,7 @@ import { expect, test, type Page } from "@playwright/test";
 import { newAccount, signUpAndConfirm } from "./support/accounts";
 import { choose } from "./support/choose";
 import { chooseTheme } from "./support/theme";
+import { rewardField } from "./support/program-form";
 
 /**
  * The program page: tabs (Tarjeta, Compartir, Opciones) kept in the URL, the − / + stamp
@@ -36,7 +37,7 @@ test.beforeAll(async ({ browser }) => {
   await expect(page.getByRole("heading", { level: 1, name: "Centro" })).toBeVisible();
   await page.goto("/panel/programas/nuevo");
   await page.getByLabel("Nombre del programa").fill("Diez cafés");
-  await page.getByLabel("Premio", { exact: true }).fill("Un café gratis");
+  await rewardField(page).fill("Un café gratis");
   await choose(page, page.getByLabel("Sucursal"), "Centro");
   await page.getByRole("button", { name: "Crear programa" }).click();
   await expect(page).toHaveURL(/creado=1/, { timeout: 30_000 });
@@ -117,15 +118,14 @@ test("each option opens in its sheet; a mistake there opens it on save", async (
   await page.goto(`${programUrl}?vista=opciones`);
   await page.getByRole("button", { name: /Tiempo entre sellos/ }).click();
   const sheet = page.getByRole("dialog", { name: "Tiempo entre sellos" });
-  await sheet.getByLabel("Minutos mínimos entre sellos").fill("5000");
+  await expect(sheet.getByRole("radio", { name: "10 min" })).toBeChecked();
+  await sheet.getByRole("radio", { name: "Otro tiempo" }).click();
+  await sheet.getByLabel("Minutos de espera").fill("5000");
   await sheet.getByRole("button", { name: "Listo" }).click();
   await expect(sheet).toBeHidden();
   await saveBar().click();
   await expect(sheet).toBeVisible();
-  await expect(sheet.getByLabel("Minutos mínimos entre sellos")).toHaveAttribute(
-    "aria-invalid",
-    "true",
-  );
+  await expect(sheet.getByLabel("Minutos de espera")).toHaveAttribute("aria-invalid", "true");
   await sheet.getByRole("button", { name: "Listo" }).click();
   await page.getByRole("button", { name: "Descartar" }).click();
   await expect(page.getByRole("button", { name: /Tiempo entre sellos/ })).toContainText("10 min");

@@ -42,7 +42,7 @@ test.describe("authedAction: business settings", () => {
     // The session disappears (expired, logged out in another tab) before submitting.
     await page.context().clearCookies();
     await page.getByLabel("Nombre del comercio").fill("Nombre sin sesión");
-    await page.getByRole("button", { name: "Guardar cambios" }).click();
+    await page.getByRole("button", { name: "Guardar datos del comercio" }).click();
     await expect(alert(page, "Tu sesión venció")).toBeVisible();
 
     const business = await businessOf(account.email);
@@ -58,7 +58,7 @@ test.describe("authedAction: business settings", () => {
 
     const newName = `${account.business} renombrado`;
     await page.getByLabel("Nombre del comercio").fill(newName);
-    await page.getByRole("button", { name: "Guardar cambios" }).click();
+    await page.getByRole("button", { name: "Guardar datos del comercio" }).click();
     await expect(
       page.getByRole("status").filter({ hasText: "Los cambios se guardaron" }),
     ).toBeVisible();
@@ -84,7 +84,7 @@ test.describe("authedAction: business settings", () => {
     await signUpAndConfirm(page, account);
     await page.goto("/panel/ajustes/comercio");
     await page.getByLabel("Nombre del comercio").fill("x");
-    await page.getByRole("button", { name: "Guardar cambios" }).click();
+    await page.getByRole("button", { name: "Guardar datos del comercio" }).click();
     await expect(page.getByText("Escribí un nombre de entre 2 y 80 caracteres.")).toBeVisible();
 
     const business = await businessOf(account.email);
