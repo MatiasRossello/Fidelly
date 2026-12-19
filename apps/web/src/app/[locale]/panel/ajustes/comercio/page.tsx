@@ -17,7 +17,7 @@ export default async function BusinessSettingsPage() {
   const t = await getTranslations("settings.business");
   const settings = await getTranslations("sections.settings");
   return (
-    <div className="grid max-w-3xl gap-6">
+    <div className="grid gap-6">
       <SettingsHeader icon={Store} title={t("title")} backLabel={settings("title")} />
       <SettingsCard id="logo" icon={ImageIcon} title={t("logoTitle")}>
         <BusinessLogo logoPath={business.logoPath} />

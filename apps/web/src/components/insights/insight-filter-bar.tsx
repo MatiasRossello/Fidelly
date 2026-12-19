@@ -48,7 +48,7 @@ export function InsightFilterBar({
       role="group"
       aria-label={t("label")}
       aria-busy={pending}
-      className="flex items-center gap-2"
+      className="flex w-full min-w-0 items-center gap-2 sm:w-auto"
     >
       <div className="min-w-0 flex-1 sm:w-44 sm:flex-none">
         <Label htmlFor="insights-period" className="sr-only">

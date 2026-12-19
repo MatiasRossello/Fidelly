@@ -188,7 +188,8 @@
       "cancel": "Cancelar",
       "enabledNotice": "Listo: la verificación en dos pasos quedó activada.",
       "disabledNotice": "La verificación en dos pasos quedó desactivada.",
-      "needsAal2": "Para desactivarla, primero ingresá con tu código."
+      "needsAal2": "Para desactivarla, primero ingresá con tu código.",
+      "status": "Estado"
     },
     "password": {
       "title": "Cambiar contraseña",
@@ -364,7 +365,7 @@
       "websiteHint": "Tiene que empezar con https://",
       "instagram": "Instagram",
       "instagramHint": "Tu usuario, sin la @.",
-      "submit": "Guardar cambios",
+      "submit": "Guardar datos del comercio",
       "saved": "Los cambios se guardaron.",
       "errors": {
         "name": "Escribí un nombre de entre 2 y 80 caracteres.",
@@ -389,7 +390,7 @@
           "validDays": "Elegí un número entero entre 1 y 60."
         }
       },
-      "nameDescription": "Nombre, idioma, colores de marca y contacto."
+      "nameDescription": "Nombre, colores de marca y contacto."
     },
     "app": {
       "title": "Instalar app",
@@ -466,7 +467,14 @@
       "title": "Ajustes",
       "branchesTitle": "Sucursales",
       "activityTitle": "Registro de actividad",
-      "activityDescription": "Todos los cambios hechos en el panel."
+      "activityDescription": "Todos los cambios hechos en el panel.",
+      "rows": {
+        "business": "Nombre, logo, colores de marca, contacto y beneficio de cumpleaños.",
+        "branches": "Direcciones, ubicación en el mapa y horarios de atención.",
+        "tags": "Grupos de clientes para filtrar y enviar campañas.",
+        "account": "Contraseña y verificación en dos pasos.",
+        "app": "Usá Fidelly como una app en tu celular o computadora."
+      }
     }
   },
   "state": {
@@ -558,7 +566,8 @@
       "overlap": "Los rangos de este día se superponen.",
       "invalidRange": "La hora de cierre tiene que ser posterior a la de apertura.",
       "openOn": "{day}: abierto",
-      "addRangeLabel": "Agregar rango al {day}"
+      "addRangeLabel": "Agregar rango al {day}",
+      "copyFrom": "Usar el horario del {day} en todos los días abiertos"
     },
     "map": {
       "title": "Ubicación en el mapa",
@@ -598,12 +607,22 @@
       "copied": "Link copiado.",
       "downloadPng": "Imagen PNG",
       "downloadSvg": "Vector SVG (imprenta)",
-      "print": "Imprimir",
+      "print": "Imprimir cartel",
       "fileName": "qr-alta-{program}",
       "notActive": "Activá el programa para que este QR funcione.",
       "printTitle": "QR para imprimir",
       "printNow": "Imprimir",
-      "download": "Descargar"
+      "download": "Descargar",
+      "stepsTitle": "Cómo se suman tus clientes",
+      "steps": {
+        "print": "Imprimí el QR o descargalo para tus redes.",
+        "place": "Ponelo en el mostrador, en la vidriera o en las mesas.",
+        "scan": "El cliente lo escanea con la cámara, deja sus datos y guarda la tarjeta en su wallet."
+      },
+      "posterEyebrow": "Tarjeta de fidelidad",
+      "posterCall": "Escaneá y sumá sellos",
+      "stepsIntro": "Con este QR o este link, cualquiera se suma en segundos.",
+      "copiedShort": "Copiado"
     },
     "overview": {
       "title": "Tus sucursales en el mapa",
@@ -698,7 +717,6 @@
       "branch": "Sucursal",
       "name": "Nombre del programa",
       "stampsRequired": "Sellos para el premio",
-      "minMinutes": "Minutos mínimos entre sellos",
       "reward": "Premio",
       "backgroundColor": "Color de fondo",
       "foregroundColor": "Color del texto",
@@ -806,12 +824,28 @@
         "done": "Listo",
         "proximity": "Aviso de cercanía",
         "rules": "Tiempo entre sellos",
-        "terms": "Términos y condiciones"
+        "terms": "Términos y condiciones",
+        "noWait": "Sin espera",
+        "hours": "{count} h",
+        "oneDay": "1 día"
       },
       "nameHint": "No se ve en la tarjeta: es para vos y aparece en Wallet como descripción.",
       "logoAlt": "Logo de {name}",
-      "minMinutesHint": "Así un mismo cliente no suma dos sellos seguidos. Con 0 no hay espera.",
-      "proximityHint": "El iPhone muestra el aviso cuando el cliente pasa cerca del local, solo en horario de atención."
+      "proximityHint": "El iPhone muestra el aviso cuando el cliente pasa cerca del local, solo en horario de atención.",
+      "rewardHint": "Lo que gana el cliente al completar la tarjeta. También se ve en la tarjeta.",
+      "wait": {
+        "label": "Espera entre sellos",
+        "none": "Sin espera",
+        "minutes": "{count} min",
+        "hour": "1 hora",
+        "day": "1 día",
+        "other": "Otro tiempo",
+        "customLabel": "Minutos de espera",
+        "unit": "min",
+        "less": "5 minutos menos",
+        "more": "5 minutos más",
+        "hint": "Así un mismo cliente no suma dos sellos seguidos en la misma visita."
+      }
     },
     "archivedBranchesTitle": "Programas de sucursales archivadas",
     "milestonesCount": "{count, plural, one {# premio parcial} other {# premios parciales}}"
@@ -902,7 +936,10 @@
     "remove": "Quitar",
     "notPng": "La imagen tiene que ser un PNG.",
     "tooLarge": "La imagen pesa más de 1 MB.",
-    "saved": "La imagen se guardó."
+    "saved": "La imagen se guardó.",
+    "upload": "Subir imagen",
+    "change": "Cambiar imagen",
+    "dropHint": "PNG de hasta 1 MB. También podés arrastrarla al recuadro. Se guarda apenas la subís."
   },
   "join": {
     "title": "Sumate a {business}",
@@ -978,7 +1015,15 @@
     "nextMilestone": "Próximo premio en el sello {stamp}: {reward}",
     "idleTitle": "Cámara apagada",
     "or": "o",
-    "scanAnother": "Escanear otra tarjeta"
+    "scanAnother": "Escanear otra tarjeta",
+    "guide": {
+      "title": "Qué pasa después de escanear",
+      "scan": "Escaneá el QR de la tarjeta del cliente o escribí su código.",
+      "stamp": "Vas a ver su nombre y sus sellos. Tocá «Sumar sello».",
+      "redeem": "Si completó la tarjeta o cumple años, aparece el botón para canjear el premio."
+    },
+    "permissionTip": "Para que no te pida permiso cada vez que entrás, elegí «Permitir en cada visita» (Chrome) o, en Safari, Ajustes del sitio → Cámara → Permitir. Si instalás Fidelly como app, también lo recuerda.",
+    "cameraBlocked": "La cámara está bloqueada para este sitio. Tocá el candado o el ícono de la cámara en la barra de direcciones, elegí «Permitir» y volvé a intentar. Mientras tanto, podés escribir el código."
   },
   "customers": {
     "intro": "Las personas que se sumaron a tus programas, con su tarjeta.",
@@ -1005,7 +1050,6 @@
       "card": "Tarjeta",
       "noCard": "No tiene tarjeta.",
       "progress": "{stamps} de {required} sellos",
-      "cycle": "Vuelta {cycle}",
       "status": {
         "in_progress": "En curso",
         "reward_available": "Premio disponible",
@@ -1045,14 +1089,19 @@
       "erased": "El cliente fue borrado y su pase se está dando de baja.",
       "birthdayBenefit": "Beneficio de cumpleaños vigente: {benefit}. Vale hasta el {date}.",
       "stampsLabel": "Sellos",
-      "shortcuts": "Atajos"
+      "shortcuts": "Atajos",
+      "completed": "{count, plural, one {Completó # tarjeta} other {Completó # tarjetas}}",
+      "rewardReady": "Tiene el premio disponible. Canjealo desde el Escáner cuando venga.",
+      "openScanner": "Abrir escáner",
+      "historyMore": "{count, plural, one {Ver # movimiento más} other {Ver # movimientos más}}"
     },
     "adjust": {
       "delta": "Sellos a sumar o quitar",
       "submit": "Guardar ajuste",
       "saved": "Ajuste guardado: {stamps} de {required} sellos.",
       "less": "Quitar un sello",
-      "more": "Sumar un sello"
+      "more": "Sumar un sello",
+      "hint": "Usá − o + para sumar o quitar sellos y después guardá."
     },
     "reissue": {
       "google": "Para Android",
@@ -1070,7 +1119,7 @@
       "sort": "Ordenar por",
       "all": "Todas",
       "any": "Todos",
-      "apply": "Aplicar",
+      "apply": "Buscar",
       "clear": "Limpiar filtros",
       "cards": {
         "any": "Todas",
@@ -1491,7 +1540,6 @@
     "message": "Mensaje",
     "counter": "{count} de 150",
     "recipients": "{count, plural, =0 {Nadie la recibiría} one {La recibe # cliente} other {La reciben # clientes}}",
-    "count": "Contar destinatarios",
     "send": "Enviar campaña",
     "sendTitle": "¿Enviar la campaña?",
     "sendBody": "{count, plural, one {La recibe # cliente} other {La reciben # clientes}}.",
@@ -1530,7 +1578,13 @@
         "label": "Solo hoy",
         "text": "Solo hoy: sello doble en tu tarjeta. ¡Te esperamos!"
       }
-    }
+    },
+    "composeHint": "Llega como un aviso en la tarjeta de tus clientes que aceptaron recibir mensajes. Podés enviar una campaña por día en cada sucursal.",
+    "previewLabel": "Así lo ven en el teléfono",
+    "previewEmpty": "Escribí un mensaje o elegí una plantilla.",
+    "counting": "Contando destinatarios…",
+    "sendTo": "{count, plural, one {Enviar a # cliente} other {Enviar a # clientes}}",
+    "sendNeedsMessage": "Escribí el mensaje para poder enviarla."
   },
   "Industries": {
     "section": {

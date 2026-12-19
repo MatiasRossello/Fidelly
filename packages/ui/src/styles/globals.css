@@ -173,11 +173,6 @@
 }
 
 @layer base {
-  @media (min-width: 64rem) {
-    html {
-      scroll-padding-block: 1rem;
-    }
-  }
   * {
     @apply border-border;
   }
@@ -189,6 +184,18 @@
     scroll-padding-block: 4.5rem 6.5rem;
     /* Phones: no grey flash on tap; the elements show their own pressed state. */
     -webkit-tap-highlight-color: transparent;
+  }
+  @media (min-width: 64rem) {
+    html {
+      scroll-padding-block: 1rem;
+    }
+  }
+  /* Nothing may make the page wider than the screen: a side sheet sliding in from the right
+     would otherwise let the browser scroll the whole panel sideways when it moves focus.
+     `clip` (not `hidden`) keeps sticky elements working. */
+  html,
+  body {
+    overflow-x: clip;
   }
   /* Taps answer at once: no double-tap zoom wait on controls. */
   a,

@@ -52,7 +52,7 @@ export function MfaSettings({ factorId, sessionIsAal2 }: MfaSettingsProps) {
     return (
       <div className="grid gap-3">
         <p>
-          <span className="font-medium">{t("title")}:</span> {t("enabled")}
+          <span className="font-medium">{t("status")}:</span> {t("enabled")}
         </p>
         {confirm.hasSucceeded ? (
           <FormMessage tone="success">{t("enabledNotice")}</FormMessage>
@@ -82,7 +82,7 @@ export function MfaSettings({ factorId, sessionIsAal2 }: MfaSettingsProps) {
   return (
     <div className="grid gap-3">
       <p>
-        <span className="font-medium">{t("title")}:</span> {t("disabled")}
+        <span className="font-medium">{t("status")}:</span> {t("disabled")}
       </p>
       <p className="text-sm text-muted-foreground">{t("description")}</p>
       {disable.hasSucceeded ? (
@@ -180,15 +180,17 @@ export function ChangePasswordForm() {
     >
       {hasSucceeded ? <FormMessage tone="success">{t("changed")}</FormMessage> : null}
       {formError ? <FormMessage tone="error">{formError}</FormMessage> : null}
-      <Field
-        name="currentPassword"
-        type="password"
-        label={auth("currentPassword")}
-        autoComplete="current-password"
-        required
-        error={fieldError("currentPassword")}
-      />
-      <PasswordField label={auth("newPassword")} error={fieldError("password")} />
+      <div className="grid items-start gap-4 lg:grid-cols-2">
+        <Field
+          name="currentPassword"
+          type="password"
+          label={auth("currentPassword")}
+          autoComplete="current-password"
+          required
+          error={fieldError("currentPassword")}
+        />
+        <PasswordField label={auth("newPassword")} error={fieldError("password")} />
+      </div>
       <Button type="submit" className="w-fit" disabled={isPending}>
         {t("submit")}
       </Button>

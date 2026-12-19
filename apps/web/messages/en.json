@@ -188,7 +188,8 @@
       "cancel": "Cancel",
       "enabledNotice": "Done: two-step verification is on.",
       "disabledNotice": "Two-step verification is off.",
-      "needsAal2": "To turn it off, log in with your code first."
+      "needsAal2": "To turn it off, log in with your code first.",
+      "status": "Status"
     },
     "password": {
       "title": "Change password",
@@ -364,7 +365,7 @@
       "websiteHint": "It must start with https://",
       "instagram": "Instagram",
       "instagramHint": "Your username, without the @.",
-      "submit": "Save changes",
+      "submit": "Save business details",
       "saved": "Your changes were saved.",
       "errors": {
         "name": "Enter a name between 2 and 80 characters.",
@@ -389,7 +390,7 @@
           "validDays": "Choose a whole number between 1 and 60."
         }
       },
-      "nameDescription": "Name, language, brand colours and contact."
+      "nameDescription": "Name, brand colours and contact."
     },
     "app": {
       "title": "Install app",
@@ -466,7 +467,14 @@
       "title": "Settings",
       "branchesTitle": "Branches",
       "activityTitle": "Activity log",
-      "activityDescription": "Every change made in the panel."
+      "activityDescription": "Every change made in the panel.",
+      "rows": {
+        "business": "Name, logo, brand colours, contact and birthday benefit.",
+        "branches": "Addresses, map location and opening hours.",
+        "tags": "Customer groups to filter and send campaigns.",
+        "account": "Password and two-step verification.",
+        "app": "Use Fidelly as an app on your phone or computer."
+      }
     }
   },
   "state": {
@@ -558,7 +566,8 @@
       "overlap": "The ranges of this day overlap.",
       "invalidRange": "The closing time must be after the opening time.",
       "openOn": "{day}: open",
-      "addRangeLabel": "Add a time range on {day}"
+      "addRangeLabel": "Add a time range on {day}",
+      "copyFrom": "Use {day}'s hours on every open day"
     },
     "map": {
       "title": "Location on the map",
@@ -598,12 +607,22 @@
       "copied": "Link copied.",
       "downloadPng": "PNG image",
       "downloadSvg": "SVG vector (print shop)",
-      "print": "Print",
+      "print": "Print poster",
       "fileName": "signup-qr-{program}",
       "notActive": "Activate the program so this QR works.",
       "printTitle": "Printable QR",
       "printNow": "Print",
-      "download": "Download"
+      "download": "Download",
+      "stepsTitle": "How your customers join",
+      "steps": {
+        "print": "Print the QR or download it for your social media.",
+        "place": "Put it on the counter, the shop window or the tables.",
+        "scan": "The customer scans it with the camera, fills in their details and saves the card in their wallet."
+      },
+      "posterEyebrow": "Loyalty card",
+      "posterCall": "Scan and collect stamps",
+      "stepsIntro": "With this QR or link, anyone joins in seconds.",
+      "copiedShort": "Copied"
     },
     "overview": {
       "title": "Your branches on the map",
@@ -698,7 +717,6 @@
       "branch": "Branch",
       "name": "Program name",
       "stampsRequired": "Stamps for the reward",
-      "minMinutes": "Minimum minutes between stamps",
       "reward": "Reward",
       "backgroundColor": "Background colour",
       "foregroundColor": "Text colour",
@@ -806,12 +824,28 @@
         "done": "Done",
         "proximity": "Nearby notice",
         "rules": "Time between stamps",
-        "terms": "Terms and conditions"
+        "terms": "Terms and conditions",
+        "noWait": "No wait",
+        "hours": "{count} h",
+        "oneDay": "1 day"
       },
       "nameHint": "Not shown on the card: it is for you and Wallet uses it as the description.",
       "logoAlt": "{name} logo",
-      "minMinutesHint": "So the same customer does not get two stamps in a row. 0 means no wait.",
-      "proximityHint": "iPhone shows the notice when the customer is near the shop, only during opening hours."
+      "proximityHint": "iPhone shows the notice when the customer is near the shop, only during opening hours.",
+      "rewardHint": "What the customer gets for a full card. It also shows on the card.",
+      "wait": {
+        "label": "Wait between stamps",
+        "none": "No wait",
+        "minutes": "{count} min",
+        "hour": "1 hour",
+        "day": "1 day",
+        "other": "Other time",
+        "customLabel": "Minutes to wait",
+        "unit": "min",
+        "less": "5 minutes less",
+        "more": "5 minutes more",
+        "hint": "So the same customer can't get two stamps in a row on one visit."
+      }
     },
     "archivedBranchesTitle": "Programs of archived branches",
     "milestonesCount": "{count, plural, one {# partial reward} other {# partial rewards}}"
@@ -902,7 +936,10 @@
     "remove": "Remove",
     "notPng": "The image must be a PNG.",
     "tooLarge": "The image is larger than 1 MB.",
-    "saved": "The image was saved."
+    "saved": "The image was saved.",
+    "upload": "Upload image",
+    "change": "Change image",
+    "dropHint": "PNG up to 1 MB. You can also drag it onto the box. It is saved as soon as you upload it."
   },
   "join": {
     "title": "Join {business}",
@@ -978,7 +1015,15 @@
     "nextMilestone": "Next reward at stamp {stamp}: {reward}",
     "idleTitle": "Camera off",
     "or": "or",
-    "scanAnother": "Scan another card"
+    "scanAnother": "Scan another card",
+    "guide": {
+      "title": "What happens after the scan",
+      "scan": "Scan the QR on the customer's card or type its code.",
+      "stamp": "You will see their name and stamps. Tap «Add stamp».",
+      "redeem": "If the card is full or it is their birthday, the button to redeem the reward shows up."
+    },
+    "permissionTip": "So it stops asking every time, choose “Allow on every visit” (Chrome) or, in Safari, Website settings → Camera → Allow. Installing Fidelly as an app also remembers it.",
+    "cameraBlocked": "The camera is blocked for this site. Tap the lock or camera icon in the address bar, choose “Allow” and try again. Meanwhile, you can type the code."
   },
   "customers": {
     "intro": "People who joined your programs, with their card.",
@@ -1005,7 +1050,6 @@
       "card": "Card",
       "noCard": "No card.",
       "progress": "{stamps} of {required} stamps",
-      "cycle": "Round {cycle}",
       "status": {
         "in_progress": "In progress",
         "reward_available": "Reward available",
@@ -1045,14 +1089,19 @@
       "erased": "The customer was erased and their pass is being voided.",
       "birthdayBenefit": "Birthday benefit available: {benefit}. Valid until {date}.",
       "stampsLabel": "Stamps",
-      "shortcuts": "Shortcuts"
+      "shortcuts": "Shortcuts",
+      "completed": "{count, plural, one {Completed # card} other {Completed # cards}}",
+      "rewardReady": "Their reward is ready. Redeem it from the Scanner when they come in.",
+      "openScanner": "Open scanner",
+      "historyMore": "{count, plural, one {Show # more entry} other {Show # more entries}}"
     },
     "adjust": {
       "delta": "Stamps to add or remove",
       "submit": "Save adjustment",
       "saved": "Adjustment saved: {stamps} of {required} stamps.",
       "less": "Remove a stamp",
-      "more": "Add a stamp"
+      "more": "Add a stamp",
+      "hint": "Use − or + to add or remove stamps, then save."
     },
     "reissue": {
       "google": "For Android",
@@ -1070,7 +1119,7 @@
       "sort": "Sort by",
       "all": "All",
       "any": "All",
-      "apply": "Apply",
+      "apply": "Search",
       "clear": "Clear filters",
       "cards": {
         "any": "All",
@@ -1491,7 +1540,6 @@
     "message": "Message",
     "counter": "{count} of 150",
     "recipients": "{count, plural, =0 {Nobody would receive it} one {# customer receives it} other {# customers receive it}}",
-    "count": "Count recipients",
     "send": "Send campaign",
     "sendTitle": "Send the campaign?",
     "sendBody": "{count, plural, one {# customer receives it} other {# customers receive it}}.",
@@ -1530,7 +1578,13 @@
         "label": "Today only",
         "text": "Today only: double stamps on your card. See you here!"
       }
-    }
+    },
+    "composeHint": "It arrives as a notice on the card of customers who agreed to get messages. You can send one campaign a day per branch.",
+    "previewLabel": "How it looks on the phone",
+    "previewEmpty": "Write a message or pick a template.",
+    "counting": "Counting recipients…",
+    "sendTo": "{count, plural, one {Send to # customer} other {Send to # customers}}",
+    "sendNeedsMessage": "Write the message to send it."
   },
   "Industries": {
     "section": {

@@ -49,7 +49,7 @@ export function OptionsList({
   const current = items.find((item) => item.id === open);
   return (
     <>
-      <ul className="max-w-2xl divide-y divide-border overflow-hidden rounded-2xl border border-border bg-surface">
+      <ul className="divide-y divide-border overflow-hidden rounded-2xl border border-border bg-surface">
         {items.map((item) => {
           const Icon = item.icon;
           return (
@@ -93,7 +93,7 @@ export function OptionsList({
         <SheetContent
           side={desktop ? "right" : "bottom"}
           closeLabel={common("close")}
-          className="max-h-[90dvh] gap-0 overflow-y-auto data-[side=bottom]:rounded-t-3xl data-[side=right]:sm:max-w-md"
+          className="gap-0 overflow-y-auto data-[side=bottom]:max-h-[90dvh] data-[side=bottom]:rounded-t-3xl data-[side=right]:inset-y-auto data-[side=right]:top-4 data-[side=right]:right-4 data-[side=right]:h-auto data-[side=right]:max-h-[calc(100dvh-2rem)] data-[side=right]:w-[calc(100%-2rem)] data-[side=right]:rounded-3xl data-[side=right]:border data-[side=right]:sm:max-w-md"
         >
           {current ? (
             <>
@@ -106,7 +106,7 @@ export function OptionsList({
               <fieldset disabled={readOnly} className="grid gap-5 px-4 pb-2">
                 {current.content}
               </fieldset>
-              <SheetFooter className="pb-[calc(1rem+env(safe-area-inset-bottom))]">
+              <SheetFooter className="pt-6 pb-[calc(1rem+env(safe-area-inset-bottom))]">
                 <Button
                   type="button"
                   size="lg"

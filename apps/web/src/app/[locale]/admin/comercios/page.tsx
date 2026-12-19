@@ -14,6 +14,7 @@ import { adminBusinessPath, paths } from "@/lib/paths";
 import { PANEL_TIMEZONE } from "@/lib/zoned-time";
 import { requirePlatformAdmin } from "@/server/auth/guards";
 import { readAsPlatformAdmin } from "@/server/platform-admin";
+import { FilterForm } from "@/components/filter-form";
 
 const PAGE_SIZE = 25;
 
@@ -61,8 +62,8 @@ export default async function AdminBusinessesPage({ searchParams }: Props) {
     <div className="grid gap-6">
       <PageHeader title={t("title")} description={t("description")} />
 
-      <form
-        method="get"
+      <FilterForm
+        resultsId="admin-business-results"
         role="search"
         className="grid gap-4 surface-card p-4 sm:grid-cols-[1fr_14rem_auto] sm:items-end"
       >
@@ -89,97 +90,102 @@ export default async function AdminBusinessesPage({ searchParams }: Props) {
           <Search aria-hidden="true" />
           {t("apply")}
         </Button>
-      </form>
+      </FilterForm>
 
-      <p role="status" className="text-sm text-muted-foreground">
-        {t("count", { count: result.total })}
-      </p>
+      <div
+        id="admin-business-results"
+        className="grid gap-6 transition-opacity duration-150 aria-busy:opacity-50"
+      >
+        <p role="status" className="text-sm text-muted-foreground">
+          {t("count", { count: result.total })}
+        </p>
 
-      {result.rows.length === 0 ? (
-        <EmptyState icon={Building2} title={t("emptyTitle")}>
-          {t("emptyBody")}
-        </EmptyState>
-      ) : (
-        <div className="overflow-x-auto surface-card">
-          <table className="w-full min-w-[40rem] border-collapse text-left text-sm">
-            <caption className="sr-only">{t("caption")}</caption>
-            <thead>
-              <tr className="border-b border-border text-muted-foreground">
-                <th scope="col" className="px-4 py-3 font-semibold">
-                  {t("columns.name")}
-                </th>
-                <th scope="col" className="px-4 py-3 font-semibold">
-                  {t("columns.status")}
-                </th>
-                <th scope="col" className="px-4 py-3 text-right font-semibold">
-                  {t("columns.branches")}
-                </th>
-                <th scope="col" className="px-4 py-3 text-right font-semibold">
-                  {t("columns.cards")}
-                </th>
-                <th scope="col" className="px-4 py-3 font-semibold">
-                  {t("columns.createdAt")}
-                </th>
-              </tr>
-            </thead>
-            <tbody>
-              {result.rows.map((business) => (
-                <tr
-                  key={business.id}
-                  className="border-b border-border/60 last:border-0 hover:bg-primary-soft/30"
-                >
-                  <th scope="row" className="px-4 py-3 font-semibold">
-                    <Link
-                      href={adminBusinessPath(business.id)}
-                      className="text-primary underline-offset-4 hover:underline"
-                    >
-                      {business.name}
-                    </Link>
-                    {business.category ? (
-                      <span className="block text-xs font-normal text-muted-foreground">
-                        {categories(business.category)}
-                      </span>
-                    ) : null}
+        {result.rows.length === 0 ? (
+          <EmptyState icon={Building2} title={t("emptyTitle")}>
+            {t("emptyBody")}
+          </EmptyState>
+        ) : (
+          <div className="overflow-x-auto surface-card">
+            <table className="w-full min-w-[40rem] border-collapse text-left text-sm">
+              <caption className="sr-only">{t("caption")}</caption>
+              <thead>
+                <tr className="border-b border-border text-muted-foreground">
+                  <th scope="col" className="px-4 py-3 font-semibold">
+                    {t("columns.name")}
                   </th>
-                  <td className="px-4 py-3">
-                    <BusinessStatusBadge status={business.status} />
-                  </td>
-                  <td className="px-4 py-3 text-right tabular-nums">
-                    {format.number(business.branches)}
-                  </td>
-                  <td className="px-4 py-3 text-right tabular-nums">
-                    {format.number(business.cards)}
-                  </td>
-                  <td className="px-4 py-3 whitespace-nowrap text-muted-foreground">
-                    <time dateTime={business.createdAt.toISOString()}>
-                      {format.dateTime(business.createdAt, {
-                        dateStyle: "medium",
-                        timeZone: PANEL_TIMEZONE,
-                      })}
-                    </time>
-                  </td>
+                  <th scope="col" className="px-4 py-3 font-semibold">
+                    {t("columns.status")}
+                  </th>
+                  <th scope="col" className="px-4 py-3 text-right font-semibold">
+                    {t("columns.branches")}
+                  </th>
+                  <th scope="col" className="px-4 py-3 text-right font-semibold">
+                    {t("columns.cards")}
+                  </th>
+                  <th scope="col" className="px-4 py-3 font-semibold">
+                    {t("columns.createdAt")}
+                  </th>
                 </tr>
-              ))}
-            </tbody>
-          </table>
-        </div>
-      )}
+              </thead>
+              <tbody>
+                {result.rows.map((business) => (
+                  <tr
+                    key={business.id}
+                    className="border-b border-border/60 last:border-0 hover:bg-primary-soft/30"
+                  >
+                    <th scope="row" className="px-4 py-3 font-semibold">
+                      <Link
+                        href={adminBusinessPath(business.id)}
+                        className="text-primary underline-offset-4 hover:underline"
+                      >
+                        {business.name}
+                      </Link>
+                      {business.category ? (
+                        <span className="block text-xs font-normal text-muted-foreground">
+                          {categories(business.category)}
+                        </span>
+                      ) : null}
+                    </th>
+                    <td className="px-4 py-3">
+                      <BusinessStatusBadge status={business.status} />
+                    </td>
+                    <td className="px-4 py-3 text-right tabular-nums">
+                      {format.number(business.branches)}
+                    </td>
+                    <td className="px-4 py-3 text-right tabular-nums">
+                      {format.number(business.cards)}
+                    </td>
+                    <td className="px-4 py-3 whitespace-nowrap text-muted-foreground">
+                      <time dateTime={business.createdAt.toISOString()}>
+                        {format.dateTime(business.createdAt, {
+                          dateStyle: "medium",
+                          timeZone: PANEL_TIMEZONE,
+                        })}
+                      </time>
+                    </td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          </div>
+        )}
 
-      {pages > 1 ? (
-        <nav aria-label={t("pagination")} className="flex flex-wrap items-center gap-3">
-          {page > 1 ? (
-            <Button asChild variant="outline">
-              <Link href={`${paths.adminBusinesses}?${query(page - 1)}`}>{t("previous")}</Link>
-            </Button>
-          ) : null}
-          <span className="text-sm text-muted-foreground">{t("page", { page, pages })}</span>
-          {page < pages ? (
-            <Button asChild variant="outline">
-              <Link href={`${paths.adminBusinesses}?${query(page + 1)}`}>{t("next")}</Link>
-            </Button>
-          ) : null}
-        </nav>
-      ) : null}
+        {pages > 1 ? (
+          <nav aria-label={t("pagination")} className="flex flex-wrap items-center gap-3">
+            {page > 1 ? (
+              <Button asChild variant="outline">
+                <Link href={`${paths.adminBusinesses}?${query(page - 1)}`}>{t("previous")}</Link>
+              </Button>
+            ) : null}
+            <span className="text-sm text-muted-foreground">{t("page", { page, pages })}</span>
+            {page < pages ? (
+              <Button asChild variant="outline">
+                <Link href={`${paths.adminBusinesses}?${query(page + 1)}`}>{t("next")}</Link>
+              </Button>
+            ) : null}
+          </nav>
+        ) : null}
+      </div>
     </div>
   );
 }

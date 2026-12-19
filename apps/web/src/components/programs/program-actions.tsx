@@ -8,7 +8,7 @@ import {
   DropdownMenuItem,
   DropdownMenuTrigger,
 } from "@fidelly/ui/components/dropdown-menu";
-import { Archive, Copy, Ellipsis, QrCode } from "lucide-react";
+import { Archive, Copy, Ellipsis } from "lucide-react";
 import { useAction } from "next-safe-action/hooks";
 import { useTranslations } from "next-intl";
 import { useState } from "react";
@@ -21,7 +21,6 @@ import {
   archiveProgramAction,
   duplicateProgramAction,
 } from "@/server/actions/programs";
-import { showProgramView } from "./program-views";
 
 function Errors({ messages }: { readonly messages: readonly (string | null)[] }) {
   return (
@@ -75,7 +74,7 @@ export function ActivateButton({
 
 /**
  * The program's actions in its header: the one that matters now as a button (activate a draft,
- * share an active one, duplicate an archived one) and the rest in a "⋯" menu.
+ * duplicate an archived one) and the rest in a "⋯" menu. Sharing lives in its own tab.
  */
 export function ProgramActions({
   programId,
@@ -112,17 +111,6 @@ export function ProgramActions({
     <div className="grid justify-items-end gap-2">
       <div className="flex items-center gap-2">
         {status === "draft" ? <ActivateButton programId={programId} name={name} /> : null}
-        {status === "active" ? (
-          <Button
-            type="button"
-            onClick={() => {
-              showProgramView("compartir");
-            }}
-          >
-            <QrCode aria-hidden="true" />
-            {t("share")}
-          </Button>
-        ) : null}
         {status === "archived" ? (
           <Button type="button" disabled={pending} onClick={runDuplicate}>
             <Copy aria-hidden="true" />

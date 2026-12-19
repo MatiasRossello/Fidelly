@@ -31,7 +31,7 @@ export default async function BranchPage({ params, searchParams }: Props) {
       <h1 className="text-2xl sm:text-3xl">{branch.name}</h1>
       {created ? <FormMessage tone="success">{t("created")}</FormMessage> : null}
       <section aria-labelledby="details-title" className="grid gap-3 surface-card p-6">
-        <h2 id="details-title" className="text-xl">
+        <h2 id="details-title" className="sr-only">
           {t("form.detailsSection")}
         </h2>
         <BranchForm key={branch.id} branchId={branch.id} initial={valuesOf(branch)} />

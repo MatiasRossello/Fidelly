@@ -31,6 +31,8 @@ import { CoverEditor, PassLogoEditor, type ProgramImagesInput } from "./program-
 import { programViewOf, showProgramView, type ProgramView } from "./program-views";
 import { StampIconPicker } from "./stamp-icon-picker";
 import { StampStepper } from "./stamp-stepper";
+import { WaitPicker } from "./wait-picker";
+import { FixedActionBar } from "@/components/panel/fixed-action-bar";
 import { StylePicker } from "./style-picker";
 import { TermsField } from "./terms-field";
 import { panelId, tabId, ViewTabs, type ViewTab } from "./view-tabs";
@@ -44,6 +46,17 @@ const OPTION_ROWS: Record<string, string> = {
   minMinutesBetweenStamps: "rules",
   terms: "terms",
 };
+
+/** "Sin espera", "10 min", "1 h", "1 día": the wait between stamps in short. */
+function waitSummary(
+  minutes: number,
+  o: (key: "noWait" | "minutes" | "hours" | "oneDay", values?: { count: number }) => string,
+): string {
+  if (minutes === 0) return o("noWait");
+  if (minutes === 1440) return o("oneDay");
+  if (minutes % 60 === 0) return o("hours", { count: minutes / 60 });
+  return o("minutes", { count: minutes });
+}
 
 function optionWithIssue(issues: ReadonlyMap<string, string>): string | null {
   const key = [...issues.keys()].find((path) => OPTION_FIELDS.some((f) => path.startsWith(f)));
@@ -146,7 +159,6 @@ export function ProgramEditor({
 }) {
   const t = useTranslations("programs.editor");
   const o = useTranslations("programs.editor.options");
-  const rewardErrorId = useId();
   const [openOption, setOpenOption] = useState<string | null>(null);
   const router = useRouter();
   const branchSelectId = useId();
@@ -267,7 +279,7 @@ export function ProgramEditor({
                   : {
                       placeholder: t("rewardPlaceholder"),
                       invalid: rewardError !== null,
-                      describedBy: rewardError ? rewardErrorId : undefined,
+                      describedBy: undefined,
                       onChange: (rewardDescription) => {
                         set({ rewardDescription });
                       },
@@ -281,11 +293,6 @@ export function ProgramEditor({
                     }
               }
             />
-            {rewardError ? (
-              <p id={rewardErrorId} className="text-center text-sm font-medium text-destructive">
-                {rewardError}
-              </p>
-            ) : null}
             {readOnly ? null : (
               <p className="text-center text-sm text-muted-foreground">{t("previewHint")}</p>
             )}
@@ -318,6 +325,19 @@ export function ProgramEditor({
                 set({ name: event.target.value });
               }}
               error={error("name", "name")}
+            />
+            <Field
+              name="rewardDescription"
+              label={t("reward")}
+              hint={t("rewardHint")}
+              placeholder={t("rewardPlaceholder")}
+              value={values.rewardDescription}
+              maxLength={120}
+              required
+              onChange={(event) => {
+                set({ rewardDescription: event.target.value });
+              }}
+              error={rewardError}
             />
             <StampStepper
               value={values.stampsRequired}
@@ -415,22 +435,15 @@ export function ProgramEditor({
                 id: "rules",
                 icon: Timer,
                 title: o("rules"),
-                summary: o("minutes", { count: Number(values.minMinutesBetweenStamps) || 0 }),
+                summary: waitSummary(Number(values.minMinutesBetweenStamps) || 0, o),
                 error: error("minMinutesBetweenStamps", "minMinutes"),
                 content: (
-                  <Field
-                    name="minMinutesBetweenStamps"
-                    type="number"
-                    inputMode="numeric"
-                    min={0}
-                    max={1440}
-                    label={t("minMinutes")}
-                    hint={t("minMinutesHint")}
+                  <WaitPicker
                     value={values.minMinutesBetweenStamps}
-                    onChange={(event) => {
-                      set({ minMinutesBetweenStamps: event.target.value });
-                    }}
                     error={error("minMinutesBetweenStamps", "minMinutes")}
+                    onChange={(next) => {
+                      set({ minMinutesBetweenStamps: next });
+                    }}
                   />
                 ),
               },
@@ -529,19 +542,19 @@ function SaveBar({
   const show = isNew || dirty;
   if (readOnly || !(show || saved || error)) return null;
   return (
-    <div className="pointer-events-none sticky bottom-[calc(5.5rem+env(safe-area-inset-bottom))] z-20 grid justify-items-center gap-2 lg:bottom-6">
+    <FixedActionBar>
       {error ? (
-        <div className="pointer-events-auto w-full max-w-xl">
+        <div className="w-full sm:max-w-xl">
           <FormMessage tone="error">{error}</FormMessage>
         </div>
       ) : null}
       {saved ? (
-        <div className="pointer-events-auto">
+        <div>
           <FormMessage tone="success">{t("saved")}</FormMessage>
         </div>
       ) : null}
       {show ? (
-        <div className="pointer-events-auto flex w-full max-w-xl items-center gap-2 rounded-2xl border border-border bg-surface-elevated p-2 shadow-raised animate-in fade-in slide-in-from-bottom-2 duration-200 motion-reduce:animate-none">
+        <div className="flex w-full items-center gap-2 sm:w-auto sm:min-w-96 rounded-2xl border border-border bg-surface-elevated p-2 shadow-raised animate-in fade-in slide-in-from-bottom-2 duration-200 motion-reduce:animate-none">
           {isNew ? null : (
             <>
               <span className="hidden flex-1 pl-2 text-sm font-medium text-muted-foreground sm:block">
@@ -569,6 +582,6 @@ function SaveBar({
           </Button>
         </div>
       ) : null}
-    </div>
+    </FixedActionBar>
   );
 }

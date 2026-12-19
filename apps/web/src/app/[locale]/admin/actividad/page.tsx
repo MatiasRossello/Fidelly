@@ -10,6 +10,7 @@ import { Link } from "@/i18n/navigation";
 import { paths } from "@/lib/paths";
 import { requirePlatformAdmin } from "@/server/auth/guards";
 import { readAsPlatformAdmin } from "@/server/platform-admin";
+import { FilterForm } from "@/components/filter-form";
 
 const PAGE_SIZE = 30;
 
@@ -59,8 +60,8 @@ export default async function AdminActivityPage({ searchParams }: Props) {
     <div className="grid gap-6">
       <PageHeader title={t("title")} description={t("description")} />
 
-      <form
-        method="get"
+      <FilterForm
+        resultsId="admin-activity-results"
         className="grid gap-4 surface-card p-4 sm:grid-cols-[1fr_auto] sm:items-end"
       >
         {filters.comercio ? <input type="hidden" name="comercio" value={filters.comercio} /> : null}
@@ -78,35 +79,40 @@ export default async function AdminActivityPage({ searchParams }: Props) {
           </p>
         </div>
         <Button type="submit">{t("apply")}</Button>
-      </form>
-      {filters.comercio ? (
-        <p className="text-sm">
-          {t("filteredByBusiness")}{" "}
-          <Link
-            href={`${paths.adminActivity}?${new URLSearchParams(filters.accion ? { accion: filters.accion } : {}).toString()}`}
-            className="font-semibold text-primary underline-offset-4 hover:underline"
-          >
-            {t("clearBusiness")}
-          </Link>
-        </p>
-      ) : null}
-
-      <AuditList entries={shown} showBusiness />
-
-      <nav aria-label={t("pagination")} className="flex flex-wrap gap-3">
-        {filters.antes ? (
-          <Button asChild variant="outline">
-            <Link href={`${paths.adminActivity}?${query({})}`}>{t("newest")}</Link>
-          </Button>
-        ) : null}
-        {older ? (
-          <Button asChild variant="outline">
-            <Link href={`${paths.adminActivity}?${query({ antes: String(older) })}`}>
-              {t("older")}
+      </FilterForm>
+      <div
+        id="admin-activity-results"
+        className="grid gap-6 transition-opacity duration-150 aria-busy:opacity-50"
+      >
+        {filters.comercio ? (
+          <p className="text-sm">
+            {t("filteredByBusiness")}{" "}
+            <Link
+              href={`${paths.adminActivity}?${new URLSearchParams(filters.accion ? { accion: filters.accion } : {}).toString()}`}
+              className="font-semibold text-primary underline-offset-4 hover:underline"
+            >
+              {t("clearBusiness")}
             </Link>
-          </Button>
+          </p>
         ) : null}
-      </nav>
+
+        <AuditList entries={shown} showBusiness />
+
+        <nav aria-label={t("pagination")} className="flex flex-wrap gap-3">
+          {filters.antes ? (
+            <Button asChild variant="outline">
+              <Link href={`${paths.adminActivity}?${query({})}`}>{t("newest")}</Link>
+            </Button>
+          ) : null}
+          {older ? (
+            <Button asChild variant="outline">
+              <Link href={`${paths.adminActivity}?${query({ antes: String(older) })}`}>
+                {t("older")}
+              </Link>
+            </Button>
+          ) : null}
+        </nav>
+      </div>
     </div>
   );
 }

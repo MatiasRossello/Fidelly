@@ -94,6 +94,7 @@ export function Scanner({
   // The camera opens as soon as the screen does; a counter scans all day.
   const [cameraOn, setCameraOn] = useState(true);
   const [cameraFailed, setCameraFailed] = useState(false);
+  const cameraPermission = useCameraPermission();
   const videoRef = useRef<HTMLVideoElement>(null);
 
   const lookup = useAction(lookupCardAction, {
@@ -286,7 +287,17 @@ export function Scanner({
             </div>
           )}
         </div>
-        {cameraFailed ? <FormMessage tone="error">{t("cameraError")}</FormMessage> : null}
+        {cameraFailed ? (
+          <FormMessage tone="error">
+            {cameraPermission === "denied" ? t("cameraBlocked") : t("cameraError")}
+          </FormMessage>
+        ) : null}
+        {cameraPermission === "prompt" && !cameraFailed ? (
+          <p className="flex gap-2 rounded-xl bg-primary-soft/60 px-3 py-2.5 text-sm text-pretty text-primary-soft-foreground">
+            <Camera aria-hidden="true" className="mt-0.5 size-4 shrink-0" />
+            {t("permissionTip")}
+          </p>
+        ) : null}
 
         <div className="flex items-center gap-3 text-xs font-semibold tracking-[0.12em] text-muted-foreground uppercase">
           <span className="h-px grow bg-border" />
@@ -457,7 +468,28 @@ export function Scanner({
               {t("scanAnother")}
             </Button>
           </article>
-        ) : null}
+        ) : (
+          // Computers: the empty column explains what happens after the scan.
+          <aside className="hidden gap-3 rounded-2xl border border-dashed border-border p-6 lg:grid">
+            <h2 className="text-lg font-semibold">{t("guide.title")}</h2>
+            <ol className="grid gap-3">
+              {(
+                [
+                  [QrCode, "scan"],
+                  [Stamp, "stamp"],
+                  [Gift, "redeem"],
+                ] as const
+              ).map(([Icon, key]) => (
+                <li key={key} className="flex items-start gap-3 text-sm text-pretty">
+                  <span className="grid size-9 shrink-0 place-items-center rounded-xl bg-primary-soft text-primary-soft-foreground">
+                    <Icon aria-hidden="true" className="size-4" />
+                  </span>
+                  <span className="pt-2">{t(`guide.${key}`)}</span>
+                </li>
+              ))}
+            </ol>
+          </aside>
+        )}
       </div>
     </div>
   );
@@ -519,4 +551,37 @@ function StampDots({
       ))}
     </div>
   );
+}
+
+type CameraPermission = PermissionState | "unknown";
+
+/**
+ * What the browser has decided about the camera for this site. Only the browser can store the
+ * permission: when it is still "prompt", the scanner explains how to allow it for good.
+ */
+function useCameraPermission(): CameraPermission {
+  const [state, setState] = useState<CameraPermission>("unknown");
+  useEffect(() => {
+    let status: PermissionStatus | null = null;
+    let active = true;
+    const update = () => {
+      if (active && status) setState(status.state);
+    };
+    navigator.permissions
+      // "camera" is not in every browser's list of permission names yet.
+      .query({ name: "camera" })
+      .then((result) => {
+        status = result;
+        update();
+        result.addEventListener("change", update);
+      })
+      .catch(() => {
+        // Browsers that cannot tell: show nothing extra.
+      });
+    return () => {
+      active = false;
+      status?.removeEventListener("change", update);
+    };
+  }, []);
+  return state;
 }

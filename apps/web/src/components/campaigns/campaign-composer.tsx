@@ -4,11 +4,11 @@ import { CAMPAIGN_MESSAGE_MAX } from "@fidelly/domain";
 import { Button } from "@fidelly/ui/components/button";
 import { Label } from "@fidelly/ui/components/label";
 import { Textarea } from "@fidelly/ui/components/textarea";
-import { Megaphone, Users } from "lucide-react";
+import { BellRing, Megaphone, Users } from "lucide-react";
 import { useAction } from "next-safe-action/hooks";
 import { useTranslations } from "next-intl";
 import { Choice } from "@/components/choice";
-import { useId, useState } from "react";
+import { useEffect, useId, useState } from "react";
 import { ConfirmDialog } from "@/components/confirm-dialog";
 import { FormMessage, useActionErrors } from "@/components/form";
 import { useRouter } from "@/i18n/navigation";
@@ -24,8 +24,8 @@ interface Option {
 }
 
 /**
- * Write, count and send a campaign (CLAUDE.md §2.5, §7 Campañas). The count is asked
- * again whenever the audience changes, so the confirmation always says how many receive it.
+ * Write, count and send a campaign (CLAUDE.md §2.5, §7 Campañas). The count is asked on its
+ * own whenever the audience changes, so the send button always says how many receive it.
  */
 export function CampaignComposer({
   branches,
@@ -70,6 +70,11 @@ export function CampaignComposer({
   const trimmed = message.trim();
   const recipients = answer?.ok === true ? answer.recipients : null;
 
+  const { execute: countRecipients } = count;
+  useEffect(() => {
+    if (branch !== "") countRecipients({ branchId: branch, tagId: tag === "" ? null : tag });
+  }, [branch, tag, countRecipients]);
+
   const changeAudience = (update: () => void) => {
     update();
     setAnswer(null);
@@ -84,6 +89,7 @@ export function CampaignComposer({
       <h2 id="campaign-compose" className="text-xl">
         {t("composeTitle")}
       </h2>
+      <p className="-mt-3 text-sm text-pretty text-muted-foreground">{t("composeHint")}</p>
       <div className="grid gap-4 sm:grid-cols-2">
         <div className="grid gap-1.5">
           <Label htmlFor={branchId}>{t("branch")}</Label>
@@ -149,6 +155,22 @@ export function CampaignComposer({
         </p>
       </div>
 
+      <figure className="grid gap-2">
+        <figcaption className="text-sm font-medium text-muted-foreground">
+          {t("previewLabel")}
+        </figcaption>
+        <div className="flex max-w-md items-start gap-3 rounded-2xl bg-surface-elevated p-3 shadow-raised ring-1 ring-border">
+          <span className="grid size-9 shrink-0 place-items-center rounded-xl bg-primary text-primary-foreground">
+            <BellRing aria-hidden="true" className="size-4" />
+          </span>
+          <p
+            className={`min-w-0 text-sm text-pretty break-words ${trimmed === "" ? "text-muted-foreground" : ""}`}
+          >
+            {trimmed === "" ? t("previewEmpty") : trimmed}
+          </p>
+        </div>
+      </figure>
+
       <div aria-live="polite" aria-atomic="true" className="grid gap-3">
         {errors.map((text) => (
           <FormMessage key={text} tone="error">
@@ -159,29 +181,18 @@ export function CampaignComposer({
           <FormMessage tone="error">{t(`errors.${answer.code}`)}</FormMessage>
         ) : null}
         {sent ? <FormMessage tone="success">{t("sent")}</FormMessage> : null}
-        {recipients !== null && !sent ? (
+        {!sent ? (
           <p className="flex items-center gap-2 font-semibold">
             <Users aria-hidden="true" className="size-5" />
-            {t("recipients", { count: recipients })}
+            {recipients === null ? t("counting") : t("recipients", { count: recipients })}
           </p>
         ) : null}
       </div>
 
-      <div className="flex flex-wrap gap-3">
-        <Button
-          type="button"
-          variant="outline"
-          disabled={pending || branch === ""}
-          onClick={() => {
-            count.execute(audience);
-          }}
-        >
-          <Users aria-hidden="true" />
-          {t("count")}
-        </Button>
+      <div className="flex flex-wrap items-center gap-3">
         {recipients !== null && recipients > 0 && trimmed !== "" && !sent ? (
           <ConfirmDialog
-            trigger={t("send")}
+            trigger={t("sendTo", { count: recipients })}
             triggerVariant="default"
             title={t("sendTitle")}
             description={t("sendBody", { count: recipients })}
@@ -196,6 +207,14 @@ export function CampaignComposer({
               {trimmed}
             </p>
           </ConfirmDialog>
+        ) : (
+          <Button type="button" disabled>
+            <Megaphone aria-hidden="true" />
+            {t("send")}
+          </Button>
+        )}
+        {trimmed === "" && !sent ? (
+          <span className="text-sm text-muted-foreground">{t("sendNeedsMessage")}</span>
         ) : null}
       </div>
     </section>

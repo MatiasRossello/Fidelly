@@ -8,7 +8,7 @@ import {
   selectTriggerClassName,
 } from "@fidelly/ui/components/select";
 import { ChevronDownIcon } from "lucide-react";
-import { useState, useSyncExternalStore } from "react";
+import { useRef, useState, useSyncExternalStore } from "react";
 
 export interface ChoiceOption {
   readonly value: string;
@@ -25,6 +25,8 @@ interface ChoiceProps {
   readonly value?: string;
   readonly defaultValue?: string;
   readonly onValueChange?: (value: string) => void;
+  /** Sends the surrounding GET form as soon as an option is chosen (filters that apply alone). */
+  readonly submitOnChange?: boolean;
   readonly placeholder?: string;
   readonly className?: string;
   readonly "aria-invalid"?: boolean;
@@ -49,10 +51,12 @@ export function Choice({
   value,
   defaultValue = "",
   onValueChange,
+  submitOnChange = false,
   placeholder,
   className,
   ...aria
 }: ChoiceProps) {
+  const hiddenRef = useRef<HTMLInputElement>(null);
   const [own, setOwn] = useState(defaultValue);
   const current = value ?? own;
   const selected = options.find((option) => option.value === current);
@@ -66,7 +70,7 @@ export function Choice({
       {selected ? selected.label : placeholder}
     </span>
   );
-  const hidden = name ? <input type="hidden" name={name} value={current} /> : null;
+  const hidden = name ? <input ref={hiddenRef} type="hidden" name={name} value={current} /> : null;
   // Inside a form Radix renders a hidden <select> with an inline style, which the strict CSP
   // refuses in server HTML (CLAUDE.md §6.6). The server sends a look-alike button instead; the
   // real list takes its place once the page is hydrated (styles set from script are allowed).
@@ -96,6 +100,10 @@ export function Choice({
           const chosen = fromRadix(next);
           setOwn(chosen);
           onValueChange?.(chosen);
+          if (submitOnChange) {
+            // After React has written the new value into the hidden input.
+            setTimeout(() => hiddenRef.current?.form?.requestSubmit(), 0);
+          }
         }}
       >
         <SelectTrigger id={id} className={className} {...aria}>

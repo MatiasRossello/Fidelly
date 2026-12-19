@@ -2,6 +2,7 @@
 
 import { Button } from "@fidelly/ui/components/button";
 import { Label } from "@fidelly/ui/components/label";
+import { Upload } from "lucide-react";
 import { useTranslations } from "next-intl";
 import { useId, useRef, useState } from "react";
 import { FormMessage } from "@/components/form";
@@ -33,10 +34,40 @@ export function ImageUpload({
   const id = useId();
   const input = useRef<HTMLInputElement>(null);
   const [localError, setLocalError] = useState<string | null>(null);
+  const [dragging, setDragging] = useState(false);
+  const accept = (file: File) => {
+    if (file.type !== "image/png") {
+      setLocalError(t("notPng"));
+      return;
+    }
+    if (file.size > 1024 * 1024) {
+      setLocalError(t("tooLarge"));
+      return;
+    }
+    setLocalError(null);
+    onUpload(file);
+  };
   return (
     <div className="grid gap-3">
       <div className="flex flex-wrap items-center gap-4">
-        <div className="flex size-20 items-center justify-center overflow-hidden rounded-xl border border-border bg-surface-elevated">
+        <div
+          onDragOver={(event) => {
+            event.preventDefault();
+            setDragging(true);
+          }}
+          onDragLeave={() => {
+            setDragging(false);
+          }}
+          onDrop={(event) => {
+            event.preventDefault();
+            setDragging(false);
+            const file = event.dataTransfer.files[0];
+            if (file && !pending) accept(file);
+          }}
+          className={`flex size-20 items-center justify-center overflow-hidden rounded-xl border bg-surface-elevated transition-colors ${
+            dragging ? "border-2 border-dashed border-primary bg-primary-soft" : "border-border"
+          }`}
+        >
           {currentUrl ? (
             // Remote PNG from the public brand-assets bucket; next/image adds nothing here.
             // eslint-disable-next-line @next/next/no-img-element
@@ -49,37 +80,38 @@ export function ImageUpload({
             <span className="px-2 text-center text-xs text-muted-foreground">{t("none")}</span>
           )}
         </div>
-        <div className="grid gap-1.5">
+        <div className="relative grid gap-1.5">
           <Label htmlFor={id}>{label}</Label>
           <input
             ref={input}
             id={id}
             type="file"
             accept="image/png"
-            aria-describedby={hint ? `${id}-hint` : undefined}
+            aria-describedby={`${id}-hint`}
             disabled={pending}
-            className="text-sm file:mr-3 file:rounded-lg file:border file:border-border file:bg-primary-soft file:px-3 file:py-2 file:font-medium file:text-primary-soft-foreground"
+            tabIndex={-1}
+            className="sr-only"
             onChange={(event) => {
               const file = event.target.files?.[0];
               if (!file) return;
-              if (file.type !== "image/png") {
-                setLocalError(t("notPng"));
-                return;
-              }
-              if (file.size > 1024 * 1024) {
-                setLocalError(t("tooLarge"));
-                return;
-              }
-              setLocalError(null);
-              onUpload(file);
+              accept(file);
               event.target.value = "";
             }}
           />
-          {hint ? (
-            <p id={`${id}-hint`} className="text-sm text-muted-foreground">
-              {hint}
-            </p>
-          ) : null}
+          <Button
+            type="button"
+            variant="outline"
+            className="w-fit"
+            disabled={pending}
+            onClick={() => input.current?.click()}
+          >
+            <Upload aria-hidden="true" />
+            {currentUrl ? t("change") : t("upload")}
+          </Button>
+          <p id={`${id}-hint`} className="text-sm text-muted-foreground">
+            {hint ? `${hint} ` : ""}
+            {t("dropHint")}
+          </p>
         </div>
         {currentUrl ? (
           <Button type="button" variant="outline" disabled={pending} onClick={onRemove}>

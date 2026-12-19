@@ -66,22 +66,27 @@ function Option({
   checked,
   colors,
   onSelect,
+  featured = false,
 }: {
   readonly name: string;
   readonly label: string;
   readonly checked: boolean;
   readonly colors: Colors;
   readonly onSelect: () => void;
+  readonly featured?: boolean;
 }) {
   return (
     <label
-      className={`grid w-[4.5rem] shrink-0 snap-start cursor-pointer gap-1.5 rounded-xl border-2 p-1.5 text-center text-xs font-semibold transition-colors has-focus-visible:ring-3 has-focus-visible:ring-ring/50 ${
+      className={`grid w-[4.75rem] shrink-0 snap-start cursor-pointer gap-1.5 rounded-xl border-2 p-1.5 text-center text-xs font-semibold transition-colors has-focus-visible:ring-3 has-focus-visible:ring-ring/50 ${
         checked ? "border-primary bg-primary-soft" : "border-transparent hover:bg-primary-soft/60"
       }`}
     >
       <input type="radio" name={name} checked={checked} onChange={onSelect} className="sr-only" />
       <Swatch colors={colors} />
-      {label}
+      <span className="inline-flex items-center justify-center gap-0.5">
+        {featured ? <Sparkles aria-hidden="true" className="size-3 shrink-0 text-primary" /> : null}
+        {label}
+      </span>
     </label>
   );
 }
@@ -130,21 +135,16 @@ export function StylePicker({
         className="relative -mx-1 flex snap-x gap-1.5 overflow-x-auto lg:flex-wrap lg:overflow-visible px-1 pt-2 pb-1 [scrollbar-width:thin]"
       >
         {logoStyle ? (
-          <div className="relative grid shrink-0">
-            <Option
-              name="cardStyle"
-              label={t("styles.logo")}
-              checked={fromLogo}
-              colors={logoStyle}
-              onSelect={() => {
-                onChange({ ...logoStyle, gradient: { ...logoStyle.gradient } }, true);
-              }}
-            />
-            <Sparkles
-              aria-hidden="true"
-              className="pointer-events-none absolute -top-1 -right-1 size-4 rounded-full bg-accent p-0.5 text-accent-foreground"
-            />
-          </div>
+          <Option
+            name="cardStyle"
+            label={t("styles.logo")}
+            checked={fromLogo}
+            colors={logoStyle}
+            featured
+            onSelect={() => {
+              onChange({ ...logoStyle, gradient: { ...logoStyle.gradient } }, true);
+            }}
+          />
         ) : null}
         {cardStyles.map((style) => (
           <Option
@@ -178,7 +178,7 @@ export function StylePicker({
           onClick={() => {
             setOpenCustom(!openCustom);
           }}
-          className={`grid w-[5.5rem] shrink-0 snap-start cursor-pointer justify-items-center gap-1.5 rounded-xl border-2 p-1.5 text-xs font-semibold outline-none transition-colors focus-visible:ring-3 focus-visible:ring-ring/50 ${
+          className={`grid w-24 shrink-0 snap-start cursor-pointer justify-items-center gap-1.5 rounded-xl border-2 p-1.5 text-xs font-semibold outline-none transition-colors focus-visible:ring-3 focus-visible:ring-ring/50 ${
             custom
               ? "border-primary bg-primary-soft"
               : "border-transparent hover:bg-primary-soft/60"

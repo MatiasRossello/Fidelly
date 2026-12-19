@@ -81,6 +81,9 @@ export function AdjustStampsForm({ cardId }: { readonly cardId: string }) {
           {t("submit")}
         </Button>
       </div>
+      {delta === 0 && answer === undefined ? (
+        <p className="text-sm text-muted-foreground">{t("hint")}</p>
+      ) : null}
       <div aria-live="polite" className="grid gap-2">
         {formError ? <FormMessage tone="error">{formError}</FormMessage> : null}
         {answer?.ok === false ? (

@@ -31,6 +31,7 @@ export function ArchiveBranch({
         description={t("confirmBody")}
         confirmLabel={t("confirm")}
         destructive
+        triggerClassName="w-fit"
         pending={isPending}
         onConfirm={() => {
           execute({ branchId });

@@ -13,6 +13,7 @@ import { branchPath } from "@/lib/paths";
 import { createBranchAction, updateBranchAction } from "@/server/actions/branches";
 import { BranchLocation, useBranchLocation } from "./branch-location";
 import type { BranchFormValues } from "./branch-values";
+import { FixedActionBar } from "@/components/panel/fixed-action-bar";
 import { HoursEditor } from "./hours-editor";
 
 /**
@@ -89,34 +90,36 @@ export function BranchForm({
 
       <fieldset className="grid gap-4">
         <legend className="mb-1 text-lg font-semibold">{t("detailsTitle")}</legend>
-        <Field
-          name="name"
-          label={t("name")}
-          hint={t("nameHint")}
-          value={values.name}
-          onChange={(event) => {
-            setValues({ ...values, name: event.target.value });
-          }}
-          maxLength={80}
-          required
-          error={error("name", "name")}
-        />
-        <Field
-          name="phone"
-          type="tel"
-          label={t("phone")}
-          autoComplete="tel"
-          value={values.phone}
-          onChange={(event) => {
-            setValues({ ...values, phone: event.target.value });
-          }}
-          error={error("phone", "phone")}
-        />
+        <div className="grid items-start gap-4 sm:grid-cols-2">
+          <Field
+            name="name"
+            label={t("name")}
+            hint={t("nameHint")}
+            value={values.name}
+            onChange={(event) => {
+              setValues({ ...values, name: event.target.value });
+            }}
+            maxLength={80}
+            required
+            error={error("name", "name")}
+          />
+          <Field
+            name="phone"
+            type="tel"
+            label={t("phone")}
+            autoComplete="tel"
+            value={values.phone}
+            onChange={(event) => {
+              setValues({ ...values, phone: event.target.value });
+            }}
+            error={error("phone", "phone")}
+          />
+        </div>
       </fieldset>
 
       <fieldset className="grid gap-4">
         <legend className="mb-1 text-lg font-semibold">{t("addressTitle")}</legend>
-        <div className="grid gap-4 sm:grid-cols-[2fr_1fr]">
+        <div className="grid items-start gap-4 sm:grid-cols-[2fr_1fr]">
           <Field
             name="street"
             label={t("street")}
@@ -135,7 +138,7 @@ export function BranchForm({
             error={error("address.number", "required")}
           />
         </div>
-        <div className="grid gap-4 sm:grid-cols-2">
+        <div className="grid items-start gap-4 sm:grid-cols-2">
           <Field
             name="city"
             label={t("city")}
@@ -195,9 +198,13 @@ export function BranchForm({
         issues={issues}
       />
 
-      <Button type="submit" className="w-fit" disabled={active.isPending}>
-        {branchId ? t("save") : t("create")}
-      </Button>
+      <FixedActionBar>
+        <div className="rounded-2xl border border-border bg-surface-elevated p-2 shadow-raised">
+          <Button type="submit" size="lg" className="w-full sm:w-auto" disabled={active.isPending}>
+            {branchId ? t("save") : t("create")}
+          </Button>
+        </div>
+      </FixedActionBar>
     </form>
   );
 }

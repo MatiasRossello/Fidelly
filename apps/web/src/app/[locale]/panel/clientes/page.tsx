@@ -28,6 +28,7 @@ import { FormMessage } from "@/components/form";
 import { PendingSubmit } from "@/components/pending-submit";
 import { EmptyState } from "@/components/panel/empty-state";
 import { FilterDisclosure } from "@/components/panel/filter-disclosure";
+import { FilterForm } from "@/components/filter-form";
 import { PageHeader } from "@/components/panel/page-header";
 import { PageMenu } from "@/components/panel/page-menu";
 import { StampProgress } from "@/components/panel/stamp-progress";
@@ -75,7 +76,7 @@ function Filter({
   return (
     <div className="grid gap-1.5">
       <Label htmlFor={id}>{label}</Label>
-      <Choice id={id} name={name} defaultValue={value} options={options} />
+      <Choice id={id} name={name} defaultValue={value} options={options} submitOnChange />
     </div>
   );
 }
@@ -138,7 +139,11 @@ export default async function CustomersPage({ searchParams }: Props) {
         </div>
       ) : null}
 
-      <form role="search" method="get" className="grid gap-3 surface-card p-3 sm:p-4">
+      <FilterForm
+        role="search"
+        resultsId="customer-results"
+        className="grid gap-3 surface-card p-3 sm:p-4"
+      >
         <FilterDisclosure
           label={t("filters.title")}
           active={activeFilters}
@@ -253,209 +258,216 @@ export default async function CustomersPage({ searchParams }: Props) {
             </>
           }
         />
-      </form>
+      </FilterForm>
 
-      {page.total === 0 ? (
-        filtered ? (
-          <EmptyState icon={Search} title={t("noResultsTitle")}>
-            {filters.q ? t("noResultsBody", { search: filters.q }) : null}
-          </EmptyState>
+      <div
+        id="customer-results"
+        className="grid gap-6 transition-opacity duration-150 aria-busy:opacity-50"
+      >
+        {page.total === 0 ? (
+          filtered ? (
+            <EmptyState icon={Search} title={t("noResultsTitle")}>
+              {filters.q ? t("noResultsBody", { search: filters.q }) : null}
+            </EmptyState>
+          ) : (
+            <EmptyState
+              icon={Users}
+              title={t("emptyTitle")}
+              action={
+                <Button asChild>
+                  <Link href={paths.branches}>{t("emptyAction")}</Link>
+                </Button>
+              }
+            >
+              {t("emptyBody")}
+            </EmptyState>
+          )
         ) : (
-          <EmptyState
-            icon={Users}
-            title={t("emptyTitle")}
-            action={
-              <Button asChild>
-                <Link href={paths.branches}>{t("emptyAction")}</Link>
-              </Button>
-            }
-          >
-            {t("emptyBody")}
-          </EmptyState>
-        )
-      ) : (
-        <>
-          <div className="flex flex-wrap items-start justify-between gap-3">
-            <p className="text-sm font-semibold text-muted-foreground">
-              {t("table.caption", { total: page.total })}
-            </p>
-            <ExportCustomers filters={{ ...filters, page: 1 }} />
-          </div>
-          {/* Phones: one tappable card per customer instead of the table. */}
-          <ul className="grid gap-2 md:hidden">
-            {page.rows.map((customer) => {
-              const name = `${customer.firstName} ${customer.lastName}`;
-              return (
-                <li key={customer.id}>
-                  <Link
-                    href={customerPath(customer.id)}
-                    className="flex items-center gap-3 surface-card p-3.5 transition-colors active:bg-primary-soft/50"
-                  >
-                    <Avatar name={name} size="sm" />
-                    <span className="grid min-w-0 flex-1 gap-0.5">
-                      <span className="truncate font-semibold">{name}</span>
-                      <span className="truncate text-sm text-muted-foreground">
-                        {customer.branchName} ·{" "}
-                        {format.dateTime(customer.createdAt, { dateStyle: "medium" })}
-                      </span>
-                      {customer.card ? (
-                        <StampProgress
-                          stamps={customer.card.stamps}
-                          required={customer.card.stampsRequired}
-                          className="mt-1.5 w-full"
-                        />
-                      ) : null}
-                    </span>
-                    <span className="grid shrink-0 justify-items-end gap-1">
-                      {customer.card ? (
-                        <span className="text-sm font-bold tabular-nums">
-                          {t("progress", {
-                            stamps: customer.card.stamps,
-                            required: customer.card.stampsRequired,
-                          })}
-                        </span>
-                      ) : (
-                        <span className="text-sm text-muted-foreground">{t("table.noCard")}</span>
-                      )}
-                      {customer.card?.status === "reward_available" ? (
-                        <Badge className="bg-accent text-accent-foreground">{t("reward")}</Badge>
-                      ) : null}
-                    </span>
-                    <ChevronRight
-                      aria-hidden="true"
-                      className="size-4 shrink-0 text-muted-foreground"
-                    />
-                  </Link>
-                </li>
-              );
-            })}
-          </ul>
-          <div className="hidden overflow-x-auto surface-card md:block">
-            <table className="w-full text-sm">
-              <caption className="sr-only">{t("table.caption", { total: page.total })}</caption>
-              <thead>
-                <tr className="bg-primary-soft/40 text-left text-xs tracking-wide text-muted-foreground uppercase">
-                  <th scope="col" className="px-4 py-3 font-medium">
-                    {t("table.name")}
-                  </th>
-                  <th scope="col" className="hidden px-4 py-3 font-medium md:table-cell">
-                    {t("table.email")}
-                  </th>
-                  <th scope="col" className="hidden px-4 py-3 font-medium lg:table-cell">
-                    {t("table.branch")}
-                  </th>
-                  <th scope="col" className="hidden px-4 py-3 font-medium sm:table-cell">
-                    {t("table.joined")}
-                  </th>
-                  <th scope="col" className="hidden px-4 py-3 font-medium lg:table-cell">
-                    {t("table.tags")}
-                  </th>
-                  <th scope="col" className="px-4 py-3 font-medium">
-                    {t("table.card")}
-                  </th>
-                </tr>
-              </thead>
-              <tbody>
-                {page.rows.map((customer) => {
-                  const name = `${customer.firstName} ${customer.lastName}`;
-                  return (
-                    <tr
-                      key={customer.id}
-                      className="relative border-t border-border/70 transition-colors hover:bg-primary-soft/40"
+          <>
+            <div className="flex flex-wrap items-center justify-between gap-3">
+              <p className="text-sm font-semibold text-muted-foreground">
+                {t("table.caption", { total: page.total })}
+              </p>
+              <ExportCustomers filters={{ ...filters, page: 1 }} />
+            </div>
+            {/* Phones: one tappable card per customer instead of the table. */}
+            <ul className="grid gap-2 md:hidden">
+              {page.rows.map((customer) => {
+                const name = `${customer.firstName} ${customer.lastName}`;
+                return (
+                  <li key={customer.id}>
+                    <Link
+                      href={customerPath(customer.id)}
+                      className="flex items-center gap-3 surface-card p-3.5 transition-colors active:bg-primary-soft/50"
                     >
-                      <th scope="row" className="px-4 py-3 text-left font-semibold">
-                        <span className="flex items-center gap-3">
-                          <Avatar name={name} size="sm" />
-                          <span className="grid min-w-0">
-                            <Link
-                              href={customerPath(customer.id)}
-                              aria-label={t("table.open", { name })}
-                              className="truncate after:absolute after:inset-0 after:content-[''] focus-visible:outline-none focus-visible:after:ring-2 focus-visible:after:ring-ring focus-visible:after:ring-inset"
-                            >
-                              {name}
-                            </Link>
-                            <span className="block max-w-52 truncate font-normal text-muted-foreground md:hidden">
-                              {customer.email}
-                            </span>
-                          </span>
+                      <Avatar name={name} size="sm" />
+                      <span className="grid min-w-0 flex-1 gap-0.5">
+                        <span className="truncate font-semibold">{name}</span>
+                        <span className="truncate text-sm text-muted-foreground">
+                          {customer.branchName} ·{" "}
+                          {format.dateTime(customer.createdAt, { dateStyle: "medium" })}
                         </span>
-                      </th>
-                      <td className="hidden max-w-64 truncate px-4 py-3 text-muted-foreground md:table-cell">
-                        {customer.email}
-                      </td>
-                      <td className="hidden px-4 py-3 lg:table-cell">{customer.branchName}</td>
-                      <td className="hidden px-4 py-3 whitespace-nowrap sm:table-cell">
-                        {format.dateTime(customer.createdAt, { dateStyle: "medium" })}
-                      </td>
-                      <td className="hidden px-4 py-3 lg:table-cell">
-                        <span className="flex flex-wrap gap-1">
-                          {customer.tags.map((tag) => (
-                            <Badge key={tag} variant="secondary">
-                              {tag}
-                            </Badge>
-                          ))}
-                        </span>
-                      </td>
-                      <td className="px-4 py-3 whitespace-nowrap">
                         {customer.card ? (
-                          <span className="flex items-center gap-2">
-                            <StampProgress
-                              stamps={customer.card.stamps}
-                              required={customer.card.stampsRequired}
-                              className="hidden w-16 sm:block"
-                            />
-                            <span className="font-semibold tabular-nums">
-                              {t("progress", {
-                                stamps: customer.card.stamps,
-                                required: customer.card.stampsRequired,
-                              })}
-                            </span>
-                            {customer.card.status === "reward_available" ? (
-                              <Badge className="bg-accent text-accent-foreground">
-                                {t("reward")}
-                              </Badge>
-                            ) : null}
+                          <StampProgress
+                            stamps={customer.card.stamps}
+                            required={customer.card.stampsRequired}
+                            className="mt-1.5 w-full"
+                          />
+                        ) : null}
+                      </span>
+                      <span className="grid shrink-0 justify-items-end gap-1">
+                        {customer.card ? (
+                          <span className="text-sm font-bold tabular-nums">
+                            {t("progress", {
+                              stamps: customer.card.stamps,
+                              required: customer.card.stampsRequired,
+                            })}
                           </span>
                         ) : (
-                          <span className="text-muted-foreground">{t("table.noCard")}</span>
+                          <span className="text-sm text-muted-foreground">{t("table.noCard")}</span>
                         )}
-                      </td>
-                    </tr>
-                  );
-                })}
-              </tbody>
-            </table>
-          </div>
-          {pages > 1 ? (
-            <nav
-              aria-label={t("pagination.label")}
-              className="flex items-center justify-between gap-4"
-            >
-              {filters.page > 1 ? (
-                <Button asChild variant="outline">
-                  <Link href={`${paths.customers}${queryOf(filters, filters.page - 1)}`}>
-                    {t("pagination.previous")}
-                  </Link>
-                </Button>
-              ) : (
-                <span />
-              )}
-              <span className="text-sm text-muted-foreground" aria-current="page">
-                {t("pagination.page", { page: filters.page, pages })}
-              </span>
-              {filters.page < pages ? (
-                <Button asChild variant="outline">
-                  <Link href={`${paths.customers}${queryOf(filters, filters.page + 1)}`}>
-                    {t("pagination.next")}
-                  </Link>
-                </Button>
-              ) : (
-                <span />
-              )}
-            </nav>
-          ) : null}
-        </>
-      )}
+                        {customer.card?.status === "reward_available" ? (
+                          <Badge className="bg-accent text-accent-foreground">{t("reward")}</Badge>
+                        ) : null}
+                      </span>
+                      <ChevronRight
+                        aria-hidden="true"
+                        className="size-4 shrink-0 text-muted-foreground"
+                      />
+                    </Link>
+                  </li>
+                );
+              })}
+            </ul>
+            <div className="hidden overflow-x-auto surface-card md:block">
+              <table className="w-full text-sm">
+                <caption className="sr-only">{t("table.caption", { total: page.total })}</caption>
+                <thead>
+                  <tr className="bg-primary-soft/40 text-left text-xs tracking-wide text-muted-foreground uppercase">
+                    <th scope="col" className="px-4 py-3 font-medium">
+                      {t("table.name")}
+                    </th>
+                    <th scope="col" className="hidden px-4 py-3 font-medium md:table-cell">
+                      {t("table.email")}
+                    </th>
+                    <th scope="col" className="hidden px-4 py-3 font-medium lg:table-cell">
+                      {t("table.branch")}
+                    </th>
+                    <th scope="col" className="hidden px-4 py-3 font-medium sm:table-cell">
+                      {t("table.joined")}
+                    </th>
+                    <th scope="col" className="hidden px-4 py-3 font-medium lg:table-cell">
+                      {t("table.tags")}
+                    </th>
+                    <th scope="col" className="px-4 py-3 font-medium">
+                      {t("table.card")}
+                    </th>
+                  </tr>
+                </thead>
+                <tbody>
+                  {page.rows.map((customer) => {
+                    const name = `${customer.firstName} ${customer.lastName}`;
+                    return (
+                      <tr
+                        key={customer.id}
+                        className="relative border-t border-border/70 transition-colors hover:bg-primary-soft/40"
+                      >
+                        <th scope="row" className="min-w-52 px-4 py-3 text-left font-semibold">
+                          <span className="flex items-center gap-3">
+                            <Avatar name={name} size="sm" />
+                            <span className="grid min-w-0">
+                              <Link
+                                href={customerPath(customer.id)}
+                                aria-label={t("table.open", { name })}
+                                className="truncate after:absolute after:inset-0 after:content-[''] focus-visible:outline-none focus-visible:after:ring-2 focus-visible:after:ring-ring focus-visible:after:ring-inset"
+                              >
+                                {name}
+                              </Link>
+                              <span className="block max-w-52 truncate font-normal text-muted-foreground md:hidden">
+                                {customer.email}
+                              </span>
+                            </span>
+                          </span>
+                        </th>
+                        <td className="hidden max-w-56 truncate px-4 py-3 text-muted-foreground md:table-cell">
+                          {customer.email}
+                        </td>
+                        <td className="hidden px-4 py-3 whitespace-nowrap lg:table-cell">
+                          {customer.branchName}
+                        </td>
+                        <td className="hidden px-4 py-3 whitespace-nowrap sm:table-cell">
+                          {format.dateTime(customer.createdAt, { dateStyle: "medium" })}
+                        </td>
+                        <td className="hidden px-4 py-3 lg:table-cell">
+                          <span className="flex flex-wrap gap-1">
+                            {customer.tags.map((tag) => (
+                              <Badge key={tag} variant="secondary">
+                                {tag}
+                              </Badge>
+                            ))}
+                          </span>
+                        </td>
+                        <td className="px-4 py-3 whitespace-nowrap">
+                          {customer.card ? (
+                            <span className="flex items-center gap-2">
+                              <StampProgress
+                                stamps={customer.card.stamps}
+                                required={customer.card.stampsRequired}
+                                className="hidden w-16 sm:block"
+                              />
+                              <span className="font-semibold tabular-nums">
+                                {t("progress", {
+                                  stamps: customer.card.stamps,
+                                  required: customer.card.stampsRequired,
+                                })}
+                              </span>
+                              {customer.card.status === "reward_available" ? (
+                                <Badge className="bg-accent text-accent-foreground">
+                                  {t("reward")}
+                                </Badge>
+                              ) : null}
+                            </span>
+                          ) : (
+                            <span className="text-muted-foreground">{t("table.noCard")}</span>
+                          )}
+                        </td>
+                      </tr>
+                    );
+                  })}
+                </tbody>
+              </table>
+            </div>
+            {pages > 1 ? (
+              <nav
+                aria-label={t("pagination.label")}
+                className="flex items-center justify-between gap-4"
+              >
+                {filters.page > 1 ? (
+                  <Button asChild variant="outline">
+                    <Link href={`${paths.customers}${queryOf(filters, filters.page - 1)}`}>
+                      {t("pagination.previous")}
+                    </Link>
+                  </Button>
+                ) : (
+                  <span />
+                )}
+                <span className="text-sm text-muted-foreground" aria-current="page">
+                  {t("pagination.page", { page: filters.page, pages })}
+                </span>
+                {filters.page < pages ? (
+                  <Button asChild variant="outline">
+                    <Link href={`${paths.customers}${queryOf(filters, filters.page + 1)}`}>
+                      {t("pagination.next")}
+                    </Link>
+                  </Button>
+                ) : (
+                  <span />
+                )}
+              </nav>
+            ) : null}
+          </>
+        )}
+      </div>
     </div>
   );
 }

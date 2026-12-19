@@ -15,7 +15,7 @@ export default async function InstallAppPage() {
   const t = await getTranslations("settings.app");
   const settings = await getTranslations("sections.settings");
   return (
-    <div className="grid max-w-3xl gap-6">
+    <div className="grid gap-6">
       <SettingsHeader
         icon={MonitorDown}
         title={t("title")}

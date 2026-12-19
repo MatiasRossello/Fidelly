@@ -37,7 +37,7 @@ export function PageHeader({
         ) : null}
         {children}
       </div>
-      {actions ? <div className="flex flex-wrap gap-2 sm:shrink-0">{actions}</div> : null}
+      {actions ? <div className="flex min-w-0 flex-wrap gap-2 sm:shrink-0">{actions}</div> : null}
     </header>
   );
 }

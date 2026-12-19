@@ -53,6 +53,70 @@ function Section({
 }
 
 const historyIcon = { scan: Stamp, manual: SlidersHorizontal, redeem: Gift } as const;
+const HISTORY_SHOWN = 10;
+
+type HistoryEntry = NonNullable<Awaited<ReturnType<typeof loadCustomer>>>["history"][number];
+
+/** Stamps, adjustments and redemptions, newest first, on a timeline. */
+function HistoryList({
+  entries,
+  t,
+  format,
+  timeZone,
+}: {
+  readonly entries: readonly HistoryEntry[];
+  readonly t: Awaited<ReturnType<typeof getTranslations<"customers.profile">>>;
+  readonly format: Awaited<ReturnType<typeof getFormatter>>;
+  readonly timeZone: string;
+}) {
+  return (
+    <ol className="relative grid gap-1 before:absolute before:top-4 before:bottom-4 before:left-[1.1rem] before:w-px before:bg-border">
+      {entries.map((entry) => {
+        const Icon = historyIcon[entry.kind];
+        return (
+          <li
+            key={entry.id}
+            className="relative grid grid-cols-[2.25rem_1fr] gap-3 rounded-xl py-2 pr-2 sm:grid-cols-[2.25rem_1fr_auto] sm:items-center"
+          >
+            <span
+              aria-hidden="true"
+              className={`flex size-9 items-center justify-center rounded-full ring-4 ring-surface ${
+                entry.kind === "redeem"
+                  ? "bg-accent text-accent-foreground"
+                  : entry.kind === "manual"
+                    ? "bg-surface-elevated text-muted-foreground ring-border"
+                    : "bg-primary-soft text-primary-soft-foreground"
+              }`}
+            >
+              <Icon className="size-4" />
+            </span>
+            <div className="grid gap-0.5">
+              <span className="font-medium">
+                {t(`kinds.${entry.kind}`, {
+                  delta: entry.delta,
+                  count: Math.abs(entry.delta),
+                })}
+              </span>
+              {entry.reason === null || entry.reason === MANUAL_ADJUSTMENT_REASON ? null : (
+                <span className="text-sm text-muted-foreground">{entry.reason}</span>
+              )}
+            </div>
+            <time
+              dateTime={entry.createdAt.toISOString()}
+              className="col-start-2 text-sm text-muted-foreground sm:col-start-3"
+            >
+              {format.dateTime(entry.createdAt, {
+                dateStyle: "short",
+                timeStyle: "short",
+                timeZone,
+              })}
+            </time>
+          </li>
+        );
+      })}
+    </ol>
+  );
+}
 
 /** The card as the customer sees it: stamps earned in butter on the brand violet. */
 function PassPreview({
@@ -131,6 +195,16 @@ export default async function CustomerPage({
         </div>
       </header>
 
+      {card?.status === "reward_available" ? (
+        <div className="flex flex-wrap items-center gap-3 rounded-2xl border-2 border-accent bg-accent-soft p-4 text-accent-soft-foreground">
+          <Gift aria-hidden="true" className="size-6 shrink-0" />
+          <p className="min-w-0 grow font-semibold text-pretty">{t("rewardReady")}</p>
+          <Button asChild size="sm">
+            <Link href={paths.scanner}>{t("openScanner")}</Link>
+          </Button>
+        </div>
+      ) : null}
+
       {/* Phones: one column in counter order (card, shortcuts, history, the rest folded). */}
       <div className="grid items-start gap-4 sm:gap-6 lg:grid-cols-[minmax(0,1fr)_22rem]">
         <div className="contents lg:sticky lg:top-8 lg:order-2 lg:grid lg:gap-6">
@@ -157,7 +231,9 @@ export default async function CustomerPage({
                   >
                     {t(`status.${card.status}`)}
                   </Badge>
-                  <Badge variant="outline">{t("cycle", { cycle: card.cycle })}</Badge>
+                  {card.cycle > 1 ? (
+                    <Badge variant="outline">{t("completed", { count: card.cycle - 1 })}</Badge>
+                  ) : null}
                   <Badge variant="outline">{t(`platform.${card.platform ?? "none"}`)}</Badge>
                 </div>
                 {card.birthdayBenefit !== null ? (
@@ -299,52 +375,27 @@ export default async function CustomerPage({
                 {t("historyEmptyBody")}
               </EmptyState>
             ) : (
-              <ol className="relative grid gap-1 before:absolute before:top-4 before:bottom-4 before:left-[1.1rem] before:w-px before:bg-border">
-                {customer.history.map((entry) => {
-                  const Icon = historyIcon[entry.kind];
-                  return (
-                    <li
-                      key={entry.id}
-                      className="relative grid grid-cols-[2.25rem_1fr] gap-3 rounded-xl py-2 pr-2 sm:grid-cols-[2.25rem_1fr_auto] sm:items-center"
-                    >
-                      <span
-                        aria-hidden="true"
-                        className={`flex size-9 items-center justify-center rounded-full ring-4 ring-surface ${
-                          entry.kind === "redeem"
-                            ? "bg-accent text-accent-foreground"
-                            : entry.kind === "manual"
-                              ? "bg-surface-elevated text-muted-foreground ring-border"
-                              : "bg-primary-soft text-primary-soft-foreground"
-                        }`}
-                      >
-                        <Icon className="size-4" />
-                      </span>
-                      <div className="grid gap-0.5">
-                        <span className="font-medium">
-                          {t(`kinds.${entry.kind}`, {
-                            delta: entry.delta,
-                            count: Math.abs(entry.delta),
-                          })}
-                        </span>
-                        {entry.reason === null ||
-                        entry.reason === MANUAL_ADJUSTMENT_REASON ? null : (
-                          <span className="text-sm text-muted-foreground">{entry.reason}</span>
-                        )}
-                      </div>
-                      <time
-                        dateTime={entry.createdAt.toISOString()}
-                        className="col-start-2 text-sm text-muted-foreground sm:col-start-3"
-                      >
-                        {format.dateTime(entry.createdAt, {
-                          dateStyle: "short",
-                          timeStyle: "short",
-                          timeZone,
-                        })}
-                      </time>
-                    </li>
-                  );
-                })}
-              </ol>
+              <div className="grid gap-2">
+                <HistoryList
+                  entries={customer.history.slice(0, HISTORY_SHOWN)}
+                  t={t}
+                  format={format}
+                  timeZone={timeZone}
+                />
+                {customer.history.length > HISTORY_SHOWN ? (
+                  <details className="group grid gap-2">
+                    <summary className="flex w-fit cursor-pointer list-none items-center gap-1.5 rounded-lg px-2 py-1.5 text-sm font-semibold text-primary hover:bg-primary-soft/60 focus-visible:ring-3 focus-visible:ring-ring/50 focus-visible:outline-none group-open:hidden [&::-webkit-details-marker]:hidden">
+                      {t("historyMore", { count: customer.history.length - HISTORY_SHOWN })}
+                    </summary>
+                    <HistoryList
+                      entries={customer.history.slice(HISTORY_SHOWN)}
+                      t={t}
+                      format={format}
+                      timeZone={timeZone}
+                    />
+                  </details>
+                ) : null}
+              </div>
             )}
           </Section>
           <CollapsibleSection
