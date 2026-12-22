@@ -845,7 +845,10 @@
         "less": "5 minutos menos",
         "more": "5 minutos más",
         "hint": "Así un mismo cliente no suma dos sellos seguidos en la misma visita."
-      }
+      },
+      "milestonesHint": "Un regalo antes de completar la tarjeta, por ejemplo 10 % off en el sello 5. También podés tocar un casillero de la tarjeta.",
+      "addMilestone": "Agregar premio",
+      "milestonesFull": "Ya tenés {max} premios en el camino, el máximo."
     },
     "archivedBranchesTitle": "Programas de sucursales archivadas",
     "milestonesCount": "{count, plural, one {# premio parcial} other {# premios parciales}}"

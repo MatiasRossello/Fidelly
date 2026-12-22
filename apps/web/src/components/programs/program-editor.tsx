@@ -347,9 +347,10 @@ export function ProgramEditor({
                 set({ stampsRequired });
               }}
             />
-            {values.milestones.length > 0 || hasIssueUnder(issues, "milestones") ? (
+            {!readOnly || values.milestones.length > 0 ? (
               <MilestoneList
                 milestones={values.milestones}
+                stampsRequired={Number(values.stampsRequired) || 0}
                 readOnly={readOnly}
                 error={error("milestones", "milestones")}
                 onEdit={setMilestoneTarget}

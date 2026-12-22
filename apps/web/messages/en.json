@@ -845,7 +845,10 @@
         "less": "5 minutes less",
         "more": "5 minutes more",
         "hint": "So the same customer can't get two stamps in a row on one visit."
-      }
+      },
+      "milestonesHint": "A gift before the card is complete, for example 10% off at stamp 5. You can also tap a box on the card.",
+      "addMilestone": "Add reward",
+      "milestonesFull": "You already have {max} rewards on the way, the most allowed."
     },
     "archivedBranchesTitle": "Programs of archived branches",
     "milestonesCount": "{count, plural, one {# partial reward} other {# partial rewards}}"
