@@ -19,7 +19,7 @@
   },
   "devDependencies": {
     "@fidelly/config": "workspace:*",
-    "@supabase/supabase-js": "^2.120.0",
+    "@supabase/supabase-js": "^2.120.1",
     "@types/node": "^24.19.5",
     "eslint": "^10.0.0",
     "typescript": "~6.0.0",
