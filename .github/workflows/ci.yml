@@ -58,7 +58,16 @@ jobs:
       - run: pnpm install --frozen-lockfile
       - name: Start local Supabase
         working-directory: packages/db
-        run: supabase start -x studio,imgproxy,vector,logflare,edge-runtime,realtime
+        # The hosted runner sometimes reports a port as taken while Docker sets up the
+        # containers; a clean stop and a new start clears it. Up to three tries.
+        run: |
+          for attempt in 1 2 3; do
+            supabase start -x studio,imgproxy,vector,logflare,edge-runtime,realtime && exit 0
+            echo "::warning::supabase start failed (attempt $attempt), retrying"
+            supabase stop --no-backup || true
+            sleep 10
+          done
+          exit 1
       - run: pnpm test:rls
 
   e2e:
@@ -81,7 +90,16 @@ jobs:
       - run: pnpm install --frozen-lockfile
       - name: Start local Supabase (Auth, Storage + Mailpit)
         working-directory: packages/db
-        run: supabase start -x studio,imgproxy,vector,logflare,edge-runtime,realtime
+        # The hosted runner sometimes reports a port as taken while Docker sets up the
+        # containers; a clean stop and a new start clears it. Up to three tries.
+        run: |
+          for attempt in 1 2 3; do
+            supabase start -x studio,imgproxy,vector,logflare,edge-runtime,realtime && exit 0
+            echo "::warning::supabase start failed (attempt $attempt), retrying"
+            supabase stop --no-backup || true
+            sleep 10
+          done
+          exit 1
       - name: Write apps/web/.env.local from the local stack and repository secrets
         working-directory: packages/db
         env:
