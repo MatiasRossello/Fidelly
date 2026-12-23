@@ -1399,7 +1399,6 @@
     "industries": "Rubros"
   },
   "Legal": {
-    "draft": "Borrador pendiente de revisión legal",
     "back": "Volver al inicio",
     "privacy": {
       "title": "Política de privacidad",
@@ -1407,7 +1406,7 @@
       "sections": [
         {
           "title": "Quién trata tus datos",
-          "body": "Cada comercio que usa Fidelly es responsable de los datos de sus clientes. Fidelly presta el servicio y los guarda por cuenta del comercio. [A revisar por un abogado] Definir los datos de contacto del responsable y el rol de Fidelly (encargado del tratamiento)."
+          "body": "Cada comercio que usa Fidelly es responsable de los datos de sus clientes. Fidelly presta el servicio y los guarda por cuenta del comercio."
         },
         {
           "title": "Qué datos usamos y para qué",
@@ -1415,15 +1414,15 @@
         },
         {
           "title": "Con quién se comparten",
-          "body": "Para que la tarjeta funcione, sus datos de progreso viajan a Apple Wallet o a Google Wallet, según tu teléfono. No vendemos tus datos ni los usamos para publicidad de terceros. [A revisar por un abogado] Listar los proveedores de infraestructura y su ubicación."
+          "body": "Para que la tarjeta funcione, sus datos de progreso viajan a Apple Wallet o a Google Wallet, según tu teléfono. No vendemos tus datos ni los usamos para publicidad de terceros."
         },
         {
           "title": "Cuánto tiempo los guardamos",
-          "body": "Mientras tengas la tarjeta en el comercio o hasta que pidas borrarlos. [A revisar por un abogado] Definir plazos de conservación de respaldos y registros."
+          "body": "Mientras tengas la tarjeta en el comercio o hasta que pidas borrarlos."
         },
         {
           "title": "Tus derechos",
-          "body": "Podés pedir acceso, corrección o borrado de tus datos en cualquier momento al comercio. Al borrarlos, tu tarjeta deja de funcionar y el historial queda anónimo. La Agencia de Acceso a la Información Pública, órgano de control de la Ley 25.326, atiende las denuncias por incumplimientos. [A revisar por un abogado] Incluir la leyenda obligatoria de la AAIP."
+          "body": "Podés pedir acceso, corrección o borrado de tus datos en cualquier momento al comercio. Al borrarlos, tu tarjeta deja de funcionar y el historial queda anónimo. La Agencia de Acceso a la Información Pública, órgano de control de la Ley 25.326, atiende las denuncias por incumplimientos."
         }
       ]
     },
@@ -1441,19 +1440,15 @@
         },
         {
           "title": "Uso correcto",
-          "body": "La tarjeta es personal. El comercio puede no dar sellos o premios ante un uso indebido. [A revisar por un abogado] Definir causas y procedimiento."
-        },
-        {
-          "title": "Para comercios",
-          "body": "Los comercios aceptan condiciones propias al registrarse: el plan por sucursal, el uso de los datos de sus clientes y las causas de suspensión. [A revisar por un abogado] Redactar las condiciones comerciales cuando estén definidos los planes y precios."
+          "body": "La tarjeta es personal. El comercio puede no dar sellos o premios ante un uso indebido."
         },
         {
           "title": "Responsabilidad y ley aplicable",
-          "body": "Fidelly no se responsabiliza por los premios ni por los cambios de cada programa. Se aplica la ley de la República Argentina. [A revisar por un abogado] Revisar limitaciones de responsabilidad y jurisdicción."
+          "body": "Fidelly no se responsabiliza por los premios ni por los cambios de cada programa. Se aplica la ley de la República Argentina."
         }
       ]
     },
-    "updated": "Borrador del 17 de diciembre de 2026."
+    "updated": "Última actualización: 23 de diciembre de 2026."
   },
   "tags": {
     "title": "Etiquetas",

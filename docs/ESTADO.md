@@ -568,4 +568,5 @@ Chequeos: `pnpm lint && pnpm typecheck && pnpm test && pnpm test:rls && pnpm tes
 - Las funciones de la landing se eligen tocándolas; la sección ya no fija el scroll, que además cortaba los enlaces de la barra al cruzarla.
 - Precios: se quitó el aviso de que los planes se están definiendo.
 - Los comercios nuevos quedan pendientes hasta que el superadmin los activa (ADR 0015). Los existentes siguen activos.
-- **Pendiente en producción:** aplicar las migraciones `20261223120000` y `20261223120100`.
+- Las migraciones `20261223120000` y `20261223120100` están aplicadas en producción.
+- Se quitaron de los textos legales publicados las notas «[A revisar por un abogado]». Siguen pendientes de definir con un abogado: datos de contacto del responsable y rol de Fidelly; proveedores de infraestructura y su ubicación; plazos de conservación de respaldos y registros; leyenda obligatoria de la AAIP; causas y procedimiento por uso indebido; condiciones comerciales para comercios; límites de responsabilidad y jurisdicción.
