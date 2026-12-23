@@ -14,9 +14,9 @@ import {
   Users,
   type LucideIcon,
 } from "lucide-react";
-import { AnimatePresence, useMotionValueEvent, useScroll, useTransform } from "motion/react";
+import { AnimatePresence } from "motion/react";
 import { useTranslations } from "next-intl";
-import { useEffect, useRef, useState, type KeyboardEvent, type ReactNode } from "react";
+import { useRef, useState, type KeyboardEvent, type ReactNode } from "react";
 
 import { cn } from "@fidelly/ui/lib/utils";
 
@@ -407,47 +407,19 @@ const FEATURES: [Feature, ...Feature[]] = [
 const PANEL_ID = "features-panel";
 const tabId = (key: FeatureKey) => `features-tab-${key}`;
 const FIRST_FEATURE = FEATURES[0];
-const STEP_VH = 55;
 
 export function Features() {
   const t = useTranslations("Features");
   const items = useTranslations("Features.items");
 
   const [active, setActive] = useState(0);
-  const trackRef = useRef<HTMLDivElement>(null);
   const tabRefs = useRef<(HTMLButtonElement | null)[]>([]);
-
-  // The showcase stays pinned while the page scrolls through one step per feature.
-  const { scrollYProgress } = useScroll({ target: trackRef, offset: ["start start", "end end"] });
-  const stepProgress = useTransform(scrollYProgress, (value) => {
-    const position = value * FEATURES.length;
-    return Math.min(1, Math.max(0, position - Math.min(FEATURES.length - 1, Math.floor(position))));
-  });
-  useMotionValueEvent(scrollYProgress, "change", (value) => {
-    const index = Math.min(FEATURES.length - 1, Math.max(0, Math.floor(value * FEATURES.length)));
-    setActive((previous) => (previous === index ? previous : index));
-  });
 
   const current = FEATURES[active] ?? FIRST_FEATURE;
 
-  // Track height through the CSSOM: the strict CSP blocks server-rendered style attributes.
-  useEffect(() => {
-    trackRef.current?.style.setProperty("height", `${FEATURES.length * STEP_VH}svh`);
-  }, []);
-
-  /** Scrolls the page to the middle of a feature's step. */
+  // Features change only on tap, click or arrow keys: scrolling the page goes straight past.
   function goTo(index: number, focus = false) {
     const next = (index + FEATURES.length) % FEATURES.length;
-    const track = trackRef.current;
-    if (track) {
-      const top = track.getBoundingClientRect().top + window.scrollY;
-      const range = track.offsetHeight - window.innerHeight;
-      window.scrollTo({
-        top: top + ((next + 0.5) / FEATURES.length) * range,
-        // The section is pinned, so jumping only swaps the content (which has its own transition).
-        behavior: "instant",
-      });
-    }
     setActive(next);
     if (focus) tabRefs.current[next]?.focus({ preventScroll: true });
   }
@@ -471,7 +443,7 @@ export function Features() {
     <section
       id={sectionIds.features}
       aria-labelledby="features-title"
-      className="bg-primary-soft/40 px-4 pt-24 sm:px-8 sm:pt-32 dark:bg-surface/40"
+      className="bg-primary-soft/40 px-4 py-24 sm:px-8 sm:py-32 dark:bg-surface/40"
     >
       <SectionHeading
         id="features-title"
@@ -480,166 +452,147 @@ export function Features() {
         subtitle={t("subtitle")}
       />
 
-      {/* Scroll track: its height sets how much scrolling each feature takes */}
-      <div ref={trackRef} className="relative">
-        <div className="sticky top-16 flex h-[calc(100svh-4rem)] items-center">
-          <div className="mx-auto grid w-full max-w-6xl gap-4 lg:grid-cols-[minmax(0,5fr)_minmax(0,7fr)] lg:gap-10">
-            {/* Feature list: a row of icons on phones, a full list on desktop */}
-            <div
-              role="tablist"
-              aria-label={t("showcase.tabsLabel")}
-              className="order-2 flex justify-between gap-1.5 lg:order-1 lg:flex-col lg:justify-center"
-            >
-              {FEATURES.map(({ key, Icon, reward }, index) => {
-                const selected = index === active;
-                return (
-                  <button
-                    key={key}
-                    ref={(node) => {
-                      tabRefs.current[index] = node;
-                    }}
-                    type="button"
-                    role="tab"
-                    id={tabId(key)}
-                    aria-selected={selected}
-                    aria-controls={PANEL_ID}
-                    tabIndex={selected ? 0 : -1}
-                    onClick={() => {
-                      goTo(index);
-                    }}
-                    onKeyDown={(event) => {
-                      onTabKeyDown(event, index);
-                    }}
+      <div className="mx-auto mt-14 grid w-full max-w-6xl gap-4 lg:grid-cols-[minmax(0,5fr)_minmax(0,7fr)] lg:gap-10">
+        {/* Feature list: a row of icons on phones, a full list on desktop */}
+        <div
+          role="tablist"
+          aria-label={t("showcase.tabsLabel")}
+          className="order-2 flex justify-between gap-1.5 lg:order-1 lg:flex-col lg:justify-center"
+        >
+          {FEATURES.map(({ key, Icon, reward }, index) => {
+            const selected = index === active;
+            return (
+              <button
+                key={key}
+                ref={(node) => {
+                  tabRefs.current[index] = node;
+                }}
+                type="button"
+                role="tab"
+                id={tabId(key)}
+                aria-selected={selected}
+                aria-controls={PANEL_ID}
+                tabIndex={selected ? 0 : -1}
+                onClick={() => {
+                  goTo(index);
+                }}
+                onKeyDown={(event) => {
+                  onTabKeyDown(event, index);
+                }}
+                className={cn(
+                  "relative overflow-hidden rounded-2xl border p-1.5 text-left transition-[background-color,border-color,box-shadow] duration-300 lg:w-full lg:p-4 lg:px-5",
+                  selected
+                    ? "border-border bg-surface shadow-lg shadow-primary/10"
+                    : "border-transparent hover:bg-surface/70",
+                )}
+              >
+                <span className="flex items-center gap-3.5">
+                  <span
                     className={cn(
-                      "relative overflow-hidden rounded-2xl border p-1.5 text-left transition-[background-color,border-color,box-shadow] duration-300 lg:w-full lg:p-4 lg:px-5",
+                      "grid size-10 shrink-0 place-items-center rounded-xl transition-colors duration-300",
                       selected
-                        ? "border-border bg-surface shadow-lg shadow-primary/10"
-                        : "border-transparent hover:bg-surface/70",
+                        ? reward
+                          ? "bg-accent text-accent-foreground"
+                          : "bg-primary text-primary-foreground"
+                        : "bg-primary-soft text-primary-soft-foreground",
                     )}
                   >
-                    <span className="flex items-center gap-3.5">
-                      <span
-                        className={cn(
-                          "grid size-10 shrink-0 place-items-center rounded-xl transition-colors duration-300",
-                          selected
-                            ? reward
-                              ? "bg-accent text-accent-foreground"
-                              : "bg-primary text-primary-foreground"
-                            : "bg-primary-soft text-primary-soft-foreground",
-                        )}
-                      >
-                        <Icon className="size-5" aria-hidden="true" />
+                    <Icon className="size-5" aria-hidden="true" />
+                  </span>
+                  <span className="sr-only text-lg font-extrabold lg:not-sr-only">
+                    {items(`${key}.title`)}
+                  </span>
+                </span>
+
+                {/* The description is read from the panel; here it is only visual. */}
+                <AnimatePresence initial={false}>
+                  {selected ? (
+                    <motion.span
+                      aria-hidden="true"
+                      className="hidden overflow-hidden lg:block"
+                      initial={{ height: 0, opacity: 0 }}
+                      animate={{ height: "auto", opacity: 1 }}
+                      exit={{ height: 0, opacity: 0 }}
+                      transition={{ duration: 0.35, ease: EASE_OUT }}
+                    >
+                      <span className="block pt-2 pl-[3.375rem] leading-7 text-muted-foreground">
+                        {items(`${key}.body`)}
                       </span>
-                      <span className="sr-only text-lg font-extrabold lg:not-sr-only">
-                        {items(`${key}.title`)}
-                      </span>
-                    </span>
+                    </motion.span>
+                  ) : null}
+                </AnimatePresence>
+              </button>
+            );
+          })}
+        </div>
 
-                    {/* The description is read from the panel; here it is only visual. */}
-                    <AnimatePresence initial={false}>
-                      {selected ? (
-                        <motion.span
-                          aria-hidden="true"
-                          className="hidden overflow-hidden lg:block"
-                          initial={{ height: 0, opacity: 0 }}
-                          animate={{ height: "auto", opacity: 1 }}
-                          exit={{ height: 0, opacity: 0 }}
-                          transition={{ duration: 0.35, ease: EASE_OUT }}
-                        >
-                          <span className="block pt-2 pl-[3.375rem] leading-7 text-muted-foreground">
-                            {items(`${key}.body`)}
-                          </span>
-                        </motion.span>
-                      ) : null}
-                    </AnimatePresence>
+        {/* Active feature text, only on phones (desktop shows it in the list) */}
+        <AnimatePresence mode="wait" initial={false}>
+          <motion.div
+            key={current.key}
+            aria-hidden="true"
+            className="order-3 min-h-[7.5rem] px-1 lg:hidden"
+            initial={{ opacity: 0, y: 8 }}
+            animate={{ opacity: 1, y: 0 }}
+            exit={{ opacity: 0, y: -8 }}
+            transition={{ duration: 0.25 }}
+          >
+            <p className="text-lg font-extrabold">{items(`${current.key}.title`)}</p>
+            <p className="mt-1 leading-7 text-muted-foreground">{items(`${current.key}.body`)}</p>
+          </motion.div>
+        </AnimatePresence>
 
-                    {selected ? (
-                      <span
-                        aria-hidden="true"
-                        className="absolute inset-x-0 bottom-0 h-0.5 bg-primary/10"
-                      >
-                        <motion.span
-                          className="block h-full origin-left bg-primary"
-                          style={{ scaleX: stepProgress }}
-                        />
-                      </span>
-                    ) : null}
-                  </button>
-                );
-              })}
-            </div>
-
-            {/* Active feature text, only on phones (desktop shows it in the list) */}
-            <AnimatePresence mode="wait" initial={false}>
-              <motion.div
-                key={current.key}
-                aria-hidden="true"
-                className="order-3 min-h-[7.5rem] px-1 lg:hidden"
-                initial={{ opacity: 0, y: 8 }}
-                animate={{ opacity: 1, y: 0 }}
-                exit={{ opacity: 0, y: -8 }}
-                transition={{ duration: 0.25 }}
-              >
-                <p className="text-lg font-extrabold">{items(`${current.key}.title`)}</p>
-                <p className="mt-1 leading-7 text-muted-foreground">
-                  {items(`${current.key}.body`)}
-                </p>
-              </motion.div>
-            </AnimatePresence>
-
-            {/* Stage */}
-            <div
-              role="tabpanel"
-              id={PANEL_ID}
-              aria-labelledby={tabId(current.key)}
-              className={cn(
-                "relative order-1 grid h-[23rem] place-items-center overflow-hidden rounded-[2rem] border transition-colors duration-500 sm:h-[26rem] lg:order-2 lg:h-[min(34rem,calc(100svh-8rem))]",
-                current.reward
-                  ? "border-accent bg-accent-soft dark:bg-surface-elevated/40"
-                  : "border-border bg-primary-soft/60 dark:bg-surface-elevated/40",
-              )}
+        {/* Stage */}
+        <div
+          role="tabpanel"
+          id={PANEL_ID}
+          aria-labelledby={tabId(current.key)}
+          className={cn(
+            "relative order-1 grid h-[23rem] place-items-center overflow-hidden rounded-[2rem] border transition-colors duration-500 sm:h-[26rem] lg:order-2 lg:h-[34rem]",
+            current.reward
+              ? "border-accent bg-accent-soft dark:bg-surface-elevated/40"
+              : "border-border bg-primary-soft/60 dark:bg-surface-elevated/40",
+          )}
+        >
+          {/* Themed 3D scene behind each feature */}
+          <AnimatePresence initial={false}>
+            <motion.div
+              key={current.key}
+              aria-hidden="true"
+              className="absolute inset-0"
+              initial={{ opacity: 0 }}
+              animate={{ opacity: 1 }}
+              exit={{ opacity: 0 }}
+              transition={{ duration: 0.6 }}
             >
-              {/* Themed 3D scene behind each feature */}
-              <AnimatePresence initial={false}>
-                <motion.div
-                  key={current.key}
-                  aria-hidden="true"
-                  className="absolute inset-0"
-                  initial={{ opacity: 0 }}
-                  animate={{ opacity: 1 }}
-                  exit={{ opacity: 0 }}
-                  transition={{ duration: 0.6 }}
-                >
-                  <FeatureBackdrop kind={current.key} />
-                </motion.div>
-              </AnimatePresence>
-              <div
-                aria-hidden="true"
-                className={cn(
-                  "absolute top-1/2 left-1/2 size-72 -translate-x-1/2 -translate-y-1/2 rounded-full blur-3xl transition-colors duration-500",
-                  current.reward ? "bg-accent/40" : "bg-background/60",
-                )}
-              />
+              <FeatureBackdrop kind={current.key} />
+            </motion.div>
+          </AnimatePresence>
+          <div
+            aria-hidden="true"
+            className={cn(
+              "absolute top-1/2 left-1/2 size-72 -translate-x-1/2 -translate-y-1/2 rounded-full blur-3xl transition-colors duration-500",
+              current.reward ? "bg-accent/40" : "bg-background/60",
+            )}
+          />
 
-              <p className="sr-only">{items(`${current.key}.body`)}</p>
+          <p className="sr-only">{items(`${current.key}.body`)}</p>
 
-              <AnimatePresence mode="wait" initial={false}>
-                <motion.div
-                  key={current.key}
-                  aria-hidden="true"
-                  className="relative flex w-full justify-center px-6"
-                  initial={{ opacity: 0, y: 24, scale: 0.96 }}
-                  animate={{ opacity: 1, y: 0, scale: 1 }}
-                  exit={{ opacity: 0, y: -16, scale: 0.98 }}
-                  transition={{ duration: 0.4, ease: EASE_OUT }}
-                >
-                  <div className={cn("flex w-full justify-center", current.stageClassName)}>
-                    <current.Visual />
-                  </div>
-                </motion.div>
-              </AnimatePresence>
-            </div>
-          </div>
+          <AnimatePresence mode="wait" initial={false}>
+            <motion.div
+              key={current.key}
+              aria-hidden="true"
+              className="relative flex w-full justify-center px-6"
+              initial={{ opacity: 0, y: 24, scale: 0.96 }}
+              animate={{ opacity: 1, y: 0, scale: 1 }}
+              exit={{ opacity: 0, y: -16, scale: 0.98 }}
+              transition={{ duration: 0.4, ease: EASE_OUT }}
+            >
+              <div className={cn("flex w-full justify-center", current.stageClassName)}>
+                <current.Visual />
+              </div>
+            </motion.div>
+          </AnimatePresence>
         </div>
       </div>
     </section>

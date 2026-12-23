@@ -16,7 +16,7 @@ export const businessNameSchema = z
   .brand<"BusinessName">();
 export type BusinessName = z.infer<typeof businessNameSchema>;
 
-export const businessStatuses = ["active", "suspended"] as const;
+export const businessStatuses = ["pending", "active", "suspended"] as const;
 export type BusinessStatus = (typeof businessStatuses)[number];
 
 /**

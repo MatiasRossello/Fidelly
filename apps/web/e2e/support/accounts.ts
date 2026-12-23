@@ -2,6 +2,7 @@ import { expect, type Page } from "@playwright/test";
 import { randomUUID } from "node:crypto";
 import { waitForAuthLink } from "./mailpit";
 import { choose } from "./choose";
+import { approveBusiness } from "./database";
 import { ownClientIp } from "./client-ip";
 
 /** Random per call: no credentials in the repo, and it meets the policy (upper, lower, digits). */
@@ -20,7 +21,8 @@ export function newAccount(): TestAccount {
   return { email: `owner-${id}@fidelly.test`, business: `Café e2e ${id}`, password: newPassword() };
 }
 
-/** Real sign-up: form → confirmation email in Mailpit → link → business created → panel. */
+/** Real sign-up: form → confirmation email in Mailpit → link → business
+ * created (pending) → activated → panel. */
 export async function signUpAndConfirm(page: Page, account: TestAccount): Promise<void> {
   // Each new owner looks like their own visitor: the suite signs up more accounts than the
   // per-IP limit of sign-ups and confirmation links allows from one address in 10 minutes.
@@ -35,6 +37,9 @@ export async function signUpAndConfirm(page: Page, account: TestAccount): Promis
 
   const link = await waitForAuthLink(page.request, account.email);
   await page.goto(link);
+  await expect(page).toHaveURL(/\/pendiente$/);
+  await approveBusiness(account.email);
+  await page.goto("/panel");
   await expect(page).toHaveURL(/\/panel$/);
   await expect(page.getByRole("heading", { level: 1 })).toHaveText(`Hola, ${account.business}`);
 }

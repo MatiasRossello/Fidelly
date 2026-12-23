@@ -123,7 +123,8 @@
       "business_suspended": "Your business is suspended: no changes can be made.",
       "account_suspended": "Your account is suspended. Contact the Fidelly team to sort it out.",
       "invalid_status_change": "Write the reason for the change (3 to 300 characters).",
-      "job_not_retryable": "This job can't be retried from here."
+      "job_not_retryable": "This job can't be retried from here.",
+      "business_pending": "Your account is not active yet. Contact the administrator."
     },
     "mfaSetup": {
       "title": "Two-step verification",
@@ -171,6 +172,11 @@
       "title": "Account suspended",
       "body": "The {business} panel is suspended for now: no stamps can be given, no changes made and no new customers can join.",
       "contact": "If you think this is a mistake, contact the Fidelly team."
+    },
+    "pending": {
+      "title": "Account created",
+      "body": "{business} still has to be activated. To start using Fidelly, contact the administrator.",
+      "contact": "Message us on Instagram (@fidelly.ar)"
     }
   },
   "account": {
@@ -215,7 +221,8 @@
     },
     "status": {
       "active": "Active",
-      "suspended": "Suspended"
+      "suspended": "Suspended",
+      "pending": "Pending"
     },
     "summary": {
       "title": "Platform overview",
@@ -240,7 +247,8 @@
       "allStatuses": "All",
       "statuses": {
         "active": "Active",
-        "suspended": "Suspended"
+        "suspended": "Suspended",
+        "pending": "Pending"
       },
       "apply": "Search",
       "count": "{count, plural, =0 {No businesses} one {# business} other {# businesses}}",
@@ -275,25 +283,30 @@
     "statusChange": {
       "trigger": {
         "suspended": "Suspend business",
-        "active": "Reactivate business"
+        "active": "Reactivate business",
+        "approve": "Activate business"
       },
       "title": {
         "suspended": "Suspend {business}?",
-        "active": "Reactivate {business}?"
+        "active": "Reactivate {business}?",
+        "approve": "Activate {business}?"
       },
       "description": {
         "suspended": "The owner won't be able to open the panel or give stamps, and their sign-up page will say the card isn't available. Cards already in wallets are not removed.",
-        "active": "The owner can open the panel, give stamps and get new customers again."
+        "active": "The owner can open the panel, give stamps and get new customers again.",
+        "approve": "The owner will be able to open the panel, give stamps and take new customers."
       },
       "reason": "Reason",
       "reasonHint": "It goes to the activity log. 3 to 300 characters.",
       "confirm": {
         "suspended": "Suspend",
-        "active": "Reactivate"
+        "active": "Reactivate",
+        "approve": "Activate"
       },
       "done": {
         "suspended": "Business suspended.",
-        "active": "Business reactivated."
+        "active": "Business reactivated.",
+        "approve": "Business activated."
       }
     },
     "activity": {
@@ -1331,7 +1344,6 @@
   "Pricing": {
     "eyebrow": "Pricing",
     "title": "You pay per branch, that's it",
-    "subtitle": "We're finalizing our plans. Create your account and we'll let you know as soon as they're ready.",
     "badge": "Coming soon",
     "perBranch": "Per branch",
     "pending": "Price to be confirmed",
@@ -1802,7 +1814,7 @@
           },
           "b": {
             "q": "How much does it cost?",
-            "a": "Pricing is per branch. We are finalizing the plans: sign up and we will let you know."
+            "a": "Pricing is per branch. Message us on Instagram and we will tell you more."
           },
           "c": {
             "q": "What if a customer changes phones?",

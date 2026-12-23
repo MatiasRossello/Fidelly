@@ -28,7 +28,8 @@ export async function resolvePostSignInPath(
 
   const business = await findBusinessOf(claims);
   if (business) {
-    return business.status === "suspended" ? withLocale(locale, paths.suspended) : next;
+    if (business.status === "suspended") return withLocale(locale, paths.suspended);
+    return business.status === "pending" ? withLocale(locale, paths.pending) : next;
   }
 
   const metadata = (claims.user_metadata ?? {}) as Record<string, unknown>;

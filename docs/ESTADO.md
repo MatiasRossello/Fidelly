@@ -562,3 +562,10 @@ Chequeos: `pnpm lint && pnpm typecheck && pnpm test && pnpm test:rls && pnpm tes
 **Nota:** los e2e usan el rate limiter real (Upstash). Cada corrida usa su propio espacio de contadores (`RATE_LIMIT_NAMESPACE`, lo pone Playwright), así las corridas seguidas no se suman; dentro de una corrida los límites se aplican igual. Si la suite llega a superar 30 registros por corrida, hay que reutilizar cuentas entre tests.
 
 **Windows: si `supabase start` falla con "ports are not available" en el puerto 54322**, es porque Windows reservó ese rango al arrancar (WinNAT/Hyper-V; se ve con `netsh interface ipv4 show excludedportrange protocol=tcp`). Se libera desde una PowerShell como administrador con `net stop winnat` y `net start winnat`.
+
+## Ajustes de la landing y aprobación de cuentas (2026-12-23)
+
+- Las funciones de la landing se eligen tocándolas; la sección ya no fija el scroll, que además cortaba los enlaces de la barra al cruzarla.
+- Precios: se quitó el aviso de que los planes se están definiendo.
+- Los comercios nuevos quedan pendientes hasta que el superadmin los activa (ADR 0015). Los existentes siguen activos.
+- **Pendiente en producción:** aplicar las migraciones `20261223120000` y `20261223120100`.

@@ -13,6 +13,7 @@ const privatePaths = [
   "/bienvenida",
   "/seguridad",
   "/suspendido",
+  "/pendiente",
   "/unirse",
   "/pase",
   "/api",

@@ -39,7 +39,7 @@ describe("registerBusiness", () => {
     expect(saved.business).toMatchObject({
       name: "Café La Esquina",
       defaultLocale: "es",
-      status: "active",
+      status: "pending",
       createdAt: fixedNow,
     });
     expect(saved.event).toMatchObject({

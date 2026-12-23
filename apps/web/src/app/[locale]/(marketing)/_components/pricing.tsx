@@ -20,12 +20,7 @@ export function Pricing() {
       aria-labelledby="pricing-title"
       className="bg-primary-soft/40 px-4 py-24 sm:px-8 sm:py-32 dark:bg-surface/40"
     >
-      <SectionHeading
-        id="pricing-title"
-        eyebrow={t("eyebrow")}
-        title={t("title")}
-        subtitle={t("subtitle")}
-      />
+      <SectionHeading id="pricing-title" eyebrow={t("eyebrow")} title={t("title")} />
       <Reveal from="scale" className="relative mx-auto mt-14 max-w-md">
         <div className="relative rounded-3xl border border-border bg-surface p-8 shadow-xl shadow-primary/10">
           <span className="absolute -top-3.5 left-1/2 -translate-x-1/2 rounded-full bg-accent px-4 py-1 text-sm font-bold text-accent-foreground shadow-md motion-safe:animate-[bounce_2.6s_ease-in-out_infinite]">

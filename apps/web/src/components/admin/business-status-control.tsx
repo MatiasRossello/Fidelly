@@ -21,7 +21,7 @@ import { FormMessage, useActionErrors } from "@/components/form";
 import { setBusinessStatusAction } from "@/server/actions/admin";
 
 /**
- * Suspend or reactivate a business. Asks for the reason, which goes to the audit trail, and
+ * Approve, suspend or reactivate a business. Asks for the reason, which goes to the audit trail, and
  * says what the change does before it is confirmed (Fase 6).
  */
 export function BusinessStatusControl({
@@ -39,6 +39,8 @@ export function BusinessStatusControl({
   const [open, setOpen] = useState(false);
   const [reason, setReason] = useState("");
   const next: BusinessStatus = status === "active" ? "suspended" : "active";
+  // A first activation reads differently from lifting a suspension.
+  const copy = status === "pending" ? "approve" : next;
   const change = useAction(setBusinessStatusAction, {
     onSuccess: () => {
       setOpen(false);
@@ -51,18 +53,22 @@ export function BusinessStatusControl({
   return (
     <div className="grid gap-3">
       {change.result.data ? (
-        <FormMessage tone="success">{t(`done.${change.result.data.status}`)}</FormMessage>
+        <FormMessage tone="success">
+          {t(
+            `done.${change.result.data.previous === "pending" ? "approve" : change.result.data.status}`,
+          )}
+        </FormMessage>
       ) : null}
       <Dialog open={open} onOpenChange={setOpen}>
         <DialogTrigger asChild>
           <Button type="button" variant={next === "suspended" ? "destructive" : "default"}>
-            {t(`trigger.${next}`)}
+            {t(`trigger.${copy}`)}
           </Button>
         </DialogTrigger>
         <DialogContent closeLabel={common("close")}>
           <DialogHeader>
-            <DialogTitle>{t(`title.${next}`, { business: businessName })}</DialogTitle>
-            <DialogDescription>{t(`description.${next}`)}</DialogDescription>
+            <DialogTitle>{t(`title.${copy}`, { business: businessName })}</DialogTitle>
+            <DialogDescription>{t(`description.${copy}`)}</DialogDescription>
           </DialogHeader>
           <form
             className="grid gap-4"
@@ -101,7 +107,7 @@ export function BusinessStatusControl({
                 variant={next === "suspended" ? "destructive" : "default"}
                 disabled={change.isPending || tooShort}
               >
-                {t(`confirm.${next}`)}
+                {t(`confirm.${copy}`)}
               </Button>
             </DialogFooter>
           </form>

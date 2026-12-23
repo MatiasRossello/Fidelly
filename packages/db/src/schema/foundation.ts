@@ -25,7 +25,7 @@ import { sql } from "drizzle-orm";
 export const timestamptz = (name: string) => timestamp(name, { withTimezone: true, mode: "date" });
 
 export const memberRole = pgEnum("member_role", ["owner"]);
-export const businessStatus = pgEnum("business_status", ["active", "suspended"]);
+export const businessStatus = pgEnum("business_status", ["pending", "active", "suspended"]);
 export const auditActorKind = pgEnum("audit_actor_kind", ["owner", "platform_admin"]);
 
 export const businesses = pgTable(
