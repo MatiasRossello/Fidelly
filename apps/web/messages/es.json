@@ -1399,7 +1399,6 @@
     "industries": "Rubros"
   },
   "Legal": {
-    "draft": "Borrador pendiente de revisión legal",
     "back": "Volver al inicio",
     "privacy": {
       "title": "Política de privacidad",
@@ -1444,16 +1443,12 @@
           "body": "La tarjeta es personal. El comercio puede no dar sellos o premios ante un uso indebido."
         },
         {
-          "title": "Para comercios",
-          "body": "Los comercios aceptan condiciones propias al registrarse: el plan por sucursal, el uso de los datos de sus clientes y las causas de suspensión."
-        },
-        {
           "title": "Responsabilidad y ley aplicable",
           "body": "Fidelly no se responsabiliza por los premios ni por los cambios de cada programa. Se aplica la ley de la República Argentina."
         }
       ]
     },
-    "updated": "Borrador del 17 de diciembre de 2026."
+    "updated": "Última actualización: 23 de diciembre de 2026."
   },
   "tags": {
     "title": "Etiquetas",

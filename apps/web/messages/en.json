@@ -1399,7 +1399,6 @@
     "industries": "Businesses"
   },
   "Legal": {
-    "draft": "Draft pending legal review",
     "back": "Back to home",
     "privacy": {
       "title": "Privacy policy",
@@ -1444,16 +1443,12 @@
           "body": "The card is personal. A business may refuse stamps or rewards in case of misuse."
         },
         {
-          "title": "For businesses",
-          "body": "Businesses accept their own conditions when they sign up: the per-branch plan, the use of their customers' data and the reasons for suspension."
-        },
-        {
           "title": "Liability and governing law",
           "body": "Fidelly is not liable for rewards or for changes to each program. The laws of the Argentine Republic apply."
         }
       ]
     },
-    "updated": "Draft of December 17, 2026."
+    "updated": "Last updated December 23, 2026."
   },
   "tags": {
     "title": "Tags",

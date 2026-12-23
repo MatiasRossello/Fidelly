@@ -20,10 +20,7 @@ export function LegalPage({ doc }: { doc: "privacy" | "terms" }) {
   return (
     <main id="contenido" className="mx-auto max-w-2xl px-4 py-16 sm:px-8 sm:py-24">
       <BrandLogo />
-      <p className="mt-12 inline-flex rounded-full bg-accent px-3 py-1 text-sm font-bold text-accent-foreground">
-        {t("draft")}
-      </p>
-      <h1 className="mt-5 text-4xl font-extrabold tracking-tight">{t(`${doc}.title`)}</h1>
+      <h1 className="mt-12 text-4xl font-extrabold tracking-tight">{t(`${doc}.title`)}</h1>
       <p className="mt-3 text-sm text-muted-foreground">{t("updated")}</p>
       <p className="mt-6 leading-7 text-muted-foreground">{t(`${doc}.body`)}</p>
       <div className="mt-8 grid gap-8">
