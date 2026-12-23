@@ -1344,9 +1344,8 @@
   "Pricing": {
     "eyebrow": "Pricing",
     "title": "You pay per branch, that's it",
-    "badge": "Coming soon",
     "perBranch": "Per branch",
-    "pending": "Price to be confirmed",
+    "pending": "Message us for pricing",
     "includes": {
       "unlimited": "Unlimited customers and cards",
       "wallets": "Apple Wallet and Google Wallet",
