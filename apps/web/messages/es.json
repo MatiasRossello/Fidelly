@@ -123,7 +123,8 @@
       "business_suspended": "Tu comercio está suspendido: no se pueden hacer cambios.",
       "account_suspended": "Tu cuenta está suspendida. Contactá al equipo de Fidelly para resolverlo.",
       "invalid_status_change": "Escribí el motivo del cambio (de 3 a 300 caracteres).",
-      "job_not_retryable": "Esta tarea no se puede reintentar desde acá."
+      "job_not_retryable": "Esta tarea no se puede reintentar desde acá.",
+      "business_pending": "Tu cuenta todavía no está activada. Comunicate con el administrador."
     },
     "mfaSetup": {
       "title": "Verificación en dos pasos",
@@ -171,6 +172,11 @@
       "title": "Cuenta suspendida",
       "body": "El panel de {business} está suspendido por ahora: no se pueden sumar sellos ni hacer cambios, y no se suman clientes nuevos.",
       "contact": "Si creés que es un error, contactá al equipo de Fidelly."
+    },
+    "pending": {
+      "title": "Cuenta creada",
+      "body": "Todavía falta activar {business}. Para empezar a usar Fidelly, comunicate con el administrador.",
+      "contact": "Escribinos por Instagram (@fidelly.ar)"
     }
   },
   "account": {
@@ -215,7 +221,8 @@
     },
     "status": {
       "active": "Activo",
-      "suspended": "Suspendido"
+      "suspended": "Suspendido",
+      "pending": "Pendiente"
     },
     "summary": {
       "title": "Resumen de la plataforma",
@@ -240,7 +247,8 @@
       "allStatuses": "Todos",
       "statuses": {
         "active": "Activos",
-        "suspended": "Suspendidos"
+        "suspended": "Suspendidos",
+        "pending": "Pendientes"
       },
       "apply": "Buscar",
       "count": "{count, plural, =0 {Ningún comercio} one {# comercio} other {# comercios}}",
@@ -275,25 +283,30 @@
     "statusChange": {
       "trigger": {
         "suspended": "Suspender comercio",
-        "active": "Reactivar comercio"
+        "active": "Reactivar comercio",
+        "approve": "Activar comercio"
       },
       "title": {
         "suspended": "¿Suspender {business}?",
-        "active": "¿Reactivar {business}?"
+        "active": "¿Reactivar {business}?",
+        "approve": "¿Activar {business}?"
       },
       "description": {
         "suspended": "El dueño no va a poder entrar al panel ni sumar sellos, y su página de alta va a mostrar que la tarjeta no está disponible. Las tarjetas que ya están en las wallets no se borran.",
-        "active": "El dueño vuelve a entrar al panel, a sumar sellos y a recibir clientes nuevos."
+        "active": "El dueño vuelve a entrar al panel, a sumar sellos y a recibir clientes nuevos.",
+        "approve": "El dueño va a poder entrar al panel, sumar sellos y recibir clientes."
       },
       "reason": "Motivo",
       "reasonHint": "Queda en el registro de actividad. Entre 3 y 300 caracteres.",
       "confirm": {
         "suspended": "Suspender",
-        "active": "Reactivar"
+        "active": "Reactivar",
+        "approve": "Activar"
       },
       "done": {
         "suspended": "Comercio suspendido.",
-        "active": "Comercio reactivado."
+        "active": "Comercio reactivado.",
+        "approve": "Comercio activado."
       }
     },
     "activity": {
@@ -1331,7 +1344,6 @@
   "Pricing": {
     "eyebrow": "Precios",
     "title": "Pagás por sucursal, nada más",
-    "subtitle": "Estamos terminando de definir los planes. Creá tu cuenta y te avisamos apenas estén.",
     "badge": "Próximamente",
     "perBranch": "Por sucursal",
     "pending": "Precio a confirmar",
@@ -1802,7 +1814,7 @@
           },
           "b": {
             "q": "¿Cuánto cuesta?",
-            "a": "El sistema se cobra por sucursal. Estamos terminando de definir los planes: registrate y te avisamos."
+            "a": "El sistema se cobra por sucursal. Escribinos por Instagram y te contamos."
           },
           "c": {
             "q": "¿Qué pasa si el cliente cambia de celular?",

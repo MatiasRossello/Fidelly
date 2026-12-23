@@ -64,7 +64,8 @@ export async function registerBusiness(
     brandSecondary: DEFAULT_BRAND_SECONDARY,
     contact: { email: null, phone: null, website: null, instagram: null },
     logoPath: null,
-    status: "active",
+    // Waits for the platform to approve it (ADR 0015).
+    status: "pending",
     category: businessCategorySchema.safeParse(input.category).data ?? null,
     birthday: DEFAULT_BIRTHDAY_BENEFIT,
     createdAt: now,

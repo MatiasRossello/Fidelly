@@ -31,6 +31,8 @@ export const paths = {
   adminActivity: "/admin/actividad",
   /** Where the owner of a suspended business lands (Fase 6). */
   suspended: "/suspendido",
+  /** Where the owner of a business that awaits approval lands (ADR 0015). */
+  pending: "/pendiente",
   privacy: "/privacidad",
   terms: "/terminos",
   join: "/unirse",

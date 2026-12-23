@@ -63,6 +63,8 @@ export const actionErrorCodes = [
   // Suspended business (Fase 6): the panel stops, the login explains it.
   "business_suspended",
   "account_suspended",
+  // Business awaiting approval (ADR 0015).
+  "business_pending",
   // Superadmin.
   "invalid_status_change",
   "job_not_retryable",
@@ -213,6 +215,8 @@ export const authedAction = baseClient.use(async ({ next, metadata }) => {
       if (!business) throw new ActionError("forbidden");
       // The database refuses stamps too; this stops every other change first (Fase 6).
       if (business.status === "suspended") throw new ActionError("business_suspended");
+
+      if (business.status === "pending") throw new ActionError("business_pending");
 
       const ctx: AuthedContext = { request, supabase, claims, userId, business, tx, recordChange };
       outcome = await next({ ctx });

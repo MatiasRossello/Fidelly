@@ -21,7 +21,7 @@ export const setBusinessStatusAction = adminAction
     const { businessId, before, after, changed } = result.value;
     if (changed) ctx.recordChange({ businessId, entityId: businessId, before, after });
     revalidatePath(paths.admin, "layout");
-    return { status: after.status, changed };
+    return { status: after.status, previous: before.status, changed };
   });
 
 /** Superadmin → Fallos: enqueue a failed job again and mark it resolved (CLAUDE.md §4.3). */

@@ -35,6 +35,7 @@ export async function requireOwner() {
   const business = await findBusinessOf(session.claims);
   if (!business) redirect(withLocale(session.locale, paths.onboarding));
   if (business.status === "suspended") redirect(withLocale(session.locale, paths.suspended));
+  if (business.status === "pending") redirect(withLocale(session.locale, paths.pending));
   return { ...session, business };
 }
 

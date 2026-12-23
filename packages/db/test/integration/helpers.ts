@@ -1,3 +1,4 @@
+import { sql } from "drizzle-orm";
 import { randomUUID } from "node:crypto";
 import { registerBusiness, userIdSchema, type Business } from "@fidelly/domain";
 import { createClient, type SupabaseClient } from "@supabase/supabase-js";
@@ -54,5 +55,9 @@ export async function ownerWithBusiness(name: string): Promise<TestOwner & { bus
     ),
   );
   if (!result.ok) throw new Error(result.error.code);
-  return { ...owner, business: result.value };
+  // New businesses wait for approval (ADR 0015): activate it as the platform would.
+  await database.execute(
+    sql`update public.businesses set status = 'active' where id = ${result.value.id}`,
+  );
+  return { ...owner, business: { ...result.value, status: "active" } };
 }

@@ -19,7 +19,7 @@ SaaS multi-comercio de **tarjetas de fidelización por sellos** para comercios d
 | **Superadmin** | Operador de la plataforma (el dueño del SaaS). | Login + 2FA obligatorio |
 
 ### Modelo comercial
-- Los comercios se registran solos (self-service).
+- Los comercios se registran solos, pero quedan pendientes hasta que el superadmin los activa (ADR 0015).
 - El sistema se alquila **por sucursal**. Planes, precios y cobro: **[PENDIENTE]**. No implementes cobros hasta que una fase lo indique, pero el modelo de datos tiene que permitir asociar un plan a cada sucursal.
 - Mercado: solo Argentina. Idiomas: **español (por defecto) e inglés**.
 

@@ -62,7 +62,8 @@ begin
 end;
 $$;
 
--- Registers a business for a user through the real sign-up function.
+-- Registers a business for a user through the real sign-up function and activates it, as the
+-- platform does (new businesses are pending, ADR 0015).
 create or replace function tests.register_business_for(p_user_id uuid, p_name text)
 returns uuid
 language plpgsql
@@ -77,6 +78,7 @@ begin
     jsonb_build_object('ownerId', p_user_id), now(), '127.0.0.1'::inet, 'pgtap'
   );
   perform tests.as_postgres();
+  update public.businesses set status = 'active' where id = v_business_id;
   return v_business_id;
 end;
 $$;
