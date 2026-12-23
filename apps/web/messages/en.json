@@ -1407,7 +1407,7 @@
       "sections": [
         {
           "title": "Who processes your data",
-          "body": "Each business using Fidelly is responsible for its customers' data. Fidelly provides the service and stores it on the business's behalf. [To be reviewed by a lawyer] Set the controller's contact details and Fidelly's role (processor)."
+          "body": "Each business using Fidelly is responsible for its customers' data. Fidelly provides the service and stores it on the business's behalf."
         },
         {
           "title": "What data we use and why",
@@ -1415,15 +1415,15 @@
         },
         {
           "title": "Who it is shared with",
-          "body": "For the card to work, its progress travels to Apple Wallet or Google Wallet, depending on your phone. We do not sell your data or use it for third-party advertising. [To be reviewed by a lawyer] List infrastructure providers and where they are located."
+          "body": "For the card to work, its progress travels to Apple Wallet or Google Wallet, depending on your phone. We do not sell your data or use it for third-party advertising."
         },
         {
           "title": "How long we keep it",
-          "body": "While you hold the card at the business, or until you ask us to erase it. [To be reviewed by a lawyer] Set retention periods for backups and logs."
+          "body": "While you hold the card at the business, or until you ask us to erase it."
         },
         {
           "title": "Your rights",
-          "body": "You can ask the business to access, correct or erase your data at any time. When erased, your card stops working and its history becomes anonymous. Argentina's Agency for Access to Public Information, the authority for Law 25,326, handles complaints. [To be reviewed by a lawyer] Include the mandatory AAIP notice."
+          "body": "You can ask the business to access, correct or erase your data at any time. When erased, your card stops working and its history becomes anonymous. Argentina's Agency for Access to Public Information, the authority for Law 25,326, handles complaints."
         }
       ]
     },
@@ -1441,15 +1441,15 @@
         },
         {
           "title": "Fair use",
-          "body": "The card is personal. A business may refuse stamps or rewards in case of misuse. [To be reviewed by a lawyer] Define causes and procedure."
+          "body": "The card is personal. A business may refuse stamps or rewards in case of misuse."
         },
         {
           "title": "For businesses",
-          "body": "Businesses accept their own conditions when they sign up: the per-branch plan, the use of their customers' data and the reasons for suspension. [To be reviewed by a lawyer] Write the commercial terms once plans and prices are set."
+          "body": "Businesses accept their own conditions when they sign up: the per-branch plan, the use of their customers' data and the reasons for suspension."
         },
         {
           "title": "Liability and governing law",
-          "body": "Fidelly is not liable for rewards or for changes to each program. The laws of the Argentine Republic apply. [To be reviewed by a lawyer] Review liability limits and jurisdiction."
+          "body": "Fidelly is not liable for rewards or for changes to each program. The laws of the Argentine Republic apply."
         }
       ]
     },

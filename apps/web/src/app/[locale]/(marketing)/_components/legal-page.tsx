@@ -11,8 +11,8 @@ interface LegalSection {
 }
 
 /**
- * [PENDIENTE] Legal texts: drafts by section, with markers where a lawyer has to decide
- * (FASES.md, Fase 6). Not indexed until they are final.
+ * [PENDIENTE] Legal texts: drafts by section that a lawyer still has to review (FASES.md,
+ * Fase 6; open points in docs/ESTADO.md). Not indexed until they are final.
  */
 export function LegalPage({ doc }: { doc: "privacy" | "terms" }) {
   const t = useTranslations("Legal");
