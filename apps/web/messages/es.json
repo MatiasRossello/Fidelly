@@ -1344,9 +1344,8 @@
   "Pricing": {
     "eyebrow": "Precios",
     "title": "Pagás por sucursal, nada más",
-    "badge": "Próximamente",
     "perBranch": "Por sucursal",
-    "pending": "Precio a confirmar",
+    "pending": "Escribinos y te contamos",
     "includes": {
       "unlimited": "Clientes y tarjetas ilimitados",
       "wallets": "Apple Wallet y Google Wallet",
