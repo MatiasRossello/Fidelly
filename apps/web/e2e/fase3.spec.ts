@@ -96,7 +96,7 @@ test.beforeAll(async ({ browser, isMobile }) => {
   await createBranch(page, "Centro");
   await createBranch(page, "Norte");
 
-  await page.goto("/panel/programas/nuevo");
+  await page.goto("/panel/programas/nuevo?editor=completo");
   await page.getByLabel("Nombre del programa").fill("Dos cafés");
   await rewardField(page).fill("Un café gratis");
   await page.getByLabel("Sellos para el premio").fill("2");

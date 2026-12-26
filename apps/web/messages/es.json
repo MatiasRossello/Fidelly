@@ -864,7 +864,117 @@
       "milestonesFull": "Ya tenés {max} premios en el camino, el máximo."
     },
     "archivedBranchesTitle": "Programas de sucursales archivadas",
-    "milestonesCount": "{count, plural, one {# premio parcial} other {# premios parciales}}"
+    "milestonesCount": "{count, plural, one {# premio parcial} other {# premios parciales}}",
+    "wizard": {
+      "progress": "Progreso",
+      "step": "Paso {current} de {total}",
+      "exit": "Salir",
+      "exitTitle": "¿Salir sin crear el programa?",
+      "exitBody": "Lo que cargaste hasta ahora se pierde.",
+      "exitConfirm": "Salir",
+      "exitCancel": "Seguir creando",
+      "back": "Atrás",
+      "next": "Siguiente",
+      "fullEditor": "Prefiero el editor completo",
+      "previewLabel": "Así se ve la tarjeta",
+      "createActive": "Crear y activar",
+      "createDraft": "Guardar como borrador",
+      "creating": "Creando…",
+      "suggestedName": "{count} sellos, {reward}",
+      "steps": {
+        "branch": {
+          "question": "¿Para qué sucursal es el programa?",
+          "hint": "Los sellos valen solo en esa sucursal."
+        },
+        "reward": {
+          "question": "¿Qué gana tu cliente al completar la tarjeta?",
+          "hint": "Algo concreto y fácil de entender. Se ve en la tarjeta.",
+          "label": "Premio",
+          "placeholder": "Ej.: un café gratis",
+          "error": "Escribí el premio (entre 2 y 120 caracteres)."
+        },
+        "stamps": {
+          "question": "¿Cuántos sellos hacen falta para el premio?",
+          "hint": "Entre 5 y 10 suele funcionar bien: se completa rápido y el cliente vuelve seguido.",
+          "quick": "Cantidad de sellos",
+          "option": "{count} sellos",
+          "error": "Elegí entre 2 y 30 sellos."
+        },
+        "style": {
+          "question": "Elegí cómo se ve la tarjeta",
+          "hint": "Los colores y el ícono de los sellos. Lo podés cambiar cuando quieras."
+        },
+        "name": {
+          "question": "¿Cómo querés llamar al programa?",
+          "hint": "Te propusimos uno con tus respuestas. Solo lo ves vos en el panel y en Wallet aparece como descripción.",
+          "label": "Nombre del programa",
+          "error": "Escribí un nombre (entre 2 y 60 caracteres)."
+        },
+        "summary": {
+          "question": "Listo, revisá tu programa",
+          "hint": "Si algo no te convence, tocá Cambiar. Después vas a poder compartir el QR para que tus clientes se sumen."
+        },
+        "proximity": {
+          "question": "¿Querés avisarle al cliente cuando pasa cerca del local?",
+          "hint": "El iPhone muestra el aviso en la pantalla bloqueada, solo en horario de atención. La ubicación la detecta el teléfono: nunca la recibimos.",
+          "on": "Sí, avisar",
+          "off": "No por ahora",
+          "label": "Texto del aviso",
+          "suggested": "Estás cerca de {business}: pasá a sumar un sello",
+          "textHint": "{count, plural, one {Queda # carácter} other {Quedan # caracteres}}. Solo se ve en iPhone.",
+          "error": "Escribí el texto del aviso (hasta 60 caracteres).",
+          "needsLocation": "Para usar el aviso, primero confirmá la ubicación de la sucursal en el mapa (Ajustes → Sucursales). Lo podés activar después desde Opciones."
+        },
+        "wait": {
+          "question": "¿Cuánto tiempo tiene que pasar entre un sello y otro?",
+          "hint": "Evita que se sumen dos sellos por error en la misma visita.",
+          "error": "Elegí un tiempo entre 0 y 1440 minutos."
+        },
+        "terms": {
+          "question": "Revisá los términos y condiciones",
+          "hint": "El cliente los ve en el reverso de la tarjeta. Te dejamos un texto genérico: cambialo si hace falta.",
+          "error": "Los términos pueden tener hasta 2000 caracteres."
+        }
+      },
+      "summary": {
+        "labels": {
+          "branch": "Sucursal",
+          "reward": "Premio",
+          "stamps": "Sellos",
+          "milestones": "Premios en el camino",
+          "style": "Diseño",
+          "name": "Nombre",
+          "proximity": "Aviso de cercanía",
+          "wait": "Tiempo entre sellos",
+          "terms": "Términos"
+        },
+        "change": "Cambiar",
+        "changeLabel": "Cambiar {item}",
+        "none": "Ninguno",
+        "milestone": "Sello {stamp}: {reward}",
+        "style": "Colores e ícono elegidos, como en la vista previa",
+        "activeTaken": "Esta sucursal ya tiene un programa activo, así que este queda como borrador. Lo activás cuando quieras desde el programa.",
+        "invalid": "Falta algo: revisá las respuestas marcadas.",
+        "proximityOn": "Activado: «{text}»",
+        "noTerms": "Sin términos"
+      },
+      "milestones": {
+        "title": "Premios en el camino (opcional)",
+        "hint": "Un regalo antes de completar la tarjeta, por ejemplo 10 % off en el sello 5. También podés tocar un casillero de la tarjeta.",
+        "item": "Sello {stamp}",
+        "edit": "Cambiar el premio del sello {stamp}",
+        "remove": "Quitar el premio del sello {stamp}",
+        "stamp": "Sello",
+        "stampOption": "Sello {stamp}",
+        "stampTaken": "Sello {stamp} (ya tiene premio)",
+        "reward": "Premio",
+        "placeholder": "Ej.: 10 % off",
+        "add": "Agregar",
+        "save": "Guardar",
+        "error": "Describí el premio (entre 2 y 60 caracteres).",
+        "full": "Ya tenés {max} premios en el camino, el máximo."
+      }
+    }
   },
   "activity": {
     "title": "Registro de actividad",

@@ -84,7 +84,7 @@ test.beforeAll(async ({ browser, isMobile }) => {
   });
   // This run's branch: specs run in parallel and another one also has a "Centro".
   const branchId = page.url().split("/").at(-1)?.split("?")[0] ?? "";
-  await page.goto("/panel/programas/nuevo");
+  await page.goto("/panel/programas/nuevo?editor=completo");
   await page.getByLabel("Nombre del programa").fill("Diez cafés");
   await rewardField(page).fill("Un café gratis");
   await page.getByLabel("Sellos para el premio").fill("10");

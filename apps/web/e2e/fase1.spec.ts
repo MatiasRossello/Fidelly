@@ -203,6 +203,9 @@ test("map: the owner places the pin, confirms it and it stays fixed; no CSP viol
 test("program: live preview, partial rewards, activate, duplicate, archive", async () => {
   await page.goto("/panel/programas");
   await page.getByRole("link", { name: "Nuevo programa" }).click();
+  // "Nuevo programa" opens the step-by-step wizard; the full editor is a link away.
+  await expect(page.getByRole("dialog", { name: /¿Qué gana tu cliente/ })).toBeVisible();
+  await page.getByRole("link", { name: "Prefiero el editor completo" }).click();
 
   await page.getByLabel("Nombre del programa").fill("Café de la casa");
   await rewardField(page).fill("Un café gratis");
@@ -344,6 +347,7 @@ test("accessibility of the new screens: light and dark, Spanish and English", as
     `/panel/ajustes/sucursales/${branch?.id ?? ""}`,
     "/panel/programas",
     "/panel/programas/nuevo",
+    "/panel/programas/nuevo?editor=completo",
     `/panel/programas/${program?.id ?? ""}`,
     "/panel/ajustes/actividad",
   ];

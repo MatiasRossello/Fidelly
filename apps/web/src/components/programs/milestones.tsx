@@ -30,7 +30,10 @@ const REWARD_MIN = 2;
  * The stamp to suggest for a new partial reward: the middle of the card (stamp 5 of 10), or the
  * free stamp closest to it; null when every stamp before the last one has a reward.
  */
-function suggestedStamp(milestones: readonly Milestone[], stampsRequired: number): number | null {
+export function suggestedStamp(
+  milestones: readonly Milestone[],
+  stampsRequired: number,
+): number | null {
   const taken = new Set(milestones.map((milestone) => milestone.stamp));
   const free = Array.from(
     { length: Math.max(stampsRequired - 1, 0) },
@@ -52,9 +55,12 @@ export function MilestoneList({
   error,
   onEdit,
   onChange,
+  bare = false,
 }: {
   readonly milestones: readonly Milestone[];
   readonly stampsRequired: number;
+  /** Without its own title and hint, where the page already asks the question (the wizard). */
+  readonly bare?: boolean;
   readonly readOnly: boolean;
   readonly error: string | null;
   readonly onEdit: (target: MilestoneTarget) => void;
@@ -66,12 +72,16 @@ export function MilestoneList({
   const full = milestones.length >= MILESTONES_MAX;
   return (
     <div className="grid gap-3" role="group" aria-labelledby={titleId}>
-      <div className="flex flex-wrap items-start justify-between gap-x-4 gap-y-2">
+      <div
+        className={`flex flex-wrap items-start gap-x-4 gap-y-2 ${bare ? "" : "justify-between"}`}
+      >
         <div className="grid gap-0.5">
-          <span id={titleId} className="text-sm font-medium">
+          <span id={titleId} className={bare ? "sr-only" : "text-sm font-medium"}>
             {t("milestonesTitle")}
           </span>
-          <span className="text-sm text-pretty text-muted-foreground">{t("milestonesHint")}</span>
+          {bare ? null : (
+            <span className="text-sm text-pretty text-muted-foreground">{t("milestonesHint")}</span>
+          )}
         </div>
         {readOnly ? null : (
           <Button

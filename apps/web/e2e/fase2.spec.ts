@@ -50,7 +50,7 @@ test.beforeAll(async ({ browser }) => {
   });
   branchId = page.url().split("/").at(-1)?.split("?")[0] ?? "";
 
-  await page.goto("/panel/programas/nuevo");
+  await page.goto("/panel/programas/nuevo?editor=completo");
   await page.getByLabel("Nombre del programa").fill("Café de la casa");
   await rewardField(page).fill("Un café gratis");
   await page.getByRole("button", { name: "Crear programa" }).click();

@@ -35,7 +35,7 @@ test.beforeAll(async ({ browser }) => {
   await page.getByLabel("Código postal").fill("1043");
   await page.getByRole("button", { name: "Crear sucursal" }).click();
   await expect(page.getByRole("heading", { level: 1, name: "Centro" })).toBeVisible();
-  await page.goto("/panel/programas/nuevo");
+  await page.goto("/panel/programas/nuevo?editor=completo");
   await page.getByLabel("Nombre del programa").fill("Diez cafés");
   await rewardField(page).fill("Un café gratis");
   await choose(page, page.getByLabel("Sucursal"), "Centro");

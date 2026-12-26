@@ -864,7 +864,117 @@
       "milestonesFull": "You already have {max} rewards on the way, the most allowed."
     },
     "archivedBranchesTitle": "Programs of archived branches",
-    "milestonesCount": "{count, plural, one {# partial reward} other {# partial rewards}}"
+    "milestonesCount": "{count, plural, one {# partial reward} other {# partial rewards}}",
+    "wizard": {
+      "progress": "Progress",
+      "step": "Step {current} of {total}",
+      "exit": "Exit",
+      "exitTitle": "Leave without creating the program?",
+      "exitBody": "What you entered so far will be lost.",
+      "exitConfirm": "Leave",
+      "exitCancel": "Keep going",
+      "back": "Back",
+      "next": "Next",
+      "fullEditor": "I'd rather use the full editor",
+      "previewLabel": "How the card looks",
+      "createActive": "Create and activate",
+      "createDraft": "Save as draft",
+      "creating": "Creating…",
+      "suggestedName": "{count} stamps, {reward}",
+      "steps": {
+        "branch": {
+          "question": "Which branch is the program for?",
+          "hint": "Stamps are only valid at that branch."
+        },
+        "reward": {
+          "question": "What does your customer get for completing the card?",
+          "hint": "Something concrete and easy to understand. It shows on the card.",
+          "label": "Reward",
+          "placeholder": "E.g. a free coffee",
+          "error": "Write the reward (2 to 120 characters)."
+        },
+        "stamps": {
+          "question": "How many stamps does the reward take?",
+          "hint": "5 to 10 usually works well: it fills up quickly and customers come back often.",
+          "quick": "Number of stamps",
+          "option": "{count} stamps",
+          "error": "Choose between 2 and 30 stamps."
+        },
+        "style": {
+          "question": "Choose how the card looks",
+          "hint": "The colours and the stamp icon. You can change them any time."
+        },
+        "name": {
+          "question": "What do you want to call the program?",
+          "hint": "We suggested one from your answers. Only you see it in the panel, and Wallet shows it as the description.",
+          "label": "Program name",
+          "error": "Write a name (2 to 60 characters)."
+        },
+        "summary": {
+          "question": "All set, review your program",
+          "hint": "If something isn't right, tap Change. Next you can share the QR so customers can join."
+        },
+        "proximity": {
+          "question": "Notify customers when they walk by?",
+          "hint": "The iPhone shows the notice on the lock screen, only during opening hours. The phone detects the location: we never receive it.",
+          "on": "Yes, notify",
+          "off": "Not now",
+          "label": "Notice text",
+          "suggested": "You're near {business}: drop by for a stamp",
+          "textHint": "{count, plural, one {# character left} other {# characters left}}. Only shown on iPhone.",
+          "error": "Write the notice text (up to 60 characters).",
+          "needsLocation": "To use the notice, first confirm the branch location on the map (Settings → Branches). You can turn it on later in Options."
+        },
+        "wait": {
+          "question": "How long between one stamp and the next?",
+          "hint": "It stops two stamps being added by mistake in the same visit.",
+          "error": "Choose a time between 0 and 1440 minutes."
+        },
+        "terms": {
+          "question": "Check the terms and conditions",
+          "hint": "Customers see them on the back of the card. We left a generic text: change it if needed.",
+          "error": "Terms can be up to 2000 characters."
+        }
+      },
+      "summary": {
+        "labels": {
+          "branch": "Branch",
+          "reward": "Reward",
+          "stamps": "Stamps",
+          "milestones": "Rewards on the way",
+          "style": "Design",
+          "name": "Name",
+          "proximity": "Proximity notice",
+          "wait": "Wait between stamps",
+          "terms": "Terms"
+        },
+        "change": "Change",
+        "changeLabel": "Change {item}",
+        "none": "None",
+        "milestone": "Stamp {stamp}: {reward}",
+        "style": "Colours and icon chosen, as in the preview",
+        "activeTaken": "This branch already has an active program, so this one is saved as a draft. Activate it from the program whenever you like.",
+        "invalid": "Something is missing: check the marked answers.",
+        "proximityOn": "On: “{text}”",
+        "noTerms": "No terms"
+      },
+      "milestones": {
+        "title": "Rewards on the way (optional)",
+        "hint": "A gift before the card is complete, for example 10% off at stamp 5. You can also tap a box on the card.",
+        "item": "Stamp {stamp}",
+        "edit": "Change the reward at stamp {stamp}",
+        "remove": "Remove the reward at stamp {stamp}",
+        "stamp": "Stamp",
+        "stampOption": "Stamp {stamp}",
+        "stampTaken": "Stamp {stamp} (has a reward)",
+        "reward": "Reward",
+        "placeholder": "E.g. 10% off",
+        "add": "Add",
+        "save": "Save",
+        "error": "Describe the reward (2 to 60 characters).",
+        "full": "You already have {max} rewards on the way, the most allowed."
+      }
+    }
   },
   "activity": {
     "title": "Activity log",

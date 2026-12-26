@@ -53,7 +53,7 @@ const fromLogo = () => page.getByRole("radio", { name: "Del logo" });
 const strip = () => page.getByTestId("preview-strip");
 
 test("a new program starts from the logo's colours, with a gradient strip", async () => {
-  await page.goto("/panel/programas/nuevo");
+  await page.goto("/panel/programas/nuevo?editor=completo");
   await expect(fromLogo()).toBeChecked();
   await expect(strip()).toHaveAttribute("data-gradient", /^#[0-9A-F]{6} #[0-9A-F]{6}$/);
   if (OUT) await page.screenshot({ path: `${OUT}/logo-new.png`, fullPage: true });
@@ -109,7 +109,7 @@ test("the gradient can be changed by hand", async () => {
 test("the style picker passes axe, in light and dark", async () => {
   for (const theme of ["light", "dark"] as const) {
     await chooseTheme(page, theme);
-    await page.goto("/panel/programas/nuevo");
+    await page.goto("/panel/programas/nuevo?editor=completo");
     await expect(fromLogo()).toBeChecked();
     if (OUT) await page.screenshot({ path: `${OUT}/logo-${theme}.png` });
     await expectNoAxeViolations();
