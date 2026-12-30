@@ -45,6 +45,7 @@ export * from "./customer/tags";
 export * from "./customer/erasure";
 export * from "./customer/csv";
 export * from "./insights/period";
+export * from "./insights/reading";
 export * from "./ports/tag-repository";
 export * from "./ports/customer-erasure-repository";
 export * from "./customer/customer-filters";

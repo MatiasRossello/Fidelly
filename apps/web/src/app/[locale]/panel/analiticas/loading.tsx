@@ -1,20 +1,28 @@
+import { Skeleton } from "@fidelly/ui/components/skeleton";
 import {
+  CardSkeleton,
   ChartSkeleton,
-  FilterBarSkeleton,
   HeaderSkeleton,
   LoadingFrame,
 } from "@/components/panel/skeletons";
 
-/** Analíticas: filters, the main chart and the two smaller ones. */
+/** Analíticas: the three numbers, the main chart and the busiest day and hour. */
 export default function InsightsLoading() {
   return (
     <LoadingFrame>
-      <HeaderSkeleton />
-      <FilterBarSkeleton fields={2} />
-      <ChartSkeleton height="h-72" />
-      <div className="grid gap-6 lg:grid-cols-2">
-        <ChartSkeleton height="h-48" />
-        <ChartSkeleton height="h-48" />
+      <HeaderSkeleton actions={1} />
+      <div className="grid grid-cols-3 gap-2 sm:gap-4">
+        {Array.from({ length: 3 }, (_, index) => (
+          <CardSkeleton key={index} className="grid gap-3">
+            <Skeleton className="h-3.5 w-3/4" />
+            <Skeleton className="h-10 w-1/2" />
+          </CardSkeleton>
+        ))}
+      </div>
+      <ChartSkeleton height="h-64" />
+      <div className="grid gap-4 lg:grid-cols-2">
+        <ChartSkeleton height="h-44" />
+        <ChartSkeleton height="h-44" />
       </div>
     </LoadingFrame>
   );

@@ -17,7 +17,10 @@ import {
 import {
   branchIdSchema,
   customerIdSchema,
+  groupDays,
   periodRange,
+  previousRange,
+  seriesStep,
   programIdSchema,
   type Business,
   type CustomerFilters,
@@ -92,30 +95,55 @@ export async function loadCustomer(owner: Owner, rawId: string) {
   return profile?.businessId === owner.business.id ? profile : null;
 }
 
-/**
- * Resumen and Analíticas for a period, for one branch or all of them. Days and hours are counted
- * in the branch's time zone (or the panel's, for every branch).
- */
-export async function loadInsights(
+/** What Resumen and Analíticas count for a period, for one branch or all of them. */
+async function insightQuery(
   owner: Owner,
   scope: { readonly period: InsightPeriod; readonly branchId: string | null },
 ) {
   const branches = await loadBranches(owner);
   const branch = branches.find((candidate) => candidate.id === scope.branchId) ?? null;
-  const range = periodRange(scope.period, clock.now());
+  // Days and hours are counted in the branch's time zone (or the panel's, for every branch).
   const query = {
-    range,
+    range: periodRange(scope.period, clock.now()),
     branchId: branch?.id ?? null,
     timeZone: branch?.timezone ?? PANEL_TIMEZONE,
   };
+  return { branches, branch, query };
+}
+
+/** Resumen: the indicators and the stamps over the period. */
+export async function loadInsights(
+  owner: Owner,
+  scope: { readonly period: InsightPeriod; readonly branchId: string | null },
+) {
+  const { branches, branch, query } = await insightQuery(owner, scope);
   return withRls(database(), owner.claims, async (tx) => ({
     branches,
     branch,
-    range,
+    range: query.range,
     timeZone: query.timeZone,
     summary: await insightSummary(tx, query),
     series: await insightSeries(tx, query),
+  }));
+}
+
+/** Analíticas: the period next to the one before, by day, week or month, and its busy times. */
+export async function loadAnalytics(
+  owner: Owner,
+  scope: { readonly period: InsightPeriod; readonly branchId: string | null },
+) {
+  const { branches, branch, query } = await insightQuery(owner, scope);
+  const step = seriesStep(scope.period);
+  // Always counted by day: weeks and months are whole days added up.
+  const byDay = { ...query, range: { ...query.range, bucket: "day" as const } };
+  return withRls(database(), owner.claims, async (tx) => ({
+    branches,
+    branch,
+    step,
+    summary: await insightSummary(tx, query),
+    before: await insightSummary(tx, { ...query, range: previousRange(query.range) }),
+    series: groupDays(await insightSeries(tx, byDay), step),
     heatmap: await insightHeatmap(tx, query),
-    comparison: branches.length > 1 ? await insightBranches(tx, range) : [],
+    comparison: branches.length > 1 ? await insightBranches(tx, query.range) : [],
   }));
 }
