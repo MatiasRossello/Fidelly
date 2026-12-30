@@ -283,10 +283,11 @@ Además: axe en el escáner y la ficha en es/en, claro/oscuro, celular y computa
   - **Ficha:** se suman la aceptación de la política de privacidad, las etiquetas, la descarga de los datos del cliente (JSON, Ley 25.326) y el borrado con confirmación.
   - **Ajustes → Etiquetas:** crear y borrar etiquetas.
 - **Analíticas** (`/panel/analiticas`):
-  - evolución de altas, sellos y canjes, por día o por semana, con un gráfico por medida y una tabla equivalente;
-  - sellos por día de la semana y hora, como tabla con el número en cada celda;
-  - comparación entre sucursales (si hay más de una).
-- **Gráficos:** sin dependencias nuevas. Barras finas en el color `primary` (un solo tono, sin leyenda) con tooltip, y el mapa de calor en una escala de un solo tono. Ninguno depende solo del color, y funcionan en claro y oscuro.
+  - pensada para quien no lee gráficos: cada bloque dice su respuesta en el título y la dibuja abajo;
+  - tres números (sellos, clientes nuevos y premios) comparados con el período anterior; al tocar uno cambian el gráfico y el orden de las sucursales (si hay más de una);
+  - un solo gráfico, por día, semana (90 días) o mes (12 meses), con el mejor momento destacado; se recorre con el mouse, el dedo o las flechas del teclado;
+  - día y hora con más sellos, y cuántos clientes vuelven («7 de cada 10»).
+- **Gráficos:** sin dependencias nuevas. Barras en el color `primary` (un solo tono, sin leyenda), con la más alta destacada. Ninguno depende solo del color, y funcionan en claro y oscuro.
 - **Auditoría sin datos personales:** las entradas de `customer.erase`, `customer.export`, `customers.export` y `customer.tag` guardan qué pasó, no quién. Así sobreviven al borrado sin conservar datos de la persona. Por eso, de la búsqueda del CSV solo queda registrado si había una.
 - **Arreglos de la CSP:**
   - el panel tiene su propia página 404, porque la de Next usa estilos inline;

@@ -1,14 +1,16 @@
 import { ChartColumn } from "lucide-react";
-import { getFormatter, getTranslations } from "next-intl/server";
-import { BranchComparison } from "@/components/insights/branch-comparison";
-import { Heatmap } from "@/components/insights/heatmap";
+import { getTranslations } from "next-intl/server";
+import { BusyTimes } from "@/components/insights/busy-times";
+import { InsightExplorer } from "@/components/insights/insight-explorer";
 import { InsightFilterBar } from "@/components/insights/insight-filter-bar";
-import { SeriesSection } from "@/components/insights/series-section";
+import { ReturningCustomers } from "@/components/insights/returning-customers";
 import { EmptyState } from "@/components/panel/empty-state";
+import { PageHeader } from "@/components/panel/page-header";
 import { sectionMetadata } from "@/components/panel/section-page";
+import type { InsightSummary } from "@fidelly/domain";
 import { insightScopeOf } from "@/lib/insight-scope";
 import { requireOwner } from "@/server/auth/guards";
-import { loadInsights } from "@/server/panel-data";
+import { loadAnalytics } from "@/server/panel-data";
 
 export function generateMetadata() {
   return sectionMetadata("analytics");
@@ -18,50 +20,53 @@ interface Props {
   readonly searchParams: Promise<Record<string, string | string[] | undefined>>;
 }
 
+const countsOf = (summary: InsightSummary) => ({
+  stamps: summary.stampsGiven,
+  signups: summary.customersNew,
+  redemptions: summary.rewardsRedeemed,
+});
+
 /**
- * Analíticas (CLAUDE.md §7.3): sign-ups, stamps and redemptions over time, stamps by weekday and
- * hour, and the branches side by side. Counted in Postgres under RLS.
+ * Analíticas (CLAUDE.md §7.3), to be read without knowing about charts: each block says its
+ * answer in words and draws it below. Counted in Postgres under RLS.
  */
 export default async function AnalyticsPage({ searchParams }: Props) {
   const owner = await requireOwner();
   const scope = insightScopeOf(await searchParams);
-  const insights = await loadInsights(owner, scope);
-  const t = await getTranslations("insights");
+  const insights = await loadAnalytics(owner, scope);
   const section = await getTranslations("sections.analytics");
-  const format = await getFormatter();
   const { summary } = insights;
   const empty = summary.customersTotal === 0 && summary.stampsGiven === 0;
 
   return (
-    <div className="grid gap-6">
-      <h1 className="text-2xl sm:text-3xl">{section("title")}</h1>
-      <InsightFilterBar
-        period={scope.period}
-        branchId={insights.branch?.id ?? null}
-        branches={insights.branches.map((branch) => ({ id: branch.id, name: branch.name }))}
+    <div className="grid grid-cols-1 gap-4 sm:gap-6">
+      <PageHeader
+        title={section("title")}
+        actions={
+          <InsightFilterBar
+            period={scope.period}
+            branchId={insights.branch?.id ?? null}
+            branches={insights.branches.map((branch) => ({ id: branch.id, name: branch.name }))}
+          />
+        }
       />
-      <p className="text-sm text-muted-foreground">
-        {t("range", {
-          from: format.dateTime(insights.range.from, {
-            dateStyle: "medium",
-            timeZone: insights.timeZone,
-          }),
-          to: format.dateTime(insights.range.to, {
-            dateStyle: "medium",
-            timeZone: insights.timeZone,
-          }),
-        })}
-      </p>
       {empty ? (
         <EmptyState icon={ChartColumn} title={section("emptyTitle")}>
           {section("emptyBody")}
         </EmptyState>
       ) : (
-        <>
-          <SeriesSection series={insights.series} bucket={insights.range.bucket} />
-          <Heatmap cells={insights.heatmap} />
-          {insights.comparison.length > 1 ? <BranchComparison rows={insights.comparison} /> : null}
-        </>
+        <div className="grid grid-cols-1 gap-4">
+          <InsightExplorer
+            totals={countsOf(summary)}
+            before={countsOf(insights.before)}
+            series={insights.series}
+            step={insights.step}
+            branches={insights.comparison}
+            branchId={insights.branch?.id ?? null}
+            aside={<ReturningCustomers summary={summary} />}
+          />
+          <BusyTimes cells={insights.heatmap} />
+        </div>
       )}
     </div>
   );

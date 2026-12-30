@@ -172,17 +172,32 @@ test("Resumen shows the seeded numbers, by period and branch", async () => {
   await page.close();
 });
 
-test("Analíticas: evolution, weekday and hour, with the data as tables", async () => {
+test("Analíticas: three numbers that change the chart, and the busiest day and hour", async () => {
   const page = await owner.newPage();
   await trackCsp(page);
   await page.goto("/panel/analiticas");
-  await expect(page.getByRole("heading", { name: "Evolución" })).toBeVisible();
-  await expect(page.getByRole("img", { name: "Altas: 3 en el período" })).toBeVisible();
-  await expect(page.getByRole("img", { name: "Sellos: 1 en el período" })).toBeVisible();
-  await page.getByText("Ver los datos en una tabla").click();
-  await expect(page.getByRole("columnheader", { name: "Canjes" }).first()).toBeVisible();
-  await expect(page.getByRole("heading", { name: "Sellos por día y hora" })).toBeVisible();
-  await expect(page.getByText(/El momento con más sellos/)).toBeVisible();
+  await page.waitForLoadState("networkidle");
+  const stamps = page.getByRole("button", { name: /Sellos dados/ });
+  await expect(stamps).toHaveAttribute("aria-pressed", "true");
+  await expect(stamps).toContainText("1");
+  await expect(page.getByRole("heading", { name: /Tu mejor día/ })).toBeVisible();
+  await expect(page.getByRole("slider", { name: "Sellos dados" })).toHaveAttribute(
+    "aria-valuetext",
+    /: 1 sello$/,
+  );
+
+  await page.getByRole("button", { name: /Clientes nuevos/ }).click();
+  const signups = page.getByRole("slider", { name: "Clientes nuevos" });
+  await expect(signups).toHaveAttribute("aria-valuetext", /: 3 clientes nuevos$/);
+  // The arrow keys read any other day, in the title too.
+  await signups.press("ArrowLeft");
+  await expect(page.getByRole("heading", { name: /0 clientes nuevos/ })).toBeVisible();
+  await page.getByRole("button", { name: /Premios canjeados/ }).click();
+  await expect(page.getByRole("heading", { name: "Nada por acá todavía" })).toBeVisible();
+
+  await expect(page.getByRole("heading", { name: /Tu día más movido/ })).toBeVisible();
+  await expect(page.getByRole("heading", { name: /Tu hora más movida/ })).toBeVisible();
+  await expect(page.getByRole("heading", { name: /Clientes que vuelven 0 de 1/ })).toBeVisible();
   await page.close();
 });
 

@@ -43,7 +43,6 @@ export async function MainChart({
         <span className="text-3xl font-extrabold tabular-nums">{format.number(total)}</span>
       </h2>
       <BarChart
-        fill
         label={s("chartLabel", { metric: s("stamps"), total })}
         startLabel={first ? labelOf(first) : ""}
         endLabel={last ? labelOf(last) : ""}

@@ -1608,50 +1608,50 @@
     "emptyBody": "Cuando tus clientes se sumen y empiecen a juntar sellos, vas a ver acá las métricas de tu comercio.",
     "emptyAction": "Ir al escáner",
     "series": {
-      "title": "Evolución",
-      "day": "Por día",
-      "week": "Por semana (desde el lunes)",
-      "signups": "Altas",
       "stamps": "Sellos",
-      "redemptions": "Canjes",
       "chartLabel": "{metric}: {total, plural, =1 {1 en el período} other {# en el período}}",
-      "table": "Ver los datos en una tabla",
-      "date": "Fecha",
       "weekOf": "Semana del {date}"
     },
-    "heatmap": {
-      "title": "Sellos por día y hora",
-      "caption": "Cantidad de sellos según el día de la semana y la hora. Más oscuro, más sellos.",
-      "hour": "Hora",
-      "day": "Día",
-      "cell": "{day} a las {hour} h: {count, plural, =0 {sin sellos} =1 {1 sello} other {# sellos}}",
-      "busiest": "El momento con más sellos: {day} a las {hour} h.",
-      "empty": "Todavía no hay sellos en este período.",
-      "weekdays": {
-        "1": "Lunes",
-        "2": "Martes",
-        "3": "Miércoles",
-        "4": "Jueves",
-        "5": "Viernes",
-        "6": "Sábado",
-        "7": "Domingo"
+    "explorer": {
+      "choose": "Qué querés ver",
+      "metrics": {
+        "stamps": "Sellos dados",
+        "signups": "Clientes nuevos",
+        "redemptions": "Premios canjeados"
       },
-      "weekdaysShort": {
-        "1": "Lun",
-        "2": "Mar",
-        "3": "Mié",
-        "4": "Jue",
-        "5": "Vie",
-        "6": "Sáb",
-        "7": "Dom"
-      }
+      "more": "{count, number} más que antes",
+      "fewer": "{count, number} menos que antes",
+      "same": "Igual que antes",
+      "best": {
+        "day": "Tu mejor día",
+        "week": "Tu mejor semana",
+        "month": "Tu mejor mes"
+      },
+      "weekOf": "Semana del {date}",
+      "nothing": "Nada por acá todavía",
+      "amount": {
+        "stamps": "{count, plural, one {# sello} other {# sellos}}",
+        "signups": "{count, plural, one {# cliente nuevo} other {# clientes nuevos}}",
+        "redemptions": "{count, plural, one {# premio} other {# premios}}"
+      },
+      "branches": "Tus sucursales"
     },
-    "branches": {
-      "title": "Comparación entre sucursales",
-      "branch": "Sucursal",
-      "signups": "Altas",
-      "stamps": "Sellos",
-      "redemptions": "Canjes"
+    "busy": {
+      "topDay": "Tu día más movido",
+      "days": "Días más movidos",
+      "topHour": "Tu hora más movida",
+      "hours": "Horas más movidas",
+      "hour": "{hour} h",
+      "hourRange": "De {from} a {to} h",
+      "stamps": "{when}: {count, plural, =0 {sin sellos} one {# sello} other {# sellos}}"
+    },
+    "returning": {
+      "title": "Clientes que vuelven",
+      "answer": "{returned} de cada {outOf}",
+      "none": "Menos de 1 de cada 10",
+      "all": "Casi todos",
+      "exact": "{returned} de {outOf}",
+      "empty": "Todavía ninguno"
     }
   },
   "campaigns": {

@@ -1608,50 +1608,50 @@
     "emptyBody": "Once your customers join and start collecting stamps, your business metrics show up here.",
     "emptyAction": "Go to the scanner",
     "series": {
-      "title": "Over time",
-      "day": "Per day",
-      "week": "Per week (from Monday)",
-      "signups": "Sign-ups",
       "stamps": "Stamps",
-      "redemptions": "Redemptions",
       "chartLabel": "{metric}: {total, plural, =1 {1 in the period} other {# in the period}}",
-      "table": "See the data as a table",
-      "date": "Date",
       "weekOf": "Week of {date}"
     },
-    "heatmap": {
-      "title": "Stamps by day and hour",
-      "caption": "Number of stamps by weekday and hour. Darker means more stamps.",
-      "hour": "Hour",
-      "day": "Day",
-      "cell": "{day} at {hour}:00: {count, plural, =0 {no stamps} =1 {1 stamp} other {# stamps}}",
-      "busiest": "Busiest time: {day} at {hour}:00.",
-      "empty": "No stamps in this period yet.",
-      "weekdays": {
-        "1": "Monday",
-        "2": "Tuesday",
-        "3": "Wednesday",
-        "4": "Thursday",
-        "5": "Friday",
-        "6": "Saturday",
-        "7": "Sunday"
+    "explorer": {
+      "choose": "What to look at",
+      "metrics": {
+        "stamps": "Stamps given",
+        "signups": "New customers",
+        "redemptions": "Rewards redeemed"
       },
-      "weekdaysShort": {
-        "1": "Mon",
-        "2": "Tue",
-        "3": "Wed",
-        "4": "Thu",
-        "5": "Fri",
-        "6": "Sat",
-        "7": "Sun"
-      }
+      "more": "{count, number} more than before",
+      "fewer": "{count, number} fewer than before",
+      "same": "Same as before",
+      "best": {
+        "day": "Your best day",
+        "week": "Your best week",
+        "month": "Your best month"
+      },
+      "weekOf": "Week of {date}",
+      "nothing": "Nothing here yet",
+      "amount": {
+        "stamps": "{count, plural, one {# stamp} other {# stamps}}",
+        "signups": "{count, plural, one {# new customer} other {# new customers}}",
+        "redemptions": "{count, plural, one {# reward} other {# rewards}}"
+      },
+      "branches": "Your branches"
     },
-    "branches": {
-      "title": "Branch comparison",
-      "branch": "Branch",
-      "signups": "Sign-ups",
-      "stamps": "Stamps",
-      "redemptions": "Redemptions"
+    "busy": {
+      "topDay": "Your busiest day",
+      "days": "Busiest days",
+      "topHour": "Your busiest hour",
+      "hours": "Busiest hours",
+      "hour": "{hour}:00",
+      "hourRange": "{from}:00 to {to}:00",
+      "stamps": "{when}: {count, plural, =0 {no stamps} one {# stamp} other {# stamps}}"
+    },
+    "returning": {
+      "title": "Customers who come back",
+      "answer": "{returned} out of {outOf}",
+      "none": "Fewer than 1 in 10",
+      "all": "Almost all",
+      "exact": "{returned} of {outOf}",
+      "empty": "None yet"
     }
   },
   "campaigns": {
