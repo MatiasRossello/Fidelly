@@ -8,6 +8,7 @@ allowBuilds:
   "@swc/core": false
   protobufjs: false
 
-# Security fixes in transitive dependencies (pnpm audit): passkit-generator pins joi 17.13.4.
+# Security fixes in transitive dependencies (pnpm audit), both through passkit-generator.
 overrides:
   joi@<17.13.9: 17.13.9
+  node-forge@<1.5.0: 1.5.0
