@@ -1702,7 +1702,8 @@
       }
     },
     "composeHint": "Llega como un aviso en la tarjeta de tus clientes que aceptaron recibir mensajes. Podés enviar una campaña por día en cada sucursal.",
-    "previewLabel": "Así lo ven en el teléfono",
+    "previewLabel": "Vista previa de la notificación en un iPhone",
+    "previewNow": "ahora",
     "previewEmpty": "Escribí un mensaje o elegí una plantilla.",
     "counting": "Contando destinatarios…",
     "sendTo": "{count, plural, one {Enviar a # cliente} other {Enviar a # clientes}}",

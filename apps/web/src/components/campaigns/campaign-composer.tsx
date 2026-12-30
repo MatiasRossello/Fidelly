@@ -4,13 +4,14 @@ import { CAMPAIGN_MESSAGE_MAX } from "@fidelly/domain";
 import { Button } from "@fidelly/ui/components/button";
 import { Label } from "@fidelly/ui/components/label";
 import { Textarea } from "@fidelly/ui/components/textarea";
-import { BellRing, Megaphone, Users } from "lucide-react";
+import { Megaphone, Users } from "lucide-react";
 import { useAction } from "next-safe-action/hooks";
 import { useTranslations } from "next-intl";
 import { Choice } from "@/components/choice";
 import { useEffect, useId, useState } from "react";
 import { ConfirmDialog } from "@/components/confirm-dialog";
 import { FormMessage, useActionErrors } from "@/components/form";
+import { NotificationPreview } from "./notification-preview";
 import { useRouter } from "@/i18n/navigation";
 import {
   countRecipientsAction,
@@ -28,9 +29,13 @@ interface Option {
  * own whenever the audience changes, so the send button always says how many receive it.
  */
 export function CampaignComposer({
+  businessName,
+  logoUrl,
   branches,
   tags,
 }: {
+  readonly businessName: string;
+  readonly logoUrl: string | null;
   readonly branches: readonly Option[];
   readonly tags: readonly Option[];
 }) {
@@ -44,6 +49,8 @@ export function CampaignComposer({
   const [message, setMessage] = useState("");
   const [answer, setAnswer] = useState<CampaignAnswer | null>(null);
   const [sent, setSent] = useState(false);
+  // The preview's notification arrives again with each finished message.
+  const [arrival, setArrival] = useState({ count: 0, message: "" });
   const templates = ["twoForOne", "missYou", "newItem", "today"] as const;
 
   const count = useAction(countRecipientsAction, {
@@ -75,6 +82,10 @@ export function CampaignComposer({
     if (branch !== "") countRecipients({ branchId: branch, tagId: tag === "" ? null : tag });
   }, [branch, tag, countRecipients]);
 
+  const arrive = (next: string) => {
+    setArrival(({ count }) => ({ count: count + 1, message: next }));
+  };
+
   const changeAudience = (update: () => void) => {
     update();
     setAnswer(null);
@@ -84,112 +95,124 @@ export function CampaignComposer({
   return (
     <section
       aria-labelledby="campaign-compose"
-      className="grid w-full gap-5 surface-card p-5 sm:p-6"
+      className="grid w-full gap-5 surface-card p-5 sm:p-6 lg:grid-cols-[minmax(0,1fr)_auto] lg:grid-rows-[1fr_auto] lg:gap-x-10"
     >
-      <h2 id="campaign-compose" className="text-xl">
-        {t("composeTitle")}
-      </h2>
-      <p className="-mt-3 text-sm text-pretty text-muted-foreground">{t("composeHint")}</p>
-      <div className="grid gap-4 sm:grid-cols-2">
-        <div className="grid gap-1.5">
-          <Label htmlFor={branchId}>{t("branch")}</Label>
-          <Choice
-            id={branchId}
-            value={branch}
-            onValueChange={(next) => {
-              changeAudience(() => {
-                setBranch(next);
-              });
-            }}
-            options={branches.map((option) => ({ value: option.id, label: option.name }))}
-          />
+      <div className="flex min-w-0 flex-col gap-5">
+        <h2 id="campaign-compose" className="text-xl">
+          {t("composeTitle")}
+        </h2>
+        <p className="-mt-3 text-sm text-pretty text-muted-foreground">{t("composeHint")}</p>
+        <div className="grid gap-4 sm:grid-cols-2">
+          <div className="grid gap-1.5">
+            <Label htmlFor={branchId}>{t("branch")}</Label>
+            <Choice
+              id={branchId}
+              value={branch}
+              onValueChange={(next) => {
+                changeAudience(() => {
+                  setBranch(next);
+                });
+              }}
+              options={branches.map((option) => ({ value: option.id, label: option.name }))}
+            />
+          </div>
+          <div className="grid gap-1.5">
+            <Label htmlFor={tagId}>{t("tag")}</Label>
+            <Choice
+              id={tagId}
+              value={tag}
+              onValueChange={(next) => {
+                changeAudience(() => {
+                  setTag(next);
+                });
+              }}
+              options={[
+                { value: "", label: t("allCustomers") },
+                ...tags.map((option) => ({ value: option.id, label: option.name })),
+              ]}
+            />
+          </div>
         </div>
-        <div className="grid gap-1.5">
-          <Label htmlFor={tagId}>{t("tag")}</Label>
-          <Choice
-            id={tagId}
-            value={tag}
-            onValueChange={(next) => {
-              changeAudience(() => {
-                setTag(next);
-              });
-            }}
-            options={[
-              { value: "", label: t("allCustomers") },
-              ...tags.map((option) => ({ value: option.id, label: option.name })),
-            ]}
-          />
-        </div>
-      </div>
 
-      <div className="grid gap-1.5">
-        <Label htmlFor={messageId}>{t("message")}</Label>
-        <ul className="flex flex-wrap gap-2" aria-label={t("templatesLabel")}>
-          {templates.map((key) => (
-            <li key={key}>
-              <button
-                type="button"
-                className="min-h-9 rounded-full border border-border bg-surface px-3.5 text-sm font-medium transition-colors hover:bg-primary-soft focus-visible:ring-3 focus-visible:ring-ring/50 focus-visible:outline-none"
-                onClick={() => {
-                  setMessage(t(`templates.${key}.text`));
-                  setSent(false);
-                }}
-              >
-                {t(`templates.${key}.label`)}
-              </button>
-            </li>
-          ))}
-        </ul>
-        <Textarea
-          id={messageId}
-          maxLength={CAMPAIGN_MESSAGE_MAX}
-          rows={3}
-          value={message}
-          onChange={(event) => {
-            setMessage(event.target.value);
-            setSent(false);
-          }}
-        />
-        <p className="text-right text-sm text-muted-foreground">
-          {t("counter", { count: message.length })}
-        </p>
-      </div>
-
-      <figure className="grid gap-2">
-        <figcaption className="text-sm font-medium text-muted-foreground">
-          {t("previewLabel")}
-        </figcaption>
-        <div className="flex max-w-md items-start gap-3 rounded-2xl bg-surface-elevated p-3 shadow-raised ring-1 ring-border">
-          <span className="grid size-9 shrink-0 place-items-center rounded-xl bg-primary text-primary-foreground">
-            <BellRing aria-hidden="true" className="size-4" />
-          </span>
-          <p
-            className={`min-w-0 text-sm text-pretty break-words ${trimmed === "" ? "text-muted-foreground" : ""}`}
+        {/* From `lg` the message takes the height left beside the phone. */}
+        <div className="flex flex-1 flex-col gap-2 lg:gap-3">
+          <Label htmlFor={messageId}>{t("message")}</Label>
+          <ul
+            className="flex flex-wrap gap-2 lg:grid lg:grid-cols-2 lg:gap-3"
+            aria-label={t("templatesLabel")}
           >
-            {trimmed === "" ? t("previewEmpty") : trimmed}
+            {templates.map((key) => (
+              <li key={key}>
+                <button
+                  type="button"
+                  className="min-h-9 rounded-full border border-border bg-surface px-3.5 text-sm font-medium transition-colors hover:bg-primary-soft lg:grid lg:size-full lg:content-start lg:gap-0.5 lg:rounded-xl lg:py-2.5 lg:text-left focus-visible:ring-3 focus-visible:ring-ring/50 focus-visible:outline-none"
+                  onClick={() => {
+                    const text = t(`templates.${key}.text`);
+                    setMessage(text);
+                    arrive(text);
+                    setSent(false);
+                  }}
+                >
+                  {t(`templates.${key}.label`)}
+                  <span className="hidden font-normal text-pretty text-muted-foreground lg:block">
+                    {t(`templates.${key}.text`)}
+                  </span>
+                </button>
+              </li>
+            ))}
+          </ul>
+          <Textarea
+            id={messageId}
+            maxLength={CAMPAIGN_MESSAGE_MAX}
+            rows={3}
+            className="flex-1 lg:resize-none"
+            value={message}
+            onBlur={() => {
+              if (trimmed !== "" && message !== arrival.message) arrive(message);
+            }}
+            onChange={(event) => {
+              setMessage(event.target.value);
+              setSent(false);
+            }}
+          />
+          <p className="text-right text-sm text-muted-foreground">
+            {t("counter", { count: message.length })}
           </p>
         </div>
-      </figure>
-
-      <div aria-live="polite" aria-atomic="true" className="grid gap-3">
-        {errors.map((text) => (
-          <FormMessage key={text} tone="error">
-            {text}
-          </FormMessage>
-        ))}
-        {answer?.ok === false ? (
-          <FormMessage tone="error">{t(`errors.${answer.code}`)}</FormMessage>
-        ) : null}
-        {sent ? <FormMessage tone="success">{t("sent")}</FormMessage> : null}
-        {!sent ? (
-          <p className="flex items-center gap-2 font-semibold">
-            <Users aria-hidden="true" className="size-5" />
-            {recipients === null ? t("counting") : t("recipients", { count: recipients })}
-          </p>
-        ) : null}
       </div>
 
-      <div className="flex flex-wrap items-center gap-3">
+      {/* Between the message and the send button on phones; at the right from `lg`. */}
+      <div className="lg:col-start-2 lg:row-span-2 lg:row-start-1">
+        <NotificationPreview
+          businessName={businessName}
+          logoUrl={logoUrl}
+          message={trimmed}
+          arrivals={arrival.count}
+        />
+      </div>
+
+      <div className="grid gap-4 border-t border-border/70 pt-5 sm:flex sm:flex-wrap sm:items-center sm:justify-between">
+        <div aria-live="polite" aria-atomic="true" className="grid min-w-0 flex-1 gap-3">
+          {errors.map((text) => (
+            <FormMessage key={text} tone="error">
+              {text}
+            </FormMessage>
+          ))}
+          {answer?.ok === false ? (
+            <FormMessage tone="error">{t(`errors.${answer.code}`)}</FormMessage>
+          ) : null}
+          {sent ? <FormMessage tone="success">{t("sent")}</FormMessage> : null}
+          {!sent ? (
+            <p className="flex items-center gap-2 font-semibold">
+              <Users aria-hidden="true" className="size-5" />
+              {recipients === null ? t("counting") : t("recipients", { count: recipients })}
+            </p>
+          ) : null}
+          {trimmed === "" && !sent ? (
+            <p className="-mt-2 text-sm text-muted-foreground">{t("sendNeedsMessage")}</p>
+          ) : null}
+        </div>
+
         {recipients !== null && recipients > 0 && trimmed !== "" && !sent ? (
           <ConfirmDialog
             trigger={t("sendTo", { count: recipients })}
@@ -213,9 +236,6 @@ export function CampaignComposer({
             {t("send")}
           </Button>
         )}
-        {trimmed === "" && !sent ? (
-          <span className="text-sm text-muted-foreground">{t("sendNeedsMessage")}</span>
-        ) : null}
       </div>
     </section>
   );

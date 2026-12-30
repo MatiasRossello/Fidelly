@@ -12,9 +12,10 @@ import {
   type StripStamp,
 } from "@fidelly/wallet-apple/strip-layout";
 import { Skeleton } from "@fidelly/ui/components/skeleton";
-import { BatteryFull, Ellipsis, Pencil, QrCode, Signal, Wifi } from "lucide-react";
+import { Ellipsis, Pencil, QrCode } from "lucide-react";
 import { useTranslations } from "next-intl";
 import { useId, type ReactNode } from "react";
+import { IPHONE_SIZE, IPhoneFrame } from "@/components/iphone-frame";
 import { useHydrated } from "@/components/use-hydrated";
 import { stampMarkup } from "./stamp-icon";
 
@@ -276,74 +277,24 @@ function RewardInput({
   );
 }
 
-function StatusIcons() {
-  return (
-    <span className="flex items-center gap-1">
-      <Signal className="size-3.5" strokeWidth={2.6} />
-      <Wifi className="size-3.5" strokeWidth={2.6} />
-      <BatteryFull className="size-4" strokeWidth={2.2} />
-    </span>
-  );
-}
-
-const PHONE_SIZE = "w-[18.5rem] sm:w-[20rem] aspect-[70.6/146.6]";
-
-/**
- * An iPhone 15 Pro (real proportions) open on the pass in Apple Wallet, with other saved passes
- * stacked at the bottom. Decoration only: the pass inside carries the content.
- */
-function PhoneFrame({ children }: { readonly children: ReactNode }) {
+/** The iPhone open on the pass in Apple Wallet, with other saved passes stacked at the bottom. */
+function WalletPhone({ children }: { readonly children: ReactNode }) {
   const t = useTranslations("Wallets.device");
   return (
-    <div className="relative mx-auto w-fit">
-      <span
-        aria-hidden="true"
-        className="absolute top-[18%] -left-[3px] h-7 w-[4px] rounded-l bg-device-metal"
-      />
-      <span
-        aria-hidden="true"
-        className="absolute top-[26%] -left-[3px] h-12 w-[4px] rounded-l bg-device-metal"
-      />
-      <span
-        aria-hidden="true"
-        className="absolute top-[29%] -right-[3px] h-20 w-[4px] rounded-r bg-device-metal"
-      />
-      <div
-        className={`relative ${PHONE_SIZE} rounded-[3rem] bg-device-metal p-[3px] shadow-[0_40px_80px_-30px_rgb(36_29_50/0.6)]`}
-      >
-        <div className="h-full rounded-[2.85rem] bg-device-bezel p-[7px]">
-          <div className="relative flex h-full flex-col overflow-hidden rounded-[2.45rem] bg-device font-[system-ui] text-device-foreground">
-            <div
-              aria-hidden="true"
-              className="flex items-center justify-between px-7 pt-3.5 text-[0.72rem] font-semibold"
-            >
-              <span>{t("time")}</span>
-              <StatusIcons />
-            </div>
-            <span
-              aria-hidden="true"
-              className="absolute top-2.5 left-1/2 h-[1.75rem] w-[32%] -translate-x-1/2 rounded-full bg-device-bezel"
-            />
-            <div aria-hidden="true" className="flex items-center justify-between px-4 pt-5">
-              <span className="text-[0.8rem] font-semibold">{t("done")}</span>
-              <span className="grid size-6 place-items-center rounded-full bg-device-foreground/15">
-                <Ellipsis className="size-4" />
-              </span>
-            </div>
-            <div className="relative z-10 px-3 pt-4">{children}</div>
-            <div aria-hidden="true" className="absolute inset-x-3 -bottom-10 flex flex-col">
-              <div className="h-16 rounded-2xl bg-accent" />
-              <div className="-mt-12 h-16 rounded-2xl bg-primary-soft shadow-[0_-3px_8px_rgb(0_0_0/0.35)]" />
-              <div className="-mt-12 h-16 rounded-2xl bg-device-matte shadow-[0_-3px_8px_rgb(0_0_0/0.35)]" />
-            </div>
-            <span
-              aria-hidden="true"
-              className="absolute bottom-2 left-1/2 z-10 h-[5px] w-28 -translate-x-1/2 rounded-full bg-device-foreground/80"
-            />
-          </div>
-        </div>
+    <IPhoneFrame>
+      <div aria-hidden="true" className="flex items-center justify-between px-4 pt-5">
+        <span className="text-[0.8rem] font-semibold">{t("done")}</span>
+        <span className="grid size-6 place-items-center rounded-full bg-device-foreground/15">
+          <Ellipsis className="size-4" />
+        </span>
       </div>
-    </div>
+      <div className="relative z-10 px-3 pt-4">{children}</div>
+      <div aria-hidden="true" className="absolute inset-x-3 -bottom-10 flex flex-col">
+        <div className="h-16 rounded-2xl bg-accent" />
+        <div className="-mt-12 h-16 rounded-2xl bg-primary-soft shadow-[0_-3px_8px_rgb(0_0_0/0.35)]" />
+        <div className="-mt-12 h-16 rounded-2xl bg-device-matte shadow-[0_-3px_8px_rgb(0_0_0/0.35)]" />
+      </div>
+    </IPhoneFrame>
   );
 }
 
@@ -369,7 +320,7 @@ export function CardPreview({
   const t = useTranslations("programs.preview");
   const hydrated = useHydrated();
   if (!hydrated) {
-    return <Skeleton className={`mx-auto ${PHONE_SIZE} rounded-[3rem]`} />;
+    return <Skeleton className={`mx-auto ${IPHONE_SIZE} rounded-[3rem]`} />;
   }
   const background = safeColor(data.design.backgroundColor, "#603BC2");
   const foreground = safeColor(data.design.foregroundColor, "#FFFFFF");
@@ -391,7 +342,7 @@ export function CardPreview({
   const logoAlt = t("logoAlt", { name: data.businessName });
 
   return (
-    <PhoneFrame>
+    <WalletPhone>
       <div
         className="overflow-hidden rounded-xl shadow-[0_6px_18px_rgb(0_0_0/0.45)]"
         style={{ backgroundColor: background, color: foreground }}
@@ -453,6 +404,6 @@ export function CardPreview({
           </span>
         </div>
       </div>
-    </PhoneFrame>
+    </WalletPhone>
   );
 }
