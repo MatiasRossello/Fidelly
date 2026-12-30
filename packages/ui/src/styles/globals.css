@@ -312,3 +312,26 @@
     height: 297mm;
   }
 }
+
+/* Campaign preview: the notification drops from the top of the iPhone and settles with a soft
+   bounce, as in iOS (off with reduced motion, above). */
+@keyframes notification-arrive {
+  0% {
+    opacity: 0;
+    transform: translateY(-130%) scale(0.88);
+    animation-timing-function: cubic-bezier(0.22, 0.8, 0.3, 1);
+  }
+  60% {
+    opacity: 1;
+    transform: translateY(7%) scale(1.015);
+    animation-timing-function: ease-in-out;
+  }
+  82% {
+    transform: translateY(-2%) scale(0.998);
+    animation-timing-function: ease-in-out;
+  }
+  100% {
+    opacity: 1;
+    transform: none;
+  }
+}

@@ -335,7 +335,7 @@ Además: axe en el escáner y la ficha en es/en, claro/oscuro, celular y computa
   - Apple: `locations` con el mismo criterio; campos de cumpleaños y de novedades con `changeMessage`.
 - **Tareas (Inngest):** `proximity-hours` (cada 5 min), `birthday-benefits` (cada hora) y `campaign-deliver` (en lotes, idempotente); el outbox despacha los eventos nuevos.
 - **Panel:**
-  - **Campañas:** redacción con contador, vista previa, conteo de destinatarios, confirmación, envío e historial con alcance; estados vacío y de error.
+  - **Campañas:** redacción con contador, vista previa en vivo (la notificación sobre la pantalla de inicio de un iPhone, con el mismo marco que Programas), conteo de destinatarios, confirmación, envío e historial con alcance; estados vacío y de error.
   - **Escáner:** muestra el beneficio de cumpleaños vigente y lo canjea con confirmación (`aria-live`).
   - **Ficha del cliente:** el beneficio vigente con su vencimiento.
   - **Actividad:** etiquetas para `campaign.send` y `card.birthday`, y filtro por campañas.

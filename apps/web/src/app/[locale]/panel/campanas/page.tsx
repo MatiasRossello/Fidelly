@@ -6,6 +6,7 @@ import { CampaignComposer } from "@/components/campaigns/campaign-composer";
 import { EmptyState } from "@/components/panel/empty-state";
 import { sectionMetadata } from "@/components/panel/section-page";
 import { Link } from "@/i18n/navigation";
+import { assetUrl } from "@/lib/assets";
 import { paths } from "@/lib/paths";
 import { PANEL_TIMEZONE } from "@/lib/zoned-time";
 import { requireOwner } from "@/server/auth/guards";
@@ -45,6 +46,8 @@ export default async function CampaignsPage() {
         </EmptyState>
       ) : (
         <CampaignComposer
+          businessName={owner.business.name}
+          logoUrl={owner.business.logoPath ? assetUrl(owner.business.logoPath) : null}
           branches={branches.map((branch) => ({ id: branch.id, name: branch.name }))}
           tags={tags.map((tag) => ({ id: tag.id, name: tag.name }))}
         />

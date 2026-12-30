@@ -1702,7 +1702,8 @@
       }
     },
     "composeHint": "It arrives as a notice on the card of customers who agreed to get messages. You can send one campaign a day per branch.",
-    "previewLabel": "How it looks on the phone",
+    "previewLabel": "Preview of the notification on an iPhone",
+    "previewNow": "now",
     "previewEmpty": "Write a message or pick a template.",
     "counting": "Counting recipients…",
     "sendTo": "{count, plural, one {Send to # customer} other {Send to # customers}}",
